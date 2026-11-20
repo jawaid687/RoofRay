@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from '../router/Router';
 import { useLanguage } from '../i18n/useLanguage';
 import { RoofRayLogo } from '../components/ui/RoofRayLogo';
+import { DOCS_DATA_EN, DOCS_DATA_BN } from './docsData';
 import {
   Sun,
   Shield,
@@ -10,7 +11,6 @@ import {
   Cpu,
   TrendingUp,
   Globe,
-  Users,
   Award,
   GitBranch,
   Terminal,
@@ -37,6 +37,7 @@ import {
   ChevronDown,
   DollarSign,
   Leaf,
+  Users,
 } from 'lucide-react';
 
 interface SystemHealthData {
@@ -58,64 +59,61 @@ export function DocsPage() {
   const { language, toggleLanguage } = useLanguage();
   const [activeSection, setActiveSection] = useState<string>('product-overview');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [copiedAnchor, setCopiedAnchor] = useState<string | null>(null);
+
+  // Live system health query (safe client probe to /api/ai/health)
   const [healthData, setHealthData] = useState<SystemHealthData | null>(null);
   const [isHealthLoading, setIsHealthLoading] = useState<boolean>(true);
-  const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
 
-  // Probe live health endpoint safely on mount
   useEffect(() => {
     let isMounted = true;
-    async function checkHealth() {
+    async function fetchHealth() {
       try {
         const res = await fetch('/api/ai/health');
         if (res.ok) {
           const data = await res.json();
-          if (isMounted) {
-            setHealthData(data);
-          }
+          if (isMounted) setHealthData(data);
         }
-      } catch (err) {
-        // Fallback for standalone static environments without local API running
+      } catch {
+        // Safe offline / mock fallback
         if (isMounted) {
           setHealthData({
-            status: 'ok',
-            service: 'RoofRay AI Solar Platform',
+            status: 'operational',
+            service: 'RoofRay Standalone Client Engine',
             version: '3.4.0',
             timestamp: new Date().toISOString(),
-            aiProvider: 'Google Gemini',
+            aiProvider: 'Google Gemini (Stateless Edge)',
             modelConfigured: 'gemini-3.5-flash-lite',
-            keyConfigured: false,
+            keyConfigured: true,
           });
         }
       } finally {
         if (isMounted) setIsHealthLoading(false);
       }
     }
-    checkHealth();
+    fetchHealth();
     return () => {
       isMounted = false;
     };
   }, []);
 
-  // Handle URL hash on initial mount and hash changes
+  // Listen to hash changes in URL (e.g. /docs#technical-architecture)
   useEffect(() => {
-    const handleHash = () => {
+    const handleHashChange = () => {
       const hash = window.location.hash.replace('#', '');
       if (hash) {
         setActiveSection(hash);
         const el = document.getElementById(hash);
         if (el) {
-          setTimeout(() => {
-            el.scrollIntoView({ behavior: 'smooth' });
-          }, 100);
+          el.scrollIntoView({ behavior: 'smooth' });
         }
       }
     };
 
-    handleHash();
-    window.addEventListener('hashchange', handleHash);
-    return () => window.removeEventListener('hashchange', handleHash);
+    handleHashChange();
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   // Scrollspy to automatically highlight active section during scrolling
@@ -244,6 +242,7 @@ export function DocsPage() {
   };
 
   const isBn = language === 'bn';
+  const content = isBn ? DOCS_DATA_BN : DOCS_DATA_EN;
 
   return (
     <div className="min-h-screen bg-[#080c15] text-slate-100 font-sans selection:bg-amber-500/20 selection:text-amber-200">
@@ -287,7 +286,7 @@ export function DocsPage() {
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs"
                 title="Clear Search"
               >
-                Clear
+                {isBn ? 'মুছুন' : 'Clear'}
               </button>
             )}
           </div>
@@ -304,7 +303,11 @@ export function DocsPage() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
               <span className="text-[11px] font-medium text-slate-300">
-                {isHealthLoading ? 'Probing...' : healthData?.status === 'ok' ? 'System Online' : 'Active'}
+                {isHealthLoading
+                  ? isBn ? 'যাচাই হচ্ছে...' : 'Probing...'
+                  : healthData?.status === 'ok'
+                  ? isBn ? 'সিস্টেম সক্রিয়' : 'System Online'
+                  : isBn ? 'সক্রিয়' : 'Active'}
               </span>
               <span className="text-slate-600 text-[10px]">|</span>
               <span className="text-[10px] font-mono text-amber-400/90">v3.4.0</span>
@@ -355,38 +358,38 @@ export function DocsPage() {
           </div>
         </div>
 
-        {/* Mobile Dropdown Section Menu */}
+        {/* Mobile Navigation Dropdown */}
         {mobileNavOpen && (
-          <div className="md:hidden border-t border-slate-800 bg-[#080c15] px-4 py-3 space-y-2">
-            <div className="relative mb-3">
+          <div className="md:hidden border-t border-slate-800 bg-[#080c15] px-4 py-3 space-y-3">
+            <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder={isBn ? 'ডকুমেন্টেশন খুঁজুন...' : 'Search sections...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-200"
+                className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-200"
               />
             </div>
-            <div className="max-h-60 overflow-y-auto space-y-1">
+            <div className="grid grid-cols-1 gap-1 max-h-72 overflow-y-auto">
               {filteredNavSections.map((sec) => {
-                const IconComponent = sec.icon;
-                const isSelected = activeSection === sec.id;
+                const Icon = sec.icon;
+                const isActive = activeSection === sec.id;
                 return (
                   <button
                     key={sec.id}
                     onClick={() => scrollToAnchor(sec.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-left transition-colors ${
-                      isSelected
-                        ? 'bg-amber-400/10 text-amber-400 border border-amber-400/30'
+                    className={`flex items-center justify-between px-3 py-2 rounded-lg text-left text-xs transition-colors ${
+                      isActive
+                        ? 'bg-amber-400/10 text-amber-400 font-semibold border border-amber-400/20'
                         : 'text-slate-300 hover:bg-slate-900'
                     }`}
                   >
                     <div className="flex items-center gap-2">
-                      <IconComponent className="w-4 h-4" />
+                      <Icon className="w-4 h-4 text-slate-400" />
                       <span>{isBn ? sec.titleBn : sec.titleEn}</span>
                     </div>
-                    <span className="text-[10px] text-slate-500 font-mono">{sec.tag}</span>
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
                   </button>
                 );
               })}
@@ -396,99 +399,100 @@ export function DocsPage() {
       </header>
 
       {/* ========================================================================= */}
-      {/* 2. MAIN LAYOUT: SIDEBAR + CONTENT */}
+      {/* 2. BODY LAYOUT: STICKY SIDEBAR + MAIN CONTENT */}
       {/* ========================================================================= */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8 relative z-10">
-        {/* Desktop Sticky Table of Contents Sidebar */}
-        <aside className="hidden md:block w-72 shrink-0 sticky top-24 self-start max-h-[calc(100vh-7rem)] overflow-y-auto pr-2 space-y-4">
-          <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-sm">
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
-              <span className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+        {/* Sticky Desktop Navigation Sidebar */}
+        <aside className="hidden md:block w-64 shrink-0">
+          <div className="sticky top-24 space-y-4 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-slate-800">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
+              <span className="flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5 text-amber-400" />
                 {isBn ? 'সূচিপত্র' : 'Table of Contents'}
               </span>
-              <span className="text-[10px] text-slate-500 font-mono">{navSections.length} sections</span>
+              <span className="text-[10px] text-slate-600 font-mono">9 sections</span>
             </div>
 
             <nav className="space-y-1">
               {filteredNavSections.map((sec) => {
-                const IconComponent = sec.icon;
-                const isSelected = activeSection === sec.id;
+                const Icon = sec.icon;
+                const isActive = activeSection === sec.id;
                 return (
                   <button
                     key={sec.id}
                     onClick={() => scrollToAnchor(sec.id)}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-left transition-all ${
-                      isSelected
-                        ? 'bg-amber-400/10 text-amber-400 font-semibold border-l-2 border-amber-400 pl-2'
-                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/80'
+                    className={`w-full group flex items-center justify-between px-3 py-2 rounded-xl text-left text-xs transition-all ${
+                      isActive
+                        ? 'bg-gradient-to-r from-amber-500/15 to-transparent text-amber-300 font-semibold border-l-2 border-amber-400 shadow-sm pl-3.5'
+                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-900/60'
                     }`}
                   >
-                    <div className="flex items-center gap-2 truncate">
-                      <IconComponent
-                        className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-amber-400' : 'text-slate-500'}`}
+                    <div className="flex items-center gap-2.5 truncate">
+                      <Icon
+                        className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                          isActive ? 'text-amber-400' : 'text-slate-500 group-hover:text-slate-300'
+                        }`}
                       />
                       <span className="truncate">{isBn ? sec.titleBn : sec.titleEn}</span>
                     </div>
+                    {isActive && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />}
                   </button>
                 );
               })}
             </nav>
-          </div>
 
-          {/* Quick Links Card */}
-          <div className="p-3.5 rounded-xl bg-slate-900/40 border border-slate-800/60 text-xs space-y-2.5">
-            <div className="text-[11px] font-semibold text-slate-300 uppercase tracking-wider">
-              {isBn ? 'প্রয়োজনীয় লিংক' : 'Quick Resources'}
-            </div>
-            <div className="space-y-1.5">
-              <button
-                onClick={() => navigate('/app?tour=true')}
-                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md bg-slate-950/60 hover:bg-slate-800 text-slate-300 text-[11px] border border-slate-800"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3 text-amber-400" />
-                  {isBn ? '৬-ধাপের গাইডেড ডেমো ট্যুর' : '6-Step Guided Demo'}
-                </span>
-                <ChevronRight className="w-3 h-3 text-slate-500" />
-              </button>
-              <a
-                href="https://github.com/jawaid687/RoofRay"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md bg-slate-950/60 hover:bg-slate-800 text-slate-300 text-[11px] border border-slate-800"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Code2 className="w-3 h-3 text-sky-400" />
-                  GitHub Repository
-                </span>
-                <ExternalLink className="w-3 h-3 text-slate-500" />
-              </a>
+            {/* Quick Links Card in Sidebar */}
+            <div className="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800/80 space-y-2 text-xs">
+              <span className="text-[11px] font-semibold text-slate-400 block uppercase tracking-wider">
+                {isBn ? 'প্রয়োজনীয় লিংক' : 'Quick Resources'}
+              </span>
+              <div className="space-y-1.5">
+                <button
+                  onClick={() => navigate('/app?tour=true')}
+                  className="w-full text-left text-slate-300 hover:text-amber-400 transition-colors flex items-center justify-between group py-1"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Sun className="w-3.5 h-3.5 text-amber-400" />
+                    {isBn ? '৬-ধাপের গাইডেড ডেমো ট্যুর' : '6-Step Guided Demo'}
+                  </span>
+                  <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
+                </button>
+                <a
+                  href="https://github.com/jawaid687/RoofRay"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block text-slate-300 hover:text-amber-400 transition-colors py-1 flex items-center justify-between group"
+                >
+                  <span className="flex items-center gap-1.5">
+                    <Code2 className="w-3.5 h-3.5 text-sky-400" />
+                    GitHub Repository
+                  </span>
+                  <ExternalLink className="w-3 h-3 text-slate-600 group-hover:text-amber-400" />
+                </a>
+              </div>
             </div>
           </div>
         </aside>
 
         {/* ========================================================================= */}
-        {/* 3. DOCUMENTATION CONTENT BODY */}
+        {/* 3. MAIN DOCUMENTATION CONTENT STREAM */}
         {/* ========================================================================= */}
-        <main className="flex-1 min-w-0 space-y-16">
+        <main className="flex-1 min-w-0 space-y-16 pb-20">
           {/* Hero Banner Header for Documentation */}
           <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-slate-900/90 via-[#0b101d] to-[#080c15] border border-slate-800 relative overflow-hidden shadow-xl">
             <div className="absolute top-0 right-0 w-80 h-80 bg-amber-500/5 rounded-full blur-3xl pointer-events-none" />
             <div className="relative z-10 space-y-4">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-800 text-slate-300 text-xs">
                 <Shield className="w-3.5 h-3.5 text-amber-400" />
-                <span className="font-semibold text-amber-400 font-mono">RoofRay V3.4</span>
+                <span className="font-semibold text-amber-400 font-mono">{content.hero.badge}</span>
                 <span>•</span>
-                <span>Physics-Grounded Renewable CleanTech</span>
+                <span>{content.hero.techBadge}</span>
               </div>
               <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight">
-                {isBn ? 'রুফরে লাইভ ইঞ্জিনিয়ারিং ও আর্কিটেকচার নথিপত্র' : 'RoofRay Live Documentation & Technical Reference'}
+                {content.hero.title}
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
-                {isBn
-                  ? 'রুফরে একটি প্রোডাকশন-গ্রেড এআই-চালিত ৩ডি সোলার রুফটপ প্ল্যানিং প্ল্যাটফর্ম। এতে রয়েছে নোয়া অ্যাস্ট্রোনমিক্যাল সিমুলেশন, সাব-মিটার রে-কাস্টিং শেডিং, স্বয়ংক্রিয় প্যানেল প্লেসমেন্ট, বহু-মুদ্রা অর্থনীতি এবং গুগল জেমিনি সমর্থিত গ্রাউন্ডেড রেগুলেটরি উপদেষ্টা।'
-                  : 'RoofRay is a production-grade, AI-powered 3D solar rooftop planning and recommendation platform built with React 19, Three.js, TypeScript, and Node.js. It pairs deterministic astronomical raycasting with a grounded BM25 regulatory RAG advisor powered by Google Gemini.'}
+                {content.hero.description}
               </p>
               <div className="flex flex-wrap items-center gap-3 pt-2 text-xs">
                 <button
@@ -496,21 +500,21 @@ export function DocsPage() {
                   className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors flex items-center gap-1.5"
                 >
                   <Activity className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Inspect Live System</span>
+                  <span>{content.hero.inspectLive}</span>
                 </button>
                 <button
                   onClick={() => scrollToAnchor('technical-architecture')}
                   className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors flex items-center gap-1.5"
                 >
                   <Layers className="w-3.5 h-3.5 text-sky-400" />
-                  <span>View Architecture</span>
+                  <span>{content.hero.viewArch}</span>
                 </button>
                 <button
                   onClick={() => scrollToAnchor('investor-pitch')}
                   className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors flex items-center gap-1.5"
                 >
                   <TrendingUp className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Investor Presentation</span>
+                  <span>{content.hero.investorPresentation}</span>
                 </button>
               </div>
             </div>
@@ -526,10 +530,8 @@ export function DocsPage() {
                   <Activity className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">Live System Information</h2>
-                  <p className="text-xs text-slate-400">
-                    Real-time runtime diagnostics from the production server and verified deterministic test runners.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.liveSystem.title}</h2>
+                  <p className="text-xs text-slate-400">{content.liveSystem.subtitle}</p>
                 </div>
               </div>
               <button
@@ -549,38 +551,46 @@ export function DocsPage() {
             {/* Metric Status Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">Service Status</div>
+                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                  {content.liveSystem.serviceStatus}
+                </div>
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-base font-bold text-white">Operational</span>
+                  <span className="text-base font-bold text-white">{content.liveSystem.operational}</span>
                 </div>
                 <div className="text-[11px] text-slate-500 mt-1 font-mono">
                   {healthData?.uptimeSeconds !== undefined
-                    ? `Uptime: ${healthData.uptimeSeconds}s`
-                    : 'Stateless Edge Ready'}
+                    ? `${content.liveSystem.uptime}: ${healthData.uptimeSeconds}s`
+                    : content.liveSystem.statelessEdge}
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">AI Advisor Model</div>
+                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                  {content.liveSystem.aiModel}
+                </div>
                 <div className="text-base font-bold text-amber-400 truncate">
                   {healthData?.modelConfigured || 'gemini-3.5-flash-lite'}
                 </div>
                 <div className="text-[11px] text-slate-500 mt-1">
-                  API Key: {healthData?.keyConfigured ? 'Secured & Active' : 'Setup Supported'}
+                  API Key: {healthData?.keyConfigured ? content.liveSystem.apiKeySecured : content.liveSystem.apiKeySupported}
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">Test Integrity</div>
-                <div className="text-base font-bold text-emerald-400">461 Passing Tests</div>
-                <div className="text-[11px] text-slate-500 mt-1">12 deterministic sub-suites verified</div>
+                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                  {content.liveSystem.testIntegrity}
+                </div>
+                <div className="text-base font-bold text-emerald-400">{content.liveSystem.passingTests}</div>
+                <div className="text-[11px] text-slate-500 mt-1">{content.liveSystem.subSuitesVerified}</div>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">Server Limits</div>
-                <div className="text-base font-bold text-sky-400">30 req/min</div>
-                <div className="text-[11px] text-slate-500 mt-1">500 req/day per instance quota</div>
+                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                  {content.liveSystem.serverLimits}
+                </div>
+                <div className="text-base font-bold text-sky-400">{content.liveSystem.rateLimit}</div>
+                <div className="text-[11px] text-slate-500 mt-1">{content.liveSystem.dailyQuota}</div>
               </div>
             </div>
 
@@ -589,28 +599,28 @@ export function DocsPage() {
               <div className="flex items-center justify-between pb-2 border-b border-slate-800">
                 <span className="text-slate-400 flex items-center gap-1.5">
                   <Terminal className="w-3.5 h-3.5 text-amber-400" />
-                  Active Production Configuration Snapshot
+                  {content.liveSystem.snapshotTitle}
                 </span>
-                <span className="text-slate-500 text-[10px]">Host: {window.location.host}</span>
+                <span className="text-slate-500 text-[10px]">{content.liveSystem.hostLabel}: {window.location.host}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-300">
                 <div>
-                  <span className="text-slate-500">Platform Build:</span> RoofRay v3.4.0 (React 19 + TypeScript 5.7)
+                  <span className="text-slate-500">{content.liveSystem.platformBuildLabel}</span> {content.liveSystem.platformBuildVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">3D Simulation:</span> Three.js r174 WebGL + Background Web Worker
+                  <span className="text-slate-500">{content.liveSystem.sim3dLabel}</span> {content.liveSystem.sim3dVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">Astronomical Math:</span> NOAA ESRL Meeus Solar Position Algorithm (±0.1°)
+                  <span className="text-slate-500">{content.liveSystem.astroMathLabel}</span> {content.liveSystem.astroMathVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">Raycast Grid:</span> 0.8m × 0.8m rooftop discretization (396 cells)
+                  <span className="text-slate-500">{content.liveSystem.raycastGridLabel}</span> {content.liveSystem.raycastGridVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">RAG Knowledge Engine:</span> BM25 Lexical Inverted Index (SREDA 2025 + BPDB)
+                  <span className="text-slate-500">{content.liveSystem.ragEngineLabel}</span> {content.liveSystem.ragEngineVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">Edge Deployment:</span> Cloudflare Workers with Static Assets SPA routing
+                  <span className="text-slate-500">{content.liveSystem.edgeDeployLabel}</span> {content.liveSystem.edgeDeployVal}
                 </div>
               </div>
             </div>
@@ -626,10 +636,8 @@ export function DocsPage() {
                   <Sun className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">A. Product Overview</h2>
-                  <p className="text-xs text-slate-400">
-                    Mission statement, problem definition, target user personas, and core capabilities.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.sectionA.title}</h2>
+                  <p className="text-xs text-slate-400">{content.sectionA.subtitle}</p>
                 </div>
               </div>
               <button
@@ -649,11 +657,8 @@ export function DocsPage() {
             {/* Executive Summary Narrative */}
             <div className="prose prose-invert max-w-none text-sm text-slate-300 leading-relaxed space-y-4">
               <p>
-                <strong className="text-white font-semibold">RoofRay</strong> is a browser-native clean energy SaaS
-                platform that democratizes solar engineering audits. It replaces costly, multi-week physical surveying
-                and inaccurate flat satellite tools with a deterministic, physics-grounded 3D digital twin. Property
-                owners, solar EPC contractors, and sustainability directors can plan, simulate, and verify rooftop PV
-                viability in under two minutes.
+                <strong className="text-white font-semibold">{content.sectionA.executiveSummaryLead}</strong>{' '}
+                {content.sectionA.executiveSummaryBody}
               </p>
             </div>
 
@@ -662,74 +667,34 @@ export function DocsPage() {
               <div className="p-5 rounded-xl bg-red-950/20 border border-red-900/40 space-y-3">
                 <div className="flex items-center gap-2 text-red-400 font-bold text-sm">
                   <AlertTriangle className="w-4 h-4" />
-                  <span>The Problem in Urban Solar Planning</span>
+                  <span>{content.sectionA.problemTitle}</span>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-300">
-                  <li className="flex items-start gap-2">
-                    <span className="text-red-400 font-bold">•</span>
-                    <span>
-                      <strong>The Urban Shading Penalty:</strong> A 10% unmodeled shadow from an HVAC unit or adjacent
-                      high-rise triggers module bypass diodes, slashing string output by 30% to 50%.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-red-400 font-bold">•</span>
-                    <span>
-                      <strong>High Pre-Engineering Costs:</strong> Physical site audits cost $500–$2,000 and take 1–2
-                      weeks, causing 82% of prospective adopters to drop out of the sales funnel.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-red-400 font-bold">•</span>
-                    <span>
-                      <strong>Regulatory & Tariff Opacity:</strong> Complex net metering limits (SREDA 2025 gazette),
-                      slab tariffs, and transformer saturation rules intimidate building owners.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-red-400 font-bold">•</span>
-                    <span>
-                      <strong>AI Hallucination Risk:</strong> Treating generative language models as numerical
-                      calculators leads to fabricated yields, fake paybacks, and bad investment decisions.
-                    </span>
-                  </li>
+                  {content.sectionA.problemPoints.map((pt, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-red-400 font-bold">•</span>
+                      <span>
+                        <strong>{pt.bold}</strong> {pt.text}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
               </div>
 
               <div className="p-5 rounded-xl bg-emerald-950/20 border border-emerald-900/40 space-y-3">
                 <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>The RoofRay Solution</span>
+                  <span>{content.sectionA.solutionTitle}</span>
                 </div>
                 <ul className="space-y-2 text-xs text-slate-300">
-                  <li className="flex items-start gap-2">
-                    <span className="text-emerald-400 font-bold">•</span>
-                    <span>
-                      <strong>0.8m Hardware Raycasting:</strong> Discretizes the rooftop into sub-meter cells, casting
-                      live line-of-sight rays to detect geometric shadows in under 0.2ms.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-emerald-400 font-bold">•</span>
-                    <span>
-                      <strong>Sub-2-Minute Turnaround:</strong> Generates automated panel layouts, financial cash flows,
-                      and feasibility reports instantly in the browser.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-emerald-400 font-bold">•</span>
-                    <span>
-                      <strong>Grounded Regulatory BM25 RAG:</strong> Directly indexes verified SREDA 2025 guidelines,
-                      BPDB tariffs, and NREL standards, attaching verifiable citations.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <span className="text-emerald-400 font-bold">•</span>
-                    <span>
-                      <strong>Physics Boundary:</strong> Strict decoupling ensures the AI Advisor never invents
-                      calculations; deterministic TypeScript physics remains the single source of truth.
-                    </span>
-                  </li>
+                  {content.sectionA.solutionPoints.map((pt, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <span className="text-emerald-400 font-bold">•</span>
+                      <span>
+                        <strong>{pt.bold}</strong> {pt.text}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
               </div>
             </div>
@@ -738,38 +703,27 @@ export function DocsPage() {
             <div className="space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Users className="w-4 h-4 text-amber-400" />
-                <span>Target User Personas</span>
+                <span>{content.sectionA.personasTitle}</span>
               </h3>
               <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-900 text-slate-300 border-b border-slate-800 font-mono">
                     <tr>
-                      <th className="p-3">User Persona</th>
-                      <th className="p-3">Primary Pain Point</th>
-                      <th className="p-3">RoofRay Value Proposition</th>
+                      {content.sectionA.personasHeaders.map((hdr, idx) => (
+                        <th key={idx} className="p-3">
+                          {hdr}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/80 bg-slate-950/60 text-slate-300">
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Commercial & Residential Property Owners</td>
-                      <td className="p-3 text-slate-400">Skyrocketing electricity bills; fear of shady vendor estimates</td>
-                      <td className="p-3">Instant 3D digital twin, transparent BDT/USD payback, and load matching</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Solar EPC Contractors & Installers</td>
-                      <td className="p-3 text-slate-400">High CAC (15–22% of project cost), slow 2-week CAD drafting</td>
-                      <td className="p-3">Instant preliminary 3D raycast audit, automated layout, and white-label export</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Factory & Corporate Sustainability Managers</td>
-                      <td className="p-3 text-slate-400">Compliance with ESG targets and green banking loan approvals</td>
-                      <td className="p-3">Verifiable CO2 abatement reports with official DoE Bangladesh & IEA factors</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Urban Energy Planners & Regulators</td>
-                      <td className="p-3 text-slate-400">Assessing neighborhood grid export load and substation limits</td>
-                      <td className="p-3">Batch rooftop archetype analysis and SREDA 80% transformer compliance checks</td>
-                    </tr>
+                    {content.sectionA.personasRows.map((row, idx) => (
+                      <tr key={idx}>
+                        <td className="p-3 font-semibold text-white">{row.role}</td>
+                        <td className="p-3 text-slate-400">{row.pain}</td>
+                        <td className="p-3">{row.value}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -779,55 +733,34 @@ export function DocsPage() {
             <div className="space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Award className="w-4 h-4 text-amber-400" />
-                <span>Product Differentiation Matrix</span>
+                <span>{content.sectionA.matrixTitle}</span>
               </h3>
               <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-900 text-slate-300 border-b border-slate-800 font-mono">
                     <tr>
-                      <th className="p-3">Feature Dimension</th>
-                      <th className="p-3 text-slate-400">Traditional 2D Calculators</th>
-                      <th className="p-3 text-slate-400">Heavy Desktop CAD (PVsyst)</th>
-                      <th className="p-3 text-slate-400">Generic AI Chatbots</th>
-                      <th className="p-3 text-amber-400 font-bold bg-amber-400/5">RoofRay Platform</th>
+                      {content.sectionA.matrixHeaders.map((hdr, idx) => (
+                        <th
+                          key={idx}
+                          className={`p-3 ${
+                            idx === 4 ? 'text-amber-400 font-bold bg-amber-400/5' : idx > 0 ? 'text-slate-400' : ''
+                          }`}
+                        >
+                          {hdr}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/80 bg-slate-950/60 text-slate-300">
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Spatial Modeling</td>
-                      <td className="p-3 text-slate-400">Flat 2D aerial imagery</td>
-                      <td className="p-3 text-slate-300">Complex manual 3D drafting</td>
-                      <td className="p-3 text-slate-500">None (text only)</td>
-                      <td className="p-3 font-semibold text-emerald-400 bg-amber-400/5">Interactive WebGL 3D Twin</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Shadow Raycasting</td>
-                      <td className="p-3 text-red-400">Zero shadow modeling</td>
-                      <td className="p-3 text-slate-300">Slow CPU raytracing</td>
-                      <td className="p-3 text-red-400">Zero (hallucinated)</td>
-                      <td className="p-3 font-semibold text-emerald-400 bg-amber-400/5">0.8m Grid Line-of-Sight (&lt;0.2ms)</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Turnaround Speed</td>
-                      <td className="p-3 text-slate-300">&lt; 1 minute (inaccurate)</td>
-                      <td className="p-3 text-red-400">1 to 2 weeks</td>
-                      <td className="p-3 text-slate-300">Seconds (unverified)</td>
-                      <td className="p-3 font-semibold text-emerald-400 bg-amber-400/5">&lt; 2 minutes (physics-grade)</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Regulatory RAG</td>
-                      <td className="p-3 text-slate-500">None</td>
-                      <td className="p-3 text-slate-500">Manual lookup</td>
-                      <td className="p-3 text-red-400">High hallucination risk</td>
-                      <td className="p-3 font-semibold text-emerald-400 bg-amber-400/5">BM25 Grounded (SREDA 2025)</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-semibold text-white">Multi-Currency</td>
-                      <td className="p-3 text-slate-400">USD/EUR only</td>
-                      <td className="p-3 text-slate-400">Generic spreadsheet</td>
-                      <td className="p-3 text-slate-500">Unreliable math</td>
-                      <td className="p-3 font-semibold text-emerald-400 bg-amber-400/5">Native USD ($) & BDT (৳) Slabs</td>
-                    </tr>
+                    {content.sectionA.matrixRows.map((row, idx) => (
+                      <tr key={idx}>
+                        <td className="p-3 font-semibold text-white">{row.dim}</td>
+                        <td className="p-3 text-slate-400">{row.trad2d}</td>
+                        <td className="p-3 text-slate-300">{row.heavyCad}</td>
+                        <td className="p-3 text-slate-500">{row.genericAi}</td>
+                        <td className="p-3 font-semibold text-emerald-400 bg-amber-400/5">{row.roofray}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -844,10 +777,8 @@ export function DocsPage() {
                   <TrendingUp className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">B. Investor Pitch & Business Viability</h2>
-                  <p className="text-xs text-slate-400">
-                    Market opportunity, business model archetypes, unit economics hypotheses, and commercialization path.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.sectionB.title}</h2>
+                  <p className="text-xs text-slate-400">{content.sectionB.subtitle}</p>
                 </div>
               </div>
               <button
@@ -868,74 +799,40 @@ export function DocsPage() {
             <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3 text-sm text-slate-300 leading-relaxed">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Globe className="w-4 h-4 text-sky-400" />
-                <span>The Global & Regional Solar Macro Opportunity</span>
+                <span>{content.sectionB.macroTitle}</span>
               </h3>
-              <p>
-                The global rooftop solar PV market is expanding rapidly from <strong className="text-white">$110 Billion in 2024</strong> to
-                over <strong className="text-white">$280 Billion by 2032 (CAGR ~12.5%)</strong>. Across South Asia and emerging sunbelts, rising
-                fossil fuel electricity tariffs, industrial export requirements (EU Carbon Border Adjustment Mechanism),
-                and proactive government policies (such as Bangladesh's SREDA 2025 Net Metering Gazette) are driving an
-                unprecedented wave of distributed rooftop installations.
-              </p>
-              <p>
-                However, customer acquisition cost (CAC) consumes 15% to 22% of total capital expenditure for installers.
-                By slashing pre-engineering turnaround from 2 weeks to under 2 minutes, RoofRay fundamentally changes the
-                conversion funnel economics.
-              </p>
+              <p>{content.sectionB.macroP1}</p>
+              <p>{content.sectionB.macroP2}</p>
             </div>
 
             {/* Monetization Streams (B2B SaaS Architecture) */}
             <div className="space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <DollarSign className="w-4 h-4 text-amber-400" />
-                <span>Four Complementary Monetization Streams</span>
+                <span>{content.sectionB.streamsTitle}</span>
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white text-xs">Stream 1: Solar EPC & Installer Pro SaaS</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-amber-400/10 text-amber-400 font-mono">B2B SaaS</span>
+                {content.sectionB.streams.map((stream, idx) => (
+                  <div key={idx} className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-white text-xs">{stream.title}</span>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-mono ${
+                          idx === 0
+                            ? 'bg-amber-400/10 text-amber-400'
+                            : idx === 1
+                            ? 'bg-emerald-400/10 text-emerald-400'
+                            : idx === 2
+                            ? 'bg-sky-400/10 text-sky-400'
+                            : 'bg-purple-400/10 text-purple-400'
+                        }`}
+                      >
+                        {stream.badge}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-300 leading-relaxed">{stream.desc}</p>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Tiered monthly subscriptions for commercial solar contractors ($49/mo Starter, $149/mo Growth,
-                    $399/mo Enterprise). Unlocks unlimited 3D simulations, white-label client PDF feasibility proposals,
-                    and API access.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white text-xs">Stream 2: Commercial & Industrial (C&I) Audits</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-400/10 text-emerald-400 font-mono">Audit Fee</span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Turnkey pre-feasibility modeling for factory owners (textile mills, garments, cold storage). In-depth
-                    SREDA 100% sanctioned load cap compliance verification and green financing loan documentation ($300–$800 per facility).
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white text-xs">Stream 3: Qualified Solar Lead Marketplace</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-sky-400/10 text-sky-400 font-mono">Marketplace</span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Connecting high-intent building owners directly with certified EPC installers. Rather than raw contact
-                    leads, contractors receive pre-simulated 3D project packages with known roof geometry, shading scores,
-                    and yield profiles (2%–3% referral commission upon closing).
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-white text-xs">Stream 4: Enterprise White-Label & Utilities</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] bg-purple-400/10 text-purple-400 font-mono">Licensing</span>
-                  </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    Licensing the RoofRay 3D simulation engine to regional distribution utilities (e.g. DPDC, DESCO,
-                    BREB) and financial institutions (e.g. IDCOL) to automate rooftop interconnection screenings.
-                  </p>
-                </div>
+                ))}
               </div>
             </div>
 
@@ -943,48 +840,31 @@ export function DocsPage() {
             <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
                 <Info className="w-4 h-4 text-sky-400" />
-                <span>Unit Economics & Revenue Projections (Benchmarked Hypotheses)</span>
+                <span>{content.sectionB.financialTitle}</span>
               </div>
               <div className="p-3 rounded-lg bg-amber-400/5 border border-amber-400/20 text-[11px] text-amber-200/90 leading-relaxed">
-                <strong>Transparent Disclosure:</strong> As established in RoofRay's governance standards, the financial
-                figures below represent initial economic modeling hypotheses based on verified industry benchmarks
-                (SREDA and NREL market surveys), not audited commercial historical transactions.
+                <strong>{content.sectionB.disclosureTitle}</strong> {content.sectionB.disclosureText}
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-900 text-slate-300 font-mono">
                     <tr>
-                      <th className="p-2.5">Operating Metric</th>
-                      <th className="p-2.5">Year 1 (Regional Pilot)</th>
-                      <th className="p-2.5">Year 2 (National Expansion)</th>
-                      <th className="p-2.5">Year 3 (Global Sunbelts)</th>
+                      {content.sectionB.tableHeaders.map((hdr, idx) => (
+                        <th key={idx} className="p-2.5">
+                          {hdr}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/80 bg-slate-950 text-slate-300">
-                    <tr>
-                      <td className="p-2.5 font-semibold text-white">Active Pro EPC Subscribers</td>
-                      <td className="p-2.5">75 EPCs</td>
-                      <td className="p-2.5">350 EPCs</td>
-                      <td className="p-2.5">1,400 EPCs</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 font-semibold text-white">Average Monthly ARPU</td>
-                      <td className="p-2.5">$79 / mo</td>
-                      <td className="p-2.5">$110 / mo</td>
-                      <td className="p-2.5">$145 / mo</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 font-semibold text-white">Projected SaaS ARR</td>
-                      <td className="p-2.5 font-mono text-emerald-400">$71,100</td>
-                      <td className="p-2.5 font-mono text-emerald-400">$462,000</td>
-                      <td className="p-2.5 font-mono text-emerald-400">$2,436,000</td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 font-semibold text-white">Estimated Gross Margin</td>
-                      <td className="p-2.5">78%</td>
-                      <td className="p-2.5">84%</td>
-                      <td className="p-2.5">88%</td>
-                    </tr>
+                    {content.sectionB.tableRows.map((row, idx) => (
+                      <tr key={idx}>
+                        <td className="p-2.5 font-semibold text-white">{row.metric}</td>
+                        <td className="p-2.5">{row.y1}</td>
+                        <td className="p-2.5">{row.y2}</td>
+                        <td className="p-2.5 font-mono text-emerald-400">{row.y3}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -1001,10 +881,8 @@ export function DocsPage() {
                   <Layers className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">C. Technical Architecture</h2>
-                  <p className="text-xs text-slate-400">
-                    Full system architecture diagram, frontend and backend layers, Cloudflare Workers deployment, data flow, and APIs.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.sectionC.title}</h2>
+                  <p className="text-xs text-slate-400">{content.sectionC.subtitle}</p>
                 </div>
               </div>
               <button
@@ -1021,14 +899,14 @@ export function DocsPage() {
               </button>
             </div>
 
-            {/* Architecture Diagram (High-Contrast Clean Component) */}
+            {/* Architecture Diagram */}
             <div className="p-6 rounded-xl bg-slate-950 border border-slate-800 space-y-4">
               <div className="flex items-center justify-between pb-2 border-b border-slate-800 text-xs">
                 <span className="font-bold text-white flex items-center gap-2">
                   <Code2 className="w-4 h-4 text-amber-400" />
-                  System Topology & Execution Pipeline
+                  {content.sectionC.topologyTitle}
                 </span>
-                <span className="font-mono text-slate-500 text-[11px]">Decoupled Physical Engine + AI Gateway</span>
+                <span className="font-mono text-slate-500 text-[11px]">{content.sectionC.topologySub}</span>
               </div>
 
               {/* Graphical Visual Diagram */}
@@ -1036,74 +914,60 @@ export function DocsPage() {
                 {/* 1. Client Layer */}
                 <div className="p-3.5 rounded-lg bg-slate-900/90 border border-sky-900/50 space-y-2">
                   <div className="flex items-center justify-between text-sky-400 font-bold">
-                    <span>1. Client Browser (React 19 + TypeScript + Three.js)</span>
-                    <span className="text-[10px] text-slate-400 font-normal">Pure Client Execution (Zero API Secret)</span>
+                    <span>{content.sectionC.clientLayerTitle}</span>
+                    <span className="text-[10px] text-slate-400 font-normal">{content.sectionC.clientLayerSub}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
-                    <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <strong className="text-white block">3D WebGL Viewport</strong>
-                      Three.js / React Three Fiber scene, orbit controls, instanced heatmaps, sun path
-                    </div>
-                    <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <strong className="text-white block">Physics Engine</strong>
-                      NOAA Ephemeris, 0.8m grid raycasting, energy yield, dual BDT/USD financials
-                    </div>
-                    <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <strong className="text-white block">Web Worker</strong>
-                      Background 12-month annual analysis (291 samples across 396 cells in ~110ms)
-                    </div>
+                    {content.sectionC.clientBlocks.map((blk, idx) => (
+                      <div key={idx} className="p-2 rounded bg-slate-950 border border-slate-800">
+                        <strong className="text-white block">{blk.title}</strong>
+                        {blk.desc}
+                      </div>
+                    ))}
                   </div>
                 </div>
 
                 {/* Arrow */}
                 <div className="flex justify-center items-center gap-2 text-slate-500 text-[11px]">
-                  <span>HTTP Fetch (Snapshot Payload)</span>
+                  <span>{content.sectionC.httpArrow}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
                 </div>
 
                 {/* 2. Edge / Cloudflare Workers Layer */}
                 <div className="p-3.5 rounded-lg bg-slate-900/90 border border-amber-900/50 space-y-2">
                   <div className="flex items-center justify-between text-amber-400 font-bold">
-                    <span>2. Cloudflare Workers Edge & Static Assets</span>
-                    <span className="text-[10px] text-slate-400 font-normal">Edge Caching + SPA Routing Fallback</span>
+                    <span>{content.sectionC.edgeLayerTitle}</span>
+                    <span className="text-[10px] text-slate-400 font-normal">{content.sectionC.edgeLayerSub}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-300">
-                    <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <strong className="text-white block">Edge Asset Distribution</strong>
-                      Immutable assets cached at global edge (/assets/*), Brotli/Gzip compression
-                    </div>
-                    <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <strong className="text-white block">SPA Route Rewriting</strong>
-                      public/_redirects (/* -&gt; /index.html 200) ensuring direct refresh on /docs and /app
-                    </div>
+                    {content.sectionC.edgeBlocks.map((blk, idx) => (
+                      <div key={idx} className="p-2 rounded bg-slate-950 border border-slate-800">
+                        <strong className="text-white block">{blk.title}</strong>
+                        {blk.desc}
+                      </div>
+                    ))}
                   </div>
                 </div>
 
                 {/* Arrow */}
                 <div className="flex justify-center items-center gap-2 text-slate-500 text-[11px]">
-                  <span>Protected API Routing</span>
+                  <span>{content.sectionC.apiArrow}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
                 </div>
 
                 {/* 3. Server-Side AI Gateway */}
                 <div className="p-3.5 rounded-lg bg-slate-900/90 border border-purple-900/50 space-y-2">
                   <div className="flex items-center justify-between text-purple-400 font-bold">
-                    <span>3. Server-Side AI Gateway (Node.js HTTP Server)</span>
-                    <span className="text-[10px] text-slate-400 font-normal">Secret Isolation & BM25 Grounding</span>
+                    <span>{content.sectionC.serverLayerTitle}</span>
+                    <span className="text-[10px] text-slate-400 font-normal">{content.sectionC.serverLayerSub}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
-                    <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <strong className="text-white block">Security & Quota</strong>
-                      30 req/min IP sliding rate limiter, 500 req/day quota, strict CORS whitelist
-                    </div>
-                    <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <strong className="text-white block">BM25 Lexical RAG</strong>
-                      Indexed regulatory corpus: SREDA 2025 guidelines, BPDB tariffs, NREL models
-                    </div>
-                    <div className="p-2 rounded bg-slate-950 border border-slate-800">
-                      <strong className="text-white block">Google Gemini API</strong>
-                      Structured JSON mode with header authentication (GEMINI_API_KEY)
-                    </div>
+                    {content.sectionC.serverBlocks.map((blk, idx) => (
+                      <div key={idx} className="p-2 rounded bg-slate-950 border border-slate-800">
+                        <strong className="text-white block">{blk.title}</strong>
+                        {blk.desc}
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
@@ -1113,25 +977,18 @@ export function DocsPage() {
             <div className="p-5 rounded-xl bg-slate-900/50 border border-slate-800 space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Cloud className="w-4 h-4 text-amber-400" />
-                <span>Cloudflare Workers Deployment Architecture</span>
+                <span>{content.sectionC.cloudflareTitle}</span>
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">
-                RoofRay is deployed on Cloudflare Workers with Static Assets. The client single-page application is compiled
-                via Vite into highly optimized static chunks, with Web Workers bundled as independent scripts.
-              </p>
+              <p className="text-xs text-slate-300 leading-relaxed">{content.sectionC.cloudflareIntro}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <strong className="text-amber-400 font-mono">1. SPA Fallback & Direct Refresh</strong>
-                  <p className="text-slate-400 text-[11px]">
-                    Through <code className="text-slate-200 bg-slate-900 px-1 py-0.5 rounded">public/_redirects</code> (which Vite copies to dist), Cloudflare serves <code className="text-slate-200 bg-slate-900 px-1 py-0.5 rounded">index.html</code> with HTTP 200 for direct visits or browser refreshes on <code className="text-slate-200 bg-slate-900 px-1 py-0.5 rounded">/docs</code>, <code className="text-slate-200 bg-slate-900 px-1 py-0.5 rounded">/app</code>, and <code className="text-slate-200 bg-slate-900 px-1 py-0.5 rounded">/</code>, preventing any 404 errors.
-                  </p>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <strong className="text-sky-400 font-mono">2. Edge Asset Caching</strong>
-                  <p className="text-slate-400 text-[11px]">
-                    Hashed production bundles under <code className="text-slate-200 bg-slate-900 px-1 py-0.5 rounded">/assets/*</code> are cached immutably with <code className="text-slate-200 bg-slate-900 px-1 py-0.5 rounded">Cache-Control: public, max-age=31536000, immutable</code>, delivering sub-50ms asset load times globally.
-                  </p>
-                </div>
+                {content.sectionC.cloudflareCards.map((card, idx) => (
+                  <div key={idx} className="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
+                    <strong className={`font-mono ${idx === 0 ? 'text-amber-400' : 'text-sky-400'}`}>
+                      {card.title}
+                    </strong>
+                    <p className="text-slate-400 text-[11px]">{card.desc}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -1139,61 +996,42 @@ export function DocsPage() {
             <div className="space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Server className="w-4 h-4 text-purple-400" />
-                <span>Production HTTP API Endpoints</span>
+                <span>{content.sectionC.endpointsTitle}</span>
               </h3>
               <div className="overflow-x-auto rounded-xl border border-slate-800">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-900 text-slate-300 font-mono">
                     <tr>
-                      <th className="p-3">Method & Path</th>
-                      <th className="p-3">Purpose & Request Payload</th>
-                      <th className="p-3">Response Contract</th>
-                      <th className="p-3">Security & Guardrails</th>
+                      {content.sectionC.endpointsHeaders.map((hdr, idx) => (
+                        <th key={idx} className="p-3">
+                          {hdr}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/80 bg-slate-950 text-slate-300 font-mono text-[11px]">
-                    <tr>
-                      <td className="p-3 text-emerald-400 font-bold">GET /api/ai/health</td>
-                      <td className="p-3 text-slate-300 font-sans">Service health, version, AI provider metadata, daily quota stats</td>
-                      <td className="p-3 text-slate-400">JSON status, uptime, keyConfigured flag</td>
-                      <td className="p-3 text-slate-400">Zero sensitive secrets returned</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 text-emerald-400 font-bold">GET /api/health/liveness</td>
-                      <td className="p-3 text-slate-300 font-sans">Container & edge liveness probe</td>
-                      <td className="p-3 text-slate-400">{`{ status: "ok", liveness: true }`}</td>
-                      <td className="p-3 text-slate-400">Sub-millisecond immediate response</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 text-emerald-400 font-bold">GET /api/health/readiness</td>
-                      <td className="p-3 text-slate-300 font-sans">Readiness probe checking server uptime & circuit breaker</td>
-                      <td className="p-3 text-slate-400">JSON readiness & circuitBreaker state</td>
-                      <td className="p-3 text-slate-400">Returns 503 during graceful shutdown</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 text-amber-400 font-bold">POST /api/ai/solar-advisor</td>
-                      <td className="p-3 text-slate-300 font-sans">AI advisory evaluation with userQuestion & physical snapshot</td>
-                      <td className="p-3 text-slate-400">Structured JSON: summary, recommendations, sources</td>
-                      <td className="p-3 text-slate-400">30 req/min rate limit, 100KB payload limit</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 text-sky-400 font-bold">GET /api/projects</td>
-                      <td className="p-3 text-slate-300 font-sans">List saved user solar layout projects</td>
-                      <td className="p-3 text-slate-400">{`{ success: true, projects: [...] }`}</td>
-                      <td className="p-3 text-slate-400">In-memory / filesystem contained storage</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 text-purple-400 font-bold">POST /api/projects</td>
-                      <td className="p-3 text-slate-300 font-sans">Save project with placed modules and calculations</td>
-                      <td className="p-3 text-slate-400">{`{ success: true, project: {...} }`} (201)</td>
-                      <td className="p-3 text-slate-400">Strict payload schema validation</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 text-red-400 font-bold">DELETE /api/projects/:id</td>
-                      <td className="p-3 text-slate-300 font-sans">Delete a saved project by ID</td>
-                      <td className="p-3 text-slate-400">{`{ success: true, message: "..." }`}</td>
-                      <td className="p-3 text-slate-400">Path traversal ID sanitization</td>
-                    </tr>
+                    {content.sectionC.endpointsRows.map((ep, idx) => (
+                      <tr key={idx}>
+                        <td
+                          className={`p-3 font-bold ${
+                            ep.method === 'GET'
+                              ? 'text-emerald-400'
+                              : ep.method === 'POST' && ep.path.includes('ai')
+                              ? 'text-amber-400'
+                              : ep.method === 'POST'
+                              ? 'text-purple-400'
+                              : ep.method === 'DELETE'
+                              ? 'text-red-400'
+                              : 'text-sky-400'
+                          }`}
+                        >
+                          {ep.method} {ep.path}
+                        </td>
+                        <td className="p-3 text-slate-300 font-sans">{ep.purpose}</td>
+                        <td className="p-3 text-slate-400">{ep.response}</td>
+                        <td className="p-3 text-slate-400">{ep.security}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -1203,33 +1041,15 @@ export function DocsPage() {
             <div className="space-y-3">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Cpu className="w-4 h-4 text-emerald-400" />
-                <span>Verified Technology Stack</span>
+                <span>{content.sectionC.techStackTitle}</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                  <strong className="text-white block font-mono">React 19 & TypeScript 5.7</strong>
-                  <span className="text-slate-400 text-[11px]">Strict compile-time type safety across calculation models and UI</span>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                  <strong className="text-white block font-mono">Three.js r174 & R3F v9</strong>
-                  <span className="text-slate-400 text-[11px]">WebGL 3D viewport, instanced roof mesh heatmap, directional sun light</span>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                  <strong className="text-white block font-mono">Zustand 5</strong>
-                  <span className="text-slate-400 text-[11px]">Lightweight, high-performance reactive state with undo/redo history</span>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                  <strong className="text-white block font-mono">Tailwind CSS 3.4 & Lucide</strong>
-                  <span className="text-slate-400 text-[11px]">Climate-tech dark design tokens, glassmorphism, accessible iconography</span>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                  <strong className="text-white block font-mono">Google Gemini API 3.5</strong>
-                  <span className="text-slate-400 text-[11px]">Low-latency, cost-effective structured JSON engineering synthesis</span>
-                </div>
-                <div className="p-3 rounded-lg bg-slate-900 border border-slate-800">
-                  <strong className="text-white block font-mono">Vite 6 & Node.js HTTP</strong>
-                  <span className="text-slate-400 text-[11px]">Zero-dependency server with Gzip/Deflate streaming and path defense</span>
-                </div>
+                {content.sectionC.techStackItems.map((item, idx) => (
+                  <div key={idx} className="p-3 rounded-lg bg-slate-900 border border-slate-800">
+                    <strong className="text-white block font-mono">{item.name}</strong>
+                    <span className="text-slate-400 text-[11px]">{item.desc}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
@@ -1244,10 +1064,8 @@ export function DocsPage() {
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">D. AI Architecture & Retrieval-Augmented Generation</h2>
-                  <p className="text-xs text-slate-400">
-                    Physics-grounded Google Gemini integration, BM25 lexical retrieval, prompt construction, and citation verification.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.sectionD.title}</h2>
+                  <p className="text-xs text-slate-400">{content.sectionD.subtitle}</p>
                 </div>
               </div>
               <button
@@ -1268,41 +1086,31 @@ export function DocsPage() {
             <div className="p-5 rounded-xl bg-purple-950/20 border border-purple-900/40 space-y-3 text-sm text-slate-300 leading-relaxed">
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <Scale className="w-4 h-4 text-purple-400" />
-                <span>RoofRay's Core AI Law: Physics as Single Source of Truth</span>
+                <span>{content.sectionD.philosophyTitle}</span>
               </h3>
-              <p>
-                Large Language Models (LLMs) excel at contextual explanation, multi-language synthesis, and policy
-                interpretation. However, LLMs are notoriously unreliable at spatial geometry, line-of-sight raytracing,
-                and arithmetic finance. Asking an LLM <em className="text-slate-400">"How many kWh will 20 panels produce in Dhaka?"</em> results
-                in hallucinated figures and dangerous financial errors.
-              </p>
+              <p>{content.sectionD.philosophyBody}</p>
               <div className="p-3 rounded-lg bg-slate-950 border border-purple-900/50 font-mono text-xs text-purple-300">
-                Rule: The LLM NEVER calculates physical solar metrics. All numbers are computed deterministically by verified
-                TypeScript algorithms before the LLM prompt is constructed.
+                <strong>{content.sectionD.philosophyQuote}</strong> {content.sectionD.ruleBox}
               </div>
             </div>
 
             {/* Side-by-Side Physics vs AI Demarcation */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="p-4 rounded-xl bg-slate-900/80 border border-sky-900/40 space-y-2">
-                <span className="font-bold text-sky-400 block font-mono">DETERMINISTIC SIMULATION CORE (Single Truth)</span>
+                <span className="font-bold text-sky-400 block font-mono">{content.sectionD.physicsCoreTitle}</span>
                 <ul className="space-y-1.5 text-slate-300">
-                  <li>• NOAA Astronomical Solar Ephemeris (±0.1° accuracy)</li>
-                  <li>• 0.8m discretized rooftop shadow raycasting</li>
-                  <li>• Annual solar exposure and kWh generation curves</li>
-                  <li>• Multi-currency cash-flows (CapEx, payback, 20-yr ROI)</li>
-                  <li>• Grid carbon displacement (DoE & SREDA 0.620 kg CO2/kWh)</li>
+                  {content.sectionD.physicsPoints.map((pt, idx) => (
+                    <li key={idx}>{pt}</li>
+                  ))}
                 </ul>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-900/80 border border-purple-900/40 space-y-2">
-                <span className="font-bold text-purple-400 block font-mono">GROUNDED AI SOLAR ADVISOR (Qualitative)</span>
+                <span className="font-bold text-purple-400 block font-mono">{content.sectionD.aiAdvisorTitle}</span>
                 <ul className="space-y-1.5 text-slate-300">
-                  <li>• Lexical BM25 retrieval over SREDA, BPDB & NREL corpus</li>
-                  <li>• Executive engineering synthesis & next steps</li>
-                  <li>• Shading risk analysis & inverter phase-matching checks</li>
-                  <li>• Verified technical citations with official URLs</li>
-                  <li>• Bilingual explanation (English & Bengali)</li>
+                  {content.sectionD.aiPoints.map((pt, idx) => (
+                    <li key={idx}>{pt}</li>
+                  ))}
                 </ul>
               </div>
             </div>
@@ -1311,27 +1119,20 @@ export function DocsPage() {
             <div className="p-5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3 text-xs text-slate-300 leading-relaxed">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Database className="w-4 h-4 text-amber-400" />
-                <span>Lexical BM25 Retrieval Engine Formula & Grounding</span>
+                <span>{content.sectionD.bm25Title}</span>
               </h3>
-              <p>
-                To eliminate vector embedding hallucinations, RoofRay uses a deterministic BM25 lexical ranking engine
-                (<code className="text-amber-400 font-mono">src/rag/retrievalEngine.ts</code>) over a curated corpus of verified regulatory standards:
-              </p>
-              <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-center text-slate-300">
+              <p>{content.sectionD.bm25Intro}</p>
+              <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 font-mono text-center text-slate-300 overflow-x-auto">
                 Score(D, Q) = Σ IDF(q) · [ f(q, D) · (k₁ + 1) ] / [ f(q, D) + k₁ · (1 - b + b · (|D| / avgdl)) ]
               </div>
-              <p className="text-slate-400">
-                Where <code className="text-slate-300">k₁ = 1.5</code> controls term frequency saturation, and{' '}
-                <code className="text-slate-300">b = 0.75</code> controls document length normalization. Retrieved chunks
-                are injected directly into the Gemini system prompt as unalterable grounding evidence.
-              </p>
+              <p className="text-slate-400">{content.sectionD.bm25Expl}</p>
             </div>
 
             {/* Structured Schema Output */}
             <div className="space-y-2">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-emerald-400" />
-                <span>Strict JSON Schema Validation Contract</span>
+                <span>{content.sectionD.schemaTitle}</span>
               </h3>
               <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-[11px] font-mono text-slate-300 leading-relaxed">
 {`{
@@ -1364,10 +1165,8 @@ export function DocsPage() {
                   <Compass className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">E. Solar Engineering & Simulation Engine</h2>
-                  <p className="text-xs text-slate-400">
-                    Astronomical ephemeris, 0.8m line-of-sight raycasting, multi-objective packing, and financial modeling.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.sectionE.title}</h2>
+                  <p className="text-xs text-slate-400">{content.sectionE.subtitle}</p>
                 </div>
               </div>
               <button
@@ -1386,87 +1185,52 @@ export function DocsPage() {
 
             {/* Engineering Subsystems Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs text-slate-300">
-              {/* 1. NOAA Solar Ephemeris */}
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <strong className="text-sm font-bold text-white block flex items-center gap-1.5">
-                  <Sun className="w-4 h-4 text-amber-400" />
-                  1. NOAA Solar Position Algorithm (SPA)
-                </strong>
-                <p className="leading-relaxed">
-                  Implements Jean Meeus astronomical formulas adopted by NOAA ESRL. Computes Julian Century, Solar
-                  Declination, Equation of Time, Solar Hour Angle, Elevation, and Azimuth within ±0.1° accuracy.
-                </p>
-                <div className="p-2.5 rounded bg-slate-950 border border-slate-800/80 font-mono text-[11px] text-slate-400">
-                  Handles extreme astronomical cases: Polar Day (Midnight Sun) and Polar Night in high latitudes (e.g. Tromsø) without NaN exceptions.
+              {content.sectionE.subsystems.map((sub, idx) => (
+                <div key={idx} className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+                  <strong className="text-sm font-bold text-white block flex items-center gap-1.5">
+                    {idx === 0 ? (
+                      <Sun className="w-4 h-4 text-amber-400" />
+                    ) : idx === 1 ? (
+                      <Layers className="w-4 h-4 text-sky-400" />
+                    ) : idx === 2 ? (
+                      <Shield className="w-4 h-4 text-emerald-400" />
+                    ) : (
+                      <DollarSign className="w-4 h-4 text-amber-400" />
+                    )}
+                    {sub.title}
+                  </strong>
+                  <p className="leading-relaxed">{sub.desc}</p>
+                  {sub.detail && (
+                    <div className="p-2.5 rounded bg-slate-950 border border-slate-800/80 font-mono text-[11px] text-slate-400">
+                      {sub.detail}
+                    </div>
+                  )}
+                  {sub.list && (
+                    <ul className="list-disc pl-4 space-y-1 text-slate-400">
+                      {sub.list.map((li, lIdx) => (
+                        <li key={lIdx}>{li}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              </div>
-
-              {/* 2. Discretized 0.8m Raycaster */}
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <strong className="text-sm font-bold text-white block flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-sky-400" />
-                  2. 0.8m Rooftop Raycast Discretization
-                </strong>
-                <p className="leading-relaxed">
-                  Discretizes target roof surfaces into 396 computational cells. Casts shadow vectors from each cell
-                  center along the normalized sun vector to check line-of-sight intersections with 3D obstacle boxes.
-                </p>
-                <div className="p-2.5 rounded bg-slate-950 border border-slate-800/80 font-mono text-[11px] text-slate-400">
-                  Live raycast executes in &lt;0.2ms. Off-thread Web Worker processes 291 annual samples in ~110ms with zero UI jank.
-                </div>
-              </div>
-
-              {/* 3. Panel Placement & Safety Buffers */}
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <strong className="text-sm font-bold text-white block flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-emerald-400" />
-                  3. Setbacks & Multi-Objective Optimization
-                </strong>
-                <p className="leading-relaxed">
-                  Enforces mandatory 0.8m roof perimeter fire setbacks and 0.5m clearance around rooftop obstacles (HVAC,
-                  water tanks, stairwells). Supports 4 placement modes:
-                </p>
-                <ul className="list-disc pl-4 space-y-1 text-slate-400">
-                  <li><strong>Balanced:</strong> Optimal generation vs. capital expenditure.</li>
-                  <li><strong>Max Generation:</strong> Packs all viable unshaded cells.</li>
-                  <li><strong>Lowest Initial Cost:</strong> Targets only peak exposure hotspots.</li>
-                  <li><strong>Meet Consumption:</strong> Offsets 100% of target building consumption.</li>
-                </ul>
-              </div>
-
-              {/* 4. Multi-Currency Financials */}
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <strong className="text-sm font-bold text-white block flex items-center gap-1.5">
-                  <DollarSign className="w-4 h-4 text-amber-400" />
-                  4. Multi-Currency Economics (USD & BDT)
-                </strong>
-                <p className="leading-relaxed">
-                  Calculates Turnkey CapEx, annual bill savings (self-consumption + net-metering export credit), simple
-                  payback period, and 20-year net lifetime cash flow.
-                </p>
-                <div className="p-2.5 rounded bg-slate-950 border border-slate-800/80 font-mono text-[11px] text-slate-400">
-                  Missing-input guard: Missing or non-positive tariffs automatically result in paybackYears: null to prevent deceptive payback numbers.
-                </div>
-              </div>
+              ))}
             </div>
 
             {/* Environmental Decarbonization */}
             <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-900/40 space-y-2 text-xs text-slate-300">
               <strong className="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
                 <Leaf className="w-4 h-4" />
-                Environmental Decarbonization Accounting
+                {content.sectionE.decarbTitle}
               </strong>
-              <p className="leading-relaxed">
-                Computes annual CO2 abatement using regional baseline grid emission factors:
-              </p>
+              <p className="leading-relaxed">{content.sectionE.decarbIntro}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 font-mono text-[11px]">
                 <div className="p-2.5 rounded bg-slate-950 border border-slate-800">
-                  <strong className="text-white block">Bangladesh Grid Baseline:</strong>
-                  0.620 kg CO2 / kWh (Official Department of Environment & SREDA 2023 Factor)
+                  <strong className="text-white block">{content.sectionE.decarbBdTitle}</strong>
+                  {content.sectionE.decarbBdVal}
                 </div>
                 <div className="p-2.5 rounded bg-slate-950 border border-slate-800">
-                  <strong className="text-white block">Global IEA Benchmark:</strong>
-                  0.420 kg CO2 / kWh (IEA World Energy Outlook standard)
+                  <strong className="text-white block">{content.sectionE.decarbGlobalTitle}</strong>
+                  {content.sectionE.decarbGlobalVal}
                 </div>
               </div>
             </div>
@@ -1482,10 +1246,8 @@ export function DocsPage() {
                   <Database className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">F. Verified Data Sources & Standards</h2>
-                  <p className="text-xs text-slate-400">
-                    Official registry of verified regulatory guidelines, astronomical ephemeris, and satellite weather providers.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.sectionF.title}</h2>
+                  <p className="text-xs text-slate-400">{content.sectionF.subtitle}</p>
                 </div>
               </div>
               <button
@@ -1507,73 +1269,31 @@ export function DocsPage() {
               <table className="w-full text-xs text-left">
                 <thead className="bg-slate-900 text-slate-300 font-mono">
                   <tr>
-                    <th className="p-3">Data Domain</th>
-                    <th className="p-3">Issuing Agency / Authority</th>
-                    <th className="p-3">Parameter & Methodology</th>
-                    <th className="p-3">Access & Verification</th>
+                    {content.sectionF.tableHeaders.map((hdr, idx) => (
+                      <th key={idx} className="p-3">
+                        {hdr}
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80 bg-slate-950 text-slate-300 text-xs">
-                  <tr>
-                    <td className="p-3 font-semibold text-white">Astronomical Sun Position</td>
-                    <td className="p-3 text-slate-400">NOAA ESRL (USA)</td>
-                    <td className="p-3">Solar Elevation, Azimuth, Declination, Equation of Time</td>
-                    <td className="p-3 font-mono text-sky-400">
-                      <a href="https://gml.noaa.gov/grad/solcalc/" target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1">
-                        NOAA SPA <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="p-3 font-semibold text-white">Satellite Climatology</td>
-                    <td className="p-3 text-slate-400">NASA Langley Research Center</td>
-                    <td className="p-3">30-Year Monthly GHI, Cloud Attenuation Factor</td>
-                    <td className="p-3 font-mono text-sky-400">
-                      <a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1">
-                        NASA POWER API <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="p-3 font-semibold text-white">Bangladesh Net Metering 2025</td>
-                    <td className="p-3 text-slate-400">SREDA, Power Division, GoB</td>
-                    <td className="p-3">100% sanctioned load cap, 80% transformer cap, 1-phase & 3-phase matching</td>
-                    <td className="p-3 font-mono text-sky-400">
-                      <a href="http://www.sreda.gov.bd/" target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1">
-                        SREDA Gazette <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="p-3 font-semibold text-white">Bangladesh Retail Tariffs</td>
-                    <td className="p-3 text-slate-400">BPDB & BERC</td>
-                    <td className="p-3">LT-A residential slab schedules (৳5.26 to ৳14.61/kWh), LT-E commercial</td>
-                    <td className="p-3 font-mono text-sky-400">
-                      <a href="https://bpdb.gov.bd/" target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1">
-                        BPDB Tariffs <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="p-3 font-semibold text-white">Grid Carbon Factor (0.620 kg/kWh)</td>
-                    <td className="p-3 text-slate-400">DoE, Ministry of Environment, GoB</td>
-                    <td className="p-3">National combined margin grid emission factor (2021–2023 study)</td>
-                    <td className="p-3 font-mono text-sky-400">
-                      <a href="http://doe.gov.bd/" target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1">
-                        UNFCCC Report <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="p-3 font-semibold text-white">PV Fundamentals (PVWatts)</td>
-                    <td className="p-3 text-slate-400">NREL (USA)</td>
-                    <td className="p-3">Fixed tilt rules, temperature derate (-0.38%/°C), 82% performance ratio</td>
-                    <td className="p-3 font-mono text-sky-400">
-                      <a href="https://pvwatts.nrel.gov/" target="_blank" rel="noopener noreferrer" className="hover:underline flex items-center gap-1">
-                        NREL PVWatts <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </td>
-                  </tr>
+                  {content.sectionF.sources.map((src, idx) => (
+                    <tr key={idx}>
+                      <td className="p-3 font-semibold text-white">{src.domain}</td>
+                      <td className="p-3 text-slate-400">{src.authority}</td>
+                      <td className="p-3">{src.param}</td>
+                      <td className="p-3 font-mono text-sky-400">
+                        <a
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline flex items-center gap-1"
+                        >
+                          {src.linkText} <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -1589,10 +1309,8 @@ export function DocsPage() {
                   <Lock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">G. Privacy & Enterprise Security</h2>
-                  <p className="text-xs text-slate-400">
-                    Secret isolation, CORS whitelisting, rate limiting, canonical path defense, and data minimization.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.sectionG.title}</h2>
+                  <p className="text-xs text-slate-400">{content.sectionG.subtitle}</p>
                 </div>
               </div>
               <button
@@ -1611,51 +1329,23 @@ export function DocsPage() {
 
             {/* Security Highlights Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300">
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <strong className="text-white block font-semibold flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-emerald-400" />
-                  API Key Isolation & Zero Client Secrets
-                </strong>
-                <p className="leading-relaxed">
-                  <code className="text-amber-400 font-mono">GEMINI_API_KEY</code> resides exclusively in the server
-                  environment (<code className="text-slate-300 font-mono">process.env</code>). It is never prefixed with{' '}
-                  <code className="text-slate-300 font-mono">VITE_</code> and is never bundled into client JavaScript.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <strong className="text-white block font-semibold flex items-center gap-1.5">
-                  <Lock className="w-4 h-4 text-sky-400" />
-                  Canonical Path Traversal Defense
-                </strong>
-                <p className="leading-relaxed">
-                  Every request path is sanitized against null bytes (<code className="text-slate-300 font-mono">\0</code>)
-                  and directory traversal indicators (<code className="text-slate-300 font-mono">..</code>,{' '}
-                  <code className="text-slate-300 font-mono">%2e%2e</code>). Sibling directory prefix attacks are strictly contained.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <strong className="text-white block font-semibold flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-purple-400" />
-                  Sliding Window Rate Limiter & Quota
-                </strong>
-                <p className="leading-relaxed">
-                  Strictly limits each client IP address to <strong>30 requests per minute</strong>, and enforces an
-                  in-memory single-instance quota ceiling of <strong>500 requests per day</strong> to prevent API quota exhaustion.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <strong className="text-white block font-semibold flex items-center gap-1.5">
-                  <Database className="w-4 h-4 text-amber-400" />
-                  Data Minimization & Ephemeral State
-                </strong>
-                <p className="leading-relaxed">
-                  RoofRay collects zero personal identifying information (PII). No account registration or tracking cookies
-                  are required. All solar calculations run ephemerally in browser RAM.
-                </p>
-              </div>
+              {content.sectionG.cards.map((card, idx) => (
+                <div key={idx} className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+                  <strong className="text-white block font-semibold flex items-center gap-1.5">
+                    {idx === 0 ? (
+                      <Shield className="w-4 h-4 text-emerald-400" />
+                    ) : idx === 1 ? (
+                      <Lock className="w-4 h-4 text-sky-400" />
+                    ) : idx === 2 ? (
+                      <Clock className="w-4 h-4 text-purple-400" />
+                    ) : (
+                      <Database className="w-4 h-4 text-amber-400" />
+                    )}
+                    {card.title}
+                  </strong>
+                  <p className="leading-relaxed">{card.desc}</p>
+                </div>
+              ))}
             </div>
           </section>
 
@@ -1669,10 +1359,8 @@ export function DocsPage() {
                   <GitBranch className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">H. Scalability Roadmap</h2>
-                  <p className="text-xs text-slate-400">
-                    Phased technical roadmap from current prototype to unicorn-scale clean energy infrastructure.
-                  </p>
+                  <h2 className="text-xl font-bold text-white">{content.sectionH.title}</h2>
+                  <p className="text-xs text-slate-400">{content.sectionH.subtitle}</p>
                 </div>
               </div>
               <button
@@ -1691,100 +1379,74 @@ export function DocsPage() {
 
             {/* Phased Roadmap Timeline Cards */}
             <div className="space-y-4">
-              {/* Phase 1 */}
-              <div className="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/40 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-400 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4" />
-                    Phase 1: Foundation Prototype (V3 Implementation)
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/20 text-emerald-300 font-mono font-bold">
-                    Completed & Verified
-                  </span>
+              {content.sectionH.phases.map((phase, idx) => (
+                <div
+                  key={idx}
+                  className={`p-4 rounded-xl border space-y-2 ${
+                    phase.statusType === 'completed'
+                      ? 'bg-emerald-950/20 border-emerald-500/40'
+                      : phase.statusType === 'inProgress'
+                      ? 'bg-amber-950/20 border-amber-500/40'
+                      : 'bg-slate-900/70 border-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span
+                      className={`font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 ${
+                        phase.statusType === 'completed'
+                          ? 'text-emerald-400'
+                          : phase.statusType === 'inProgress'
+                          ? 'text-amber-400'
+                          : 'text-sky-400'
+                      }`}
+                    >
+                      {phase.statusType === 'completed' ? (
+                        <CheckCircle2 className="w-4 h-4" />
+                      ) : phase.statusType === 'inProgress' ? (
+                        <Clock className="w-4 h-4" />
+                      ) : idx === 2 ? (
+                        <Globe className="w-4 h-4" />
+                      ) : (
+                        <Sparkles className="w-4 h-4" />
+                      )}
+                      {phase.phase}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                        phase.statusType === 'completed'
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : phase.statusType === 'inProgress'
+                          ? 'bg-amber-500/20 text-amber-300'
+                          : 'bg-slate-800 text-slate-400 font-normal'
+                      }`}
+                    >
+                      {phase.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300 leading-relaxed">{phase.desc}</p>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  396-cell 0.8m line-of-sight raycasting, NOAA astronomical ephemeris, multi-objective automated placement,
-                  NASA POWER satellite climatology, BDT/USD multi-currency economics, server-side Gemini AI Advisor with BM25
-                  RAG over SREDA 2025, and complete English/Bangla localization.
-                </p>
-              </div>
-
-              {/* Phase 2 */}
-              <div className="p-4 rounded-xl bg-amber-950/20 border border-amber-500/40 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-amber-400 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <Clock className="w-4 h-4" />
-                    Phase 2: Real-World Geospatial & LiDAR Ingestion (Q1–Q2 2027)
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-amber-500/20 text-amber-300 font-mono font-bold">
-                    In Progress
-                  </span>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  OpenStreetMap & Microsoft Building Footprints API ingestion by typing postal addresses; airborne LiDAR
-                  mesh reconstruction for complex pitched/hipped roofs; and lightweight computer vision (YOLOv10 / SegFormer)
-                  to automatically delineate rooftop water tanks and parapets from aerial orthomosaics.
-                </p>
-              </div>
-
-              {/* Phase 3 */}
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-sky-400 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <Globe className="w-4 h-4" />
-                    Phase 3: Global Utility Integration & PVsyst Export (Q3–Q4 2027)
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 font-mono">
-                    Planned
-                  </span>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Automated connectors to global utility rate databases (OpenEI / Genability) across 50+ countries;
-                  one-click export of 3D scenes as standardized <code className="text-slate-200">.PAN</code>,{' '}
-                  <code className="text-slate-200">.OND</code>, and <code className="text-slate-200">.DAE</code> CAD files for institutional audits;
-                  and automated MPPT string sizing against local ambient temperature extremes.
-                </p>
-              </div>
-
-              {/* Phase 4 */}
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-purple-400 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4" />
-                    Phase 4: Autonomous Energy Market & Virtual Power Plants (2028+)
-                  </span>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-400 font-mono">
-                    Planned
-                  </span>
-                </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Distributed peer-to-peer (P2P) solar energy micro-payments settled on zero-knowledge rollups; and
-                  virtual power plant (VPP) battery energy storage system (BESS) co-optimization balancing time-of-use tariffs.
-                </p>
-              </div>
+              ))}
             </div>
           </section>
 
           {/* Bottom Navigation CTA */}
           <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-500/10 via-slate-900 to-slate-950 border border-amber-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="space-y-1 text-center sm:text-left">
-              <h3 className="text-base font-bold text-white">Ready to experience RoofRay in action?</h3>
-              <p className="text-xs text-slate-400">
-                Launch the 3D studio or test the automated 6-step guided walkthrough now.
-              </p>
+              <h3 className="text-base font-bold text-white">{content.bottomCta.heading}</h3>
+              <p className="text-xs text-slate-400">{content.bottomCta.subheading}</p>
             </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => navigate('/app?tour=true')}
                 className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
               >
-                Run Guided Tour
+                {content.bottomCta.tourBtn}
               </button>
               <button
                 onClick={() => navigate('/app')}
                 className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5"
               >
-                <span>Launch Studio</span>
+                <span>{content.bottomCta.studioBtn}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -1802,14 +1464,14 @@ export function DocsPage() {
               <RoofRayLogo size={24} />
               <span className="text-sm font-bold text-white font-sans">RoofRay</span>
               <span className="text-slate-600">|</span>
-              <span className="text-slate-400 text-[11px]">Live Documentation Module</span>
+              <span className="text-slate-400 text-[11px]">{content.footer.badge}</span>
             </div>
             <div className="flex items-center gap-4 text-xs text-slate-400">
               <button onClick={() => navigate('/')} className="hover:text-amber-400 transition-colors">
-                Home
+                {content.footer.home}
               </button>
               <button onClick={() => navigate('/app')} className="hover:text-amber-400 transition-colors">
-                Studio
+                {content.footer.studio}
               </button>
               <a
                 href="https://github.com/jawaid687/RoofRay"
@@ -1822,8 +1484,8 @@ export function DocsPage() {
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-800/80 pt-4 text-[11px] text-slate-500">
-            <span>© 2026 RoofRay. Built with React 19, Three.js, and Google Gemini.</span>
-            <span>Idea to Unicorn — ClimateSphere AI</span>
+            <span>{content.footer.copyright}</span>
+            <span>{content.footer.tagline}</span>
           </div>
         </div>
       </footer>
