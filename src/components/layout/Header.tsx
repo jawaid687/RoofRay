@@ -3,7 +3,7 @@ import { useSolarStore } from '../../store/useSolarStore';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { useRouter } from '../../router/Router';
 import { useLanguage } from '../../i18n/useLanguage';
-import { Play, RotateCcw, Building2, Home, FileText, HelpCircle } from 'lucide-react';
+import { Play, RotateCcw, Building2, Home, FileText, HelpCircle, BookOpen } from 'lucide-react';
 import { SolarReportModal } from '../ui/SolarReportModal';
 import { RoofRayLogo } from '../ui/RoofRayLogo';
 
@@ -87,6 +87,16 @@ export function Header() {
             aria-label={t.nav.exportReport || 'Report'}
           >
             <FileText className="w-4 h-4 text-sky-400" />
+          </button>
+
+          {/* Documentation Button */}
+          <button
+            onClick={() => navigate('/docs')}
+            className="p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium transition-all"
+            title={t.nav.docs || 'Documentation'}
+            aria-label={t.nav.docs || 'Documentation'}
+          >
+            <BookOpen className="w-4 h-4 text-slate-300" />
           </button>
 
           {/* Reset Camera Button */}

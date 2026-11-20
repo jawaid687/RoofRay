@@ -755,6 +755,133 @@ async function runBrowserTests() {
       return document.body.innerText.includes('Your AI Solar Engineering Assistant');
     })()`);
     assert(welcomeRestored, 'Welcome screen cleanly restored after New Chat reset');
+
+    // ==========================================
+    // Suite 8: Live Documentation Module (/docs) E2E
+    // ==========================================
+    console.log('\n8. Testing Live Documentation Module (/docs) E2E & Section Navigation...');
+
+    // Navigate to /docs
+    await cdpCall('Page.navigate', { url: `http://localhost:${serverPort}/docs` });
+    await new Promise((r) => setTimeout(r, 1200));
+
+    // Verify /docs mounted #root container and docs banner
+    const docsMounted = await evaluate(`(() => {
+      const root = document.getElementById('root');
+      const text = document.body.innerText;
+      return {
+        hasRoot: Boolean(root),
+        hasTitle: text.toLowerCase().includes('roofray') && text.toLowerCase().includes('docs'),
+        hasHero: text.includes('Live Documentation') || text.includes('Architecture') || text.includes('নথিপত্র'),
+      };
+    })()`);
+
+    assert(docsMounted.hasRoot, '/docs successfully mounted #root application container');
+    assert(docsMounted.hasTitle, '/docs header renders RoofRay brand and Docs badge');
+    assert(docsMounted.hasHero, '/docs hero banner renders documentation title');
+
+    // Verify Table of Contents lists all 10 major architectural chapters
+    const tocSectionCount = await evaluate(`(() => {
+      const links = document.querySelectorAll('aside nav button');
+      return links.length;
+    })()`);
+    assert(tocSectionCount === 10, `Table of Contents lists all 10 documentation chapters (got: ${tocSectionCount})`);
+
+    // Verify all major required sections are present in DOM
+    const requiredSections = [
+      'live-system-status',
+      'product-overview',
+      'investor-pitch',
+      'technical-architecture',
+      'ai-architecture',
+      'solar-engineering',
+      'data-sources',
+      'privacy-and-security',
+      'team-governance',
+      'scalability-roadmap',
+    ];
+
+    const presentSections = await evaluate(`(() => {
+      return ${JSON.stringify(requiredSections)}.filter(id => Boolean(document.getElementById(id)));
+    })()`);
+    assert(
+      presentSections.length === requiredSections.length,
+      `All 10 required architectural sections present in DOM (${presentSections.length}/10)`
+    );
+
+    // Test Table of Contents search filtering
+    const searchFilterResult = await evaluate(`(() => {
+      const input = document.querySelector('input[type="text"]');
+      if (!input) return null;
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+      if (setter) {
+        setter.call(input, 'RAG');
+      } else {
+        input.value = 'RAG';
+      }
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const filtered = document.querySelectorAll('aside nav button');
+      return filtered.length;
+    })()`);
+    assert(
+      searchFilterResult !== null && searchFilterResult >= 1 && searchFilterResult < 10,
+      `Search input dynamically filters Table of Contents navigation (showing ${searchFilterResult} match)`
+    );
+
+    // Clear search input
+    await evaluate(`(() => {
+      const input = document.querySelector('input[type="text"]');
+      if (input) {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+        if (setter) setter.call(input, '');
+        else input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    })()`);
+
+    // Test Language Switcher in /docs (English <-> Bangla)
+    const docsLangSwitch = await evaluate(`(() => {
+      const buttons = Array.from(document.querySelectorAll('button'));
+      const bnBtn = buttons.find(b => b.innerText.trim() === 'বাংলা');
+      if (bnBtn) {
+        bnBtn.click();
+        return true;
+      }
+      return false;
+    })()`);
+    assert(docsLangSwitch, 'Clicked language switcher to toggle Bangla in /docs');
+    await new Promise((r) => setTimeout(r, 400));
+
+    const docsIsBangla = await evaluate(`(() => {
+      return document.body.innerText.includes('প্রোডাক্ট ওভারভিউ') || document.body.innerText.includes('নথিপত্র');
+    })()`);
+    assert(docsIsBangla, '/docs cleanly translates section headings into authentic Bengali (বাংলা)');
+
+    // Restore language back to English
+    await evaluate(`(() => {
+      const buttons = Array.from(document.querySelectorAll('button'));
+      const enBtn = buttons.find(b => b.innerText.trim() === 'English');
+      if (enBtn) enBtn.click();
+    })()`);
+    await new Promise((r) => setTimeout(r, 300));
+
+    // Test Navigation from /docs to /app via "Launch Studio" button
+    const launchStudioClicked = await evaluate(`(() => {
+      const btns = Array.from(document.querySelectorAll('header button'));
+      const studioBtn = btns.find(b => b.innerText.includes('Launch Studio') || b.innerText.includes('Studio'));
+      if (studioBtn) {
+        studioBtn.click();
+        return true;
+      }
+      return false;
+    })()`);
+    assert(launchStudioClicked, 'Clicked "Launch Studio" CTA in /docs header');
+    await new Promise((r) => setTimeout(r, 600));
+
+    const restoredToApp = await evaluate(`(() => {
+      return window.location.pathname.startsWith('/app') && Boolean(document.querySelector('canvas'));
+    })()`);
+    assert(restoredToApp, 'Successfully navigated from /docs back to /app with 3D canvas active');
   } finally {
     // Teardown
     if (ws) {

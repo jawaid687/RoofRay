@@ -50,6 +50,15 @@ async function runValidation() {
       '/app HTML includes unique application shell markers (id="root" & solar favicon)'
     );
 
+    const resDocs = await fetch(`http://localhost:${testPort}/docs`);
+    assert(resDocs.status === 200, 'Production GET /docs returns HTTP 200 (direct refresh)');
+    assert(resDocs.headers.get('content-type')?.includes('text/html'), 'Production GET /docs returns text/html');
+    const htmlDocs = await resDocs.text();
+    assert(
+      htmlDocs.includes('id="root"'),
+      '/docs HTML includes unique application shell markers (id="root")'
+    );
+
     // Health Endpoint
     const resHealth = await fetch(`http://localhost:${testPort}/api/ai/health`);
     assert(resHealth.status === 200, 'Production GET /api/ai/health returns HTTP 200');

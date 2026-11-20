@@ -18,6 +18,7 @@ function getInitialPath(): string {
   if (typeof window === 'undefined') return '/';
   const pathname = window.location.pathname;
   if (pathname.startsWith('/app')) return '/app';
+  if (pathname.startsWith('/docs')) return '/docs';
   return '/';
 }
 
@@ -47,11 +48,23 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 
   const navigate = (to: string) => {
     const url = new URL(to, window.location.origin);
-    const targetPath = url.pathname.startsWith('/app') ? '/app' : '/';
+    let targetPath = '/';
+    if (url.pathname.startsWith('/app')) {
+      targetPath = '/app';
+    } else if (url.pathname.startsWith('/docs')) {
+      targetPath = '/docs';
+    }
 
     window.history.pushState({}, '', to);
     setCurrentPath(targetPath);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (url.hash) {
+      const element = document.getElementById(url.hash.slice(1));
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   return (
@@ -63,7 +76,11 @@ export function RouterProvider({ children }: { children: ReactNode }) {
 
 export function Route({ path, component: Component }: { path: string; component: React.ComponentType }) {
   const { currentPath } = useRouter();
-  if (path === currentPath || (path === '/app' && currentPath.startsWith('/app'))) {
+  if (
+    path === currentPath ||
+    (path === '/app' && currentPath.startsWith('/app')) ||
+    (path === '/docs' && currentPath.startsWith('/docs'))
+  ) {
     return <Component />;
   }
   return null;

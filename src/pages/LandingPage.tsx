@@ -362,13 +362,20 @@ export function LandingPage() {
             >
               {t.nav.impact}
             </button>
+            <button
+              onClick={() => navigate('/docs')}
+              className="hover:text-amber-400 transition-colors"
+            >
+              {t.nav.docs}
+            </button>
             <a
               href="https://github.com/jawaid687/RoofRay"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:text-amber-400 transition-colors flex items-center gap-1 text-slate-400 hover:text-slate-200"
+              title="GitHub Repository"
             >
-              <span>{t.nav.docs}</span>
+              <span>GitHub</span>
               <ExternalLink className="w-3 h-3 text-slate-500" />
             </a>
           </nav>
@@ -428,6 +435,15 @@ export function LandingPage() {
               className="block w-full text-left py-2 text-sm text-slate-300 hover:text-amber-400"
             >
               {t.nav.impact}
+            </button>
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                navigate('/docs');
+              }}
+              className="block w-full text-left py-2 text-sm text-slate-300 hover:text-amber-400"
+            >
+              {t.nav.docs}
             </button>
             <button
               onClick={() => handleLaunchApp()}
@@ -1377,6 +1393,12 @@ export function LandingPage() {
                 className="hover:text-amber-400 transition-colors"
               >
                 {t.footer.footerAiTech}
+              </button>
+              <button
+                onClick={() => navigate('/docs')}
+                className="hover:text-amber-400 transition-colors"
+              >
+                {t.nav.docs}
               </button>
               <a
                 href="https://github.com/jawaid687/RoofRay"
