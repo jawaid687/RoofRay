@@ -133,3 +133,78 @@ This document records architectural, environmental, and implementation mistakes 
 
 ### Prevention Rule for Future Sessions
 > **Rule 6.1:** Any in-memory cache or tracking map must have an explicit eviction strategy (TTL-based cleanup and a hard max-size cap with LRU eviction) to prevent memory leaks in production.
+
+---
+
+## Mistake 7: Sub-Day Truncation Freezing Frame-by-Frame "Play Year" Animation
+
+### Symptoms & Failure Mode
+* Clicking **Play Year** (annual seasonal simulation) had no visual effect: the calendar date stayed frozen, the sun position never shifted, and no annual transit occurred despite `isPlayingYear: true`.
+
+### Root Cause
+* In `src/store/useSolarStore.ts`, `tickPlayYear` recalculated `dayOfYear` every frame from integer calendar values (`new Date(year, month - 1, day)`).
+* At 60 FPS, the frame delta increment `daysToAdd = (1/60) * 24.3 * 1.0` was `~0.405 days/frame`.
+* Adding `0.405` to integer day (e.g., 21.0) yielded `21.405`.
+* `nextDate.getDate()` truncated this back to integer `21`.
+* `state.setDate(year, month, 21)` saved `day: 21` back to state, completely discarding the `0.405` fractional progress.
+* On the next frame, `day` was still `21`, so the animation was trapped in an infinite integer truncation loop and never advanced.
+
+### Resolution & Fix
+* Introduced continuous sub-day accumulator (`annualDayAccumulator`) initialized on start and maintained across frames.
+* `tickPlayYear` accumulates fractional day increments continuously (`annualDayAccumulator += daysToAdd`).
+* `state.setDate` is called only when the calendar month or day integer boundary is crossed (every 2–3 frames at 60 FPS), and does not reset the accumulator while `isPlayingYear` is active.
+* Added active date badge feedback in `ViewportControls.tsx` displaying the live ticking date.
+* Added deterministic test in `tests/m6Performance.test.ts` verifying multi-frame 60 FPS advancement.
+
+### Prevention Rule for Future Sessions
+> **Rule 7.1:** When animating calendar or discrete time units across high-frequency animation frames (e.g. 60 FPS `requestAnimationFrame`), never derive progress directly from truncated integer state properties without an accumulator. Always maintain continuous floating-point accumulators to prevent sub-frame delta truncation.
+
+---
+
+## Mistake 8: Configuring `gemini-3.5-flash-lite` in Production Worker Causing Upstream HTTP 503 "High Demand" Failures
+* **Date:** 2026-11-20
+* **Symptoms & Failure Mode:** In the AI Solar Advisor panel on the deployed Cloudflare Worker (`https://roofray.roofray.workers.dev/app`), submitting inquiries resulted in the error fallback:
+  > *"Google Gemini সার্ভিসের সাথে যোগাযোগে সাময়িক সমস্যা দেখা দিয়েছে। আপনার ফিজিক্যাল সোলার হিসাব ও সিমুলেশন সম্পূর্ণ কার্যকর রয়েছে।"*
+* **Root Cause Analysis:** Google AI Studio's `v1beta` endpoint for preview model `gemini-3.5-flash-lite` experiences severe capacity saturation and demand spikes when processing large system instructions (>10 KB containing the BM25 RAG corpus and bilingual Bengali directives), returning `HTTP 503 Service Unavailable: This model is currently experiencing high demand`. In contrast, the production-grade `gemini-2.5-flash` model handles the identical system prompt and user question reliably with `HTTP 200 OK`.
+* **Resolution & Fix:**
+  1. Updated `wrangler.jsonc` `vars.GEMINI_MODEL` to `"gemini-2.5-flash"`.
+  2. Increased default request timeout `timeoutMs` in `src/server/advisorService.ts` from 25s to 40s to accommodate comprehensive multi-paragraph Bengali generation.
+  3. Synchronized `.env` and `.dev.vars` to `gemini-2.5-flash`.
+* **Strict Prevention Rule:**
+  > **Rule 8.1:** Never bind an unverified or preview-tier LLM model name in production deployment manifests (`wrangler.jsonc`) without benchmarking it against the exact full-size RAG system instruction. Always verify live model latency and capacity under real multi-kilobyte system contexts before deploying.
+
+---
+
+## Mistake 9: Redundant `/* /index.html 200` in `_redirects` Triggering Cloudflare Workers Assets Infinite Loop (Error 100324)
+
+### Symptoms & Failure Mode
+* **Command:** `npm run deploy` (`wrangler deploy`)
+* **Error:**
+  ```text
+  X [ERROR] A request to the Cloudflare API (/accounts/.../workers/scripts/roofray/versions) failed.
+    Invalid _redirects configuration:
+    Line 1: Infinite loop detected in this rule. This would cause a redirect to strip `.html` or
+    `/index` and end up triggering this rule again. [code: 100324]
+  ```
+* **Impact:** Deployment to Cloudflare Workers with Static Assets was completely blocked.
+
+### Root Cause
+1. Cloudflare Workers with Static Assets (`wrangler.jsonc`) already provides native SPA fallback handling via:
+   ```json
+   "assets": {
+     "directory": "./dist",
+     "binding": "ASSETS",
+     "not_found_handling": "single-page-application"
+   }
+   ```
+2. When a `public/_redirects` file containing `/* /index.html 200` was added, it was copied into `dist/_redirects` during Vite build.
+3. Cloudflare Assets routing rules treat `/*` as matching `/index.html`, `/index`, and `/` itself. Rewriting `/*` to `/index.html` causes the Cloudflare API validator to detect an infinite redirect loop (Code 100324) because Cloudflare's asset service strips `.html`/`/index` and then retriggers the wildcard rewrite.
+
+### Resolution & Fix
+1. Removed `_redirects` from `public/` and `dist/`.
+2. Confirmed that `wrangler.jsonc`'s native `"not_found_handling": "single-page-application"` configuration cleanly serves `index.html` with HTTP 200 for all client routes (`/`, `/app`, `/docs`) without needing any manual rewrite rules in `_redirects`.
+3. Verified live deployment via `npm run deploy` succeeded (`https://roofray.roofray.workers.dev`).
+4. Verified that direct HTTP GET requests to `https://roofray.roofray.workers.dev/`, `/app`, and `/docs` all return HTTP 200 with `text/html`.
+
+### Prevention Rule for Future Sessions
+> **Rule 9.1:** When deploying Single Page Applications to Cloudflare Workers with Static Assets, NEVER create a `_redirects` file with `/* /index.html 200`. Rely strictly on `"not_found_handling": "single-page-application"` in `wrangler.jsonc`. Cloudflare Assets treats wildcard root rewrites to `index.html` as an infinite loop.
