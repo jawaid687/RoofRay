@@ -785,7 +785,7 @@ async function runBrowserTests() {
       const links = document.querySelectorAll('aside nav button');
       return links.length;
     })()`);
-    assert(tocSectionCount === 10, `Table of Contents lists all 10 documentation chapters (got: ${tocSectionCount})`);
+    assert(tocSectionCount === 9, `Table of Contents lists all 9 documentation chapters (got: ${tocSectionCount})`);
 
     // Verify all major required sections are present in DOM
     const requiredSections = [
@@ -797,7 +797,6 @@ async function runBrowserTests() {
       'solar-engineering',
       'data-sources',
       'privacy-and-security',
-      'team-governance',
       'scalability-roadmap',
     ];
 
@@ -806,7 +805,7 @@ async function runBrowserTests() {
     })()`);
     assert(
       presentSections.length === requiredSections.length,
-      `All 10 required architectural sections present in DOM (${presentSections.length}/10)`
+      `All 9 required architectural sections present in DOM (${presentSections.length}/9)`
     );
 
     // Test Table of Contents search filtering

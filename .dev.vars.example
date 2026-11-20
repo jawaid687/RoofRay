@@ -1,0 +1,13 @@
+# Cloudflare Workers Local Development Environment Variables
+# Copy this file to .dev.vars for local testing with `wrangler dev`
+# DO NOT commit .dev.vars containing your real secrets to source control.
+
+# Google Gemini API Key for Solar AI Advisor
+# Obtain from https://aistudio.google.com/
+GEMINI_API_KEY=your_actual_gemini_api_key_here
+
+# Optional: Gemini Model override (defaults to gemini-3.5-flash-lite)
+GEMINI_MODEL=gemini-3.5-flash-lite
+
+# Optional: Comma-separated allowed CORS origins for external callers
+# ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001
