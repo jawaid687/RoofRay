@@ -129,7 +129,6 @@ export function DocsPage() {
       'solar-engineering',
       'data-sources',
       'privacy-and-security',
-      'team-governance',
       'scalability-roadmap',
     ];
 
@@ -207,16 +206,9 @@ export function DocsPage() {
       tag: 'Enterprise Protection',
     },
     {
-      id: 'team-governance',
-      titleEn: 'H. Team & Governance',
-      titleBn: 'জ. টিম ও পরিচিতি',
-      icon: Users,
-      tag: 'Contributors',
-    },
-    {
       id: 'scalability-roadmap',
-      titleEn: 'I. Scalability Roadmap',
-      titleBn: 'ঝ. স্কেলাবিলিটি রোডম্যাপ',
+      titleEn: 'H. Scalability Roadmap',
+      titleBn: 'জ. স্কেলাবিলিটি রোডম্যাপ',
       icon: GitBranch,
       tag: 'Phases 1-4',
     },
@@ -1668,86 +1660,7 @@ export function DocsPage() {
           </section>
 
           {/* ========================================================================= */}
-          {/* SECTION H: TEAM AND GOVERNANCE */}
-          {/* ========================================================================= */}
-          <section id="team-governance" className="scroll-mt-24 space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                  <Users className="w-5 h-5" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold text-white">H. Team & Project Governance</h2>
-                  <p className="text-xs text-slate-400">
-                    Verified contributors from repository history and architectural role assignments.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => copyAnchor('team-governance')}
-                className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
-              >
-                {copiedAnchor === 'team-governance' ? (
-                  <Check className="w-4 h-4 text-emerald-400" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-
-            {/* Verified Team Roster */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-5 rounded-xl bg-slate-900/80 border border-amber-400/30 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-white">Jawaid</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-amber-400/10 text-amber-400 font-mono">Lead Author</span>
-                </div>
-                <div className="text-xs text-amber-400/90 font-medium">Lead Architect & Project Director</div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Architectural leadership, deterministic solar simulation core, NOAA astronomical integration,
-                  system security hardening, and product execution.
-                </p>
-                <div className="pt-2 text-[11px] font-mono text-slate-500">Contact: jawaidhossain445@gmail.com</div>
-              </div>
-
-              <div className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-white">Md Mehedi Hasan Jihad</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-sky-400/10 text-sky-400 font-mono">Contributor</span>
-                </div>
-                <div className="text-xs text-sky-400 font-medium">Optimization & Spatial Engineering</div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Collaborative contributions to spatial optimization routines, layout performance enhancements,
-                  and simulation refinement.
-                </p>
-                <div className="pt-2 text-[11px] font-mono text-slate-500">Contact: md.mehedi.jihad@gmail.com</div>
-              </div>
-            </div>
-
-            {/* Governance Matrix */}
-            <div className="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-2 text-xs text-slate-300">
-              <strong className="text-white block font-semibold">Governance Matrix (Competition Track Ownership):</strong>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
-                <div className="p-2.5 rounded bg-slate-900 border border-slate-800">
-                  <strong className="text-amber-400 block">Climate Economics Lead</strong>
-                  Verified SREDA/BPDB tariffs, NREL models, and DoE emission factors
-                </div>
-                <div className="p-2.5 rounded bg-slate-900 border border-slate-800">
-                  <strong className="text-sky-400 block">3D Spatial Engineer</strong>
-                  Three.js digital twin, 0.8m roof mesh, and camera navigation
-                </div>
-                <div className="p-2.5 rounded bg-slate-900 border border-slate-800">
-                  <strong className="text-purple-400 block">AI Infrastructure Lead</strong>
-                  BM25 Lexical RAG, Gemini gateway, and 461 automated tests
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* ========================================================================= */}
-          {/* SECTION I: SCALABILITY ROADMAP */}
+          {/* SECTION H: SCALABILITY ROADMAP */}
           {/* ========================================================================= */}
           <section id="scalability-roadmap" className="scroll-mt-24 space-y-6">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -1756,7 +1669,7 @@ export function DocsPage() {
                   <GitBranch className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-white">I. Scalability Roadmap</h2>
+                  <h2 className="text-xl font-bold text-white">H. Scalability Roadmap</h2>
                   <p className="text-xs text-slate-400">
                     Phased technical roadmap from current prototype to unicorn-scale clean energy infrastructure.
                   </p>
