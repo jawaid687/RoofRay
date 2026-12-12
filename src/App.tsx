@@ -164,9 +164,6 @@ export function App() {
           {/* Automated Hackathon Demo Banner */}
           <DemoTourOverlay />
 
-          {/* First-Time Camera Guidance Toast */}
-          <CameraGuidanceToast />
-
           {/* Subtle Viewport Watermark & Controls Tooltip */}
           <div
             data-tour="camera-controls"
@@ -183,6 +180,9 @@ export function App() {
         {/* Right Analysis, Optimization & Economics Panel */}
         <ControlPanel />
       </main>
+
+      {/* First-Time Welcome & Camera Guidance Modal Overlay */}
+      <CameraGuidanceToast />
 
       {/* Interactive Section Spotlight Tutorial Overlay */}
       <SpotlightTutorial />
