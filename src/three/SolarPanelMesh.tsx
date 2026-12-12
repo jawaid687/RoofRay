@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import * as THREE from 'three';
 import { PlacedPanel } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
+import { getEquatorFacingAzimuthDeg, getPanelSceneQuaternion, getPanelFacingZSign } from '../simulation/panelOrientation';
 
 interface SolarPanelMeshProps {
   panel: PlacedPanel;
@@ -14,6 +15,8 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const setSelectedPanelIds = useSolarStore((s) => s.setSelectedPanelIds);
   const placementMode = useSolarStore((s) => s.placementMode);
   const movePanel = useSolarStore((s) => s.movePanel);
+  const latitude = useSolarStore((s) => s.location.latitude);
+  const northOffsetDeg = useSolarStore((s) => s.location.northOffsetDeg || 0);
 
   const isSelected = selectedPanelIds.includes(panel.id);
   const isLowExposure = panel.exposureScore < 0.60;
@@ -22,8 +25,12 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const [dragOffset, setDragOffset] = useState<[number, number] | null>(null);
   const dragStartPos = useRef<[number, number]>([panel.localX, panel.localZ]);
 
-  // Tilt: slight 10° tilt facing south (+Z)
-  const tiltRad = (panel.tiltDegrees * Math.PI) / 180;
+  // Canonical orientation shared with the yield model: tilted toward the Equator
+  // (South in the Northern Hemisphere, North in the Southern Hemisphere).
+  const azimuthDeg = getEquatorFacingAzimuthDeg(latitude);
+  const panelQuaternion = getPanelSceneQuaternion(panel.tiltDegrees, azimuthDeg, northOffsetDeg);
+  // Taller racking legs go under the raised (pole-side) edge, opposite the facing direction.
+  const raisedEdgeZ = -getPanelFacingZSign(panel.tiltDegrees, azimuthDeg, northOffsetDeg);
   const frameHeight = 0.04;
 
   const currentLocalX = dragOffset ? dragOffset[0] : panel.localX;
@@ -78,7 +85,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   return (
     <group
       position={[currentLocalX, roofHeight + 0.14, currentLocalZ]}
-      rotation={[-tiltRad, 0, 0]}
+      quaternion={panelQuaternion}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -145,32 +152,32 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
 
       {/* Structural Racking Stanchions / Feet */}
       <group position={[0, -0.08, 0]}>
-        {/* Back legs */}
+        {/* Back legs (raised edge) */}
         <mesh
-          position={[-panel.width * 0.35, -0.03, -panel.length * 0.35]}
+          position={[-panel.width * 0.35, -0.03, raisedEdgeZ * panel.length * 0.35]}
           castShadow
         >
           <cylinderGeometry args={[0.02, 0.02, 0.16, 8]} />
           <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.4} />
         </mesh>
         <mesh
-          position={[panel.width * 0.35, -0.03, -panel.length * 0.35]}
+          position={[panel.width * 0.35, -0.03, raisedEdgeZ * panel.length * 0.35]}
           castShadow
         >
           <cylinderGeometry args={[0.02, 0.02, 0.16, 8]} />
           <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.4} />
         </mesh>
 
-        {/* Front legs */}
+        {/* Front legs (lower edge) */}
         <mesh
-          position={[-panel.width * 0.35, -0.06, panel.length * 0.35]}
+          position={[-panel.width * 0.35, -0.06, -raisedEdgeZ * panel.length * 0.35]}
           castShadow
         >
           <cylinderGeometry args={[0.02, 0.02, 0.1, 8]} />
           <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.4} />
         </mesh>
         <mesh
-          position={[panel.width * 0.35, -0.06, panel.length * 0.35]}
+          position={[panel.width * 0.35, -0.06, -raisedEdgeZ * panel.length * 0.35]}
           castShadow
         >
           <cylinderGeometry args={[0.02, 0.02, 0.1, 8]} />

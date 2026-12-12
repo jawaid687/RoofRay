@@ -25,6 +25,7 @@ import { CITY_PRESETS, SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { generateRoofGrid } from '../simulation/roofGrid';
 import { calculateLiveShading } from '../simulation/shadowRaycaster';
 import { runOptimization } from '../optimization/optimizationEngine';
+import { getEquatorFacingAzimuthDeg } from '../simulation/panelOrientation';
 import { calculateEnergyProfile } from '../calculations/energy';
 import { calculateFinancials } from '../calculations/financial';
 import { calculateEmissions } from '../calculations/emissions';
@@ -629,7 +630,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       ];
 
       const tiltDeg = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
-      const azimuthDeg = state.location.latitude >= 0 ? 180 : 0;
+      const azimuthDeg = getEquatorFacingAzimuthDeg(state.location.latitude);
       const cacheKey = getAnnualAnalysisCacheKey(
         bldg.id,
         state.location.latitude,
@@ -723,7 +724,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             loc.latitude,
             loc.longitude,
             tiltDeg,
-            loc.latitude >= 0 ? 180 : 0,
+            getEquatorFacingAzimuthDeg(loc.latitude),
             state.dateTime.year
           );
         const cacheKey = cacheKeyFor(updatedLocation);
@@ -1162,7 +1163,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       // Run the irradiance analysis at the tilt the panels are actually placed at, so the
       // per-cell POA used by the yield model describes the installed panels (equator-facing).
       const tiltDeg = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
-      const azimuthDeg = latitude >= 0 ? 180 : 0;
+      const azimuthDeg = getEquatorFacingAzimuthDeg(latitude);
       void get().loadSolarResource(latitude, longitude);
 
       // Check cache first
@@ -1236,7 +1237,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
                   nowLoc.latitude,
                   nowLoc.longitude,
                   SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
-                  nowLoc.latitude >= 0 ? 180 : 0,
+                  getEquatorFacingAzimuthDeg(nowLoc.latitude),
                   get().dateTime.year
                 ) === cacheKey;
               if (!isCurrentRequest) {

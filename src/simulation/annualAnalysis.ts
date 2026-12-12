@@ -12,6 +12,7 @@ import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { calculateNOAASunPosition } from './sunPosition';
 import { calculateClearSkyIrradiance, getDayOfYear } from './clearSky';
 import { buildNeighborhoodOccluders, intersectRayBox, OccluderBox } from './shadowRaycaster';
+import { getEquatorFacingAzimuthDeg } from './panelOrientation';
 
 export interface AnnualCellResult {
   gridX: number;
@@ -102,7 +103,7 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     longitude,
     timezone,
     panelTiltDeg = Math.min(45, Math.max(10, Math.abs(latitude))),
-    panelAzimuthDeg = latitude >= 0 ? 180 : 0, // Face equator
+    panelAzimuthDeg = getEquatorFacingAzimuthDeg(latitude), // Face equator (canonical policy)
     year = 2026,
     onProgress,
     shouldCancel,

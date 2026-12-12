@@ -3,6 +3,7 @@ import { Html } from '@react-three/drei';
 import { useSolarStore } from '../store/useSolarStore';
 import { Building, PlacedPanel } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
+import { getEquatorFacingAzimuthDeg, getPanelSceneQuaternion } from '../simulation/panelOrientation';
 
 interface BestSpotsOverlayProps {
   building: Building;
@@ -12,6 +13,8 @@ export function BestSpotsOverlay({ building }: BestSpotsOverlayProps) {
   const showBestSpots = useSolarStore((s) => s.showBestSpots);
   const bestSpotsList = useSolarStore((s) => s.bestSpotsList);
   const getCurrentPanelType = useSolarStore((s) => s.getCurrentPanelType);
+  const latitude = useSolarStore((s) => s.location.latitude);
+  const northOffsetDeg = useSolarStore((s) => s.location.northOffsetDeg || 0);
   const addPlacedPanel = useSolarStore((s) => s.addPlacedPanel);
 
   if (!showBestSpots || bestSpotsList.length === 0) {
@@ -19,7 +22,11 @@ export function BestSpotsOverlay({ building }: BestSpotsOverlayProps) {
   }
 
   const panelType = getCurrentPanelType();
-  const tiltRad = (10 * Math.PI) / 180;
+  const panelQuaternion = getPanelSceneQuaternion(
+    SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
+    getEquatorFacingAzimuthDeg(latitude),
+    northOffsetDeg
+  );
 
   return (
     <group>
@@ -32,7 +39,7 @@ export function BestSpotsOverlay({ building }: BestSpotsOverlayProps) {
           <group
             key={`best-spot-${spot.localX}-${spot.localZ}`}
             position={[spot.localX, building.height + 0.15, spot.localZ]}
-            rotation={[-tiltRad, 0, 0]}
+            quaternion={panelQuaternion}
           >
             {/* Clickable transparent target box */}
             <mesh

@@ -1,6 +1,8 @@
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useSolarStore } from '../store/useSolarStore';
+import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
+import { getEquatorFacingAzimuthDeg, getPanelSceneQuaternion } from '../simulation/panelOrientation';
 import { Building, PanelType } from '../types';
 
 interface PanelGhostProps {
@@ -11,6 +13,8 @@ interface PanelGhostProps {
 export function PanelGhost({ building, panelType }: PanelGhostProps) {
   const ghostPanel = useSolarStore((s) => s.ghostPanel);
   const placementMode = useSolarStore((s) => s.placementMode);
+  const latitude = useSolarStore((s) => s.location.latitude);
+  const northOffsetDeg = useSolarStore((s) => s.location.northOffsetDeg || 0);
 
   if (!ghostPanel || placementMode === 'select') {
     return null;
@@ -30,7 +34,11 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
 
   const width = orientation === 'portrait' ? panelType.width : panelType.length;
   const length = orientation === 'portrait' ? panelType.length : panelType.width;
-  const tiltRad = (10 * Math.PI) / 180;
+  const panelQuaternion = getPanelSceneQuaternion(
+    SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
+    getEquatorFacingAzimuthDeg(latitude),
+    northOffsetDeg
+  );
 
   // Color selection (PRD FR-7.2)
   let statusColor = '#ef4444'; // Red if invalid
@@ -56,7 +64,7 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
   return (
     <group
       position={[localX, building.height + 0.16, localZ]}
-      rotation={[-tiltRad, 0, 0]}
+      quaternion={panelQuaternion}
       raycast={() => null}
     >
       {/* Ghost Panel Translucent Surface - raycast disabled to let clicks pass through to roof hit plane */}
