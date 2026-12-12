@@ -127,6 +127,11 @@ export function getRateLimitStats() {
   };
 }
 
+// Backward-compatible aliases for tests while preserving optimized core
+export const pruneExpiredRateLimitEntries = cleanupRateLimitStore;
+export const _resetRateLimitMap = resetRateLimitStore;
+export const _getRateLimitMapSize = () => rateLimitMap.size;
+
 export function checkRateLimit(clientIp: string): boolean {
   const now = Date.now();
   checkCounter++;
@@ -636,7 +641,10 @@ export function resolveLocationReconciliation(payload: SolarAdvisorRequest): Loc
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export function resolveGeminiModel(customModel?: string): string {
-  const envModel = process.env.GEMINI_MODEL?.trim();
+  if (customModel?.trim() && customModel.trim() !== DEFAULT_GEMINI_MODEL) {
+    return customModel.trim();
+  }
+  const envModel = typeof process !== 'undefined' && process.env?.GEMINI_MODEL ? process.env.GEMINI_MODEL.trim() : undefined;
   if (envModel) return envModel;
   if (customModel?.trim()) return customModel.trim();
   return DEFAULT_GEMINI_MODEL;
@@ -676,7 +684,7 @@ export async function executeGeminiRequest(
   key: string,
   systemPrompt: string,
   userPrompt: string,
-  timeoutMs: number = 25000
+  timeoutMs: number = 40000
 ): Promise<GeminiExecutionResult> {
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${targetModel}:generateContent`;
   const controller = new AbortController();
@@ -818,7 +826,7 @@ export async function handleSolarAdvisorRequest(
   apiKey?: string,
   modelName: string = DEFAULT_GEMINI_MODEL
 ): Promise<SolarAdvisorResponse> {
-  const rawKey = apiKey !== undefined ? apiKey : (process.env.GEMINI_API_KEY || '');
+  const rawKey = apiKey !== undefined ? apiKey : ((typeof process !== 'undefined' && process.env?.GEMINI_API_KEY) || '');
   const effectiveKey = rawKey.trim().replace(/^["']|["']$/g, '').trim();
   const effectiveModel = resolveGeminiModel(modelName);
 

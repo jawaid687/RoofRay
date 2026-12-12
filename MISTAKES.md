@@ -133,3 +133,74 @@ This document records architectural, environmental, and implementation mistakes 
 
 ### Prevention Rule for Future Sessions
 > **Rule 6.1:** Any in-memory cache or tracking map must have an explicit eviction strategy (TTL-based cleanup and a hard max-size cap with LRU eviction) to prevent memory leaks in production.
+
+---
+
+### Mistake 8: Configuring `gemini-3.5-flash-lite` in Production Worker Causing Upstream HTTP 503 "High Demand" Failures
+* **Date:** 2026-11-20
+* **Symptoms & Failure Mode:** In the AI Solar Advisor panel on the deployed Cloudflare Worker (`https://roofray.roofray.workers.dev/app`), submitting inquiries resulted in the error fallback:
+  > *"Google Gemini সার্ভিসের সাথে যোগাযোগে সাময়িক সমস্যা দেখা দিয়েছে। আপনার ফিজিক্যাল সোলার হিসাব ও সিমুলেশন সম্পূর্ণ কার্যকর রয়েছে।"*
+* **Root Cause Analysis:** Google AI Studio's `v1beta` endpoint for preview model `gemini-3.5-flash-lite` experiences severe capacity saturation and demand spikes when processing large system instructions (>10 KB containing the BM25 RAG corpus and bilingual Bengali directives), returning `HTTP 503 Service Unavailable: This model is currently experiencing high demand`. In contrast, the production-grade `gemini-2.5-flash` model handles the identical system prompt and user question reliably with `HTTP 200 OK`.
+* **Resolution & Fix:**
+  1. Updated `wrangler.jsonc` `vars.GEMINI_MODEL` to `"gemini-2.5-flash"`.
+  2. Increased default request timeout `timeoutMs` in `src/server/advisorService.ts` from 25s to 40s to accommodate comprehensive multi-paragraph Bengali generation.
+  3. Synchronized `.env` and `.dev.vars` to `gemini-2.5-flash`.
+* **Strict Prevention Rule:**
+  > **Rule 8.1:** Never bind an unverified or preview-tier LLM model name in production deployment manifests (`wrangler.jsonc`) without benchmarking it against the exact full-size RAG system instruction. Always verify live model latency and capacity under real multi-kilobyte system contexts before deploying.
+
+---
+
+## Mistake 9: Redundant `/* /index.html 200` in `_redirects` Triggering Cloudflare Workers Assets Infinite Loop (Error 100324)
+
+### Symptoms & Failure Mode
+* **Command:** `npm run deploy` (`wrangler deploy`)
+* **Error:**
+  ```text
+  X [ERROR] A request to the Cloudflare API (/accounts/.../workers/scripts/roofray/versions) failed.
+    Invalid _redirects configuration:
+    Line 1: Infinite loop detected in this rule. This would cause a redirect to strip `.html` or
+    `/index` and end up triggering this rule again. [code: 100324]
+  ```
+* **Impact:** Deployment to Cloudflare Workers with Static Assets was completely blocked.
+
+### Root Cause
+1. Cloudflare Workers with Static Assets (`wrangler.jsonc`) already provides native SPA fallback handling via:
+   ```json
+   "assets": {
+     "directory": "./dist",
+     "binding": "ASSETS",
+     "not_found_handling": "single-page-application"
+   }
+   ```
+2. When a `public/_redirects` file containing `/* /index.html 200` was added, it was copied into `dist/_redirects` during Vite build.
+3. Cloudflare Assets routing rules treat `/*` as matching `/index.html`, `/index`, and `/` itself. Rewriting `/*` to `/index.html` causes the Cloudflare API validator to detect an infinite redirect loop (Code 100324) because Cloudflare's asset service strips `.html`/`/index` and then retriggers the wildcard rewrite.
+
+### Resolution & Fix
+1. Removed `_redirects` from `public/` and `dist/`.
+2. Confirmed that `wrangler.jsonc`'s native `"not_found_handling": "single-page-application"` configuration cleanly serves `index.html` with HTTP 200 for all client routes (`/`, `/app`, `/docs`) without needing any manual rewrite rules in `_redirects`.
+3. Verified live deployment via `npm run deploy` succeeded (`https://roofray.roofray.workers.dev`).
+4. Verified that direct HTTP GET requests to `https://roofray.roofray.workers.dev/`, `/app`, and `/docs` all return HTTP 200 with `text/html`.
+
+### Prevention Rule for Future Sessions
+> **Rule 9.1:** When deploying Single Page Applications to Cloudflare Workers with Static Assets, NEVER create a `_redirects` file with `/* /index.html 200`. Rely strictly on `"not_found_handling": "single-page-application"` in `wrangler.jsonc`. Cloudflare Assets treats wildcard root rewrites to `index.html` as an infinite loop.
+
+---
+
+## Mistake 10: Two Incompatible Panel Energy Formulas (Automatic vs Manual Placement)
+
+### Symptoms & Failure Mode
+* For identical panels at identical positions, manual placement reported about 1.6x the annual kWh of automatic placement in Dhaka (Apex Lofts, 400 W: auto 28,945 kWh vs manual 46,614 kWh for the same 60 panels).
+* Every city received the same automatic yield per kW, and NASA POWER climatology was displayed but never used in any kWh figure.
+
+### Root Cause
+1. Automatic placement, the optimizer, the energy total fallback and the recommendation used `kW × 4.6 peak-sun-hours × 365 × PR × exposure`, a fixed global figure.
+2. Manual placement used `area × clear-sky kWh/m² × 0.18` (an undocumented efficiency with no PR, and a `1600 kWh/m²` placeholder when no analysis existed).
+3. The analysis ran at a latitude tilt (e.g. 23.8° in Dhaka) while every panel is placed and drawn at 10°.
+
+### Resolution & Fix
+* Added the canonical yield model `src/calculations/yieldModel.ts` (rated power × per-cell monthly POA × monthly NASA POWER factor × PR) and routed every kWh figure through it; removed `peakSunHoursPerDay`.
+* The analysis now runs at `SIMULATION_ASSUMPTIONS.installedPanelTiltDeg`; the store re-evaluates panel yields whenever the analysis or weather data changes and never trusts a caller-supplied kWh.
+* Missing NASA data falls back to a clearly labelled clear-sky estimate. Tests: `tests/yieldModel.test.ts`.
+
+### Prevention Rule for Future Sessions
+> **Rule 10.1:** There is exactly one function that turns irradiance into panel kWh (`estimatePanelYield`). Never compute panel or system energy anywhere else, and never add a fallback that fills in kWh from a fixed sun-hours or efficiency figure.

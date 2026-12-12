@@ -77,7 +77,7 @@ Urban rooftop solar adoption faces significant bottlenecks:
 │                                      │                                       │
 │ • NOAA Ephemeris (±0.1° accuracy)    │ • Lexical BM25 Regulatory RAG         │
 │ • 0.8m Grid Line-of-Sight Raycasting │ • SREDA 2025 / BPDB / NREL Corpus     │
-│ • Hourly Diurnal Shadow Calculations │ • Google Gemini 3.5 Flash-Lite        │
+│ • Hourly Diurnal Shadow Calculations │ • Google Gemini (per-runtime model)   │
 │ • Multi-Objective Panel Optimization │ • Conversational Chat & Audit Reports │
 │ • Dual-Currency (USD/BDT) Economics  │ • Strict Single Source of Truth Rule  │
 └──────────────────────────────────────┴───────────────────────────────────────┘
@@ -191,8 +191,9 @@ Urban rooftop solar adoption faces significant bottlenecks:
 | **Typography** | **Hind Siliguri** & **Inter** | Crisp Latin and native Bengali script rendering |
 | **Icons** | **Lucide React** | Scalable, clean vector iconography |
 | **Build Tool** | **Vite 6** | Ultra-fast development bundling, hot module replacement (HMR), and production chunking |
-| **Runtime & Server** | **Node.js** (v18+) & **TypeScript Execution (`tsx`)** | Production HTTP server, static asset distribution, and backend API routing |
-| **AI Synthesis** | **Google Gemini 3.5 Flash-Lite** (`@google/genai`) | Cost-effective, low-latency, physics-grounded engineering advisory synthesis |
+| **Production Platform** | **Cloudflare Workers** & **Workers Static Assets** | Global edge serverless hosting, static asset distribution, and unified API routing |
+| **Local Runtime** | **Node.js** (v18+) & **TypeScript Execution (`tsx`)** | Local development, automated test suites, and offline headless verification |
+| **AI Synthesis** | **Google Gemini** (REST `generateContent` API) — Cloudflare Worker: `gemini-2.5-flash` (`vars.GEMINI_MODEL` in `wrangler.jsonc`); local Node/Vite default: `gemini-3.5-flash-lite` (`DEFAULT_GEMINI_MODEL`, overridable with the `GEMINI_MODEL` env var) | Cost-effective, low-latency, physics-grounded engineering advisory synthesis |
 | **Information Retrieval**| **BM25 Lexical RAG** | Deterministic term-frequency ranking over verified regulatory standards |
 | **Satellite Climatology**| **NASA POWER API v2.0** | 30-year historical solar irradiance and cloud cover derating factors |
 
@@ -217,25 +218,25 @@ Urban rooftop solar adoption faces significant bottlenecks:
     │  │  • Buildings  • NOAA Ephemeris  • Heatmap Cells  • Panels Array  │  │
     │  └────────────────────────────────▲─────────────────────────────────┘  │
     └───────────────────────────────────┼────────────────────────────────────┘
-                                        │ (Asynchronous Web Worker & Fetch)
+                                        │ (Edge Fetch & Static Asset Fetcher)
                                         ▼
     ┌────────────────────────────────────────────────────────────────────────┐
-    │                      ROOFRAY SERVER & PROXY ENGINE                     │
+    │              CLOUDFLARE WORKERS UNIFIED EDGE ARCHITECTURE              │
     │                                                                        │
-    │  • Path Traversal Security Defense                                     │
-    │  • Strict CORS Origin Whitelisting                                     │
-    │  • Request Body & Parameter Bounds Validation                          │
-    │  • Daily Rate Limiting (500 req/day quota)                             │
+    │  • Workers Static Assets (Single-Page App Routing for / & /app)        │
+    │  • Same-Origin API Dispatch (/api/ai/health & /api/ai/solar-advisor)   │
+    │  • Ultra-Low Latency & Global Anycast CDN Caching                      │
+    │  • Ephemeral Per-Isolate Sliding Window Rate Limiting (30 req/min)     │
     │                                                                        │
     │  ┌────────────────────────┐             ┌───────────────────────────┐  │
-    │  │   BM25 Lexical RAG     │             │    Gemini API Gateway     │  │
-    │  │   • SREDA 2025 Gazette │             │    • Header Secret Auth   │  │
-    │  │   • BPDB Tariffs 2024  │────────────►│    • System Instructions  │  │
-    │  │   • IEEE/IEC Standards │             │    • Structured JSON Mode │  │
+    │  │ In-Memory BM25 RAG     │             │    Gemini API Gateway     │  │
+    │  │ • SREDA 2025 Gazette   │             │    • Cloudflare Secret    │  │
+    │  │ • BPDB Tariffs 2024    │────────────►│    • System Instructions  │  │
+    │  │ • Zero Disk I/O (<1ms) │             │    • Structured JSON Mode │  │
     │  └────────────────────────┘             └─────────────▲─────────────┘  │
     └───────────────────────────────────────────────────────┼────────────────┘
                                                             ▼
-                                                Google Gemini 3.5 Flash-Lite
+                                  Google Gemini (Worker: gemini-2.5-flash via GEMINI_MODEL)
 ```
 
 ---
@@ -264,8 +265,10 @@ RoofRay/
 ├── scripts/                        # Automated verification & test suites
 │   ├── browserTest.js              # Headless Chrome E2E browser automation (70 tests)
 │   ├── testGeminiConnection.ts     # Live Gemini API connectivity verification
-│   └── validateAll.js              # Production server & security controls suite (57 tests)
-├── server/                         # Production backend server
+│   ├── validateAll.js              # Production server & security controls suite (57 tests)
+│   ├── workerTest.ts               # Cloudflare Worker unit & runtime validation (57 tests)
+│   └── wranglerDevTest.ts          # Wrangler dev live server integration test (19 tests)
+├── server/                         # Legacy standalone local server
 │   └── server.ts                   # Standalone Node.js server with SPA routing & AI proxy
 ├── src/                            # Application source code
 │   ├── calculations/               # Deterministic mathematical models
@@ -303,17 +306,21 @@ RoofRay/
 │   │   └── calculations.test.ts    # Comprehensive physics and math test suite (334 tests)
 │   ├── utils/                      # Formatting & mathematical helpers
 │   │   └── currency.ts             # Multi-currency formatting (USD and BDT)
+│   ├── worker/                     # Cloudflare Worker edge runtime
+│   │   └── index.ts                # Worker fetch handler, static assets delegation & API
 │   ├── App.tsx                     # Main interactive application root
 │   ├── index.css                   # Global Tailwind styles & font declarations
 │   └── main.tsx                    # React DOM entry point
-├── .env.example                    # Environment template with configuration instructions
-├── .gitignore                      # Git exclusion rules (isolates secrets and artifacts)
+├── .dev.vars.example               # Cloudflare Workers local environment template
+├── .env.example                    # Local environment template with configuration instructions
+├── .gitignore                      # Git exclusion rules (isolates secrets, .wrangler & artifacts)
 ├── index.html                      # HTML5 template with fonts & metadata
 ├── LICENSE                         # Open-source MIT License
 ├── package.json                    # Project metadata, dependencies & scripts
 ├── tailwind.config.js              # Tailwind styling & typography configuration
 ├── tsconfig.json                   # TypeScript compiler options
-└── vite.config.ts                  # Vite bundler configuration & dev API proxy
+├── vite.config.ts                  # Vite bundler configuration & dev API proxy
+└── wrangler.jsonc                  # Cloudflare Workers configuration (Assets & compatibility)
 ```
 
 ---
@@ -380,7 +387,33 @@ npm run dev
   - Landing Page: `http://localhost:3000/`
   - 3D Solar Studio: `http://localhost:3000/app`
 
-### Option B: Standalone Production Server
+### Option B: Cloudflare Workers (Production Architecture)
+```bash
+# 1. Compile TypeScript and build production assets
+npm run build
+
+# 2. Test locally using Wrangler development server
+npm run preview:worker
+# (or: npx wrangler dev)
+```
+- Starts local Cloudflare Worker on [http://localhost:8787](http://localhost:8787) (or configured port).
+- Simulates the exact Cloudflare edge environment: Workers Static Assets, in-memory BM25 RAG, and edge serverless API dispatch.
+
+#### Deploying to Cloudflare Workers (Free Plan Production)
+```bash
+# 1. Authenticate with your Cloudflare account
+npx wrangler login
+
+# 2. Upload your Gemini API Key as an encrypted Worker secret
+npx wrangler secret put GEMINI_API_KEY
+# (Paste your Google AI Studio API key when prompted)
+
+# 3. Deploy production build to Cloudflare edge network
+npm run deploy
+# (or: npx wrangler deploy)
+```
+
+### Option C: Standalone Node.js Server (Alternative / Local Verification)
 ```bash
 # 1. Compile TypeScript and build production assets
 npm run build
@@ -399,7 +432,7 @@ npm start
 RoofRay maintains an extensive automated test pipeline covering physics, unit calculations, API security, and browser interactions:
 
 ```bash
-# Run the complete test pipeline (Build + Physics + Server + Browser E2E)
+# Run the complete test pipeline (Build + Physics + Worker + Server + Browser E2E)
 npm run test:all
 ```
 
@@ -409,17 +442,23 @@ You can also run individual test suites independently:
 # 1. Deterministic Astronomical, Physics & Calculation Unit Tests (334 tests)
 npm test
 
-# 2. Production Server, Security & Regulatory RAG Integration Tests (57 tests)
+# 2. Cloudflare Worker Edge Runtime & RAG Unit Tests (57 tests)
+npm run test:worker
+
+# 3. Live Wrangler Local Integration Test (19 tests)
+npm run test:wrangler
+
+# 4. Standalone Server, Security & Regulatory RAG Integration Tests (57 tests)
 npm run test:integration
 
-# 3. Headless Chrome E2E Browser Automation Tests (70 tests)
+# 5. Headless Chrome E2E Browser Automation Tests (70 tests)
 npm run test:browser
 
-# 4. Live Gemini API Connectivity Verification (Requires GEMINI_API_KEY)
+# 6. Live Gemini API Connectivity Verification (Requires GEMINI_API_KEY)
 npm run test:gemini
 ```
 
-### Verified Test Suite Breakdown (461 Total Assertions):
+### Verified Test Suite Breakdown (537 Total Assertions):
 - **NOAA Solar Position & Ephemeris (30 assertions):** Solar noon, solstices, equinoxes, southern azimuth in Sydney, polar day/night in Tromsø within $\pm 0.1^\circ$.
 - **Fixed Building Geometry & Shading (14 assertions):** Deep immutability, line-of-sight raycasting, and diurnal shadow ratios.
 - **Annual Solar Exposure (12 assertions):** 12-month integration, Web Worker cancellation, and cache hit latencies.
@@ -431,6 +470,8 @@ npm run test:gemini
 - **Deterministic NASA POWER Climatology (15 assertions):** Offline fixtures, physical invariants ($\text{ClearSky} \ge \text{AllSky}$), and missing-irradiance rejection.
 - **AI Advisor Schema & Security Guardrails (106 assertions):** Latitude/longitude bounds, wattage validation, response schema enforcement, and credential leakage protection.
 - **Deterministic Recommendations (28 assertions):** Per-panel yield summation invariant, optimization mode correctness, and narrative generation.
+- **Cloudflare Worker Production Hardening (57 assertions):** Safe streaming body reader, 100 KB byte limits, Bengali Unicode fidelity, quota consumption guard, JSON 404 API guards, Cache-Control: no-store, and in-isolate memory leak defense.
+- **Wrangler Live Dev Server (19 assertions):** Live edge server booting, root `/` delivery, SPA `/app` routing, deep link refresh, health probes, unknown API JSON 404, and live RAG advisory synthesis.
 - **Production Server & Security Controls (57 assertions):** Path traversal defenses, whitelisted CORS, payload size limits ($\le 100\text{KB}$), and rate limiting.
 - **Headless Chrome Browser E2E Suite (70 assertions):** Real Chrome DevTools Protocol (CDP) verification of DOM hydration, vertical scrolling, bilingual toggling, Three.js canvas interaction, camera guidance, spotlight tutorials, and conversational chat.
 
