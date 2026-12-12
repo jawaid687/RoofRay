@@ -442,6 +442,7 @@ export interface TranslationSchema {
     outdatedTitle: string;
     outdatedDesc: string;
     layoutGeneratedSuccess: string;
+    needTargetExceedsRoof: string;
   };
   manualLayout: {
     title: string;
@@ -1331,6 +1332,7 @@ export const translations: Record<Language, TranslationSchema> = {
       outdatedTitle: 'Layout Outdated',
       outdatedDesc: 'Settings changed. Re-run optimization to update layout.',
       layoutGeneratedSuccess: 'Optimized Layout Active',
+      needTargetExceedsRoof: 'Demand not fully met: the whole usable roof produces {projected} of {target} kWh/yr ({pct}%).',
     },
     manualLayout: {
       title: 'Manual Studio',
@@ -2218,6 +2220,7 @@ export const translations: Record<Language, TranslationSchema> = {
       outdatedTitle: 'বিন্যাস আপডেট প্রয়োজন',
       outdatedDesc: 'প্যারামিটার পরিবর্তিত হয়েছে। বিন্যাস আপডেট করতে পুনরায় অপ্টিমাইজ করুন।',
       layoutGeneratedSuccess: 'অপ্টিমাইজড বিন্যাস কার্যকর',
+      needTargetExceedsRoof: 'চাহিদা পুরোপুরি মেটানো যায়নি: পুরো ব্যবহারযোগ্য ছাদ বছরে {target} কিলোওয়াট-ঘণ্টার মধ্যে {projected} কিলোওয়াট-ঘণ্টা ({pct}%) উৎপাদন করে।',
     },
     manualLayout: {
       title: 'ম্যানুয়াল স্টুডিও',

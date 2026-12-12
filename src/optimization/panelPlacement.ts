@@ -148,6 +148,91 @@ function generateCandidatesForOrientation(
   return candidates;
 }
 
+export interface PlacementCandidateSets {
+  portrait: PlacementCandidate[];
+  landscape: PlacementCandidate[];
+}
+
+/**
+ * Generates the ranked candidate slots for both orientations (roof setbacks, obstacle buffers
+ * and exposure filtering applied). Each list is sorted best-exposure first.
+ */
+export function generatePlacementCandidates(
+  building: Building,
+  cells: RoofCell[],
+  panelType: PanelType
+): PlacementCandidateSets {
+  return {
+    portrait: generateCandidatesForOrientation(building, cells, panelType, 'portrait'),
+    landscape: generateCandidatesForOrientation(building, cells, panelType, 'landscape'),
+  };
+}
+
+/**
+ * Chooses the orientation (and its ranked candidate list) that placeSolarPanels uses for a
+ * given target count. Exported so sizing logic can evaluate exactly the layout that will be placed.
+ */
+export function selectPlacementOrientation(
+  sets: PlacementCandidateSets,
+  targetPanelCount?: number,
+  preferredOrientation?: PanelOrientation
+): { orientation: PanelOrientation; candidates: PlacementCandidate[] } {
+  const portraitCandidates = sets.portrait;
+  const landscapeCandidates = sets.landscape;
+  if (preferredOrientation) {
+    return {
+      orientation: preferredOrientation,
+      candidates: preferredOrientation === 'landscape' ? landscapeCandidates : portraitCandidates,
+    };
+  }
+  // If target count is specified, choose orientation that achieves target with higher average exposure.
+  // Otherwise, choose orientation that fits more total panels.
+  if (targetPanelCount !== undefined) {
+    const portraitMeetsTarget = portraitCandidates.length >= targetPanelCount;
+    const landscapeMeetsTarget = landscapeCandidates.length >= targetPanelCount;
+
+    if (landscapeMeetsTarget && !portraitMeetsTarget) {
+      return { orientation: 'landscape', candidates: landscapeCandidates };
+    }
+    if (portraitMeetsTarget && !landscapeMeetsTarget) {
+      return { orientation: 'portrait', candidates: portraitCandidates };
+    }
+    // Both meet target or neither does: compare average exposure of top target panels
+    const count = Math.min(targetPanelCount, Math.min(portraitCandidates.length, landscapeCandidates.length));
+    const avgP = portraitCandidates.slice(0, count).reduce((sum, c) => sum + c.exposureScore, 0) / (count || 1);
+    const avgL = landscapeCandidates.slice(0, count).reduce((sum, c) => sum + c.exposureScore, 0) / (count || 1);
+    return avgL > avgP
+      ? { orientation: 'landscape', candidates: landscapeCandidates }
+      : { orientation: 'portrait', candidates: portraitCandidates };
+  }
+  return landscapeCandidates.length > portraitCandidates.length
+    ? { orientation: 'landscape', candidates: landscapeCandidates }
+    : { orientation: 'portrait', candidates: portraitCandidates };
+}
+
+/** Canonical yield of a candidate slot (same function as manual placement), or null without analysis. */
+export function estimateCandidateYield(
+  cand: PlacementCandidate,
+  panelType: PanelType,
+  yieldContext?: PanelYieldContext | null
+) {
+  return yieldContext
+    ? estimatePanelYield(
+        {
+          footprint: {
+            minX: cand.localX - cand.width / 2,
+            maxX: cand.localX + cand.width / 2,
+            minZ: cand.localZ - cand.length / 2,
+            maxZ: cand.localZ + cand.length / 2,
+          },
+          ratedPowerW: panelType.wattage,
+          tiltDeg: SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
+        },
+        yieldContext
+      )
+    : null;
+}
+
 /**
  * Automatically places solar panels on the rooftop.
  * Compares portrait and landscape layouts, and clamps to targetPanelCount if specified.
@@ -160,50 +245,11 @@ export function placeSolarPanels(
   preferredOrientation?: PanelOrientation,
   yieldContext?: PanelYieldContext | null
 ): PlacementResult {
-  const portraitCandidates = generateCandidatesForOrientation(building, cells, panelType, 'portrait');
-  const landscapeCandidates = generateCandidatesForOrientation(building, cells, panelType, 'landscape');
-
-  let chosenOrientation: PanelOrientation = preferredOrientation || 'portrait';
-  let candidates = portraitCandidates;
-
-  if (!preferredOrientation) {
-    // If target count is specified, choose orientation that achieves target with higher average exposure.
-    // Otherwise, choose orientation that fits more total panels.
-    if (targetPanelCount !== undefined) {
-      const portraitMeetsTarget = portraitCandidates.length >= targetPanelCount;
-      const landscapeMeetsTarget = landscapeCandidates.length >= targetPanelCount;
-
-      if (landscapeMeetsTarget && !portraitMeetsTarget) {
-        chosenOrientation = 'landscape';
-        candidates = landscapeCandidates;
-      } else if (portraitMeetsTarget && !landscapeMeetsTarget) {
-        chosenOrientation = 'portrait';
-        candidates = portraitCandidates;
-      } else {
-        // Both meet target or neither does: compare average exposure of top target panels
-        const count = Math.min(targetPanelCount, Math.min(portraitCandidates.length, landscapeCandidates.length));
-        const avgP = portraitCandidates.slice(0, count).reduce((sum, c) => sum + c.exposureScore, 0) / (count || 1);
-        const avgL = landscapeCandidates.slice(0, count).reduce((sum, c) => sum + c.exposureScore, 0) / (count || 1);
-        if (avgL > avgP) {
-          chosenOrientation = 'landscape';
-          candidates = landscapeCandidates;
-        } else {
-          chosenOrientation = 'portrait';
-          candidates = portraitCandidates;
-        }
-      }
-    } else {
-      if (landscapeCandidates.length > portraitCandidates.length) {
-        chosenOrientation = 'landscape';
-        candidates = landscapeCandidates;
-      } else {
-        chosenOrientation = 'portrait';
-        candidates = portraitCandidates;
-      }
-    }
-  } else {
-    candidates = preferredOrientation === 'landscape' ? landscapeCandidates : portraitCandidates;
-  }
+  const { orientation: chosenOrientation, candidates } = selectPlacementOrientation(
+    generatePlacementCandidates(building, cells, panelType),
+    targetPanelCount,
+    preferredOrientation
+  );
 
   const maxPossiblePanels = candidates.length;
   const countToPlace = targetPanelCount !== undefined
@@ -216,21 +262,7 @@ export function placeSolarPanels(
   const placedPanels: PlacedPanel[] = selectedCandidates.map((cand, index) => {
     // Canonical yield model (same function as manual placement). Without an annual irradiance
     // analysis the yield is left undefined rather than estimated from a fixed sun-hours figure.
-    const yieldResult = yieldContext
-      ? estimatePanelYield(
-          {
-            footprint: {
-              minX: cand.localX - cand.width / 2,
-              maxX: cand.localX + cand.width / 2,
-              minZ: cand.localZ - cand.length / 2,
-              maxZ: cand.localZ + cand.length / 2,
-            },
-            ratedPowerW: panelType.wattage,
-            tiltDeg: tiltDegrees,
-          },
-          yieldContext
-        )
-      : null;
+    const yieldResult = estimateCandidateYield(cand, panelType, yieldContext);
     return {
       id: `panel-${building.id}-${index + 1}`,
       gridCol: index,

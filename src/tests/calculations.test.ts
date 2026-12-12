@@ -15,6 +15,7 @@ import { createPanelYieldContext } from '../calculations/yieldModel';
 import { CITY_PRESETS } from '../config/assumptions';
 import { runYieldModelTests } from '../../tests/yieldModel.test';
 import { runLocationConsistencyTests } from '../../tests/locationConsistency.test';
+import { runMeetMyNeedTests } from '../../tests/meetMyNeed.test';
 import { runSunPositionTests } from '../../tests/sunPosition.test';
 import { runFixedBuildingsTests } from '../../tests/fixedBuildings.test';
 import { runAnnualAnalysisTests } from '../../tests/annualAnalysis.test';
@@ -102,6 +103,11 @@ async function runUnitTests() {
 
   const locationResults = await runLocationConsistencyTests();
   if (locationResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const needResults = await runMeetMyNeedTests();
+  if (needResults.failed > 0) {
     process.exit(1);
   }
 

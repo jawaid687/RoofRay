@@ -168,6 +168,8 @@ export interface SolarStoreState {
 
   layoutStatus: LayoutStatus;
   layoutFeedback: string | null;
+  /** Set when "Meet My Need" cannot reach the demand on this roof: target vs projected kWh/yr. */
+  needTargetShortfall: { targetAnnualKWh: number; projectedAnnualKWh: number } | null;
   layoutErrorMessage: string | null;
   placedPanels: PlacedPanel[];
   maxPossiblePanels: number;
@@ -550,6 +552,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
     layoutStatus: 'not_generated',
     layoutFeedback: null,
+    needTargetShortfall: null,
     layoutErrorMessage: null,
     placedPanels: [],
     maxPossiblePanels: 0,
@@ -672,6 +675,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         placedPanels: [],
         maxPossiblePanels: 0,
         layoutFeedback: null,
+        needTargetShortfall: null,
         layoutErrorMessage: null,
         ...derived,
       });
@@ -1097,6 +1101,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         selectedPanelTypeId: panelId,
         layoutStatus: state.layoutStatus === 'generated' ? 'outdated' : state.layoutStatus,
         layoutFeedback: null,
+        needTargetShortfall: null,
         ...derived,
       });
     },
@@ -1118,6 +1123,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         monthlyConsumptionKWh: targetKWh,
         layoutStatus: state.layoutStatus === 'generated' ? 'outdated' : state.layoutStatus,
         layoutFeedback: null,
+        needTargetShortfall: null,
         ...derived,
       });
     },
@@ -1138,6 +1144,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         optimizationMode: mode,
         layoutStatus: state.layoutStatus === 'generated' ? 'outdated' : state.layoutStatus,
         layoutFeedback: null,
+        needTargetShortfall: null,
         ...derived,
       });
     },
@@ -1451,6 +1458,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         layoutStatus: 'generating',
         layoutErrorMessage: null,
         layoutFeedback: null,
+        needTargetShortfall: null,
       });
 
       try {
@@ -1496,6 +1504,10 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
           maxPossiblePanels: opt.maxPossiblePanels,
           layoutStatus: 'generated',
           layoutFeedback: `Layout generated — ${panelCount} panels, ${installedKW} kW system.`,
+          needTargetShortfall:
+            opt.targetStatus === 'exceeds_roof_capacity' && opt.targetAnnualKWh !== undefined
+              ? { targetAnnualKWh: opt.targetAnnualKWh, projectedAnnualKWh: opt.projectedAnnualKWh }
+              : null,
           layoutErrorMessage: null,
           ...derived,
         });

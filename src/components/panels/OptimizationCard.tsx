@@ -10,6 +10,8 @@ export function OptimizationCard() {
   const generateSolarLayout = useSolarStore((s) => s.generateSolarLayout);
   const layoutStatus = useSolarStore((s) => s.layoutStatus);
   const layoutFeedback = useSolarStore((s) => s.layoutFeedback);
+  const needTargetShortfall = useSolarStore((s) => s.needTargetShortfall);
+  const projectedAnnualKWh = useSolarStore((s) => s.energyProfile.annualGenerationKWh);
   const layoutErrorMessage = useSolarStore((s) => s.layoutErrorMessage);
   const analysisStatus = useSolarStore((s) => s.analysisStatus);
   const placedPanels = useSolarStore((s) => s.placedPanels);
@@ -172,6 +174,17 @@ export function OptimizationCard() {
           {layoutFeedback && (
             <p className="text-[11px] text-emerald-300/80 leading-relaxed pl-5.5">
               {layoutFeedback}
+            </p>
+          )}
+          {needTargetShortfall && optimizationMode === 'need' && (
+            <p className="flex items-start gap-1.5 text-[11px] text-amber-300 leading-relaxed" data-testid="need-target-shortfall">
+              <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
+              <span>
+                {t.optimization.needTargetExceedsRoof
+                  .replace('{projected}', Math.round(projectedAnnualKWh).toLocaleString())
+                  .replace('{target}', Math.round(needTargetShortfall.targetAnnualKWh).toLocaleString())
+                  .replace('{pct}', String(Math.round((projectedAnnualKWh / needTargetShortfall.targetAnnualKWh) * 1000) / 10))}
+              </span>
             </p>
           )}
         </div>
