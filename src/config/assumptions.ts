@@ -192,6 +192,11 @@ export const SIMULATION_ASSUMPTIONS = {
 
   // Layout Constraints (Meters)
   roofEdgeMargin: 0.8,       // 0.8m perimeter setback for firefighter access & wind buffer
+
+  // Roof parapet (edge wall). Same values the 3D view draws and the raycaster uses as occluders.
+  // A building may override them with Building.parapetHeight / parapetThickness (0 = no parapet).
+  parapetHeightM: 0.35,      // wall height above the roof plane
+  parapetThicknessM: 0.2,    // wall thickness, measured inward from the roof edge
   obstacleBufferMargin: 0.5, // 0.5m clearance buffer around AC units and utility rooms
   panelSpacingX: 0.15,       // 0.15m inter-panel air gap along X
   panelSpacingZ: 0.25,       // 0.25m inter-row spacing along Z for maintenance & tilt clearance

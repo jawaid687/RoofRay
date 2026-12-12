@@ -7,6 +7,7 @@
 import { Building, RoofCell, CellExposureClassification, LiveShadingResult } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { calculateSunPosition } from './sunPosition';
+import { getParapetHeight, getParapetWalls } from './parapets';
 
 export interface OccluderBox {
   readonly id: string;
@@ -24,6 +25,12 @@ export interface OccluderBox {
  * - Neighboring buildings (full structure volume)
  * - Rooftop obstacles on neighbor buildings
  * - Rooftop obstacles on the target building (cast shadows on own roof)
+ * - Roof-edge parapets (same geometry the 3D view draws, see ./parapets):
+ *   - target building: its four walls, which shade its own roof cells;
+ *   - neighbours: the volume is raised by the parapet height. For a ray from outside the
+ *     footprint that rises toward the sun this is exact: if it enters the footprint below the
+ *     wall top it is inside the closed wall ring at that point, and if it enters above the top it
+ *     can never descend into the ring. Rays toward a sun below the horizon are never cast.
  */
 export function buildNeighborhoodOccluders(
   buildings: readonly Building[],
@@ -45,7 +52,7 @@ export function buildNeighborhoodOccluders(
         minY: by,
         minZ: bz - bldg.length / 2,
         maxX: bx + bldg.width / 2,
-        maxY: by + bldg.height,
+        maxY: by + bldg.height + getParapetHeight(bldg),
         maxZ: bz + bldg.length / 2,
       });
 
@@ -82,6 +89,22 @@ export function buildNeighborhoodOccluders(
           maxX: obsWorldX + obs.width / 2,
           maxY: roofTopY + obs.height,
           maxZ: obsWorldZ + obs.length / 2,
+        });
+      }
+
+      // Its own parapet walls shade the roof cells near the edge
+      const walls = getParapetWalls(bldg);
+      for (let w = 0; w < walls.length; w++) {
+        const wall = walls[w];
+        occluders.push({
+          id: `parapet-${wall.side}`,
+          name: `Parapet (${wall.side})`,
+          minX: bx + wall.centerX - wall.sizeX / 2,
+          minY: roofTopY,
+          minZ: bz + wall.centerZ - wall.sizeZ / 2,
+          maxX: bx + wall.centerX + wall.sizeX / 2,
+          maxY: roofTopY + wall.sizeY,
+          maxZ: bz + wall.centerZ + wall.sizeZ / 2,
         });
       }
     }

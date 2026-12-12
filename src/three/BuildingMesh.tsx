@@ -7,6 +7,7 @@ import { SolarPanelMemo } from './SolarPanelMesh';
 import { RoofHeatmap } from './RoofHeatmap';
 import { PanelGhost } from './PanelGhost';
 import { BestSpotsOverlay } from './BestSpotsOverlay';
+import { getParapetWalls } from '../simulation/parapets';
 
 interface BuildingMeshProps {
   building: Building;
@@ -39,8 +40,8 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
   const { width, length, height, position } = building;
   const [x, y, z] = position;
 
-  // Parapet dimensions (0.35m height, 0.2m thickness around rooftop edge)
-  const parapetHeight = 0.35;
+  // Parapet walls: same geometry the shading raycaster uses (src/simulation/parapets.ts)
+  const parapetWalls = getParapetWalls(building);
 
   const handleRoofPointerMove = (e: any) => {
     if (!isSelected) return;
@@ -232,27 +233,13 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
       )}
 
       {/* Roof Parapet Rim (Edge perimeter) */}
-      <group position={[0, height + parapetHeight / 2, 0]}>
-        {/* North wall */}
-        <mesh position={[0, 0, -length / 2 + 0.1]} castShadow receiveShadow>
-          <boxGeometry args={[width, parapetHeight, 0.2]} />
-          <meshStandardMaterial color="#47586e" roughness={0.7} metalness={0.12} />
-        </mesh>
-        {/* South wall */}
-        <mesh position={[0, 0, length / 2 - 0.1]} castShadow receiveShadow>
-          <boxGeometry args={[width, parapetHeight, 0.2]} />
-          <meshStandardMaterial color="#47586e" roughness={0.7} metalness={0.12} />
-        </mesh>
-        {/* West wall */}
-        <mesh position={[-width / 2 + 0.1, 0, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.2, parapetHeight, length - 0.4]} />
-          <meshStandardMaterial color="#47586e" roughness={0.7} metalness={0.12} />
-        </mesh>
-        {/* East wall */}
-        <mesh position={[width / 2 - 0.1, 0, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.2, parapetHeight, length - 0.4]} />
-          <meshStandardMaterial color="#47586e" roughness={0.7} metalness={0.12} />
-        </mesh>
+      <group position={[0, height, 0]}>
+        {parapetWalls.map((wall) => (
+          <mesh key={wall.side} position={[wall.centerX, wall.sizeY / 2, wall.centerZ]} castShadow receiveShadow>
+            <boxGeometry args={[wall.sizeX, wall.sizeY, wall.sizeZ]} />
+            <meshStandardMaterial color="#47586e" roughness={0.7} metalness={0.12} />
+          </mesh>
+        ))}
       </group>
 
       {/* Selected Indicator Outline Ring / Ground Marker */}

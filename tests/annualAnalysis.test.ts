@@ -37,6 +37,7 @@ export function runAnnualAnalysisTests(): { passed: number; failed: number } {
     height: 10,
     roofType: 'flat',
     roofObstacles: [],
+    parapetHeight: 0, // truly unobstructed: no edge parapet (D6 parapets are tested in parapetShading.test.ts)
     defaultMonthlyKWh: 800,
   };
 

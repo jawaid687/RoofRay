@@ -24,6 +24,10 @@ export interface Building {
   readonly height: number;                              // Y dimension (meters)
   readonly roofType: RoofType;
   readonly roofObstacles: readonly RoofObstacle[];
+  /** Roof-edge parapet height in meters (default SIMULATION_ASSUMPTIONS.parapetHeightM; 0 = none). */
+  readonly parapetHeight?: number;
+  /** Roof-edge parapet thickness in meters (default SIMULATION_ASSUMPTIONS.parapetThicknessM). */
+  readonly parapetThickness?: number;
   readonly defaultMonthlyKWh: number;
   readonly color?: string;
   readonly description?: string;
