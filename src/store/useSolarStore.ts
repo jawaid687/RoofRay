@@ -419,8 +419,20 @@ function computeDerivedSnapshots(
 
 let analysisWorker: Worker | null = null;
 let currentWorkerAnalysisId: string | null = null;
+// Monotonic counter so two analyses started in the same millisecond never share an id
+let analysisSequence = 0;
+
+/**
+ * Test seam: injects a Worker-compatible object (or null to fall back to synchronous analysis).
+ * Lets Node tests drive worker message ordering deterministically. Not used by the application.
+ */
+export function __setAnalysisWorkerForTests(worker: Worker | null): void {
+  analysisWorker = worker;
+  currentWorkerAnalysisId = null;
+}
 
 function getAnalysisWorker(): Worker | null {
+  if (analysisWorker) return analysisWorker;
   if (typeof Worker === 'undefined') return null;
   if (!analysisWorker) {
     try {
@@ -688,20 +700,84 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         ? computeLiveShadingForBuilding(currentBldg, state.buildings, updatedSunState.vectorToSun)
         : null;
 
-      // Look up if updated location has cached annual analysis
+      // Location consistency (D1): when the effective analysis location changes, every placed
+      // panel is re-evaluated with the canonical yield model for the NEW location. Estimates from
+      // the previous location are never kept: without an analysis for the new location the
+      // panels carry no estimate (excluded from totals) until the recalculation completes.
       let activeAnnual = state.annualAnalysisResult;
+      let analysisResults = state.analysisResults;
+      let placedPanels = state.placedPanels;
+      let bestSpotsList = state.bestSpotsList;
+      let analysisPatch: Partial<SolarStoreState> = {};
+      let startRecalculation = false;
+      let effectiveLocationChanged = false;
       if (currentBldg) {
         const tiltDeg = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
-        const azimuthDeg = updatedLocation.latitude >= 0 ? 180 : 0;
-        const cacheKey = getAnnualAnalysisCacheKey(
-          currentBldg.id,
-          updatedLocation.latitude,
-          updatedLocation.longitude,
-          tiltDeg,
-          azimuthDeg,
-          state.dateTime.year
-        );
-        activeAnnual = state.annualAnalysisOutputs[cacheKey] || null;
+        const cacheKeyFor = (loc: LocationState) =>
+          getAnnualAnalysisCacheKey(
+            currentBldg.id,
+            loc.latitude,
+            loc.longitude,
+            tiltDeg,
+            loc.latitude >= 0 ? 180 : 0,
+            state.dateTime.year
+          );
+        const cacheKey = cacheKeyFor(updatedLocation);
+        effectiveLocationChanged = cacheKey !== cacheKeyFor(state.location);
+
+        if (effectiveLocationChanged) {
+          // Any in-flight analysis belongs to the previous location: supersede it.
+          const worker = getAnalysisWorker();
+          if (worker && currentWorkerAnalysisId) {
+            worker.postMessage({ type: 'CANCEL', id: currentWorkerAnalysisId });
+          }
+          currentWorkerAnalysisId = null;
+
+          activeAnnual = state.annualAnalysisOutputs[cacheKey] || null;
+          if (activeAnnual) {
+            const grid = getRoofGridForBuilding(currentBldg);
+            analysisResults = {
+              ...state.analysisResults,
+              [currentBldg.id]: convertAnnualOutputToSolarAnalysisResult(activeAnnual, currentBldg, grid.cols, grid.rows),
+            };
+            analysisPatch = {
+              analysisStatus: 'analyzed',
+              isAnalyzing: false,
+              analysisProgress: 100,
+              analysisExecutionTimeMs: activeAnnual.executionTimeMs,
+              analysisErrorMessage: null,
+              analysisStaleMessage: null,
+            };
+          } else if (state.analysisStatus !== 'not_analyzed' || state.placedPanels.length > 0) {
+            analysisPatch = {
+              analysisStatus: 'stale',
+              isAnalyzing: false,
+              analysisProgress: 0,
+              analysisStaleMessage: null,
+            };
+            // Recalculate automatically only when there are panels whose estimates must follow
+            startRecalculation = state.placedPanels.length > 0;
+          }
+
+          const yieldContext = getYieldContextFromState({
+            ...state,
+            annualAnalysisResult: activeAnnual,
+            selectedBuildingId: currentBldg.id,
+          });
+          placedPanels = applyCanonicalYields(state.placedPanels, yieldContext);
+          if (state.showBestSpots) {
+            bestSpotsList = getBestRemainingSpots(
+              currentBldg,
+              placedPanels,
+              state.getCurrentPanelType(),
+              state.panelOrientation,
+              getRoofGridForBuilding(currentBldg).cells,
+              yieldContext,
+              updatedLiveShading?.cellShading,
+              10
+            );
+          }
+        }
       }
 
       // Update global location for location-dependent grid emission calculations
@@ -711,16 +787,25 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         timezone: updatedLocation.timezone,
       };
 
+      // Switch currency BEFORE computing derived results so the final snapshot is in the
+      // currency that is actually active (previously the snapshot used the old currency).
+      if (locUpdate.country === 'Bangladesh' && state.currency !== 'BDT') {
+        get().setCurrency('BDT');
+      } else if (locUpdate.country && locUpdate.country !== 'Bangladesh' && state.currency === 'BDT') {
+        get().setCurrency('USD');
+      }
+      const activeCurrency = get().currency;
+
       const derived = computeDerivedSnapshots(
         state.buildings,
         state.selectedBuildingId,
-        state.analysisResults,
-        state.placedPanels,
+        analysisResults,
+        placedPanels,
         state.selectedPanelTypeId,
         state.monthlyConsumptionKWh,
         state.optimizationMode,
         state.maxPossiblePanels,
-        state.currency,
+        activeCurrency,
         state.customElectricityTariff,
         state.customCostPerKW,
         state.customBaseCost,
@@ -729,19 +814,25 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         globalFinancialConfig.location
       );
 
-      if (locUpdate.country === 'Bangladesh' && state.currency !== 'BDT') {
-        get().setCurrency('BDT');
-      } else if (locUpdate.country && locUpdate.country !== 'Bangladesh' && state.currency === 'BDT') {
-        get().setCurrency('USD');
-      }
-
       set({
         location: updatedLocation,
         sunState: updatedSunState,
         liveShading: updatedLiveShading,
         annualAnalysisResult: activeAnnual,
+        analysisResults,
+        placedPanels,
+        bestSpotsList,
+        ...(effectiveLocationChanged && state.layoutStatus === 'generated' ? { layoutStatus: 'outdated' as const } : {}),
+        ...analysisPatch,
         ...derived,
       });
+
+      if (effectiveLocationChanged) {
+        void get().loadSolarResource(updatedLocation.latitude, updatedLocation.longitude);
+      }
+      if (startRecalculation) {
+        void get().runAnalysisForSelectedBuilding();
+      }
     },
 
     setCityPreset: (cityId: string) => {
@@ -1111,7 +1202,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         analysisStaleMessage: null,
       });
 
-      const analysisId = `analysis_${bldg.id}_${Date.now()}`;
+      const analysisId = `analysis_${bldg.id}_${Date.now()}_${++analysisSequence}`;
       currentWorkerAnalysisId = analysisId;
 
       const worker = getAnalysisWorker();
@@ -1123,15 +1214,32 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             if (!data || data.id !== analysisId) return;
 
             if (data.type === 'PROGRESS') {
-              set({ analysisProgress: data.progress });
+              if (currentWorkerAnalysisId === analysisId) set({ analysisProgress: data.progress });
             } else if (data.type === 'COMPLETE') {
               worker.removeEventListener('message', handleMessage);
               const output: AnnualAnalysisOutput = data.output;
               const currentBldg = get().getSelectedBuilding();
-              if (!currentBldg || currentBldg.id !== bldg.id) {
+              const nowLoc = get().location;
+              const isCurrentRequest =
+                currentWorkerAnalysisId === analysisId &&
+                !!currentBldg &&
+                currentBldg.id === bldg.id &&
+                getAnnualAnalysisCacheKey(
+                  currentBldg.id,
+                  nowLoc.latitude,
+                  nowLoc.longitude,
+                  SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
+                  nowLoc.latitude >= 0 ? 180 : 0,
+                  get().dateTime.year
+                ) === cacheKey;
+              if (!isCurrentRequest) {
+                // Superseded (location/building changed or a newer analysis started): keep the
+                // result only as a cache entry for its own location; never apply it as current.
+                set({ annualAnalysisOutputs: { ...get().annualAnalysisOutputs, [cacheKey]: output } });
                 resolve();
                 return;
               }
+              currentWorkerAnalysisId = null;
 
               const legacyAnalysis = convertAnnualOutputToSolarAnalysisResult(output, currentBldg, grid.cols, grid.rows);
               const updatedOutputs = { ...get().annualAnalysisOutputs, [cacheKey]: output };
@@ -1170,10 +1278,19 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
               resolve();
             } else if (data.type === 'CANCELLED') {
               worker.removeEventListener('message', handleMessage);
-              set({ isAnalyzing: false, analysisStatus: 'not_analyzed', analysisProgress: 0 });
+              // A superseded request must not reset the status of the request that replaced it
+              if (currentWorkerAnalysisId === analysisId) {
+                currentWorkerAnalysisId = null;
+                set({ isAnalyzing: false, analysisStatus: 'not_analyzed', analysisProgress: 0 });
+              }
               resolve();
             } else if (data.type === 'ERROR') {
               worker.removeEventListener('message', handleMessage);
+              if (currentWorkerAnalysisId !== analysisId) {
+                resolve();
+                return;
+              }
+              currentWorkerAnalysisId = null;
               set({
                 isAnalyzing: false,
                 analysisStatus: 'not_analyzed',

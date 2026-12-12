@@ -161,7 +161,7 @@ export function SolarAnalysisCard() {
           <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <div className="font-bold text-amber-300">
-              {analysisStaleMessage || 'Roof geometry changed — re-analysis required.'}
+              {analysisStaleMessage || t.solarAnalysis.staleAnalysisTitle}
             </div>
             <p className="text-[11px] text-amber-300/80 leading-relaxed">
               Location or settings changed. Run re-analysis to calculate updated shadow vectors.

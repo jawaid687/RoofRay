@@ -326,6 +326,7 @@ export interface TranslationSchema {
     viewHeatmap: string;
     rerunAnalysis: string;
     reanalyzePotential: string;
+    staleAnalysisTitle: string;
     analyzingProgress: string;
     cancel: string;
     webWorkerTitle: string;
@@ -1214,6 +1215,7 @@ export const translations: Record<Language, TranslationSchema> = {
       viewHeatmap: 'Switch Heatmap Mode',
       rerunAnalysis: 'Re-run Annual Analysis',
       reanalyzePotential: 'Re-analyze Solar Potential',
+      staleAnalysisTitle: 'Analysis is out of date: re-analysis required.',
       analyzingProgress: 'Analyzing 12 Monthly Sun Vectors',
       cancel: 'Cancel',
       webWorkerTitle: 'Web Worker Solar Raycast Simulation',
@@ -2100,6 +2102,7 @@ export const translations: Record<Language, TranslationSchema> = {
       viewHeatmap: 'সৌর হিটম্যাপ পরিবর্তন',
       rerunAnalysis: 'বার্ষিক বিশ্লেষণ পুনরায় চালান',
       reanalyzePotential: 'সৌর সম্ভাবনা পুনরায় বিশ্লেষণ করুন',
+      staleAnalysisTitle: 'বিশ্লেষণটি পুরোনো হয়ে গেছে: পুনরায় বিশ্লেষণ প্রয়োজন।',
       analyzingProgress: '১২ মাসের বিশ্লেষণ চলছে',
       cancel: 'বাতিল',
       webWorkerTitle: 'ওয়েব ওয়ার্কার সৌর সিমুলেশন',
