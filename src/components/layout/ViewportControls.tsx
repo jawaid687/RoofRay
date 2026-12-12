@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import {
@@ -15,6 +16,7 @@ import {
 
 export function ViewportControls() {
   const { t } = useLanguage();
+  const dateTime = useSolarStore((s) => s.dateTime);
   const timeDecimal = useSolarStore((s) => s.dateTime.timeDecimal);
   const setTimeOfDay = useSolarStore((s) => s.setTimeOfDay);
   const sunState = useSolarStore((s) => s.sunState);
@@ -36,6 +38,14 @@ export function ViewportControls() {
   const togglePlayYear = useSolarStore((s) => s.togglePlayYear);
   const playSpeed = useSolarStore((s) => s.playSpeed);
   const setPlaySpeed = useSolarStore((s) => s.setPlaySpeed);
+
+  // Formatted date string for live animation visual feedback
+  const formattedDate = useMemo(() => {
+    return new Date(dateTime.year, dateTime.month - 1, dateTime.day).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+    });
+  }, [dateTime.year, dateTime.month, dateTime.day]);
 
   // Jump to sunrise/sunset if available
   const handleJumpSunrise = () => {
@@ -61,6 +71,16 @@ export function ViewportControls() {
             <div className="flex items-center gap-2">
               <Sun className="w-3.5 h-3.5 text-amber-400" />
               <span className="font-semibold text-slate-200">{t.viewportControls.noaaSunModel}</span>
+              <span
+                className={`font-mono px-2 py-0.5 rounded text-[11px] font-medium border transition-colors ${
+                  isPlayingYear
+                    ? 'bg-sky-500/20 text-sky-300 border-sky-400/40 shadow-sm animate-pulse'
+                    : 'bg-slate-900/80 text-slate-300 border-slate-700/80'
+                }`}
+                title={`Active Simulation Date: ${formattedDate}`}
+              >
+                {formattedDate}
+              </span>
               <span className="font-mono text-amber-300 font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-[11px]">
                 {sunState.formattedTime}
               </span>

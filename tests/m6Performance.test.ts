@@ -3,6 +3,7 @@ import { INITIAL_BUILDINGS } from '../src/data/buildings';
 import { generateRoofGrid } from '../src/simulation/roofGrid';
 import { calculateLiveShading } from '../src/simulation/shadowRaycaster';
 import { runAnnualAnalysisSync } from '../src/simulation/annualAnalysis';
+import { useSolarStore } from '../src/store/useSolarStore';
 
 export function runM6AndPerformanceTests() {
   console.log('🧭 Starting Milestone M6 (SunPath, Compass, Playback) & Performance Test Suite...\n');
@@ -155,6 +156,20 @@ export function runM6AndPerformanceTests() {
   assert(
     nextDayOfYear === 5 && nextDate.getMonth() === 0 && nextDate.getDate() === 6,
     'Play Year: 365-day annual cycle wraps smoothly from late December to early January'
+  );
+
+  // Store-level frame-by-frame 60 FPS tickPlayYear advancement test (Bug Prevention)
+  const store = useSolarStore.getState();
+  store.setDate(2026, 6, 21);
+  store.setPlayYear(true);
+  for (let f = 0; f < 60; f++) {
+    useSolarStore.getState().tickPlayYear(1 / 60);
+  }
+  const after60Frames = useSolarStore.getState().dateTime;
+  store.setPlayYear(false);
+  assert(
+    after60Frames.month !== 6 || after60Frames.day !== 21,
+    `Play Year: 60 FPS frame-by-frame ticker advances calendar date across frames (advanced to ${after60Frames.year}-${after60Frames.month}-${after60Frames.day})`
   );
 
   // --- Section 4: Performance Pass Against PRD Budget (§5.3 & §6) ---

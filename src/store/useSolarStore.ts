@@ -451,6 +451,9 @@ function getAnalysisWorker(): Worker | null {
   return analysisWorker;
 }
 
+// Ephemeral sub-day accumulator for smooth annual 365-day animation across frames
+let annualDayAccumulator: number | null = null;
+
 export const useSolarStore = create<SolarStoreState>((set, get) => {
   const initialBuildings = INITIAL_BUILDINGS;
   let initialTarget = initialBuildings[0]; // Apex Lofts default fallback
@@ -963,6 +966,9 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
     setDate: (year: number, month: number, day: number) => {
       const state = get();
+      if (!state.isPlayingYear) {
+        annualDayAccumulator = null;
+      }
       const updatedDateTime: DateTimeState = {
         ...state.dateTime,
         year,
@@ -1045,18 +1051,21 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     setPlayYear: (playing: boolean) => {
+      if (!playing) annualDayAccumulator = null;
       set({ isPlayingYear: playing, ...(playing ? { isPlayingDay: false } : {}) });
     },
 
     togglePlayDay: () => {
       const state = get();
       const next = !state.isPlayingDay;
+      if (next) annualDayAccumulator = null;
       set({ isPlayingDay: next, ...(next ? { isPlayingYear: false } : {}) });
     },
 
     togglePlayYear: () => {
       const state = get();
       const next = !state.isPlayingYear;
+      if (!next) annualDayAccumulator = null;
       set({ isPlayingYear: next, ...(next ? { isPlayingDay: false } : {}) });
     },
 
@@ -1075,15 +1084,32 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
     tickPlayYear: (deltaSeconds: number) => {
       const state = get();
-      if (!state.isPlayingYear) return;
-      // Advance annual date: ~24.3 days per second at 1x speed (365 days in 15s)
+      if (!state.isPlayingYear) {
+        annualDayAccumulator = null;
+        return;
+      }
+
+      // Initialize sub-day accumulator on first frame from active calendar date
+      if (annualDayAccumulator === null) {
+        const startOfYearMs = new Date(state.dateTime.year, 0, 1).getTime();
+        const currentMs = new Date(state.dateTime.year, state.dateTime.month - 1, state.dateTime.day).getTime();
+        annualDayAccumulator = Math.round((currentMs - startOfYearMs) / 86400000);
+      }
+
+      // Advance annual date: ~24.3 days per second at 1x speed (365 days in ~15s)
       const daysToAdd = deltaSeconds * 24.3 * state.playSpeed;
-      const currentMs = new Date(state.dateTime.year, state.dateTime.month - 1, state.dateTime.day).getTime();
+      annualDayAccumulator = (annualDayAccumulator + daysToAdd) % 365;
+      if (annualDayAccumulator < 0) annualDayAccumulator += 365;
+
       const startOfYearMs = new Date(state.dateTime.year, 0, 1).getTime();
-      const dayOfYear = (currentMs - startOfYearMs) / 86400000;
-      const nextDayOfYear = (dayOfYear + daysToAdd) % 365;
-      const nextDate = new Date(startOfYearMs + nextDayOfYear * 86400000);
-      state.setDate(state.dateTime.year, nextDate.getMonth() + 1, nextDate.getDate());
+      const nextDate = new Date(startOfYearMs + annualDayAccumulator * 86400000);
+      const nextMonth = nextDate.getMonth() + 1;
+      const nextDay = nextDate.getDate();
+
+      // Only trigger state.setDate if calendar month or day advances
+      if (nextMonth !== state.dateTime.month || nextDay !== state.dateTime.day) {
+        state.setDate(state.dateTime.year, nextMonth, nextDay);
+      }
     },
 
     setSelectedPanelType: (panelId: string) => {
