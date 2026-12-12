@@ -1,8 +1,27 @@
 import React, { useState, useRef } from 'react';
+import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { PlacedPanel } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
 import { getEquatorFacingAzimuthDeg, getPanelSceneQuaternion, getPanelFacingZSign } from '../simulation/panelOrientation';
+import {
+  getPvGlassMaterial,
+  PANEL_FRAME_MATERIAL,
+  PANEL_FRAME_SELECTED_MATERIAL,
+  PANEL_FRAME_LOW_MATERIAL,
+  RACKING_MATERIAL,
+} from './visualAssets';
+import {
+  usePanelYieldView,
+  getBestPanelKWh,
+  getRelativeYield,
+  getYieldOverlayMaterial,
+  getPanelShadingLossPct,
+  placeHoverCard,
+} from './panelYieldView';
+
+type CalculatePosition = NonNullable<React.ComponentProps<typeof Html>['calculatePosition']>;
+import { formatCurrency } from '../utils/currency';
 
 interface SolarPanelMeshProps {
   panel: PlacedPanel;
@@ -18,12 +37,34 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const latitude = useSolarStore((s) => s.location.latitude);
   const northOffsetDeg = useSolarStore((s) => s.location.northOffsetDeg || 0);
 
+  // Per-panel yield overlay (visual only: reads the canonical kWh already stored on the panel)
+  const yieldViewEnabled = usePanelYieldView((s) => s.enabled);
+  const isHovered = usePanelYieldView((s) => s.hoveredPanelId === panel.id);
+  const setHoveredPanelId = usePanelYieldView((s) => s.setHoveredPanelId);
+  const bestKWh = useSolarStore((s) => getBestPanelKWh(s.placedPanels));
+  const systemSavings = useSolarStore((s) => s.financialResult?.annualSavings ?? 0);
+  const systemKWh = useSolarStore((s) => s.energyProfile?.annualGenerationKWh ?? 0);
+  const currency = useSolarStore((s) => s.financialResult?.currency ?? s.currency);
+
   const isSelected = selectedPanelIds.includes(panel.id);
   const isLowExposure = panel.exposureScore < 0.60;
 
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState<[number, number] | null>(null);
   const dragStartPos = useRef<[number, number]>([panel.localX, panel.localZ]);
+
+  // Hover card is positioned in screen space and kept fully inside the 3D viewport.
+  const hoverCardRef = useRef<HTMLDivElement>(null);
+  const placeHoverCardInViewport: CalculatePosition = (el, camera, size) => {
+    const p = new THREE.Vector3().setFromMatrixPosition(el.matrixWorld).project(camera);
+    const anchor = { x: (p.x + 1) * size.width / 2, y: (1 - p.y) * size.height / 2 };
+    const card = {
+      width: hoverCardRef.current?.offsetWidth || 190,
+      height: hoverCardRef.current?.offsetHeight || 86,
+    };
+    const { left, top } = placeHoverCard(anchor, card, size);
+    return [left, top];
+  };
 
   // Canonical orientation shared with the yield model: tilted toward the Equator
   // (South in the Northern Hemisphere, North in the Southern Hemisphere).
@@ -90,49 +131,95 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerOver={(e) => {
+        if (yieldViewEnabled) {
+          e.stopPropagation();
+          setHoveredPanelId(panel.id);
+        }
         if (placementMode === 'select') {
           e.stopPropagation();
           document.body.style.cursor = 'grab';
         }
       }}
       onPointerOut={() => {
+        if (yieldViewEnabled && usePanelYieldView.getState().hoveredPanelId === panel.id) {
+          setHoveredPanelId(null);
+        }
         if (!isDragging) {
           document.body.style.cursor = 'default';
         }
       }}
     >
-      {/* Photovoltaic Active Cell Surface (Realistic Very Dark Blue Monocrystalline Silicon) */}
-      <mesh castShadow receiveShadow position={[0, frameHeight / 2 + 0.006, 0]}>
+      {/* Photovoltaic glass with visible monocrystalline cell grid (visual only; same footprint as before) */}
+      <mesh
+        castShadow
+        receiveShadow
+        position={[0, frameHeight / 2 + 0.006, 0]}
+        material={getPvGlassMaterial(panel.orientation, isLowExposure)}
+      >
         <boxGeometry args={[panel.width - 0.03, 0.016, panel.length - 0.03]} />
-        <meshPhysicalMaterial
-          color={isLowExposure ? '#3b1c1c' : '#172b4c'}
-          roughness={0.24}
-          metalness={0.42}
-          clearcoat={0.85}
-          clearcoatRoughness={0.15}
-          reflectivity={0.65}
-        />
       </mesh>
 
-      {/* Subtle Photovoltaic Cell Silicon Wafer Depth Layer */}
-      <mesh position={[0, frameHeight / 2 + 0.015, 0]}>
-        <boxGeometry args={[panel.width - 0.05, 0.002, panel.length - 0.05]} />
-        <meshStandardMaterial
-          color={isLowExposure ? '#5c2222' : '#1c345a'}
-          roughness={0.22}
-          metalness={0.5}
-        />
-      </mesh>
-
-      {/* Anodized Aluminum Outer Frame */}
-      <mesh castShadow position={[0, 0, 0]}>
+      {/* Anodized aluminium frame */}
+      <mesh
+        castShadow
+        position={[0, 0, 0]}
+        material={isSelected ? PANEL_FRAME_SELECTED_MATERIAL : isLowExposure ? PANEL_FRAME_LOW_MATERIAL : PANEL_FRAME_MATERIAL}
+      >
         <boxGeometry args={[panel.width, frameHeight, panel.length]} />
-        <meshStandardMaterial
-          color={isSelected ? '#38bdf8' : isLowExposure ? '#f87171' : '#94a3b8'}
-          roughness={0.35}
-          metalness={0.9}
-        />
       </mesh>
+
+      {/* Mounting rails under the module, running along its X edge */}
+      {[-0.3, 0.3].map((f) => (
+        <mesh key={`rail-${f}`} position={[0, -frameHeight / 2 - 0.018, f * panel.length]} material={RACKING_MATERIAL} castShadow>
+          <boxGeometry args={[panel.width + 0.08, 0.035, 0.045]} />
+        </mesh>
+      ))}
+
+      {/* Yield colour wash over the glass: green = best panel on this roof, red = 20%+ below it */}
+      {yieldViewEnabled && (
+        <mesh
+          position={[0, frameHeight / 2 + 0.016, 0]}
+          material={getYieldOverlayMaterial(getRelativeYield(panel.annualKWh, bestKWh))}
+          renderOrder={2}
+        >
+          <boxGeometry args={[panel.width - 0.03, 0.002, panel.length - 0.03]} />
+        </mesh>
+      )}
+
+      {/* Hover card: kWh/yr, shading loss and this panel's share of the system's annual savings */}
+      {yieldViewEnabled && isHovered && (
+        <Html
+          position={[0, 0, 0]}
+          calculatePosition={placeHoverCardInViewport}
+          style={{ pointerEvents: 'none' }}
+          zIndexRange={[40, 30]}
+        >
+          <div ref={hoverCardRef} className="min-w-[180px] whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-2 text-[11px] text-slate-200 shadow-xl backdrop-blur-md font-sans">
+            <div className="mb-1 font-semibold text-slate-100">Panel yield</div>
+            <div className="flex justify-between gap-3">
+              <span className="text-slate-400">Energy</span>
+              <span className="font-mono">{panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} kWh/yr` : '—'}</span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="text-slate-400">Shading loss</span>
+              <span className="font-mono">
+                {(() => {
+                  const loss = getPanelShadingLossPct(panel);
+                  return loss === null ? '—' : `${loss.toFixed(1)}%`;
+                })()}
+              </span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="text-slate-400">Savings share</span>
+              <span className="font-mono">
+                {panel.annualKWh !== undefined && systemKWh > 0
+                  ? `${formatCurrency((systemSavings * panel.annualKWh) / systemKWh, currency)}/yr`
+                  : '—'}
+              </span>
+            </div>
+          </div>
+        </Html>
+      )}
 
       {/* Selected Indicator Outline / Border (PRD FR-7.4) */}
       {isSelected && (
@@ -156,32 +243,32 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
         <mesh
           position={[-panel.width * 0.35, -0.03, raisedEdgeZ * panel.length * 0.35]}
           castShadow
+          material={RACKING_MATERIAL}
         >
           <cylinderGeometry args={[0.02, 0.02, 0.16, 8]} />
-          <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.4} />
         </mesh>
         <mesh
           position={[panel.width * 0.35, -0.03, raisedEdgeZ * panel.length * 0.35]}
           castShadow
+          material={RACKING_MATERIAL}
         >
           <cylinderGeometry args={[0.02, 0.02, 0.16, 8]} />
-          <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.4} />
         </mesh>
 
         {/* Front legs (lower edge) */}
         <mesh
           position={[-panel.width * 0.35, -0.06, -raisedEdgeZ * panel.length * 0.35]}
           castShadow
+          material={RACKING_MATERIAL}
         >
           <cylinderGeometry args={[0.02, 0.02, 0.1, 8]} />
-          <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.4} />
         </mesh>
         <mesh
           position={[panel.width * 0.35, -0.06, -raisedEdgeZ * panel.length * 0.35]}
           castShadow
+          material={RACKING_MATERIAL}
         >
           <cylinderGeometry args={[0.02, 0.02, 0.1, 8]} />
-          <meshStandardMaterial color="#64748b" metalness={0.8} roughness={0.4} />
         </mesh>
       </group>
     </group>

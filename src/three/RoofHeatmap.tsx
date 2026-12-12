@@ -158,7 +158,9 @@ export function RoofHeatmap({ building, analysis }: RoofHeatmapProps) {
     const colorAttr = new THREE.InstancedBufferAttribute(colorArray, 3);
     meshRef.current.geometry.setAttribute('color', colorAttr);
     meshRef.current.instanceColor = colorAttr;
-  }, [cells, colorArray, dummy, count]);
+    // showHeatmap: the instanced mesh is remounted when the heatmap is toggled back on and
+    // needs its cell matrices again (otherwise every cell collapses onto the roof centre).
+  }, [cells, colorArray, dummy, count, showHeatmap]);
 
   if (!showHeatmap) return null;
 

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { Building, RoofObstacle, PlacedPanel } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
@@ -8,6 +8,31 @@ import { RoofHeatmap } from './RoofHeatmap';
 import { PanelGhost } from './PanelGhost';
 import { BestSpotsOverlay } from './BestSpotsOverlay';
 import { getParapetWalls } from '../simulation/parapets';
+import {
+  getFacadeBayTexture,
+  getRoofMembraneTexture,
+  PARAPET_BODY_MATERIAL_PROPS,
+  PARAPET_COPING_MATERIAL_PROPS,
+} from './visualAssets';
+
+/** Facade bay size used to tile the procedural facade texture (visual only). */
+const FACADE_BAY_WIDTH_M = 3.0;
+const FACADE_STOREY_HEIGHT_M = 3.2;
+/** Height of the light coping cap drawn inside the top of the physical parapet wall. */
+const PARAPET_COPING_M = 0.06;
+
+/** Clones a shared texture (same image, own repeat) so each face tiles to its real size. */
+function useTiledTexture(base: THREE.Texture | null, repeatU: number, repeatV: number): THREE.Texture | null {
+  const tex = useMemo(() => {
+    if (!base) return null;
+    const t = base.clone();
+    t.repeat.set(repeatU, repeatV);
+    t.needsUpdate = true;
+    return t;
+  }, [base, repeatU, repeatV]);
+  useEffect(() => () => tex?.dispose(), [tex]);
+  return tex;
+}
 
 interface BuildingMeshProps {
   building: Building;
@@ -42,6 +67,15 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
 
   // Parapet walls: same geometry the shading raycaster uses (src/simulation/parapets.ts)
   const parapetWalls = getParapetWalls(building);
+
+  // Facade tiles at real bay/storey size on each face (X faces span the building length, Z faces its width)
+  const storeys = Math.max(1, Math.round(height / FACADE_STOREY_HEIGHT_M));
+  const facadeX = useTiledTexture(getFacadeBayTexture(), Math.max(1, Math.round(length / FACADE_BAY_WIDTH_M)), storeys);
+  const facadeZ = useTiledTexture(getFacadeBayTexture(), Math.max(1, Math.round(width / FACADE_BAY_WIDTH_M)), storeys);
+  const roofMembrane = useTiledTexture(getRoofMembraneTexture(), Math.max(1, Math.round(width)), Math.max(1, Math.round(length)));
+  const facadeColor = building.color || '#55667b';
+  const facadeEmissive = isSelected ? '#38bdf8' : hovered ? '#f59e0b' : '#000000';
+  const facadeEmissiveIntensity = isSelected ? 0.06 : hovered ? 0.05 : 0;
 
   const handleRoofPointerMove = (e: any) => {
     if (!isSelected) return;
@@ -147,13 +181,27 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
         }}
       >
         <boxGeometry args={[width, height, length]} />
-        <meshStandardMaterial
-          color={building.color || '#55667b'}
-          roughness={0.65}
-          metalness={0.12}
-          emissive={isSelected ? '#38bdf8' : hovered ? '#f59e0b' : '#000000'}
-          emissiveIntensity={isSelected ? 0.08 : hovered ? 0.06 : 0}
-        />
+        {/* Box faces: 0 +X, 1 -X, 2 top, 3 bottom, 4 +Z, 5 -Z */}
+        {[0, 1, 4, 5].map((i) => (
+          <meshStandardMaterial
+            key={i}
+            attach={`material-${i}`}
+            map={i < 2 ? facadeX : facadeZ}
+            color={facadeColor}
+            roughness={0.7}
+            metalness={0.08}
+            emissive={facadeEmissive}
+            emissiveIntensity={facadeEmissiveIntensity}
+          />
+        ))}
+        <meshStandardMaterial attach="material-2" color="#3f5066" roughness={0.85} />
+        <meshStandardMaterial attach="material-3" color="#1e293b" roughness={0.9} />
+      </mesh>
+
+      {/* Ground-floor plinth band (decorative, not a shading occluder) */}
+      <mesh position={[0, 0.45, 0]} receiveShadow>
+        <boxGeometry args={[width + 0.08, 0.9, length + 0.08]} />
+        <meshStandardMaterial color="#3a4352" roughness={0.9} metalness={0.05} />
       </mesh>
 
       {/* Rooftop Base Surface (Flat roof) */}
@@ -173,9 +221,10 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
       >
         <planeGeometry args={[width, length]} />
         <meshStandardMaterial
-          color="#3f5066"
-          roughness={0.8}
-          metalness={0.08}
+          map={roofMembrane}
+          color="#8d99a8"
+          roughness={0.9}
+          metalness={0.02}
         />
       </mesh>
 
@@ -234,12 +283,24 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
 
       {/* Roof Parapet Rim (Edge perimeter) */}
       <group position={[0, height, 0]}>
-        {parapetWalls.map((wall) => (
-          <mesh key={wall.side} position={[wall.centerX, wall.sizeY / 2, wall.centerZ]} castShadow receiveShadow>
-            <boxGeometry args={[wall.sizeX, wall.sizeY, wall.sizeZ]} />
-            <meshStandardMaterial color="#47586e" roughness={0.7} metalness={0.12} />
-          </mesh>
-        ))}
+        {/* Each wall = masonry body + light coping cap. Together they fill exactly the physical
+            wall box the raycaster uses (same footprint, same total height). */}
+        {parapetWalls.map((wall) => {
+          const coping = Math.min(PARAPET_COPING_M, wall.sizeY / 2);
+          const bodyH = wall.sizeY - coping;
+          return (
+            <group key={wall.side} position={[wall.centerX, 0, wall.centerZ]}>
+              <mesh position={[0, bodyH / 2, 0]} castShadow receiveShadow>
+                <boxGeometry args={[wall.sizeX, bodyH, wall.sizeZ]} />
+                <meshStandardMaterial {...PARAPET_BODY_MATERIAL_PROPS} />
+              </mesh>
+              <mesh position={[0, bodyH + coping / 2, 0]} castShadow receiveShadow>
+                <boxGeometry args={[wall.sizeX, coping, wall.sizeZ]} />
+                <meshStandardMaterial {...PARAPET_COPING_MATERIAL_PROPS} />
+              </mesh>
+            </group>
+          );
+        })}
       </group>
 
       {/* Selected Indicator Outline Ring / Ground Marker */}

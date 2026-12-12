@@ -134,6 +134,9 @@ export function ViewportControls() {
             <span className="text-[10px] font-mono text-slate-400 w-8 text-right">24:00</span>
           </div>
 
+          {/* Date sweep: scrub the day of the year to watch the sun and roof shadows move */}
+          <DateSweepRow />
+
           {/* Quick Sun Anchors & Scene Toggles */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
             {/* Quick Astronomical Solar Anchors */}
@@ -252,6 +255,41 @@ export function ViewportControls() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * Day-of-year slider for the live shadow sweep. It only calls the store's existing setDate, so the
+ * sun vector, 3D shadows and live raycast shading all come from the existing simulation.
+ */
+function DateSweepRow() {
+  const year = useSolarStore((s) => s.dateTime.year);
+  const month = useSolarStore((s) => s.dateTime.month);
+  const day = useSolarStore((s) => s.dateTime.day);
+  const setDate = useSolarStore((s) => s.setDate);
+
+  const daysInYear = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0 ? 366 : 365;
+  const dayOfYear = Math.round((Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+
+  return (
+    <div className="flex items-center gap-2.5">
+      <span className="text-[10px] font-mono text-slate-400 w-8">Jan</span>
+      <input
+        type="range"
+        min={1}
+        max={daysInYear}
+        step={1}
+        value={dayOfYear}
+        onChange={(e) => {
+          const d = new Date(Date.UTC(year, 0, parseInt(e.target.value, 10)));
+          setDate(year, d.getUTCMonth() + 1, d.getUTCDate());
+        }}
+        aria-label="Day of year"
+        title="Drag to sweep the date and watch the sun path and roof shadows change"
+        className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-400 hover:accent-sky-300"
+      />
+      <span className="text-[10px] font-mono text-slate-400 w-8 text-right">Dec</span>
     </div>
   );
 }

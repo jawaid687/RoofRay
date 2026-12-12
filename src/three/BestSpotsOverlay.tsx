@@ -89,7 +89,7 @@ export function BestSpotsOverlay({ building }: BestSpotsOverlayProps) {
             <Html
               position={[0, 0.45, 0]}
               center
-              distanceFactor={24}
+              distanceFactor={14} // compact badges that stay readable without covering the roof
               style={{ pointerEvents: 'none', userSelect: 'none' }}
               className="pointer-events-none select-none z-30"
             >

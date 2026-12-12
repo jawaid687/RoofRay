@@ -18,6 +18,7 @@ import { runLocationConsistencyTests } from '../../tests/locationConsistency.tes
 import { runMeetMyNeedTests } from '../../tests/meetMyNeed.test';
 import { runPanelOrientationTests } from '../../tests/panelOrientation.test';
 import { runParapetShadingTests } from '../../tests/parapetShading.test';
+import { runHoverCardPlacementTests } from '../../tests/hoverCardPlacement.test';
 import { runSunPositionTests } from '../../tests/sunPosition.test';
 import { runFixedBuildingsTests } from '../../tests/fixedBuildings.test';
 import { runAnnualAnalysisTests } from '../../tests/annualAnalysis.test';
@@ -120,6 +121,11 @@ async function runUnitTests() {
 
   const parapetResults = runParapetShadingTests();
   if (parapetResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const hoverCardResults = runHoverCardPlacementTests();
+  if (hoverCardResults.failed > 0) {
     process.exit(1);
   }
 

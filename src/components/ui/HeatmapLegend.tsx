@@ -1,5 +1,66 @@
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import {
+  usePanelYieldView,
+  getBestPanelKWh,
+  getWorstPanelKWh,
+  YIELD_COLOR_STOPS,
+  YIELD_SCALE_FLOOR,
+} from '../../three/panelYieldView';
+
+/**
+ * Toggle and legend for the per-panel yield colouring. Shown whenever the selected roof has
+ * placed panels, independently of the roof heatmap.
+ */
+function PanelYieldLegend() {
+  const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
+  const placedPanels = useSolarStore((s) => s.placedPanels);
+  const enabled = usePanelYieldView((s) => s.enabled);
+  const setEnabled = usePanelYieldView((s) => s.setEnabled);
+
+  if (!selectedBuildingId || placedPanels.length === 0) return null;
+
+  const best = Math.round(getBestPanelKWh(placedPanels));
+  const worst = Math.round(getWorstPanelKWh(placedPanels));
+  const total = Math.round(placedPanels.reduce((sum, p) => sum + (p.annualKWh ?? 0), 0));
+
+  return (
+    <div className="absolute top-16 right-4 z-10 glass-panel bg-[#0c1424]/95 rounded-xl p-3 text-xs text-slate-200 pointer-events-auto shadow-xl border border-slate-800 backdrop-blur-md w-[220px]">
+      <button
+        onClick={() => {
+          // Panel colours and the roof heatmap share the same green/red language, so turning
+          // panel colours on hides the roof heatmap to keep the two readings apart.
+          if (!enabled) useSolarStore.getState().setShowHeatmap(false);
+          setEnabled(!enabled);
+        }}
+        aria-pressed={enabled}
+        className={`w-full flex items-center justify-between gap-2 font-semibold ${enabled ? 'text-emerald-300' : 'text-slate-200 hover:text-white'}`}
+      >
+        <span>Panel yield colours</span>
+        <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${enabled ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-800 border-slate-700 text-slate-400'}`}>
+          {enabled ? 'ON' : 'OFF'}
+        </span>
+      </button>
+      {enabled && (
+        <div className="mt-2 space-y-1.5">
+          <div
+            className="w-full h-2.5 rounded border border-slate-700/60"
+            style={{ background: `linear-gradient(to right, ${YIELD_COLOR_STOPS.join(', ')})` }}
+          />
+          <div className="flex justify-between text-[9px] text-slate-400">
+            <span>≤{Math.round(YIELD_SCALE_FLOOR * 100)}% of best</span>
+            <span>best panel</span>
+          </div>
+          <div className="flex justify-between text-[10px] font-mono text-slate-300 pt-1 border-t border-slate-800">
+            <span>{worst}–{best} kWh/yr</span>
+            <span className="text-amber-300">Σ {total.toLocaleString()}</span>
+          </div>
+          <div className="text-[10px] text-slate-400">Hover a panel for kWh, shading loss and savings.</div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function HeatmapLegend() {
   const { t } = useLanguage();
@@ -10,11 +71,13 @@ export function HeatmapLegend() {
   const annualAnalysisResult = useSolarStore((s) => s.annualAnalysisResult);
   const selectedMonth = useSolarStore((s) => s.selectedMonth);
 
-  if (!showHeatmap || !selectedBuildingId) return null;
+  if (!showHeatmap || !selectedBuildingId) return <PanelYieldLegend />;
 
   const monthName = t.locationTime?.monthNames?.[selectedMonth] || 'Month';
 
   return (
+    <>
+    <PanelYieldLegend />
     <div data-tour="heatmap-legend" className="absolute top-16 left-4 z-10 glass-panel bg-[#0c1424]/95 rounded-xl p-3 text-xs text-slate-200 pointer-events-auto shadow-xl border border-slate-800 backdrop-blur-md max-w-[260px]">
       <div className="font-semibold text-slate-200 mb-2 flex items-center justify-between gap-4">
         <span>
@@ -122,5 +185,6 @@ export function HeatmapLegend() {
         </div>
       )}
     </div>
+    </>
   );
 }

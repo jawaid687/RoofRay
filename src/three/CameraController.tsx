@@ -26,6 +26,18 @@ export function CameraController({ controlsRef }: CameraControllerProps) {
     }
   }, [cameraPositionTarget, cameraFocusTarget, cameraResetTrigger]);
 
+  // Hand control back to the user the moment they grab the view: a running fly-to no longer
+  // fights a drag, zoom or pan.
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const stop = () => {
+      isTransitioning.current = false;
+    };
+    controls.addEventListener('start', stop);
+    return () => controls.removeEventListener('start', stop);
+  }, [controlsRef]);
+
   useFrame((_, delta) => {
     if (!isTransitioning.current || !controlsRef.current) return;
 

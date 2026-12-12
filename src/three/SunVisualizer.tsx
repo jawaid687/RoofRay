@@ -38,9 +38,10 @@ export function SunVisualizer() {
       const t = (sunState.elevationDeg + 12) / 12;
       return 0.12 + t * 0.23;
     } else {
-      // Daylight ramp: 0.35 -> 1.15
+      // Daylight ramp: 0.3 -> 0.6. Kept low so the sun (direct) and sky (hemisphere) light
+      // carry the form; a strong flat ambient washes out shadows and materials.
       const sinElev = Math.sin((Math.min(90, sunState.elevationDeg) * Math.PI) / 180);
-      return 0.35 + sinElev * 0.8;
+      return 0.3 + sinElev * 0.3;
     }
   }, [sunState.elevationDeg]);
 
@@ -53,7 +54,7 @@ export function SunVisualizer() {
     } else if (sunState.elevationDeg < 15) {
       return { sky: '#fdba74', ground: '#1e293b', intensity: 0.65 }; // Golden hour
     }
-    return { sky: '#7dd3fc', ground: '#1e293b', intensity: 0.95 }; // Full daylight
+    return { sky: '#bfdbfe', ground: '#3b3a36', intensity: 1.15 }; // Full daylight (sky blue over warm ground bounce)
   }, [sunState.elevationDeg]);
 
   // Soft sky quadrant bounce
@@ -86,6 +87,8 @@ export function SunVisualizer() {
           shadow-camera-top={55}
           shadow-camera-bottom={-55}
           shadow-bias={-0.0003}
+          shadow-normalBias={0.03}
+          shadow-radius={3}
         />
       )}
 

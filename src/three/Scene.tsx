@@ -18,7 +18,7 @@ export function Scene() {
     if (sunElevation < -6) return '#040711'; // Deep night
     if (sunElevation <= 0) return '#0d1222'; // Civil twilight indigo
     if (sunElevation < 12) return '#181422'; // Warm dusk / dawn horizon
-    return '#0a1120'; // Standard dark energy-tech slate
+    return '#0c1626'; // Daylight: dark slate with a hint of sky blue
   }, [sunElevation]);
 
   return (
@@ -59,8 +59,12 @@ export function Scene() {
           makeDefault
           enableDamping
           dampingFactor={0.08}
-          minDistance={10}
-          maxDistance={180}
+          rotateSpeed={0.7}
+          zoomSpeed={0.9}
+          panSpeed={0.8}
+          screenSpacePanning={false} // pan slides along the ground instead of lifting the view
+          minDistance={6} // close enough to inspect panels, rails and parapet copings
+          maxDistance={160}
           maxPolarAngle={Math.PI / 2 - 0.05} // don't go below ground horizon
           target={[0, 8, 5]} // default site overview framing
         />

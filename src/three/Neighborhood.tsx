@@ -1,6 +1,14 @@
 import { useMemo } from 'react';
 import { useSolarStore } from '../store/useSolarStore';
+import * as THREE from 'three';
 import { BuildingMesh } from './BuildingMesh';
+
+// Decorative trees share one geometry/material set (no per-tree GPU resources)
+const TREE_TRUNK_GEOMETRY = new THREE.CylinderGeometry(0.16, 0.26, 2.4, 6);
+const TREE_CANOPY_GEOMETRY = new THREE.IcosahedronGeometry(1.5, 0);
+const TREE_TRUNK_MATERIAL = new THREE.MeshStandardMaterial({ color: '#5b3a22', roughness: 0.95 });
+const TREE_CANOPY_MATERIAL = new THREE.MeshStandardMaterial({ color: '#2f6b3a', roughness: 0.85, flatShading: true });
+const TREE_CANOPY_LIGHT_MATERIAL = new THREE.MeshStandardMaterial({ color: '#3f8a4a', roughness: 0.85, flatShading: true });
 
 export function Neighborhood() {
   const buildings = useSolarStore((s) => s.buildings);
@@ -26,11 +34,19 @@ export function Neighborhood() {
       {/* Surrounding Ground Plane (Muted charcoal grass/terrain) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
         <planeGeometry args={[160, 160]} />
-        <meshStandardMaterial color="#162032" roughness={0.88} />
+        <meshStandardMaterial color="#1a2433" roughness={0.95} />
       </mesh>
 
       {/* Urban Ground Grid Guide */}
-      <gridHelper args={[140, 70, '#475569', '#253347']} position={[0, -0.02, 0]} />
+      <gridHelper
+        args={[140, 70, '#475569', '#253347']}
+        position={[0, -0.02, 0]}
+        onUpdate={(g) => {
+          // Subtle survey grid: present for scale, not competing with the buildings
+          const mats = Array.isArray(g.material) ? g.material : [g.material];
+          mats.forEach((m) => { m.transparent = true; m.opacity = 0.35; });
+        }}
+      />
 
       {/* Main East-West Asphalt Roadway */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 5]} receiveShadow>
@@ -94,15 +110,10 @@ export function Neighborhood() {
       {treePositions.map(([tx, ty, tz], i) => (
         <group key={`tree-${i}`} position={[tx, ty, tz]}>
           {/* Tree Trunk */}
-          <mesh position={[0, 1.2, 0]} castShadow>
-            <cylinderGeometry args={[0.2, 0.3, 2.4, 6]} />
-            <meshStandardMaterial color="#78350f" roughness={0.9} />
-          </mesh>
-          {/* Foliage Cone */}
-          <mesh position={[0, 3.2, 0]} castShadow receiveShadow>
-            <coneGeometry args={[1.6, 3.2, 7]} />
-            <meshStandardMaterial color="#166534" roughness={0.8} />
-          </mesh>
+          <mesh position={[0, 1.2, 0]} castShadow geometry={TREE_TRUNK_GEOMETRY} material={TREE_TRUNK_MATERIAL} />
+          {/* Layered low-poly canopy (shared geometry and materials) */}
+          <mesh position={[0, 3.0, 0]} scale={1 + (i % 3) * 0.08} castShadow receiveShadow geometry={TREE_CANOPY_GEOMETRY} material={TREE_CANOPY_MATERIAL} />
+          <mesh position={[0.35, 3.9, -0.2]} scale={0.7} castShadow geometry={TREE_CANOPY_GEOMETRY} material={TREE_CANOPY_LIGHT_MATERIAL} />
         </group>
       ))}
 
