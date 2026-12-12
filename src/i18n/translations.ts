@@ -339,6 +339,7 @@ export interface TranslationSchema {
     allSkyInsolation: string;
     cloudAttenuation: string;
     weatherInformedYield: string;
+    weatherAdjustedMethodNote: string;
     sourceDistinctionNotice: string;
     bestContiguousZone: string;
     excShort: string;
@@ -537,6 +538,10 @@ export interface TranslationSchema {
     treesPlantedSubtext: string;
     demandCoverageTitle: string;
     generationLabel: string;
+    yieldBasisWeatherAdjusted: string;
+    yieldBasisClearSky: string;
+    yieldBasisMixed: string;
+    yieldBasisUnavailable: string;
     demandLabel: string;
     gridExportNotice: string;
     netMeteringCreditNotice: string;
@@ -1222,6 +1227,7 @@ export const translations: Record<Language, TranslationSchema> = {
       allSkyInsolation: 'All-Sky Solar Irradiance',
       cloudAttenuation: 'Cloud Cover Attenuation',
       weatherInformedYield: 'Weather-Informed Yield Estimate',
+      weatherAdjustedMethodNote: 'Clear-sky potential scaled month by month to NASA POWER all-sky irradiation (approximation; the same monthly factors drive panel yield).',
       sourceDistinctionNotice: 'Source & Methodology Notice:',
       bestContiguousZone: 'Best Contiguous Installation Zone',
       excShort: 'Exc',
@@ -1420,6 +1426,10 @@ export const translations: Record<Language, TranslationSchema> = {
       treesPlantedSubtext: 'trees planted',
       demandCoverageTitle: 'Electricity Demand Coverage',
       generationLabel: 'Generation:',
+      yieldBasisWeatherAdjusted: 'Weather-adjusted estimate (NASA POWER monthly climatology)',
+      yieldBasisClearSky: 'Clear-sky estimate, no weather adjustment (NASA POWER data unavailable)',
+      yieldBasisMixed: 'Mixed basis: some panels are not weather-adjusted or not estimated',
+      yieldBasisUnavailable: 'No yield estimate yet: run the solar analysis',
       demandLabel: 'Demand:',
       gridExportNotice: 'grid export',
       netMeteringCreditNotice: 'Net Metering Credit at applied rollover rate',
@@ -2103,6 +2113,7 @@ export const translations: Record<Language, TranslationSchema> = {
       allSkyInsolation: 'অল-স্কাই সৌর বিকিরণ',
       cloudAttenuation: 'মেঘের বাধা (হ্রাস)',
       weatherInformedYield: 'আবহাওয়া-নির্ভর উৎপাদন অনুমান',
+      weatherAdjustedMethodNote: 'পরিষ্কার আকাশের সম্ভাব্য বিকিরণকে প্রতি মাসে নাসা পাওয়ার-এর সর্ব-আকাশ (মেঘসহ) বিকিরণের সাথে সমন্বয় করা হয়েছে (আনুমানিক; প্যানেলের উৎপাদন হিসাবেও একই মাসিক গুণক ব্যবহৃত হয়)।',
       sourceDistinctionNotice: 'উৎস ও পার্থক্য বিজ্ঞপ্তি:',
       bestContiguousZone: 'সেরা অবিচ্ছিন্ন স্থাপন অঞ্চল',
       excShort: 'চমৎকার',
@@ -2301,6 +2312,10 @@ export const translations: Record<Language, TranslationSchema> = {
       treesPlantedSubtext: 'টি গাছ লাগানোর সমতুল্য',
       demandCoverageTitle: 'বার্ষিক বিদ্যুৎ চাহিদা পূরণের হার',
       generationLabel: 'উৎপাদন:',
+      yieldBasisWeatherAdjusted: 'আবহাওয়া-সমন্বিত অনুমান (নাসা পাওয়ার মাসিক জলবায়ু উপাত্ত)',
+      yieldBasisClearSky: 'পরিষ্কার আকাশের অনুমান, আবহাওয়া সমন্বয় ছাড়া (নাসা পাওয়ার উপাত্ত পাওয়া যায়নি)',
+      yieldBasisMixed: 'মিশ্র ভিত্তি: কিছু প্যানেল আবহাওয়া-সমন্বিত নয় বা অনুমান করা হয়নি',
+      yieldBasisUnavailable: 'এখনো উৎপাদন অনুমান নেই: সৌর বিশ্লেষণ চালান',
       demandLabel: 'চাহিদা:',
       gridExportNotice: 'গ্রিডে উদ্বৃত্ত বিদ্যুৎ সরবরাহ',
       netMeteringCreditNotice: 'নির্ধারিত হারে নেট মিটারিং সমন্বয় সুবিধা',

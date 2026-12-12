@@ -1,0 +1,332 @@
+/**
+ * Canonical Yield Model test suite (P0-1).
+ * Covers determinism, automatic/manual parity, location and monthly weather behaviour,
+ * fallback labelling, invalid inputs, shading, totals, downstream consumers, golden values
+ * and a documented comparison against recorded PVGIS reference data.
+ */
+
+import { INITIAL_BUILDINGS } from '../src/data/buildings';
+import { PANEL_TYPES } from '../src/data/panelTypes';
+import { SIMULATION_ASSUMPTIONS } from '../src/config/assumptions';
+import { generateRoofGrid } from '../src/simulation/roofGrid';
+import { runAnnualAnalysisSync, convertAnnualOutputToSolarAnalysisResult, AnnualAnalysisOutput, AnnualCellResult } from '../src/simulation/annualAnalysis';
+import {
+  buildWeatherCorrection,
+  calculateYieldFromPoa,
+  createPanelYieldContext,
+  estimatePanelYield,
+  DAYS_IN_MONTH_NON_LEAP,
+  PanelYieldContext,
+} from '../src/calculations/yieldModel';
+import { placeSolarPanels } from '../src/optimization/panelPlacement';
+import { runOptimization } from '../src/optimization/optimizationEngine';
+import { evaluatePanelSolarPotential, validatePanelPlacement, getPanelBounds } from '../src/optimization/manualPlacement';
+import { calculateEnergyProfile } from '../src/calculations/energy';
+import { calculateFinancials } from '../src/calculations/financial';
+import { calculateEmissions } from '../src/calculations/emissions';
+import { parseNasaPowerPayload, SolarResourceData } from '../src/services/solarResourceService';
+import { REFERENCE_LOCATIONS, toNasaPayload, ReferenceLocation } from './fixtures/solarReferenceData';
+import { useSolarStore } from '../src/store/useSolarStore';
+import { PlacedPanel } from '../src/types';
+
+export async function runYieldModelTests() {
+  console.log('⚡ Starting Canonical Yield Model Test Suite (P0-1)...\n');
+
+  let passed = 0;
+  let failed = 0;
+
+  function assert(condition: boolean, testName: string, detail?: string) {
+    if (condition) {
+      console.log(`  ✅ PASS: ${testName}`);
+      passed++;
+    } else {
+      console.error(`  ❌ FAIL: ${testName} ${detail ? `(${detail})` : ''}`);
+      failed++;
+    }
+  }
+
+  const near = (a: number, b: number, tol = 1e-9) => Math.abs(a - b) <= tol;
+
+  const bldg = INITIAL_BUILDINGS[0]; // Apex Lofts, has neighbour shading and rooftop obstacles
+  const grid = generateRoofGrid(bldg);
+  const panelType = PANEL_TYPES[0]; // 400 W
+  const tilt = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
+
+  function analyse(loc: ReferenceLocation): AnnualAnalysisOutput {
+    return runAnnualAnalysisSync({
+      targetBuilding: bldg,
+      allBuildings: INITIAL_BUILDINGS,
+      cells: grid.cells,
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+      timezone: loc.timezone,
+      panelTiltDeg: tilt,
+      panelAzimuthDeg: loc.latitude >= 0 ? 180 : 0,
+    });
+  }
+  function nasa(loc: ReferenceLocation): SolarResourceData {
+    return parseNasaPowerPayload(toNasaPayload(loc), loc.latitude, loc.longitude);
+  }
+
+  const dhaka = REFERENCE_LOCATIONS.dhaka;
+  const dhakaAnalysis = analyse(dhaka);
+  const dhakaCtx = createPanelYieldContext(dhakaAnalysis, nasa(dhaka))!;
+  const dhakaClearCtx = createPanelYieldContext(dhakaAnalysis, null)!;
+  const legacy = convertAnnualOutputToSolarAnalysisResult(dhakaAnalysis, bldg, grid.cols, grid.rows);
+
+  // ---------------------------------------------------------------------------------------
+  // 1. Golden values with fully documented synthetic inputs
+  // ---------------------------------------------------------------------------------------
+  // POA 150 kWh/m² every month, factor 0.8 every month, 400 W, PR 0.82:
+  //   E_m = 0.4 kW × 150 kWh/m² / 1 kW/m² × 0.8 × 0.82 = 39.36 kWh ; annual = 472.32 kWh
+  const golden = calculateYieldFromPoa(400, new Array(12).fill(150), new Array(12).fill(0.8), 0.82);
+  assert(near(golden[0], 39.36, 1e-9), `Golden: monthly kWh = 0.4 × 150 × 0.8 × 0.82 = 39.36 (got ${golden[0]})`);
+  assert(near(golden.reduce((a, b) => a + b, 0), 472.32, 1e-9), 'Golden: annual kWh = 472.32');
+
+  // Synthetic analysis: 4 cells covered by the footprint, cells 0-1 unshaded (150/month), cells
+  // 2-3 shaded (60/month). Model clear-sky GHI 200 kWh/m²/month. NASA all-sky 4.0, clear-sky
+  // 5.0 kWh/m²/day. f_m = 4.0 × days_m / 200. Footprint POA = (150+150+60+60)/4 = 105 kWh/m².
+  const synthCell = (x: number, z: number, poa: number): AnnualCellResult => ({
+    gridX: 0, gridZ: 0, localX: x, localZ: z, worldX: x, worldY: 0, worldZ: z,
+    annualExposureScore: poa / 150, annualKWhPerM2: poa * 12, monthlyKWhPerM2: new Array(12).fill(poa),
+    classification: 'excellent', isObstacle: false,
+  });
+  const synthAnalysis: AnnualAnalysisOutput = {
+    buildingId: 'synthetic', cacheKey: 'synthetic', executionTimeMs: 0, totalSamples: 0, totalCells: 4,
+    cells: [synthCell(0, 0, 150), synthCell(0.5, 0, 150), synthCell(0, 0.5, 60), synthCell(0.5, 0.5, 60)],
+    averageAnnualExposure: 0.7, averageAnnualKWhPerM2: 1260, monthlyAveragesKWhPerM2: new Array(12).fill(105),
+    excellentArea: 0, goodArea: 0, poorArea: 0, obstacleArea: 0, recommendedArea: 0, totalRoofArea: 1,
+    latitude: 10, longitude: 20, panelTiltDeg: tilt, panelAzimuthDeg: 180,
+    monthlyUnshadedPoaKWhPerM2: new Array(12).fill(150), monthlyClearSkyGhiKWhPerM2: new Array(12).fill(200),
+  };
+  const synthResource: SolarResourceData = {
+    available: true, latitude: 10, longitude: 20, retrievalDate: '2026-12-12', source: 'synthetic', license: 'n/a',
+    annualAverageAllSkyKWhM2Day: 4, annualAverageClearSkyKWhM2Day: 5, averageCloudPenaltyPercent: 20, cached: false,
+    monthly: Array.from({ length: 12 }, (_, i) => ({
+      month: i + 1, monthName: '', allSkyIrradianceKWhM2Day: 4, clearSkyIrradianceKWhM2Day: 5,
+      cloudinessClearnessIndex: 0.8, ambientTempC: null,
+    })),
+  };
+  const synthWeather = buildWeatherCorrection(synthResource, synthAnalysis);
+  assert(synthWeather.basis === 'nasa_power_weather_adjusted', 'Synthetic NASA data produces a weather-adjusted basis');
+  assert(
+    synthWeather.monthlyFactors.every((f, m) => near(f, (4 * DAYS_IN_MONTH_NON_LEAP[m]) / 200)),
+    'Monthly factor f_m = NASA all-sky × days_m / model clear-sky GHI (Jan 0.62, Feb 0.56)'
+  );
+  assert(
+    synthWeather.monthlyCloudAttenuation!.every((c) => near(c, 0.8)) &&
+      synthWeather.monthlyFactors.every((f, m) => near(f, synthWeather.monthlyCloudAttenuation![m] * synthWeather.monthlyClearSkyCalibration![m])),
+    'f_m decomposes into NASA cloud attenuation (0.8) × clear-sky model calibration'
+  );
+  const synthCtx: PanelYieldContext = { annualAnalysis: synthAnalysis, weather: synthWeather };
+  const synthFootprint = { minX: -0.1, maxX: 0.6, minZ: -0.1, maxZ: 0.6 };
+  const synthYield = estimatePanelYield({ footprint: synthFootprint, ratedPowerW: 400, tiltDeg: tilt }, synthCtx)!;
+  // Expected: Σ_m 0.4 × 105 × (4 × d_m / 200) × 0.82 = 0.4 × 105 × 0.82 × 0.02 × 365 = 251.412
+  assert(synthYield.annualKWh === 251, `Golden: synthetic shaded panel = 251 kWh (got ${synthYield.annualKWh})`);
+  assert(
+    synthYield.monthlyKWh[0] === Math.round(0.4 * 105 * (4 * 31 / 200) * 0.82 * 10) / 10 &&
+      synthYield.monthlyKWh[1] === Math.round(0.4 * 105 * (4 * 28 / 200) * 0.82 * 10) / 10,
+    `Golden: January 21.4 kWh and February 19.3 kWh carry their own month factor (got ${synthYield.monthlyKWh[0]}, ${synthYield.monthlyKWh[1]})`
+  );
+  // Unshaded: 0.4 × 150 × 0.82 × 0.02 × 365 = 359.16
+  assert(synthYield.unshadedAnnualKWh === 359, `Golden: unshaded reference = 359 kWh (got ${synthYield.unshadedAnnualKWh})`);
+
+  // ---------------------------------------------------------------------------------------
+  // 2. Determinism
+  // ---------------------------------------------------------------------------------------
+  const fp = getPanelBounds(0, 0, panelType.width, panelType.length);
+  const y1 = estimatePanelYield({ footprint: fp, ratedPowerW: panelType.wattage, tiltDeg: tilt }, dhakaCtx);
+  const y2 = estimatePanelYield({ footprint: fp, ratedPowerW: panelType.wattage, tiltDeg: tilt }, createPanelYieldContext(dhakaAnalysis, nasa(dhaka))!);
+  assert(!!y1 && JSON.stringify(y1) === JSON.stringify(y2), 'Determinism: identical inputs give identical yield results');
+  const autoA = placeSolarPanels(bldg, legacy.cells, panelType, undefined, undefined, dhakaCtx);
+  const autoB = placeSolarPanels(bldg, legacy.cells, panelType, undefined, undefined, dhakaCtx);
+  assert(JSON.stringify(autoA.panels) === JSON.stringify(autoB.panels), 'Determinism: automatic placement yields are reproducible');
+
+  // ---------------------------------------------------------------------------------------
+  // 3. Automatic vs manual parity (pure functions)
+  // ---------------------------------------------------------------------------------------
+  let parityOk = autoA.panels.length > 0;
+  let parityDetail = '';
+  for (const p of autoA.panels) {
+    const bounds = getPanelBounds(p.localX, p.localZ, p.width, p.length);
+    const manual = evaluatePanelSolarPotential(bounds, grid.cells, dhakaCtx, undefined, p.wattage);
+    const validation = validatePanelPlacement(
+      { localX: p.localX, localZ: p.localZ, width: p.width, length: p.length, ratedPowerW: p.wattage },
+      bldg, [], grid.cells, dhakaCtx
+    );
+    if (manual.annualKWh !== p.annualKWh || (validation.isValid && validation.annualKWh !== p.annualKWh)) {
+      parityOk = false;
+      parityDetail = `${p.id}: auto ${p.annualKWh}, manual ${manual.annualKWh}, validation ${validation.annualKWh}`;
+      break;
+    }
+  }
+  assert(parityOk, `Parity: every auto-placed panel gets the identical annual kWh from the manual path (${autoA.panels.length} panels)`, parityDetail);
+  assert(autoA.panels.every((p) => p.yieldBasis === 'nasa_power_weather_adjusted'), 'Auto panels are labelled weather-adjusted when NASA data is present');
+
+  // ---------------------------------------------------------------------------------------
+  // 4. Location dependence and monthly weather factors on real NASA POWER data
+  // ---------------------------------------------------------------------------------------
+  const perKWp: Record<string, number> = {};
+  for (const loc of Object.values(REFERENCE_LOCATIONS)) {
+    const analysis = loc.id === 'dhaka' ? dhakaAnalysis : analyse(loc);
+    const weather = buildWeatherCorrection(nasa(loc), analysis);
+    const monthly = calculateYieldFromPoa(1000, analysis.monthlyUnshadedPoaKWhPerM2, weather.monthlyFactors);
+    perKWp[loc.id] = monthly.reduce((a, b) => a + b, 0);
+
+    // PVGIS comparison: documented tolerance ±15% on the annual total. PVGIS uses a different loss
+    // convention (14% system loss + separate temperature/angular losses), different radiation data
+    // and DEM horizon shading, so this is a plausibility band, not an exact validation.
+    const deviation = perKWp[loc.id] / loc.pvgisAnnualKWhPerKWp - 1;
+    assert(
+      Math.abs(deviation) <= 0.15,
+      `PVGIS comparison ${loc.id}: ${Math.round(perKWp[loc.id])} vs PVGIS ${loc.pvgisAnnualKWhPerKWp} kWh/kWp (${(deviation * 100).toFixed(1)}%, band ±15%)`
+    );
+  }
+  assert(perKWp.phoenix > perKWp.dhaka && perKWp.dhaka > perKWp.london, `Location: Phoenix (${Math.round(perKWp.phoenix)}) > Dhaka (${Math.round(perKWp.dhaka)}) > London (${Math.round(perKWp.london)}) kWh/kWp`);
+
+  const dhakaWeather = dhakaCtx.weather;
+  const julyIdx = 6, janIdx = 0;
+  assert(
+    dhakaWeather.monthlyFactors[julyIdx] < dhakaWeather.monthlyFactors[janIdx],
+    `Monsoon: Dhaka July factor (${dhakaWeather.monthlyFactors[julyIdx].toFixed(3)}) is below January (${dhakaWeather.monthlyFactors[janIdx].toFixed(3)})`
+  );
+  const clearYield = estimatePanelYield({ footprint: fp, ratedPowerW: 400, tiltDeg: tilt }, dhakaClearCtx)!;
+  assert(
+    y1!.monthlyKWh.every((v, m) => near(v, Math.round(clearYield.monthlyKWh[m] * dhakaWeather.monthlyFactors[m] * 10) / 10, 0.11)),
+    'Monthly: weather-adjusted month = clear-sky month × that month\'s factor'
+  );
+
+  // ---------------------------------------------------------------------------------------
+  // 5. Fallback behaviour
+  // ---------------------------------------------------------------------------------------
+  assert(dhakaClearCtx.weather.basis === 'clear_sky_unadjusted' && dhakaClearCtx.weather.monthlyFactors.every((f) => f === 1), 'Fallback: no NASA data => clear-sky basis, factor 1 every month');
+  assert(clearYield.basis === 'clear_sky_unadjusted' && clearYield.annualKWh > y1!.annualKWh, 'Fallback: clear-sky estimate is labelled and higher than the weather-adjusted one');
+  const unavailable: SolarResourceData = { ...nasa(dhaka), available: false, monthly: [], error: 'HTTP 503' };
+  assert(buildWeatherCorrection(unavailable, dhakaAnalysis).basis === 'clear_sky_unadjusted', 'Fallback: unavailable NASA response');
+  assert(buildWeatherCorrection(nasa(REFERENCE_LOCATIONS.london), dhakaAnalysis).basis === 'clear_sky_unadjusted', 'Fallback: NASA data for another location is not applied');
+  const elevenMonths: SolarResourceData = { ...nasa(dhaka), monthly: nasa(dhaka).monthly.slice(0, 11) };
+  assert(buildWeatherCorrection(elevenMonths, dhakaAnalysis).basis === 'clear_sky_unadjusted', 'Fallback: an incomplete year is never filled in');
+
+  // ---------------------------------------------------------------------------------------
+  // 6. Invalid values and zero denominators
+  // ---------------------------------------------------------------------------------------
+  const nanMonth: SolarResourceData = { ...nasa(dhaka), monthly: nasa(dhaka).monthly.map((m, i) => (i === 3 ? { ...m, allSkyIrradianceKWhM2Day: NaN } : m)) };
+  assert(buildWeatherCorrection(nanMonth, dhakaAnalysis).basis === 'clear_sky_unadjusted', 'Invalid: NaN month => fallback');
+  const swapped: SolarResourceData = { ...nasa(dhaka), monthly: nasa(dhaka).monthly.map((m, i) => (i === 5 ? { ...m, allSkyIrradianceKWhM2Day: 9, clearSkyIrradianceKWhM2Day: 3 } : m)) };
+  assert(buildWeatherCorrection(swapped, dhakaAnalysis).basis === 'clear_sky_unadjusted', 'Invalid: all-sky above clear-sky => fallback');
+  const zeroGhi = { ...synthAnalysis, monthlyClearSkyGhiKWhPerM2: synthAnalysis.monthlyClearSkyGhiKWhPerM2.map((v, i) => (i === 11 ? 0 : v)) };
+  const zeroWeather = buildWeatherCorrection(synthResource, zeroGhi);
+  assert(zeroWeather.monthlyFactors.every((f) => Number.isFinite(f)) && zeroWeather.monthlyFactors[11] === 0, 'Zero denominator: zero modelled GHI gives factor 0, never NaN/Infinity');
+  assert(calculateYieldFromPoa(0, new Array(12).fill(100), new Array(12).fill(1)).every((v) => v === 0), 'Invalid: 0 W rating => 0 kWh');
+  assert(calculateYieldFromPoa(NaN, new Array(12).fill(100), new Array(12).fill(1)).every((v) => v === 0), 'Invalid: NaN rating => 0 kWh');
+  assert(calculateYieldFromPoa(400, [-5, NaN, ...new Array(10).fill(100)], new Array(12).fill(1)).slice(0, 2).every((v) => v === 0), 'Invalid: negative / NaN POA months => 0 kWh');
+  assert(calculateYieldFromPoa(400, new Array(11).fill(100), new Array(12).fill(1)).every((v) => v === 0), 'Invalid: wrong month count => 0 kWh');
+  assert(estimatePanelYield({ footprint: { minX: 100, maxX: 101, minZ: 100, maxZ: 101 }, ratedPowerW: 400, tiltDeg: tilt }, dhakaCtx) === null, 'No covered cells => no estimate (null), not a guess');
+  assert(estimatePanelYield({ footprint: fp, ratedPowerW: 400, tiltDeg: tilt + 15 }, dhakaCtx) === null, 'Tilt mismatch with the analysis => no estimate (null)');
+
+  // ---------------------------------------------------------------------------------------
+  // 7. Shading and exposure
+  // ---------------------------------------------------------------------------------------
+  const allYields = autoA.panels.map((p) => ({ p, y: estimatePanelYield({ footprint: getPanelBounds(p.localX, p.localZ, p.width, p.length), ratedPowerW: p.wattage, tiltDeg: tilt }, dhakaCtx)! }));
+  assert(allYields.every(({ y }) => y.unshadedAnnualKWh >= y.annualKWh - 1), 'Shading: shaded yield never exceeds the unshaded reference (±1 kWh rounding)');
+  const sortedByExposure = [...allYields].sort((a, b) => a.p.exposureScore - b.p.exposureScore);
+  const lo = sortedByExposure[0], hi = sortedByExposure[sortedByExposure.length - 1];
+  assert(
+    lo.p.exposureScore === hi.p.exposureScore || lo.y.annualKWh < hi.y.annualKWh,
+    `Shading: lowest-exposure panel (${lo.p.exposureScore}, ${lo.y.annualKWh} kWh) yields less than highest (${hi.p.exposureScore}, ${hi.y.annualKWh} kWh)`
+  );
+  assert(synthYield.annualKWh < synthYield.unshadedAnnualKWh, 'Shading: synthetic half-shaded panel < its unshaded reference');
+  const shadedSameFactor = estimatePanelYield({ footprint: synthFootprint, ratedPowerW: 400, tiltDeg: tilt }, { annualAnalysis: synthAnalysis, weather: buildWeatherCorrection(null, synthAnalysis) })!;
+  assert(
+    near(synthYield.annualKWh / shadedSameFactor.annualKWh, synthYield.unshadedAnnualKWh / shadedSameFactor.unshadedAnnualKWh, 0.002),
+    'Shading and weather are applied independently (no double counting): weather scales shaded and unshaded yield by the same ratio'
+  );
+
+  // ---------------------------------------------------------------------------------------
+  // 8. Totals = sum of panels
+  // ---------------------------------------------------------------------------------------
+  const energy = calculateEnergyProfile(1000, autoA.panels, panelType);
+  const sumPanels = autoA.panels.reduce((s, p) => s + (p.annualKWh ?? 0), 0);
+  assert(energy.annualGenerationKWh === sumPanels, `Totals: annual generation ${energy.annualGenerationKWh} = Σ panels ${sumPanels}`);
+  const monthlySum = new Array(12).fill(0);
+  autoA.panels.forEach((p) => p.monthlyKWh!.forEach((v, m) => (monthlySum[m] += v)));
+  assert(!!energy.monthlyGenerationKWh && energy.monthlyGenerationKWh.every((v, m) => near(v, Math.round(monthlySum[m] * 10) / 10, 1e-6)), 'Totals: monthly generation = Σ panel monthly values');
+  assert(energy.yieldBasis === 'nasa_power_weather_adjusted', 'Totals: energy result carries the weather-adjusted basis label');
+  const mixed = calculateEnergyProfile(1000, [...autoA.panels.slice(0, 2), { ...autoA.panels[2], annualKWh: undefined, monthlyKWh: undefined, yieldBasis: undefined }], panelType);
+  assert(mixed.panelsWithoutYieldEstimate === 1 && mixed.yieldBasis === 'mixed', 'Totals: a panel without an estimate is counted (0 kWh) and the basis becomes "mixed"');
+  assert(calculateEnergyProfile(1000, [{ ...autoA.panels[0], annualKWh: undefined }], panelType).yieldBasis === 'unavailable', 'Totals: no estimates => basis "unavailable" with 0 kWh');
+
+  // Optimizer sizing uses the canonical per-panel yield
+  const needWeather = runOptimization(bldg, legacy, panelType, 400, 'need', dhakaCtx);
+  const needClear = runOptimization(bldg, legacy, panelType, 400, 'need', dhakaClearCtx);
+  assert(needWeather.placedPanels.length >= needClear.placedPanels.length, `Optimizer: lower weather-adjusted yield needs at least as many panels (${needWeather.placedPanels.length} vs clear-sky ${needClear.placedPanels.length})`);
+
+  // ---------------------------------------------------------------------------------------
+  // 9. Store integration: auto->manual conversion and downstream consumers
+  // ---------------------------------------------------------------------------------------
+  const store = useSolarStore.getState();
+  store.selectBuilding(bldg.id);
+  store.setCityPreset('dhaka');
+  await useSolarStore.getState().runAnalysisForSelectedBuilding();
+  const dhakaPreset = useSolarStore.getState().location;
+  useSolarStore.getState().setSolarResource(
+    parseNasaPowerPayload(toNasaPayload(dhaka), dhakaPreset.latitude, dhakaPreset.longitude)
+  );
+  assert(useSolarStore.getState().getPanelYieldContext()?.weather.basis === 'nasa_power_weather_adjusted', 'Store: NASA resource for the analysis location activates the weather-adjusted context');
+  await useSolarStore.getState().generateSolarLayout();
+  const autoPanels = useSolarStore.getState().placedPanels;
+  assert(autoPanels.length > 0 && autoPanels.every((p) => p.yieldBasis === 'nasa_power_weather_adjusted'), `Store: generated layout uses weather-adjusted yields (${autoPanels.length} panels)`);
+
+  // Convert to manual: same positions and configuration, new ids, no carried-over yield values,
+  // and even a deliberately wrong annualKWh to prove the store does not trust caller values.
+  const autoTotal = useSolarStore.getState().energyProfile.annualGenerationKWh;
+  useSolarStore.getState().clearAllPanels();
+  for (const p of autoPanels) {
+    const manual: PlacedPanel = {
+      id: `manual-${p.id}`, gridCol: 0, gridRow: 0, localX: p.localX, localZ: p.localZ, width: p.width, length: p.length,
+      orientation: p.orientation, tiltDegrees: p.tiltDegrees, wattage: p.wattage, exposureScore: p.exposureScore, annualKWh: 99999,
+    };
+    useSolarStore.getState().addPlacedPanel(manual);
+  }
+  const manualPanels = useSolarStore.getState().placedPanels;
+  const sameEach = manualPanels.length === autoPanels.length && manualPanels.every((m, i) => m.annualKWh === autoPanels[i].annualKWh);
+  assert(sameEach, 'Store: converting every auto panel to a manual panel keeps each panel\'s annual kWh');
+  const st = useSolarStore.getState();
+  assert(st.energyProfile.annualGenerationKWh === autoTotal, `Store: system total unchanged after conversion (${autoTotal} kWh)`);
+  const expectedFinancial = calculateFinancials(
+    st.energyProfile.installedCapacityKW, st.energyProfile.panelCount, panelType,
+    st.energyProfile.annualGenerationKWh, st.energyProfile.annualConsumptionKWh,
+    {
+      currency: st.currency,
+      customElectricityTariff: st.customElectricityTariff ?? undefined,
+      customCostPerKW: st.customCostPerKW ?? undefined,
+      customBaseCost: st.customBaseCost ?? undefined,
+      customExportCreditRatio: st.customExportCreditRatio ?? undefined,
+    }
+  );
+  assert(st.financialResult.annualSavingsUSD === expectedFinancial.annualSavingsUSD, `Downstream: financial savings derive from the canonical total (${st.financialResult.annualSavingsUSD})`);
+  const expectedEmissions = calculateEmissions(
+    st.energyProfile.annualGenerationKWh,
+    st.customGridEmissionFactor ?? SIMULATION_ASSUMPTIONS.bangladeshGridEmissionFactorKgPerKWh
+  );
+  assert(st.environmentalResult.annualCO2ReductionKg === expectedEmissions.annualCO2ReductionKg, `Downstream: CO₂ derives from the canonical total (${st.environmentalResult.annualCO2ReductionKg} kg)`);
+
+  // Removing the weather data falls back to the labelled clear-sky estimate and raises the total
+  useSolarStore.getState().setSolarResource({ ...nasa(dhaka), latitude: dhakaPreset.latitude, longitude: dhakaPreset.longitude, available: false, monthly: [] });
+  const fallbackState = useSolarStore.getState();
+  assert(
+    fallbackState.energyProfile.yieldBasis === 'clear_sky_unadjusted' && fallbackState.energyProfile.annualGenerationKWh > autoTotal,
+    `Store: unavailable NASA data => clear-sky label and higher total (${fallbackState.energyProfile.annualGenerationKWh} > ${autoTotal})`
+  );
+  assert(fallbackState.financialResult.annualSavingsUSD !== st.financialResult.annualSavingsUSD, 'Downstream: financial results follow the changed energy basis');
+
+  // Leave the shared store as other suites expect it
+  useSolarStore.getState().clearAllPanels();
+  useSolarStore.getState().setCityPreset('sf');
+
+  console.log(`\n========================================`);
+  console.log(`Yield Model Tests: ${passed} passed, ${failed} failed.`);
+  console.log(`========================================\n`);
+
+  return { passed, failed };
+}

@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { Sparkles, Loader2, AlertTriangle, CheckCircle2, Info, XCircle, Calendar, CloudSun, ChevronDown, ChevronUp, Database, Zap } from 'lucide-react';
 import { MetricCard } from '../ui/MetricCard';
-import { fetchNasaSolarResource, SolarResourceData } from '../../services/solarResourceService';
+import { getSolarResourceKey } from '../../services/solarResourceService';
+import { buildWeatherCorrection } from '../../calculations/yieldModel';
 
 const MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -27,29 +28,38 @@ export function SolarAnalysisCard() {
   const setHeatmapMode = useSolarStore((s) => s.setHeatmapMode);
   const location = useSolarStore((s) => s.location);
 
-  const [nasaData, setNasaData] = useState<SolarResourceData | null>(null);
+  const solarResources = useSolarStore((s) => s.solarResources);
+  const loadSolarResource = useSolarStore((s) => s.loadSolarResource);
+  const nasaData = solarResources[getSolarResourceKey(location.latitude, location.longitude)] ?? null;
   const [loadingNasa, setLoadingNasa] = useState(false);
   const [showNasaCard, setShowNasaCard] = useState(true);
 
-  // Fetch NASA POWER climatology whenever coordinates change
+  // Fetch NASA POWER climatology into the store whenever coordinates change. The same data
+  // feeds the canonical yield model, so the card and the energy totals always agree.
   useEffect(() => {
     let isCurrent = true;
     setLoadingNasa(true);
-    fetchNasaSolarResource(location.latitude, location.longitude)
-      .then((data) => {
-        if (isCurrent) {
-          setNasaData(data);
-          setLoadingNasa(false);
-        }
-      })
-      .catch(() => {
-        if (isCurrent) setLoadingNasa(false);
-      });
+    loadSolarResource(location.latitude, location.longitude).finally(() => {
+      if (isCurrent) setLoadingNasa(false);
+    });
 
     return () => {
       isCurrent = false;
     };
-  }, [location.latitude, location.longitude]);
+  }, [location.latitude, location.longitude, loadSolarResource]);
+
+  // Roof-average weather-adjusted irradiation using the yield model's monthly factors
+  const weatherAdjustedRoofKWhPerM2 = useMemo(() => {
+    if (!annualAnalysisResult || !nasaData) return null;
+    const correction = buildWeatherCorrection(nasaData, annualAnalysisResult);
+    if (correction.basis !== 'nasa_power_weather_adjusted') return null;
+    return Math.round(
+      annualAnalysisResult.monthlyAveragesKWhPerM2.reduce(
+        (sum, kwh, m) => sum + kwh * correction.monthlyFactors[m],
+        0
+      )
+    );
+  }, [annualAnalysisResult, nasaData]);
 
   const building = buildings.find((b) => b.id === selectedBuildingId);
   const analysis = selectedBuildingId ? analysisResults[selectedBuildingId] : undefined;
@@ -362,16 +372,16 @@ export function SolarAnalysisCard() {
                       </div>
                     </div>
 
-                    {annualAnalysisResult && (
+                    {annualAnalysisResult && weatherAdjustedRoofKWhPerM2 !== null && (
                       <div className="p-2.5 rounded-lg bg-sky-950/30 border border-sky-800/50 space-y-1 text-xs">
                         <div className="flex justify-between items-center text-slate-200">
                           <span className="font-semibold text-sky-300">{t.solarAnalysis.weatherInformedYield}</span>
                           <span className="font-mono font-bold text-amber-300">
-                            {Math.round(annualAnalysisResult.averageAnnualKWhPerM2 * (1 - nasaData.averageCloudPenaltyPercent / 100))} kWh/m²/yr
+                            {weatherAdjustedRoofKWhPerM2} kWh/m²/yr
                           </span>
                         </div>
                         <p className="text-[10px] text-slate-400">
-                          Derates clear-sky potential ({annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr) by NASA historical cloud factor (-{nasaData.averageCloudPenaltyPercent}%).
+                          {t.solarAnalysis.weatherAdjustedMethodNote} ({annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr clear-sky)
                         </p>
                       </div>
                     )}

@@ -111,7 +111,7 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
               <div className="flex justify-between items-center text-slate-300">
                 <span>Annual Yield:</span>
                 <span className="font-bold text-sky-300 font-sans">
-                  ~{annualKWh} kWh/yr
+                  {annualKWh !== undefined ? `~${annualKWh}` : '—'} kWh/yr
                 </span>
               </div>
               <div className="flex justify-between items-center text-slate-300">

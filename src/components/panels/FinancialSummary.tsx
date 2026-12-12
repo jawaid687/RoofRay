@@ -200,6 +200,20 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
           <span>{t.financialSummary.generationLabel}: {energy.annualGenerationKWh.toLocaleString()} kWh</span>
           <span>{t.financialSummary.demandLabel}: {energy.annualConsumptionKWh.toLocaleString()} kWh</span>
         </div>
+        {energy.panelCount > 0 && (
+          <div
+            data-testid="yield-basis"
+            className={`text-[10px] font-mono ${energy.yieldBasis === 'nasa_power_weather_adjusted' ? 'text-emerald-400/90' : 'text-amber-400/90'}`}
+          >
+            {energy.yieldBasis === 'nasa_power_weather_adjusted'
+              ? t.financialSummary.yieldBasisWeatherAdjusted
+              : energy.yieldBasis === 'clear_sky_unadjusted'
+                ? t.financialSummary.yieldBasisClearSky
+                : energy.yieldBasis === 'mixed'
+                  ? t.financialSummary.yieldBasisMixed
+                  : t.financialSummary.yieldBasisUnavailable}
+          </div>
+        )}
         {energy.surplusKWh > 0 && (
           <div className="text-[11px] text-sky-400 font-mono pt-1 border-t border-slate-800 flex justify-between items-center">
             <span>+ {energy.surplusKWh.toLocaleString()} {t.financialSummary.gridExportLabel}</span>

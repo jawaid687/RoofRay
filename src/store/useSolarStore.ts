@@ -47,6 +47,16 @@ import {
   CandidateSlot,
   PanelBounds,
 } from '../optimization/manualPlacement';
+import {
+  createPanelYieldContext,
+  estimatePanelYield,
+  PanelYieldContext,
+} from '../calculations/yieldModel';
+import {
+  fetchNasaSolarResource,
+  getSolarResourceKey,
+  SolarResourceData,
+} from '../services/solarResourceService';
 
 // Cache generated roof grids to avoid re-allocating grid structures on every frame
 const roofGridCache = new Map<string, ReturnType<typeof generateRoofGrid>>();
@@ -59,6 +69,53 @@ function getRoofGridForBuilding(building: Building) {
   }
   return grid;
 }
+
+/**
+ * Canonical yield context for the selected building: its annual irradiance analysis plus the
+ * NASA POWER resource for the analysis location (if loaded). Null if no matching analysis.
+ */
+function getYieldContextFromState(state: {
+  annualAnalysisResult: AnnualAnalysisOutput | null;
+  selectedBuildingId: string | null;
+  solarResources: Record<string, SolarResourceData>;
+}): PanelYieldContext | null {
+  const analysis = state.annualAnalysisResult;
+  if (!analysis || analysis.buildingId !== state.selectedBuildingId) return null;
+  const resource = state.solarResources[getSolarResourceKey(analysis.latitude, analysis.longitude)];
+  return createPanelYieldContext(analysis, resource);
+}
+
+/**
+ * Re-evaluates every panel with the canonical yield model so that a panel's kWh depends only on
+ * its position, size, tilt, rating and the current irradiance context, never on how it was placed.
+ * Without a context any previous estimate is dropped (it may come from another model or location).
+ */
+function applyCanonicalYields(panels: readonly PlacedPanel[], ctx: PanelYieldContext | null): PlacedPanel[] {
+  return panels.map((p) => {
+    const { annualKWh, monthlyKWh, unshadedAnnualKWh, yieldBasis, ...rest } = p;
+    const result = ctx
+      ? estimatePanelYield(
+          {
+            footprint: getPanelBounds(p.localX, p.localZ, p.width, p.length),
+            ratedPowerW: p.wattage,
+            tiltDeg: p.tiltDegrees,
+          },
+          ctx
+        )
+      : null;
+    if (!result) return rest;
+    return {
+      ...rest,
+      annualKWh: result.annualKWh,
+      monthlyKWh: result.monthlyKWh,
+      unshadedAnnualKWh: result.unshadedAnnualKWh,
+      yieldBasis: result.basis,
+    };
+  });
+}
+
+// In-flight NASA POWER requests, keyed by rounded location (avoids duplicate network calls)
+const solarResourceRequests = new Map<string, Promise<void>>();
 
 function computeLiveShadingForBuilding(
   building: Building,
@@ -104,6 +161,8 @@ export interface SolarStoreState {
   selectedMonth: number; // 0 to 11 (0 = January)
   annualAnalysisResult: AnnualAnalysisOutput | null;
   annualAnalysisOutputs: Record<string, AnnualAnalysisOutput>;
+  /** NASA POWER climatology by rounded location key (see getSolarResourceKey). */
+  solarResources: Record<string, SolarResourceData>;
   analysisProgress: number; // 0 to 100
   analysisExecutionTimeMs: number | null;
 
@@ -125,7 +184,7 @@ export interface SolarStoreState {
     orientation: PanelOrientation;
     isValid: boolean;
     exposureScore: number;
-    annualKWh: number;
+    annualKWh?: number; // canonical yield; undefined without an annual irradiance analysis
     isLitNow: boolean;
     rejectionReason?: string;
     rejectionDetail?: string;
@@ -200,6 +259,12 @@ export interface SolarStoreState {
   setOptimizationMode: (mode: OptimizationMode) => void;
   runAnalysisForSelectedBuilding: () => Promise<void>;
   cancelAnalysis: () => void;
+  /** Fetches NASA POWER climatology for a location (browser only; cached) and re-evaluates yields. */
+  loadSolarResource: (latitude: number, longitude: number) => Promise<void>;
+  /** Stores a NASA POWER result and re-evaluates panel yields if it matches the active analysis. */
+  setSolarResource: (data: SolarResourceData) => void;
+  /** Canonical yield context (analysis + weather correction) for the selected building. */
+  getPanelYieldContext: () => PanelYieldContext | null;
   generateSolarLayout: () => Promise<void>;
 
   // Manual Placement Actions (FR-7)
@@ -467,6 +532,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     selectedMonth: 5, // June default (summer peak)
     annualAnalysisResult: null,
     annualAnalysisOutputs: {},
+    solarResources: {},
     analysisProgress: 0,
     analysisExecutionTimeMs: null,
 
@@ -547,7 +613,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         bldg.position[2] + Math.max(20, bldg.length * 1.3),
       ];
 
-      const tiltDeg = Math.min(45, Math.max(10, Math.abs(state.location.latitude)));
+      const tiltDeg = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
       const azimuthDeg = state.location.latitude >= 0 ? 180 : 0;
       const cacheKey = getAnnualAnalysisCacheKey(
         bldg.id,
@@ -625,7 +691,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       // Look up if updated location has cached annual analysis
       let activeAnnual = state.annualAnalysisResult;
       if (currentBldg) {
-        const tiltDeg = Math.min(45, Math.max(10, Math.abs(updatedLocation.latitude)));
+        const tiltDeg = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
         const azimuthDeg = updatedLocation.latitude >= 0 ? 180 : 0;
         const cacheKey = getAnnualAnalysisCacheKey(
           currentBldg.id,
@@ -995,8 +1061,11 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const grid = getRoofGridForBuilding(bldg);
       const { latitude, longitude, timezone } = state.location;
       const year = state.dateTime.year;
-      const tiltDeg = Math.min(45, Math.max(10, Math.abs(latitude)));
+      // Run the irradiance analysis at the tilt the panels are actually placed at, so the
+      // per-cell POA used by the yield model describes the installed panels (equator-facing).
+      const tiltDeg = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
       const azimuthDeg = latitude >= 0 ? 180 : 0;
+      void get().loadSolarResource(latitude, longitude);
 
       // Check cache first
       const cacheKey = getAnnualAnalysisCacheKey(bldg.id, latitude, longitude, tiltDeg, azimuthDeg, year);
@@ -1004,11 +1073,15 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       if (existing) {
         const legacyAnalysis = convertAnnualOutputToSolarAnalysisResult(existing, bldg, grid.cols, grid.rows);
         const updatedAnalysisResults = { ...get().analysisResults, [bldg.id]: legacyAnalysis };
+        const reevaluatedPanels = applyCanonicalYields(
+          get().placedPanels,
+          getYieldContextFromState({ ...get(), annualAnalysisResult: existing, selectedBuildingId: bldg.id })
+        );
         const derived = computeDerivedSnapshots(
           get().buildings,
           bldg.id,
           updatedAnalysisResults,
-          get().placedPanels,
+          reevaluatedPanels,
           get().selectedPanelTypeId,
           get().monthlyConsumptionKWh,
           get().optimizationMode,
@@ -1016,6 +1089,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         );
         set({
           annualAnalysisResult: existing,
+          placedPanels: reevaluatedPanels,
           analysisProgress: 100,
           isAnalyzing: false,
           analysisStatus: 'analyzed',
@@ -1062,12 +1136,16 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
               const legacyAnalysis = convertAnnualOutputToSolarAnalysisResult(output, currentBldg, grid.cols, grid.rows);
               const updatedOutputs = { ...get().annualAnalysisOutputs, [cacheKey]: output };
               const updatedAnalysisResults = { ...get().analysisResults, [currentBldg.id]: legacyAnalysis };
+              const reevaluatedPanels = applyCanonicalYields(
+                get().placedPanels,
+                getYieldContextFromState({ ...get(), annualAnalysisResult: output, selectedBuildingId: currentBldg.id })
+              );
 
               const derived = computeDerivedSnapshots(
                 get().buildings,
                 currentBldg.id,
                 updatedAnalysisResults,
-                get().placedPanels,
+                reevaluatedPanels,
                 get().selectedPanelTypeId,
                 get().monthlyConsumptionKWh,
                 get().optimizationMode,
@@ -1080,6 +1158,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
                 analysisProgress: 100,
                 annualAnalysisResult: output,
                 annualAnalysisOutputs: updatedOutputs,
+                placedPanels: reevaluatedPanels,
                 analysisResults: updatedAnalysisResults,
                 analysisExecutionTimeMs: output.executionTimeMs,
                 showHeatmap: true,
@@ -1141,12 +1220,16 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
           const legacyAnalysis = convertAnnualOutputToSolarAnalysisResult(output, bldg, grid.cols, grid.rows);
           const updatedOutputs = { ...get().annualAnalysisOutputs, [cacheKey]: output };
           const updatedAnalysisResults = { ...get().analysisResults, [bldg.id]: legacyAnalysis };
+          const reevaluatedPanels = applyCanonicalYields(
+            get().placedPanels,
+            getYieldContextFromState({ ...get(), annualAnalysisResult: output, selectedBuildingId: bldg.id })
+          );
 
           const derived = computeDerivedSnapshots(
             get().buildings,
             bldg.id,
             updatedAnalysisResults,
-            get().placedPanels,
+            reevaluatedPanels,
             get().selectedPanelTypeId,
             get().monthlyConsumptionKWh,
             get().optimizationMode,
@@ -1159,6 +1242,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             analysisProgress: 100,
             annualAnalysisResult: output,
             annualAnalysisOutputs: updatedOutputs,
+            placedPanels: reevaluatedPanels,
             analysisResults: updatedAnalysisResults,
             analysisExecutionTimeMs: output.executionTimeMs,
             showHeatmap: true,
@@ -1190,6 +1274,45 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         analysisProgress: 0,
       });
     },
+
+    loadSolarResource: async (latitude: number, longitude: number) => {
+      // Network access happens only in the browser runtime; Node tests inject data with setSolarResource.
+      if (typeof window === 'undefined') return;
+      const key = getSolarResourceKey(latitude, longitude);
+      const existing = get().solarResources[key];
+      if (existing && existing.available) return;
+      const inFlight = solarResourceRequests.get(key);
+      if (inFlight) return inFlight;
+      const request = fetchNasaSolarResource(latitude, longitude)
+        .then((data) => get().setSolarResource(data))
+        .catch(() => undefined)
+        .finally(() => {
+          solarResourceRequests.delete(key);
+        });
+      solarResourceRequests.set(key, request);
+      return request;
+    },
+
+    setSolarResource: (data: SolarResourceData) => {
+      const key = getSolarResourceKey(data.latitude, data.longitude);
+      const solarResources = { ...get().solarResources, [key]: data };
+      const state = get();
+      const ctx = getYieldContextFromState({ ...state, solarResources });
+      const placedPanels = applyCanonicalYields(state.placedPanels, ctx);
+      const derived = computeDerivedSnapshots(
+        state.buildings,
+        state.selectedBuildingId,
+        state.analysisResults,
+        placedPanels,
+        state.selectedPanelTypeId,
+        state.monthlyConsumptionKWh,
+        state.optimizationMode,
+        state.maxPossiblePanels
+      );
+      set({ solarResources, placedPanels, ...derived });
+    },
+
+    getPanelYieldContext: () => getYieldContextFromState(get()),
 
     generateSolarLayout: async () => {
       const state = get();
@@ -1223,12 +1346,18 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
         if (!currentBldg || !currentAnalysis) return;
 
+        const yieldContext = getYieldContextFromState(currentState);
+        if (!yieldContext) {
+          throw new Error('Annual solar analysis for this building is required to estimate panel yield.');
+        }
+
         const opt = runOptimization(
           currentBldg,
           currentAnalysis,
           currentPanel,
           currentState.monthlyConsumptionKWh,
-          currentState.optimizationMode
+          currentState.optimizationMode,
+          yieldContext
         );
 
         const panelCount = opt.placedPanels.length;
@@ -1309,7 +1438,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         panelType,
         state.panelOrientation,
         cells,
-        state.annualAnalysisResult,
+        getYieldContextFromState(state),
         liveShadingCells,
         10
       );
@@ -1333,11 +1462,11 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const liveShadingCells = state.liveShading?.cellShading;
 
       const validation = validatePanelPlacement(
-        { localX: snappedX, localZ: snappedZ, width, length },
+        { localX: snappedX, localZ: snappedZ, width, length, ratedPowerW: panelType.wattage },
         bldg,
         state.placedPanels,
         cells,
-        state.annualAnalysisResult,
+        getYieldContextFromState(state),
         liveShadingCells
       );
 
@@ -1345,8 +1474,9 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const potential = evaluatePanelSolarPotential(
         bounds,
         cells,
-        state.annualAnalysisResult,
-        liveShadingCells
+        getYieldContextFromState(state),
+        liveShadingCells,
+        panelType.wattage
       );
 
       let isLitNow = false;
@@ -1402,7 +1532,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         bldg,
         state.placedPanels,
         cells,
-        state.annualAnalysisResult,
+        getYieldContextFromState(state),
         liveShadingCells
       );
 
@@ -1410,25 +1540,22 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         return false;
       }
 
-      let annualKWh = panel.annualKWh;
       let exposureScore = panel.exposureScore;
-      if (annualKWh === undefined || exposureScore === undefined) {
+      if (exposureScore === undefined) {
         const bounds = getPanelBounds(panel.localX, panel.localZ, panel.width, panel.length);
-        const potential = evaluatePanelSolarPotential(
+        exposureScore = evaluatePanelSolarPotential(
           bounds,
           cells,
-          state.annualAnalysisResult,
+          getYieldContextFromState(state),
           liveShadingCells
-        );
-        annualKWh = potential.annualKWh;
-        exposureScore = potential.exposureScore;
+        ).exposureScore;
       }
 
-      const panelWithMetrics: PlacedPanel = {
-        ...panel,
-        annualKWh,
-        exposureScore,
-      };
+      // Yield always comes from the canonical model, never from a value supplied by the caller.
+      const [panelWithMetrics] = applyCanonicalYields(
+        [{ ...panel, exposureScore }],
+        getYieldContextFromState(state)
+      );
 
       const newPast = [...state.history.past, state.placedPanels].slice(-50);
       const newPanels = [...state.placedPanels, panelWithMetrics];
@@ -1451,7 +1578,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             panelType,
             state.panelOrientation,
             cells,
-            state.annualAnalysisResult,
+            getYieldContextFromState(state),
             liveShadingCells,
             10
           )
@@ -1497,7 +1624,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             panelType,
             state.panelOrientation,
             cells,
-            state.annualAnalysisResult,
+            getYieldContextFromState(state),
             liveShadingCells,
             10
           )
@@ -1540,7 +1667,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             panelType,
             state.panelOrientation,
             cells,
-            state.annualAnalysisResult,
+            getYieldContextFromState(state),
             liveShadingCells,
             10
           )
@@ -1555,8 +1682,9 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       });
     },
 
-    setPlacedPanelsWithHistory: (panels: PlacedPanel[]) => {
+    setPlacedPanelsWithHistory: (incomingPanels: PlacedPanel[]) => {
       const state = get();
+      const panels = applyCanonicalYields(incomingPanels, getYieldContextFromState(state));
       const newPast = [...state.history.past, state.placedPanels].slice(-50);
       const bldg = state.getSelectedBuilding();
       const panelType = state.getCurrentPanelType();
@@ -1581,7 +1709,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             panelType,
             state.panelOrientation,
             cells,
-            state.annualAnalysisResult,
+            getYieldContextFromState(state),
             liveShadingCells,
             10
           )
@@ -1599,7 +1727,10 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const state = get();
       if (state.history.past.length === 0) return false;
 
-      const previous = state.history.past[state.history.past.length - 1];
+      const previous = applyCanonicalYields(
+        state.history.past[state.history.past.length - 1],
+        getYieldContextFromState(state)
+      );
       const newPast = state.history.past.slice(0, -1);
       const newFuture = [state.placedPanels, ...state.history.future].slice(0, 50);
       const bldg = state.getSelectedBuilding();
@@ -1625,7 +1756,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             panelType,
             state.panelOrientation,
             cells,
-            state.annualAnalysisResult,
+            getYieldContextFromState(state),
             liveShadingCells,
             10
           )
@@ -1646,7 +1777,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const state = get();
       if (state.history.future.length === 0) return false;
 
-      const next = state.history.future[0];
+      const next = applyCanonicalYields(state.history.future[0], getYieldContextFromState(state));
       const newFuture = state.history.future.slice(1);
       const newPast = [...state.history.past, state.placedPanels].slice(-50);
       const bldg = state.getSelectedBuilding();
@@ -1672,7 +1803,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             panelType,
             state.panelOrientation,
             cells,
-            state.annualAnalysisResult,
+            getYieldContextFromState(state),
             liveShadingCells,
             10
           )
@@ -1704,7 +1835,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         panelType,
         state.panelOrientation,
         cells,
-        state.annualAnalysisResult,
+        getYieldContextFromState(state),
         liveShadingCells
       );
 
@@ -1729,7 +1860,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         panelType,
         state.panelOrientation,
         cells,
-        state.annualAnalysisResult,
+        getYieldContextFromState(state),
         liveShadingCells
       );
 
@@ -1761,7 +1892,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         bldg,
         state.placedPanels,
         cells,
-        state.annualAnalysisResult,
+        getYieldContextFromState(state),
         liveShadingCells
       );
 
@@ -1771,7 +1902,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const potential = evaluatePanelSolarPotential(
         bounds,
         cells,
-        state.annualAnalysisResult,
+        getYieldContextFromState(state),
         liveShadingCells
       );
 
@@ -1782,10 +1913,10 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
           localX: snappedX,
           localZ: snappedZ,
           exposureScore: potential.exposureScore,
-          annualKWh: potential.annualKWh,
         };
       });
 
+      // setPlacedPanelsWithHistory re-evaluates yields with the canonical model
       state.setPlacedPanelsWithHistory(updatedPanels);
       return true;
     },
@@ -1931,7 +2062,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
           panelId: currentPanel.id,
           panelName: currentPanel.name,
           wattage: currentPanel.wattage,
-          tiltDegrees: state.placedPanels[0]?.tiltDegrees ?? Math.min(45, Math.max(10, Math.abs(state.location.latitude))),
+          tiltDegrees: state.placedPanels[0]?.tiltDegrees ?? SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
           orientation: state.panelOrientation,
         },
         placedPanels: state.placedPanels,

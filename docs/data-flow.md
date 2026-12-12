@@ -57,12 +57,16 @@ sequenceDiagram
 - **Transformation:** Generates 396 regular grid cells (0.8m × 0.8m). A ray is projected from cell center to the sun vector. If ray intersects any obstacle box or building mesh, the cell is marked shaded (`false`); otherwise lit (`true`).
 - **Annual Analysis:** Iterates across 12 calendar months and 5 diurnal sample hours (8:00, 10:00, 12:00, 14:00, 16:00). Computes cell exposure score $E \in [0.0, 1.0]$.
 
-### Stage 3: Energy Generation Estimation
-- **Formula:** Aggregates individual module yields derived from per-cell exposure:
-  $$\text{Annual kWh} = \sum_{p \in \text{Panels}} \left( \frac{\text{Wattage}_p}{1000} \times \text{PSH} \times 365 \times \text{PR} \times E_p \right)$$
-  - $\text{PSH} = 4.6$ peak sun hours/day (temperate/subtropical sunbelt baseline)
-  - $\text{PR} = 0.82$ (inverter, wiring, soiling, and thermal efficiency ratio)
-  - $E_p = \text{Average exposure score of cells covered by panel } p$
+### Stage 3: Energy Generation Estimation (canonical yield model, `src/calculations/yieldModel.ts`)
+- **Single path:** automatic placement, manual placement, ghost preview, best spots, optimizer sizing and the energy totals all call `estimatePanelYield`.
+- **Formula (per panel, per month):**
+  $$E_{p,m} = \frac{P_{\text{STC},p}}{G_{\text{STC}}} \times \overline{POA}_{p,m} \times f_m \times \text{PR}, \qquad E_p = \sum_m E_{p,m}$$
+  - $P_{\text{STC},p}$ rated module power (kW); area and efficiency are already inside it, so they are not multiplied in again. $G_{\text{STC}} = 1\ \text{kW/m}^2$.
+  - $\overline{POA}_{p,m}$ clear-sky plane-of-array irradiation (kWh/m²) of month $m$, averaged over the roof cells the panel covers. It comes from the annual raycast analysis run at the installed 10° tilt, so shading is already included (a shaded sample keeps only its diffuse part).
+  - $f_m = H^{\text{NASA}}_{\text{all-sky},m} / H^{\text{model}}_{\text{clear-sky},m}$ (monthly horizontal irradiation). This scales the clear-sky POA to NASA POWER's measured climatology month by month. It is an approximation: it assumes the clear-sky tilt transposition and beam/diffuse split also hold under clouds.
+  - $\text{PR} = 0.82$ (inverter, wiring, soiling, temperature; shading excluded).
+- **Fallback:** without valid NASA POWER data for the analysis location, $f_m = 1$ and results are labelled "clear-sky estimate, no weather adjustment".
+- **Totals:** system kWh is exactly the sum of per-panel kWh; monthly totals are the sums of per-panel monthly values.
 
 ### Stage 4: Financial & Environmental Derived Metrics
 - **Capex:** $\text{Base Permitting Fee} + (\text{Installed kW} \times \text{Cost/kW})$

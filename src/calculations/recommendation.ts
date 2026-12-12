@@ -8,7 +8,6 @@ import {
   PlacedPanel,
   SolarRecommendation,
 } from '../types';
-import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { formatCurrency } from '../utils/currency';
 
 export function generateSolarRecommendation(
@@ -109,25 +108,19 @@ export function generateSolarRecommendation(
 
   // Per-Panel placement hints (PRD FR-8.3)
   const panelsList = placedPanels || [];
-  const unshadedGenPerPanel = Math.round(
-    (panelType.wattage / 1000) *
-      SIMULATION_ASSUMPTIONS.peakSunHoursPerDay *
-      365 *
-      SIMULATION_ASSUMPTIONS.performanceRatio
-  );
+  // Shading loss per panel = canonical unshaded yield - canonical shaded yield (same model, same
+  // weather basis). Panels without both values contribute no loss estimate.
+  const shadingLossKWh = (p: PlacedPanel): number =>
+    typeof p.annualKWh === 'number' && typeof p.unshadedAnnualKWh === 'number'
+      ? Math.max(0, p.unshadedAnnualKWh - p.annualKWh)
+      : 0;
 
   let totalLostKWh = 0;
   if (panelsList.length > 0) {
     const lowExposurePanels = panelsList.filter((p) => p.exposureScore < 0.60);
-    const lowExposureLostKWh = lowExposurePanels.reduce((sum, p) => {
-      const yieldKWh = p.annualKWh ?? Math.round(unshadedGenPerPanel * p.exposureScore);
-      return sum + Math.max(0, unshadedGenPerPanel - yieldKWh);
-    }, 0);
+    const lowExposureLostKWh = lowExposurePanels.reduce((sum, p) => sum + shadingLossKWh(p), 0);
 
-    totalLostKWh = panelsList.reduce((sum, p) => {
-      const yieldKWh = p.annualKWh ?? Math.round(unshadedGenPerPanel * p.exposureScore);
-      return sum + Math.max(0, unshadedGenPerPanel - yieldKWh);
-    }, 0);
+    totalLostKWh = panelsList.reduce((sum, p) => sum + shadingLossKWh(p), 0);
 
     if (lowExposurePanels.length > 0) {
       keyPoints.push(

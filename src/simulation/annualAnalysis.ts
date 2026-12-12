@@ -44,6 +44,15 @@ export interface AnnualAnalysisOutput {
   obstacleArea: number;           // m²
   recommendedArea: number;        // m²
   totalRoofArea: number;          // m²
+  // Inputs and location-level irradiance consumed by the canonical yield model
+  latitude: number;
+  longitude: number;
+  panelTiltDeg: number;           // Plane-of-array tilt the analysis was run at
+  panelAzimuthDeg: number;        // Plane-of-array azimuth the analysis was run at
+  /** Unshaded clear-sky POA irradiation per month (kWh/m²/month), identical for every non-obstacle cell. */
+  monthlyUnshadedPoaKWhPerM2: number[];
+  /** Clear-sky global HORIZONTAL irradiation per month from the same model (kWh/m²/month). */
+  monthlyClearSkyGhiKWhPerM2: number[];
 }
 
 export interface AnnualAnalysisParams {
@@ -146,6 +155,9 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
   const potentialEnergyPerCell = new Float64Array(numCells);
   // 12 months x numCells
   const monthlyReceivedPerCell = new Float32Array(12 * numCells);
+  // Location-level monthly sums (kWh/m²/month), independent of shading
+  const monthlyUnshadedPoa = new Float64Array(12);
+  const monthlyClearSkyGhi = new Float64Array(12);
 
   // 12 Representative days (15th of each month) with respective month day counts
   const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -192,6 +204,19 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
       // Energy per sample in kWh/m²: (W/m² * 0.5h / 1000 W/kW) * monthWeight
       const potentialEnergyIncrement = (irradiance.planeOfArrayTotalUnshadedWPerM2 * 0.5 * 0.001) * monthWeight;
       const diffuseEnergyIncrement = (irradiance.planeOfArrayTotalShadedWPerM2 * 0.5 * 0.001) * monthWeight;
+
+      // Horizontal (tilt 0) evaluation of the same clear-sky model = modelled clear-sky GHI.
+      // Used by the yield model to scale POA to NASA POWER all-sky GHI month by month.
+      const horizontal = calculateClearSkyIrradiance({
+        solarElevationDeg: sun.elevationDeg,
+        solarAzimuthDeg: sun.azimuthDeg,
+        sunVector: sun.vectorToSun,
+        dayOfYear,
+        panelTiltDeg: 0,
+        panelAzimuthDeg,
+      });
+      monthlyUnshadedPoa[m] += potentialEnergyIncrement;
+      monthlyClearSkyGhi[m] += (horizontal.planeOfArrayTotalUnshadedWPerM2 * 0.5 * 0.001) * monthWeight;
 
       const [dx, dy, dz] = sun.vectorToSun;
       const invDx = Math.abs(dx) > 1e-9 ? 1.0 / dx : 1e9;
@@ -345,6 +370,12 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     obstacleArea: Math.round(obstacleArea * 10) / 10,
     recommendedArea: Math.round(recommendedArea * 10) / 10,
     totalRoofArea: Math.round(totalRoofArea * 10) / 10,
+    latitude,
+    longitude,
+    panelTiltDeg,
+    panelAzimuthDeg,
+    monthlyUnshadedPoaKWhPerM2: Array.from(monthlyUnshadedPoa, (v) => Math.round(v * 100) / 100),
+    monthlyClearSkyGhiKWhPerM2: Array.from(monthlyClearSkyGhi, (v) => Math.round(v * 100) / 100),
   };
 
   annualAnalysisCache.set(cacheKey, output);

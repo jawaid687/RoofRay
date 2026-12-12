@@ -135,8 +135,18 @@ export interface PlacedPanel {
   tiltDegrees: number;
   wattage: number;
   exposureScore: number; // average exposure of cells covered by this panel
-  annualKWh?: number;    // per-panel estimated annual generation in kWh (FR-7.8)
+  annualKWh?: number;    // per-panel estimated annual generation in kWh (FR-7.8), canonical yield model
+  monthlyKWh?: number[]; // 12 monthly generation values (Jan..Dec) in kWh, canonical yield model
+  unshadedAnnualKWh?: number; // same panel with no shading (reference for shading loss), kWh
+  yieldBasis?: IrradianceBasis; // irradiance basis behind annualKWh
 }
+
+/**
+ * Irradiance basis of an energy estimate.
+ * - nasa_power_weather_adjusted: clear-sky POA scaled month by month to NASA POWER all-sky GHI.
+ * - clear_sky_unadjusted: clear-sky model only, no weather adjustment (upper-bound estimate).
+ */
+export type IrradianceBasis = 'nasa_power_weather_adjusted' | 'clear_sky_unadjusted';
 
 export type PlacementMode = 'select' | 'place' | 'fill';
 
@@ -160,6 +170,12 @@ export interface EnergyResult {
   surplusKWh: number;
   deficitKWh: number;
   averageCapacityFactorPercent: number;
+  /** Sum of per-panel monthly kWh (Jan..Dec) when every panel carries monthly values. */
+  monthlyGenerationKWh?: number[];
+  /** Basis of annualGenerationKWh: one basis, 'mixed' if panels disagree, 'unavailable' if none estimated. */
+  yieldBasis?: IrradianceBasis | 'mixed' | 'unavailable';
+  /** Panels whose yield could not be estimated (no irradiance analysis); they contribute 0 kWh. */
+  panelsWithoutYieldEstimate?: number;
 }
 
 export type CurrencyCode = 'USD' | 'BDT';

@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import * as THREE from 'three';
 import { Building, RoofObstacle, PlacedPanel } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
+import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { SolarPanelMemo } from './SolarPanelMesh';
 import { RoofHeatmap } from './RoofHeatmap';
 import { PanelGhost } from './PanelGhost';
@@ -109,7 +110,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
           width: activeGhost.orientation === 'portrait' ? panelType.width : panelType.length,
           length: activeGhost.orientation === 'portrait' ? panelType.length : panelType.width,
           orientation: activeGhost.orientation,
-          tiltDegrees: 10,
+          tiltDegrees: SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
           wattage: panelType.wattage,
           exposureScore: activeGhost.exposureScore,
           annualKWh: activeGhost.annualKWh,

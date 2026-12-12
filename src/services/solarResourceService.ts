@@ -43,6 +43,11 @@ const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 const MONTH_KEYS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'] as const;
 
+/** Location key used for caching NASA POWER data (coordinates rounded to 0.01°, as requested). */
+export function getSolarResourceKey(latitude: number, longitude: number): string {
+  return `${Math.round(latitude * 100) / 100}_${Math.round(longitude * 100) / 100}`;
+}
+
 export function parseNasaPowerPayload(
   json: any,
   latitude: number,
@@ -130,7 +135,7 @@ export async function fetchNasaSolarResource(
 ): Promise<SolarResourceData> {
   const roundedLat = Math.round(latitude * 100) / 100;
   const roundedLon = Math.round(longitude * 100) / 100;
-  const cacheKey = `nasa_power_${roundedLat}_${roundedLon}`;
+  const cacheKey = `nasa_power_${getSolarResourceKey(latitude, longitude)}`;
 
   // Check LocalStorage Cache
   if (typeof window !== 'undefined') {

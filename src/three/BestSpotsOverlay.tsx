@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { useSolarStore } from '../store/useSolarStore';
 import { Building, PlacedPanel } from '../types';
+import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 
 interface BestSpotsOverlayProps {
   building: Building;
@@ -46,7 +47,7 @@ export function BestSpotsOverlay({ building }: BestSpotsOverlayProps) {
                   width: spot.width,
                   length: spot.length,
                   orientation: spot.orientation,
-                  tiltDegrees: 10,
+                  tiltDegrees: SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
                   wattage: panelType.wattage,
                   exposureScore: spot.exposureScore,
                   annualKWh: spot.annualKWh,
@@ -94,7 +95,7 @@ export function BestSpotsOverlay({ building }: BestSpotsOverlayProps) {
               >
                 <span>#{rank}</span>
                 <span className="text-[9px] font-normal text-slate-300">
-                  {spot.annualKWh} kWh
+                  {spot.annualKWh ?? '—'} kWh
                 </span>
               </div>
             </Html>

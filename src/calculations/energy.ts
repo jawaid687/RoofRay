@@ -1,5 +1,4 @@
-import { EnergyResult, PanelType, PlacedPanel } from '../types';
-import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
+import { EnergyResult, IrradianceBasis, PanelType, PlacedPanel } from '../types';
 
 /**
  * Computes deterministic solar energy generation and electricity demand coverage.
@@ -9,6 +8,7 @@ export function calculateEnergyProfile(
   panels: PlacedPanel[],
   panelType: PanelType
 ): EnergyResult {
+  // panelType only supplies the wattage of panels that do not carry their own.
   const panelCount = panels.length;
   const annualConsumptionKWh = Math.max(1, Math.round(monthlyConsumptionKWh * 12));
 
@@ -23,6 +23,9 @@ export function calculateEnergyProfile(
       surplusKWh: 0,
       deficitKWh: annualConsumptionKWh,
       averageCapacityFactorPercent: 0,
+      monthlyGenerationKWh: new Array(12).fill(0),
+      yieldBasis: 'unavailable',
+      panelsWithoutYieldEstimate: 0,
     };
   }
 
@@ -31,25 +34,39 @@ export function calculateEnergyProfile(
     panels.reduce((sum, p) => sum + (p.wattage || panelType.wattage) / 1000, 0) * 100
   ) / 100;
 
-  // Annual Generation Formula: strictly sum of per-panel annual yields (FR-8.1)
-  const defaultPanelBaseline =
-    (panelType.wattage / 1000) *
-    SIMULATION_ASSUMPTIONS.peakSunHoursPerDay *
-    365 *
-    SIMULATION_ASSUMPTIONS.performanceRatio;
-
-  const annualGenerationKWh = panels.reduce((sum, p) => {
-    if (p.annualKWh !== undefined) {
-      return sum + p.annualKWh;
+  // Annual Generation: strictly the sum of per-panel canonical yields (FR-8.1). Per-panel values
+  // come from src/calculations/yieldModel.ts. A panel without a yield estimate (no irradiance
+  // analysis) contributes 0 kWh and is counted, instead of being filled in with a generic figure.
+  let annualGenerationKWh = 0;
+  let panelsWithoutYieldEstimate = 0;
+  const bases = new Set<IrradianceBasis>();
+  let monthlyGenerationKWh: number[] | undefined = new Array(12).fill(0);
+  for (const p of panels) {
+    if (typeof p.annualKWh !== 'number' || !Number.isFinite(p.annualKWh)) {
+      panelsWithoutYieldEstimate++;
+      monthlyGenerationKWh = undefined;
+      continue;
     }
-    const baseline = p.wattage
-      ? (p.wattage / 1000) *
-        SIMULATION_ASSUMPTIONS.peakSunHoursPerDay *
-        365 *
-        SIMULATION_ASSUMPTIONS.performanceRatio
-      : defaultPanelBaseline;
-    return sum + Math.round(baseline * p.exposureScore);
-  }, 0);
+    annualGenerationKWh += p.annualKWh;
+    if (p.yieldBasis) bases.add(p.yieldBasis);
+    if (monthlyGenerationKWh && Array.isArray(p.monthlyKWh) && p.monthlyKWh.length === 12) {
+      for (let m = 0; m < 12; m++) monthlyGenerationKWh[m] += p.monthlyKWh[m];
+    } else {
+      monthlyGenerationKWh = undefined;
+    }
+  }
+  if (monthlyGenerationKWh) {
+    monthlyGenerationKWh = monthlyGenerationKWh.map((v) => Math.round(v * 10) / 10);
+  }
+  // A panel with kWh but no recorded basis counts as its own (unknown) basis.
+  const estimatedCount = panelCount - panelsWithoutYieldEstimate;
+  const labelledCount = panels.filter((p) => typeof p.annualKWh === 'number' && p.yieldBasis).length;
+  const yieldBasis: EnergyResult['yieldBasis'] =
+    estimatedCount === 0
+      ? 'unavailable'
+      : panelsWithoutYieldEstimate === 0 && bases.size === 1 && labelledCount === estimatedCount
+        ? Array.from(bases)[0]
+        : 'mixed';
 
   // Solar Coverage Percentage (capped at 100% for demand offset, surplus reported separately)
   const exactCoveragePercent = (annualGenerationKWh / annualConsumptionKWh) * 100;
@@ -72,5 +89,8 @@ export function calculateEnergyProfile(
     surplusKWh,
     deficitKWh,
     averageCapacityFactorPercent,
+    monthlyGenerationKWh,
+    yieldBasis,
+    panelsWithoutYieldEstimate,
   };
 }

@@ -1,5 +1,6 @@
 import { Building, PanelType, PlacedPanel, RoofCell, PanelOrientation } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
+import { estimatePanelYield, PanelYieldContext } from '../calculations/yieldModel';
 
 export interface PlacementCandidate {
   localX: number;
@@ -156,7 +157,8 @@ export function placeSolarPanels(
   cells: RoofCell[],
   panelType: PanelType,
   targetPanelCount?: number,
-  preferredOrientation?: PanelOrientation
+  preferredOrientation?: PanelOrientation,
+  yieldContext?: PanelYieldContext | null
 ): PlacementResult {
   const portraitCandidates = generateCandidatesForOrientation(building, cells, panelType, 'portrait');
   const landscapeCandidates = generateCandidatesForOrientation(building, cells, panelType, 'landscape');
@@ -209,27 +211,48 @@ export function placeSolarPanels(
     : maxPossiblePanels;
 
   const selectedCandidates = candidates.slice(0, countToPlace);
-  const panelKW = panelType.wattage / 1000;
-  const baselineAnnualGen =
-    panelKW *
-    SIMULATION_ASSUMPTIONS.peakSunHoursPerDay *
-    365 *
-    SIMULATION_ASSUMPTIONS.performanceRatio;
+  const tiltDegrees = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
 
-  const placedPanels: PlacedPanel[] = selectedCandidates.map((cand, index) => ({
-    id: `panel-${building.id}-${index + 1}`,
-    gridCol: index,
-    gridRow: 0,
-    localX: cand.localX,
-    localZ: cand.localZ,
-    width: cand.width,
-    length: cand.length,
-    orientation: cand.orientation,
-    tiltDegrees: 10, // 10° maintenance self-cleaning tilt toward south
-    wattage: panelType.wattage,
-    exposureScore: cand.exposureScore,
-    annualKWh: Math.round(baselineAnnualGen * cand.exposureScore),
-  }));
+  const placedPanels: PlacedPanel[] = selectedCandidates.map((cand, index) => {
+    // Canonical yield model (same function as manual placement). Without an annual irradiance
+    // analysis the yield is left undefined rather than estimated from a fixed sun-hours figure.
+    const yieldResult = yieldContext
+      ? estimatePanelYield(
+          {
+            footprint: {
+              minX: cand.localX - cand.width / 2,
+              maxX: cand.localX + cand.width / 2,
+              minZ: cand.localZ - cand.length / 2,
+              maxZ: cand.localZ + cand.length / 2,
+            },
+            ratedPowerW: panelType.wattage,
+            tiltDeg: tiltDegrees,
+          },
+          yieldContext
+        )
+      : null;
+    return {
+      id: `panel-${building.id}-${index + 1}`,
+      gridCol: index,
+      gridRow: 0,
+      localX: cand.localX,
+      localZ: cand.localZ,
+      width: cand.width,
+      length: cand.length,
+      orientation: cand.orientation,
+      tiltDegrees,
+      wattage: panelType.wattage,
+      exposureScore: cand.exposureScore,
+      ...(yieldResult
+        ? {
+            annualKWh: yieldResult.annualKWh,
+            monthlyKWh: yieldResult.monthlyKWh,
+            unshadedAnnualKWh: yieldResult.unshadedAnnualKWh,
+            yieldBasis: yieldResult.basis,
+          }
+        : {}),
+    };
+  });
 
   const totalCapacityKW = Math.round((placedPanels.length * panelType.wattage) / 10) / 100;
   const averageExposureScore = placedPanels.length > 0

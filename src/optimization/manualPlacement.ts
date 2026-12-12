@@ -8,7 +8,7 @@
 
 import { Building, PanelType, PlacedPanel, RoofCell, PanelOrientation } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
-import { AnnualAnalysisOutput } from '../simulation/annualAnalysis';
+import { estimatePanelYield, PanelYieldContext } from '../calculations/yieldModel';
 
 export const MANUAL_PLACEMENT_CONSTANTS = {
   roofSetbackMargin: 0.8,      // 0.8m perimeter safety setback (PRD FR-7.6)
@@ -17,7 +17,7 @@ export const MANUAL_PLACEMENT_CONSTANTS = {
   minPanelSpacing: 0.05,       // 0.05m minimum physical spacing between panels
   lowExposureThreshold: 0.60,  // 60% exposure threshold warning (PRD FR-7.6)
   highExposureThreshold: 0.80, // 80% high exposure threshold (PRD FR-7.2)
-  panelTiltDeg: 10,            // 10° maintenance self-cleaning tilt toward south
+  panelTiltDeg: SIMULATION_ASSUMPTIONS.installedPanelTiltDeg, // shared with automatic placement
 };
 
 export interface PanelBounds {
@@ -39,7 +39,7 @@ export interface ValidationResult {
   hasWarning?: boolean;
   warningDetail?: string;
   exposureScore: number; // 0.0 to 1.0
-  annualKWh: number;     // Annual kWh generation for this specific panel
+  annualKWh?: number;    // Canonical annual kWh; undefined when no irradiance analysis is available
   isLitNow: boolean;     // Whether cell is lit in current live shading pass
 }
 
@@ -50,7 +50,7 @@ export interface CandidateSlot {
   length: number;
   orientation: PanelOrientation;
   exposureScore: number;
-  annualKWh: number;
+  annualKWh?: number;
   isValid: boolean;
   rejectionReason?: RejectionReason;
 }
@@ -100,17 +100,20 @@ export function doBoxesOverlap(
 
 /**
  * Evaluates the annual exposure score and live illumination for a panel given its bounding box.
+ * Annual kWh comes from the canonical yield model (src/calculations/yieldModel.ts), the same
+ * function automatic placement uses; it is undefined without an annual irradiance analysis.
  */
 export function evaluatePanelSolarPotential(
   bounds: PanelBounds,
   cells: readonly RoofCell[],
-  annualAnalysis?: AnnualAnalysisOutput | null,
-  liveShadingCells?: readonly boolean[]
-): { exposureScore: number; annualKWh: number; isLitNow: boolean } {
+  yieldContext?: PanelYieldContext | null,
+  liveShadingCells?: readonly boolean[],
+  ratedPowerW?: number
+): { exposureScore: number; annualKWh?: number; isLitNow: boolean } {
+  const annualAnalysis = yieldContext?.annualAnalysis;
   let sumScore = 0;
   let count = 0;
   let litCount = 0;
-  let annualKWhPerM2Sum = 0;
 
   const numCells = cells.length;
   for (let i = 0; i < numCells; i++) {
@@ -125,12 +128,9 @@ export function evaluatePanelSolarPotential(
 
       // Check annual analysis cell first if available
       if (annualAnalysis && annualAnalysis.cells[i]) {
-        const aCell = annualAnalysis.cells[i];
-        sumScore += aCell.annualExposureScore;
-        annualKWhPerM2Sum += aCell.annualKWhPerM2;
+        sumScore += annualAnalysis.cells[i].annualExposureScore;
       } else {
         sumScore += cell.exposureScore;
-        annualKWhPerM2Sum += cell.exposureScore * 1600; // Fallback baseline
       }
 
       if (liveShadingCells && liveShadingCells[i]) {
@@ -140,12 +140,14 @@ export function evaluatePanelSolarPotential(
   }
 
   const avgExposure = count > 0 ? sumScore / count : 0.85;
-  const avgKWhPerM2 = count > 0 ? annualKWhPerM2Sum / count : 1500;
-  const panelArea = (bounds.maxX - bounds.minX) * (bounds.maxZ - bounds.minZ);
-
-  // Annual yield = Panel Area (m²) * Insolation (kWh/m²/yr) * System Efficiency (~18%)
-  const efficiency = 0.18;
-  const annualKWh = Math.round(panelArea * avgKWhPerM2 * efficiency);
+  const yieldResult =
+    yieldContext && ratedPowerW !== undefined
+      ? estimatePanelYield(
+          { footprint: bounds, ratedPowerW, tiltDeg: MANUAL_PLACEMENT_CONSTANTS.panelTiltDeg },
+          yieldContext
+        )
+      : null;
+  const annualKWh = yieldResult ? yieldResult.annualKWh : undefined;
   const isLitNow = count > 0 ? litCount / count >= 0.5 : true;
 
   return {
@@ -170,11 +172,12 @@ export function validatePanelPlacement(
     width: number;
     length: number;
     id?: string;
+    ratedPowerW?: number; // needed for annual kWh
   },
   building: Building,
   existingPanels: readonly PlacedPanel[],
   cells: readonly RoofCell[],
-  annualAnalysis?: AnnualAnalysisOutput | null,
+  yieldContext?: PanelYieldContext | null,
   liveShadingCells?: readonly boolean[]
 ): ValidationResult {
   const bounds = getPanelBounds(
@@ -200,7 +203,6 @@ export function validatePanelPlacement(
       rejectionReason: 'outside_setback',
       rejectionDetail: `Inside ${setback}m roof perimeter setback or outside roof boundary.`,
       exposureScore: 0,
-      annualKWh: 0,
       isLitNow: false,
     };
   }
@@ -221,7 +223,6 @@ export function validatePanelPlacement(
         rejectionReason: 'obstacle_collision',
         rejectionDetail: `Within ${obsClearance}m clearance buffer of ${obs.name || obs.type}.`,
         exposureScore: 0,
-        annualKWh: 0,
         isLitNow: false,
       };
     }
@@ -246,14 +247,13 @@ export function validatePanelPlacement(
         rejectionReason: 'panel_collision',
         rejectionDetail: `Collides or overlaps with existing panel (${panel.id}).`,
         exposureScore: 0,
-        annualKWh: 0,
         isLitNow: false,
       };
     }
   }
 
   // 4. Solar exposure evaluation
-  const solar = evaluatePanelSolarPotential(bounds, cells, annualAnalysis, liveShadingCells);
+  const solar = evaluatePanelSolarPotential(bounds, cells, yieldContext, liveShadingCells, candidate.ratedPowerW);
 
   const hasWarning = solar.exposureScore < MANUAL_PLACEMENT_CONSTANTS.lowExposureThreshold;
   const warningDetail = hasWarning
@@ -280,7 +280,7 @@ export function getAvailablePlacementSlots(
   panelType: PanelType,
   orientation: PanelOrientation,
   cells: readonly RoofCell[],
-  annualAnalysis?: AnnualAnalysisOutput | null,
+  yieldContext?: PanelYieldContext | null,
   liveShadingCells?: readonly boolean[],
   boundsBox?: PanelBounds
 ): CandidateSlot[] {
@@ -304,11 +304,11 @@ export function getAvailablePlacementSlots(
       const snapZ = Math.round(z * 100) / 100;
 
       const validation = validatePanelPlacement(
-        { localX: snapX, localZ: snapZ, width: panelW, length: panelL },
+        { localX: snapX, localZ: snapZ, width: panelW, length: panelL, ratedPowerW: panelType.wattage },
         building,
         existingPanels,
         cells,
-        annualAnalysis,
+        yieldContext,
         liveShadingCells
       );
 
@@ -339,7 +339,7 @@ export function getBestRemainingSpots(
   panelType: PanelType,
   orientation: PanelOrientation,
   cells: readonly RoofCell[],
-  annualAnalysis?: AnnualAnalysisOutput | null,
+  yieldContext?: PanelYieldContext | null,
   liveShadingCells?: readonly boolean[],
   limit: number = 10
 ): CandidateSlot[] {
@@ -349,12 +349,12 @@ export function getBestRemainingSpots(
     panelType,
     orientation,
     cells,
-    annualAnalysis,
+    yieldContext,
     liveShadingCells
   );
 
   // Sort descending by highest exposure score then annual kWh
-  slots.sort((a, b) => b.exposureScore !== a.exposureScore ? b.exposureScore - a.exposureScore : b.annualKWh - a.annualKWh);
+  slots.sort((a, b) => b.exposureScore !== a.exposureScore ? b.exposureScore - a.exposureScore : (b.annualKWh ?? 0) - (a.annualKWh ?? 0));
 
   return slots.slice(0, limit);
 }
@@ -368,7 +368,7 @@ export function suggestNextPanel(
   panelType: PanelType,
   orientation: PanelOrientation,
   cells: readonly RoofCell[],
-  annualAnalysis?: AnnualAnalysisOutput | null,
+  yieldContext?: PanelYieldContext | null,
   liveShadingCells?: readonly boolean[]
 ): PlacedPanel | null {
   const bestSlots = getBestRemainingSpots(
@@ -377,7 +377,7 @@ export function suggestNextPanel(
     panelType,
     orientation,
     cells,
-    annualAnalysis,
+    yieldContext,
     liveShadingCells,
     1
   );
@@ -412,7 +412,7 @@ export function fillAreaWithPanels(
   panelType: PanelType,
   orientation: PanelOrientation,
   cells: readonly RoofCell[],
-  annualAnalysis?: AnnualAnalysisOutput | null,
+  yieldContext?: PanelYieldContext | null,
   liveShadingCells?: readonly boolean[]
 ): PlacedPanel[] {
   const slots = getAvailablePlacementSlots(
@@ -421,7 +421,7 @@ export function fillAreaWithPanels(
     panelType,
     orientation,
     cells,
-    annualAnalysis,
+    yieldContext,
     liveShadingCells,
     boundsBox
   );
@@ -432,11 +432,11 @@ export function fillAreaWithPanels(
   for (const slot of slots) {
     // Check collision against previously placed in this same fill operation
     const validation = validatePanelPlacement(
-      { localX: slot.localX, localZ: slot.localZ, width: slot.width, length: slot.length },
+      { localX: slot.localX, localZ: slot.localZ, width: slot.width, length: slot.length, ratedPowerW: panelType.wattage },
       building,
       placed,
       cells,
-      annualAnalysis,
+      yieldContext,
       liveShadingCells
     );
 

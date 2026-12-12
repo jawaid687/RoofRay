@@ -1,6 +1,6 @@
 import { Building, OptimizationMode, PanelType, PlacedPanel, SolarAnalysisResult } from '../types';
-import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { placeSolarPanels } from './panelPlacement';
+import { PanelYieldContext } from '../calculations/yieldModel';
 
 export interface OptimizationRunResult {
   mode: OptimizationMode;
@@ -19,13 +19,14 @@ export function runOptimization(
   analysis: SolarAnalysisResult,
   panelType: PanelType,
   monthlyConsumptionKWh: number,
-  mode: OptimizationMode
+  mode: OptimizationMode,
+  yieldContext: PanelYieldContext
 ): OptimizationRunResult {
   const cells = analysis.cells;
   const annualConsumptionKWh = monthlyConsumptionKWh * 12;
 
   // First, probe the roof to find absolute maximum physical placement capacity
-  const maxProbe = placeSolarPanels(building, cells, panelType);
+  const maxProbe = placeSolarPanels(building, cells, panelType, undefined, undefined, yieldContext);
   const maxPossible = maxProbe.maxPossiblePanels;
 
   if (maxPossible === 0) {
@@ -39,15 +40,15 @@ export function runOptimization(
     };
   }
 
-  // Baseline expected generation per single panel per year (kWh)
-  const singlePanelKW = panelType.wattage / 1000;
-  const exposure = analysis.averageExposureScore || 0.85;
-  const annualKWhPerPanel =
-    singlePanelKW *
-    SIMULATION_ASSUMPTIONS.peakSunHoursPerDay *
-    365 *
-    SIMULATION_ASSUMPTIONS.performanceRatio *
-    exposure;
+  // Expected generation per panel per year (kWh): mean canonical yield of every viable slot,
+  // so sizing uses the same location- and weather-aware model as the placed panels.
+  const probeYields = maxProbe.panels
+    .map((p) => p.annualKWh)
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  if (probeYields.length === 0) {
+    throw new Error('Panel yield could not be estimated: run the annual solar analysis first.');
+  }
+  const annualKWhPerPanel = probeYields.reduce((a, b) => a + b, 0) / probeYields.length;
 
   let targetPanelCount = maxPossible;
   let description = '';
@@ -86,7 +87,7 @@ export function runOptimization(
     }
   }
 
-  const finalPlacement = placeSolarPanels(building, cells, panelType, targetPanelCount);
+  const finalPlacement = placeSolarPanels(building, cells, panelType, targetPanelCount, undefined, yieldContext);
 
   return {
     mode,

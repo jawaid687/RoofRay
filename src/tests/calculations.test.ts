@@ -10,6 +10,10 @@ import { calculateSolarMetrics } from '../simulation/suitability';
 import { placeSolarPanels } from '../optimization/panelPlacement';
 import { runOptimization } from '../optimization/optimizationEngine';
 import { generateSolarRecommendation } from '../calculations/recommendation';
+import { runAnnualAnalysisSync } from '../simulation/annualAnalysis';
+import { createPanelYieldContext } from '../calculations/yieldModel';
+import { CITY_PRESETS } from '../config/assumptions';
+import { runYieldModelTests } from '../../tests/yieldModel.test';
 import { runSunPositionTests } from '../../tests/sunPosition.test';
 import { runFixedBuildingsTests } from '../../tests/fixedBuildings.test';
 import { runAnnualAnalysisTests } from '../../tests/annualAnalysis.test';
@@ -90,6 +94,11 @@ async function runUnitTests() {
     process.exit(1);
   }
 
+  const yieldModelResults = await runYieldModelTests();
+  if (yieldModelResults.failed > 0) {
+    process.exit(1);
+  }
+
   console.log('🧪 Starting deterministic unit test suite for RoofRay...\n');
 
   let passed = 0;
@@ -128,8 +137,22 @@ async function runUnitTests() {
   assert(metrics.recommendedInstallationArea <= metrics.availableRoofArea, 'Area Invariant: Recommended <= Available');
 
   // Test 4: Automatic Panel Placement
+  // Panel yields come from the canonical yield model, which needs the annual irradiance analysis
+  // (San Francisco preset, installed tilt). No NASA data is injected: clear-sky fallback basis.
+  const sf = CITY_PRESETS[0];
+  const annualForYield = runAnnualAnalysisSync({
+    targetBuilding: testBldg,
+    allBuildings: INITIAL_BUILDINGS,
+    cells: grid.cells,
+    latitude: sf.latitude,
+    longitude: sf.longitude,
+    timezone: sf.timezone,
+    panelTiltDeg: SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
+    panelAzimuthDeg: 180,
+  });
+  const yieldContext = createPanelYieldContext(annualForYield, null)!;
   const panelType = PANEL_TYPES[0]; // 400W
-  const placement = placeSolarPanels(testBldg, analyzedCells, panelType);
+  const placement = placeSolarPanels(testBldg, analyzedCells, panelType, undefined, undefined, yieldContext);
   assert(placement.panels.length > 0, `Panels placed: ${placement.panels.length}`);
   assert(placement.maxPossiblePanels >= placement.panels.length, 'Placed count <= Max possible');
 
@@ -183,10 +206,10 @@ async function runUnitTests() {
   assert(emissions.annualCO2ReductionTonnes > 0, `Emissions: ${emissions.annualCO2ReductionTonnes} tonnes CO2/yr`);
 
   // Test 8: Optimization Modes
-  const optNeed = runOptimization(testBldg, metrics, panelType, monthlyKWh, 'need');
-  const optMax = runOptimization(testBldg, metrics, panelType, monthlyKWh, 'max_generation');
-  const optLow = runOptimization(testBldg, metrics, panelType, monthlyKWh, 'lowest_cost');
-  const optBal = runOptimization(testBldg, metrics, panelType, monthlyKWh, 'balanced');
+  const optNeed = runOptimization(testBldg, metrics, panelType, monthlyKWh, 'need', yieldContext);
+  const optMax = runOptimization(testBldg, metrics, panelType, monthlyKWh, 'max_generation', yieldContext);
+  const optLow = runOptimization(testBldg, metrics, panelType, monthlyKWh, 'lowest_cost', yieldContext);
+  const optBal = runOptimization(testBldg, metrics, panelType, monthlyKWh, 'balanced', yieldContext);
 
   assert(optMax.placedPanels.length >= optNeed.placedPanels.length, 'Optimization: Max gen >= Need panels');
   assert(optLow.placedPanels.length <= optMax.placedPanels.length, 'Optimization: Lowest cost <= Max gen panels');

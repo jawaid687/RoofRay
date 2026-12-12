@@ -199,9 +199,22 @@ export const SIMULATION_ASSUMPTIONS = {
   // Representative Solar Sample Times (Hours of Day in 24h format)
   analysisTimes: [8, 10, 12, 14, 16],
 
-  // Solar Generation Formula Parameters
-  peakSunHoursPerDay: 4.6, // Representative temperate/sunbelt average
-  performanceRatio: 0.82,  // Inverter, soiling, temperature & wiring efficiency (82%)
+  // Canonical Yield Model Parameters (src/calculations/yieldModel.ts)
+  // Energy convention: rated-power (PVWatts-style). Panel kWh = P_STC (kW) x POA irradiation (kWh/m²)
+  // / G_STC (1 kW/m²) x performanceRatio. Module efficiency and area are already embedded in P_STC,
+  // so they are NOT multiplied in again (the catalogue efficiencyPercent of some modules is not
+  // consistent with wattage / (area x 1000 W/m²), which would make an area x efficiency formula
+  // disagree with installed kW).
+  stcIrradianceKWPerM2: 1.0, // IEC 61215 Standard Test Conditions irradiance (1000 W/m²)
+  // System losses other than shading: inverter, soiling, temperature, wiring, mismatch (82%).
+  // Shading is NOT included here: it is applied by the raycast (beam blocked => diffuse only).
+  performanceRatio: 0.82,
+  // Physical tilt of every placed panel (toward the equator in the simulation). The annual
+  // irradiance analysis is run at this tilt so yields describe the panels actually placed.
+  installedPanelTiltDeg: 10, // 10° low-profile self-cleaning tilt
+  // Maximum allowed difference between a panel's tilt and the tilt the analysis was run at
+  // before its yield is considered not computable (degrees).
+  yieldTiltMatchToleranceDeg: 0.5,
 
   // Economics & Tariff Assumptions
   electricityPricePerKWh: 0.165, // $0.165 per kWh average grid rate (US EIA benchmark)
