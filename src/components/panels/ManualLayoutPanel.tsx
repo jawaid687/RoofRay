@@ -73,7 +73,7 @@ export function ManualLayoutPanel() {
       : null;
 
   return (
-    <div className="space-y-4 text-xs font-sans">
+    <div className="manual-studio space-y-4 text-xs font-sans">
       {/* Tool Selector Bar (FR-7.1) */}
       <div data-tour="manual-tools" className="space-y-1.5">
         <label className="text-xs font-semibold text-secondary flex items-center justify-between">

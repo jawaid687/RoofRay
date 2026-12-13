@@ -3,6 +3,7 @@ import { Header } from './components/layout/Header';
 import { Scene } from './three/Scene';
 import { ControlPanel } from './components/panels/ControlPanel';
 import { ViewportControls } from './components/layout/ViewportControls';
+import { PanelInspectCard } from './components/ui/PanelInspectCard';
 import { HeatmapLegend } from './components/ui/HeatmapLegend';
 import { DemoTourOverlay } from './components/ui/DemoTourOverlay';
 import { StartCard } from './components/ui/StartCard';
@@ -162,6 +163,9 @@ export function App() {
 
           {/* Floating Exposure Heatmap Legend */}
           <HeatmapLegend />
+
+          {/* Tapped panel details (touch) */}
+          <PanelInspectCard />
 
           {/* Floating Time of Day & Diurnal Lighting Controls */}
           <ViewportControls />

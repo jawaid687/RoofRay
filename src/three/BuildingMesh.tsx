@@ -1,3 +1,4 @@
+import { useThree } from '@react-three/fiber';
 import { useState, useRef, useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { Building, RoofObstacle, PlacedPanel } from '../types';
@@ -6,6 +7,9 @@ import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { SolarPanelMemo } from './SolarPanelMesh';
 import { RoofHeatmap } from './RoofHeatmap';
 import { PanelGhost } from './PanelGhost';
+import { isDragRelease, viewGesture } from './touchGesture';
+import { clearPanelSelection, dismissInspectedFirst } from './panelInspect';
+import { useGuidanceStore } from '../store/useGuidanceStore';
 import { BestSpotsOverlay } from './BestSpotsOverlay';
 import { getParapetWalls } from '../simulation/parapets';
 import {
@@ -41,6 +45,9 @@ interface BuildingMeshProps {
 /** Pointer travel above this is a camera drag, not a click. */
 const CLICK_SLOP_PX = 4;
 
+/** On touch, panels are placed only while Manual Studio is the open tab. */
+const canPlaceHere = () => !viewGesture.isTouch() || useGuidanceStore.getState().activeSectionTab === 'manual';
+
 export function BuildingMesh({ building }: BuildingMeshProps) {
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
   const selectBuilding = useSolarStore((s) => s.selectBuilding);
@@ -57,6 +64,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
   const fillAreaManual = useSolarStore((s) => s.fillAreaManual);
   const getCurrentPanelType = useSolarStore((s) => s.getCurrentPanelType);
 
+  const controls = useThree((s) => s.controls) as { enableRotate: boolean } | null;
   const [hovered, setHovered] = useState(false);
   const [fillDrag, setFillDrag] = useState<{ start: [number, number]; current: [number, number] } | null>(null);
   const isDraggingFill = useRef(false);
@@ -86,6 +94,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
     const localZ = e.point.z - z;
 
     if (placementMode === 'place') {
+      if (viewGesture.isTouch()) return; // a moving finger is orbiting, not aiming
       e.stopPropagation();
       updateGhostPosition(localX, localZ);
     } else if (placementMode === 'fill' && isDraggingFill.current && fillDrag) {
@@ -96,13 +105,31 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
 
   const handleRoofPointerDown = (e: any) => {
     if (!isSelected) return;
-    if (placementMode === 'fill') {
+    if (placementMode === 'fill' && canPlaceHere()) {
       e.stopPropagation();
+      if (viewGesture.isTouch()) holdCameraForFill();
       const localX = e.point.x - x;
       const localZ = e.point.z - z;
       isDraggingFill.current = true;
       setFillDrag({ start: [localX, localZ], current: [localX, localZ] });
     }
+  };
+
+  // One finger draws the fill zone, so it must not orbit too. A second finger abandons the zone.
+  const holdCameraForFill = () => {
+    if (controls) controls.enableRotate = false;
+    const end = () => {
+      if (controls) controls.enableRotate = true;
+      isDraggingFill.current = false;
+      setFillDrag(null);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      window.removeEventListener('pointerdown', end);
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    // Added after this pointerdown has finished bubbling, so only a further finger triggers it
+    setTimeout(() => isDraggingFill.current && window.addEventListener('pointerdown', end), 0);
   };
 
   const handleRoofPointerUp = (e: any) => {
@@ -126,13 +153,17 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
 
   const handleRoofClick = (e: any) => {
     e.stopPropagation();
-    if (e.delta > CLICK_SLOP_PX) return; // an orbit drag that ended here is not a click
+    if (isDragRelease(e.delta, CLICK_SLOP_PX)) return; // an orbit drag that ended here is not a click
     if (!isSelected) {
+      if (viewGesture.isTouch() && dismissInspectedFirst()) return;
       selectBuilding(building.id);
       return;
     }
 
-    if (placementMode === 'place') {
+    // Tapping bare roof puts away the inspected panel
+    if (placementMode === 'select' && viewGesture.isTouch()) clearPanelSelection();
+
+    if (placementMode === 'place' && canPlaceHere()) {
       const localX = e.point.x - x;
       const localZ = e.point.z - z;
       updateGhostPosition(localX, localZ);
@@ -155,8 +186,10 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
           annualKWh: activeGhost.annualKWh,
         };
         addPlacedPanel(newPanel);
-        // Refresh ghost preview against newly placed panel
-        updateGhostPosition(localX, localZ);
+        // Refresh ghost preview against newly placed panel. A finger has left the spot, where the
+        // preview would now read as an overlap error, so touch just shows the new panel.
+        if (viewGesture.isTouch()) clearGhostPanel();
+        else updateGhostPosition(localX, localZ);
       }
     }
   };
@@ -171,7 +204,14 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
         onClick={(e) => {
           e.stopPropagation();
           // Re-selecting clears the layout, so ignore orbit drags and clicks on the current building.
-          if (e.delta <= CLICK_SLOP_PX && !isSelected) selectBuilding(building.id);
+          if (isDragRelease(e.delta, CLICK_SLOP_PX)) return;
+          if (isSelected) {
+            // Its own wall is empty space as far as an inspected panel is concerned
+            if (viewGesture.isTouch()) clearPanelSelection();
+            return;
+          }
+          if (viewGesture.isTouch() && dismissInspectedFirst()) return;
+          selectBuilding(building.id);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -219,7 +259,8 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
         onPointerDown={handleRoofPointerDown}
         onPointerUp={handleRoofPointerUp}
         onPointerLeave={() => {
-          if (placementMode === 'place') {
+          // A lifted finger also "leaves": keep its preview so a rejected spot stays explained
+          if (placementMode === 'place' && !viewGesture.isTouch()) {
             clearGhostPanel();
           }
         }}
@@ -249,7 +290,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
           }}
           onPointerLeave={() => {
             document.body.style.cursor = 'default';
-            if (placementMode === 'place') {
+            if (placementMode === 'place' && !viewGesture.isTouch()) {
               clearGhostPanel();
             }
           }}

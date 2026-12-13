@@ -4,6 +4,7 @@ import { useSolarStore } from '../store/useSolarStore';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { getEquatorFacingAzimuthDeg, getPanelSceneQuaternion } from '../simulation/panelOrientation';
 import { Building, PanelType } from '../types';
+import { viewGesture } from './touchGesture';
 
 interface PanelGhostProps {
   building: Building;
@@ -135,7 +136,7 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
                 </span>
               </div>
               <div className="text-xs text-slate-400 text-center pt-0.5 font-sans border-t border-slate-800">
-                Click to place • Q / E rotate
+                {viewGesture.isTouch() ? 'Tap to place' : 'Click to place • Q / E rotate'}
               </div>
             </div>
           ) : (

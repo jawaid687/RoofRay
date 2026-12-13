@@ -20,6 +20,8 @@ import {
   placeHoverCard,
 } from './panelYieldView';
 import { useLanguage } from '../i18n/useLanguage';
+import { viewGesture } from './touchGesture';
+import { inspectPanel } from './panelInspect';
 
 type CalculatePosition = NonNullable<React.ComponentProps<typeof Html>['calculatePosition']>;
 import { formatCurrency } from '../utils/currency';
@@ -29,6 +31,8 @@ interface SolarPanelMeshProps {
   roofHeight: number;
   buildingPosition?: readonly [number, number, number];
 }
+
+const ignoreRaycast = () => null;
 
 export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0] }: SolarPanelMeshProps) {
   const selectedPanelIds = useSolarStore((s) => s.selectedPanelIds);
@@ -80,7 +84,8 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const currentLocalZ = dragOffset ? dragOffset[1] : panel.localZ;
 
   const handlePointerDown = (e: any) => {
-    if (placementMode !== 'select') return;
+    // A finger that starts on a panel may be starting an orbit, so touch selects on tap instead
+    if (placementMode !== 'select' || viewGesture.isTouch()) return;
     e.stopPropagation();
 
     // Multi-select with shift key or single select
@@ -125,6 +130,13 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
     }
   };
 
+  const handleTap = (e: any) => {
+    // Outside select mode the tap belongs to the roof, which validates the placement
+    if (!viewGesture.isTouch() || placementMode !== 'select') return;
+    e.stopPropagation();
+    if (viewGesture.wasTap()) inspectPanel(panel.id);
+  };
+
   return (
     <group
       position={[currentLocalX, roofHeight + 0.14, currentLocalZ]}
@@ -132,7 +144,9 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
+      onClick={handleTap}
       onPointerOver={(e) => {
+        if (viewGesture.isTouch()) return; // no hover on touch: it would leave a card stuck open
         if (yieldViewEnabled) {
           e.stopPropagation();
           setHoveredPanelId(panel.id);
@@ -225,7 +239,8 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
 
       {/* Selected Indicator Outline / Border (PRD FR-7.4) */}
       {isSelected && (
-        <lineSegments>
+        /* Never a hit target: three.js catches rays within 1m of a line, which would steal taps from neighbours */
+        <lineSegments raycast={ignoreRaycast}>
           <edgesGeometry args={[new THREE.BoxGeometry(panel.width + 0.04, frameHeight + 0.02, panel.length + 0.04)]} />
           <lineBasicMaterial color="#38bdf8" linewidth={3} />
         </lineSegments>
@@ -233,7 +248,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
 
       {/* Low Exposure Shading Indicator Warning */}
       {isLowExposure && !isSelected && (
-        <lineSegments>
+        <lineSegments raycast={ignoreRaycast}>
           <edgesGeometry args={[new THREE.BoxGeometry(panel.width + 0.02, frameHeight + 0.01, panel.length + 0.02)]} />
           <lineBasicMaterial color="#f87171" linewidth={2} />
         </lineSegments>

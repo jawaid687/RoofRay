@@ -9,6 +9,9 @@ import { SunPath } from './SunPath';
 import { Compass } from './Compass';
 import { SolarAnimator } from './SolarAnimator';
 import { useSolarStore } from '../store/useSolarStore';
+import { TouchGestureLayer } from './TouchGestureLayer';
+import { viewGesture } from './touchGesture';
+import { clearPanelSelection } from './panelInspect';
 
 export function Scene() {
   const controlsRef = useRef<OrbitControlsImpl>(null);
@@ -28,6 +31,10 @@ export function Scene() {
         camera={{ position: [-54, 48, 62], fov: 42, near: 0.5, far: 600 }}
         gl={{ antialias: true, alpha: false }}
         className="w-full h-full bg-slate-950"
+        // A finger tap on open sky or ground dismisses the inspected panel; mouse clicks are unchanged
+        onPointerMissed={() => {
+          if (viewGesture.isTouch() && viewGesture.wasTap()) clearPanelSelection();
+        }}
         onCreated={({ scene, camera, gl }) => {
           (window as any).__three = { scene, camera, gl };
         }}
@@ -52,6 +59,9 @@ export function Scene() {
 
         {/* Smooth Camera Interpolation when selecting buildings or demoing */}
         <CameraController controlsRef={controlsRef} />
+
+        {/* Tells a finger tap from an orbit or pinch */}
+        <TouchGestureLayer />
 
         {/* Orbit Controls with bounded polar angles to avoid clipping beneath ground */}
         <OrbitControls
