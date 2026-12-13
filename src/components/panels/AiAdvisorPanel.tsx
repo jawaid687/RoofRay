@@ -469,6 +469,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         annualConsumptionKWh: energy.annualConsumptionKWh,
         solarCoveragePercent: energy.solarCoveragePercent,
         surplusKWh: energy.surplusKWh,
+        yieldBasis: energy.yieldBasis,
       },
       financialResult: {
         totalSystemCost: financial.totalSystemCost,

@@ -717,6 +717,7 @@ export interface TranslationSchema {
     generationLabel: string;
     yieldBasisWeatherAdjusted: string;
     yieldBasisClearSky: string;
+    yieldBasisClearSkyLoading: string;
     yieldBasisMixed: string;
     yieldBasisUnavailable: string;
     demandLabel: string;
@@ -1832,6 +1833,7 @@ export const translations: Record<Language, TranslationSchema> = {
       generationLabel: 'Generation:',
       yieldBasisWeatherAdjusted: 'Weather-adjusted estimate (NASA POWER monthly climatology)',
       yieldBasisClearSky: 'Clear-sky estimate, no weather adjustment (NASA POWER data unavailable)',
+      yieldBasisClearSkyLoading: 'Clear-sky estimate for now: loading NASA POWER weather data. Figures update when it arrives.',
       yieldBasisMixed: 'Mixed basis: some panels are not weather-adjusted or not estimated',
       yieldBasisUnavailable: 'No yield estimate yet: run the solar analysis',
       demandLabel: 'Demand:',
@@ -2963,6 +2965,7 @@ export const translations: Record<Language, TranslationSchema> = {
       generationLabel: 'উৎপাদন:',
       yieldBasisWeatherAdjusted: 'আবহাওয়া-সমন্বিত অনুমান (নাসা পাওয়ার মাসিক জলবায়ু উপাত্ত)',
       yieldBasisClearSky: 'পরিষ্কার আকাশের অনুমান, আবহাওয়া সমন্বয় ছাড়া (নাসা পাওয়ার উপাত্ত পাওয়া যায়নি)',
+      yieldBasisClearSkyLoading: 'আপাতত পরিষ্কার আকাশের অনুমান: নাসা পাওয়ার আবহাওয়া উপাত্ত লোড হচ্ছে। উপাত্ত এলে ফলাফল হালনাগাদ হবে।',
       yieldBasisMixed: 'মিশ্র ভিত্তি: কিছু প্যানেল আবহাওয়া-সমন্বিত নয় বা অনুমান করা হয়নি',
       yieldBasisUnavailable: 'এখনো উৎপাদন অনুমান নেই: সৌর বিশ্লেষণ চালান',
       demandLabel: 'চাহিদা:',

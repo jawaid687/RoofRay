@@ -46,6 +46,8 @@ export interface SolarAdvisorRequest {
     annualConsumptionKWh: number;
     solarCoveragePercent: number;
     surplusKWh: number;
+    /** Weather basis of annualGenerationKWh (EnergyResult.yieldBasis). Optional for older clients. */
+    yieldBasis?: string;
   };
   financialResult: {
     totalSystemCost: number;
@@ -223,6 +225,20 @@ export class CircuitBreaker {
 }
 
 export const advisorCircuitBreaker = new CircuitBreaker(3, 30000);
+
+/** How the advisor prompt names the generation figure, from the energy profile's yield basis. */
+export function describeGenerationBasis(basis: unknown): string {
+  switch (basis) {
+    case 'nasa_power_weather_adjusted':
+      return 'modelled generation: raycast shading with NASA POWER monthly weather adjustment';
+    case 'clear_sky_unadjusted':
+      return 'clear-sky estimate with no weather adjustment, so real output will be lower';
+    case 'mixed':
+      return 'modelled generation on a mixed basis: some panels are not weather-adjusted or not estimated';
+    default:
+      return 'modelled generation; weather basis not reported';
+  }
+}
 
 export function validateAdvisorPayload(body: any): { valid: boolean; error?: string } {
   if (!body || typeof body !== 'object') {
@@ -1023,7 +1039,7 @@ STRICT GROUNDING & RESPONSIBLE AI RULES:
    - Annual Energy Coverage vs Real-Time Self-Consumption: Refer to the ${payload.energyProfile.solarCoveragePercent}% metric specifically as "annual energy coverage" (ratio of annual solar generation to annual electricity consumption demand). Do NOT claim actual real-time self-consumption without 15-minute / hourly interval smart meter load profile data.
    - Tariff Modeling & Flat-Tariff Net Metering: Bill savings (${currencySymbol}${annualSavings.toLocaleString()}/yr) represent an annualized flat-tariff net-metering estimate under the applied tariff (${currencySymbol}${payload.financialResult.tariffPerKWh !== undefined ? payload.financialResult.tariffPerKWh : 'N/A'}/kWh).
    - Distinguish transparently among:
-     * Theoretical generation (simulated clear-sky raycast generation: ${payload.energyProfile.annualGenerationKWh.toLocaleString()} kWh/yr).
+     * Theoretical generation (${describeGenerationBasis(payload.energyProfile.yieldBasis)}: ${payload.energyProfile.annualGenerationKWh.toLocaleString()} kWh/yr).
      * Instantaneous self-consumption (solar energy consumed behind the meter during daylight hours).
      * Grid export surplus (${payload.energyProfile.surplusKWh.toLocaleString()} kWh/yr surplus delivered to utility).
      * Grid import (utility electricity drawn during nights and cloudy periods).

@@ -4,7 +4,7 @@ import { PANEL_TYPES } from '../../data/panelTypes';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { clearPanelSelection, usePanelInspect } from '../../three/panelInspect';
-import { getPanelShadingLossPct } from '../../three/panelYieldView';
+import { formatShadingLossPct, getPanelShadingLossPct } from '../../three/panelYieldView';
 import { formatCurrency } from '../../utils/currency';
 
 /**
@@ -37,7 +37,7 @@ export function PanelInspectCard() {
   const loss = getPanelShadingLossPct(panel);
   const rows = [
     [t.panelYield.energy, panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} kWh/yr` : '—'],
-    [t.panelYield.shadingLoss, loss === null ? '—' : `${loss.toFixed(1)}%`],
+    [t.panelYield.shadingLoss, formatShadingLossPct(loss)],
     [
       t.panelYield.savingsShare,
       panel.annualKWh !== undefined && systemKWh > 0

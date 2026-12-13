@@ -631,7 +631,7 @@ export const DOCS_DATA_EN: DocsData = {
       {
         domain: 'PV Fundamentals (PVWatts)',
         authority: 'NREL (USA)',
-        param: 'Fixed tilt rules, temperature derate (-0.38%/°C), 82% performance ratio',
+        param: 'Fixed tilt rules, 82% performance ratio (temperature, inverter, wiring and soiling losses together; no separate temperature model)',
         linkText: 'NREL PVWatts',
         url: 'https://pvwatts.nrel.gov/',
       },
@@ -1187,7 +1187,7 @@ export const DOCS_DATA_BN: DocsData = {
       {
         domain: 'সোলার পিভি মূলনীতি (PVWatts)',
         authority: 'এনআরইএল (NREL, যুক্তরাষ্ট্র)',
-        param: 'ফিক্সড টিল্ট নিয়ম, তাপমাত্রা হ্রাস (-০.৩৮%/°C), ৮২% পারফরম্যান্স রেশিও',
+        param: 'ফিক্সড টিল্ট নিয়ম, ৮২% পারফরম্যান্স রেশিও (তাপমাত্রা, ইনভার্টার, তার ও ধুলার ক্ষতি একসাথে; আলাদা তাপমাত্রা মডেল নেই)',
         linkText: 'NREL PVWatts',
         url: 'https://pvwatts.nrel.gov/',
       },

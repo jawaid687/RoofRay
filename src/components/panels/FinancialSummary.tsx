@@ -7,6 +7,7 @@ import { SegmentedControl } from '../ui/SegmentedControl';
 import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { getDefaultFinancialParams, getCurrencySymbol } from '../../utils/currency';
 import { CurrencyCode } from '../../types';
+import { getYieldBasisNote } from '../../calculations/yieldModel';
 import {
   fillText,
   formatMoney,
@@ -32,6 +33,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const placedPanels = useSolarStore((s) => s.placedPanels);
   const layoutStatus = useSolarStore((s) => s.layoutStatus);
   const analysisStatus = useSolarStore((s) => s.analysisStatus);
+  const fallbackReason = useSolarStore((s) => s.getPanelYieldContext()?.weather.fallbackReason);
 
   const currency = useSolarStore((s) => s.currency);
   const setCurrency = useSolarStore((s) => s.setCurrency);
@@ -57,6 +59,15 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
 
   const currencySymbol = getCurrencySymbol(currency);
   const copy = t.economics;
+  // The savings headline and totals depend on the weather basis; say which one they use.
+  const basisNote = getYieldBasisNote(energy.yieldBasis, fallbackReason);
+  const basisText = {
+    weatherAdjusted: t.financialSummary.yieldBasisWeatherAdjusted,
+    clearSkyLoading: t.financialSummary.yieldBasisClearSkyLoading,
+    clearSky: t.financialSummary.yieldBasisClearSky,
+    mixed: t.financialSummary.yieldBasisMixed,
+    unavailable: t.financialSummary.yieldBasisUnavailable,
+  }[basisNote];
   const money = (amount: number | null | undefined) => formatMoney(amount, currency);
   const investment = investmentBreakdown(financial);
   const timeline = paybackTimeline(financial);
@@ -151,6 +162,11 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
           <p className="text-xs text-muted mt-1">
             {fillText(copy.estimateNote, { tariff: `${currencySymbol}${activeTariff}` })}
           </p>
+          {energy.panelCount > 0 && basisNote !== 'weatherAdjusted' && (
+            <p data-testid="yield-basis-headline" className="text-xs text-accent mt-1">
+              {basisText}
+            </p>
+          )}
         </div>
         <dl className="grid grid-cols-3 gap-2 border-t border-default pt-3">
           {[
@@ -315,15 +331,9 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
         {energy.panelCount > 0 && (
           <div
             data-testid="yield-basis"
-            className={`text-xs ${energy.yieldBasis === 'nasa_power_weather_adjusted' ? 'text-success' : 'text-accent'}`}
+            className={`text-xs ${basisNote === 'weatherAdjusted' ? 'text-success' : 'text-accent'}`}
           >
-            {energy.yieldBasis === 'nasa_power_weather_adjusted'
-              ? t.financialSummary.yieldBasisWeatherAdjusted
-              : energy.yieldBasis === 'clear_sky_unadjusted'
-                ? t.financialSummary.yieldBasisClearSky
-                : energy.yieldBasis === 'mixed'
-                  ? t.financialSummary.yieldBasisMixed
-                  : t.financialSummary.yieldBasisUnavailable}
+            {basisText}
           </div>
         )}
       </section>

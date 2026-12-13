@@ -19,7 +19,7 @@ RoofRay explicitly rejects fabricated statistics, artificial weather datasets, o
 | **Bangladesh Turnkey Capex** | SREDA Rooftop Solar EPC Survey | SREDA / UNDP Renewable Energy Advisory | Monocrystalline PERC/TopCon: ৳75,000 - ৳95,000 / kWp installed | SREDA Market Assessment Reports |
 | **Bangladesh Grid Carbon Intensity** | National Grid Emission Factor (2023) | Department of Environment (DoE), Ministry of Environment, Forest & Climate Change | Baseline Factor: $0.637\text{ kg CO}_2\text{/kWh}$ displaced | Official GoB UNFCCC National Report |
 | **Global Grid Carbon Intensity** | IEA World Energy Outlook (2022) | International Energy Agency (IEA) | Global Average Grid Intensity: $0.420\text{ kg CO}_2\text{/kWh}$ displaced | IEA Open Access Benchmark |
-| **PV Degradation & Temperature** | PVWatts System Loss Model | National Renewable Energy Laboratory (NREL), USA | System Performance Ratio: 82%, Temp Derate: -0.38%/°C | NREL Open Access Technical Reports |
+| **PV Degradation & Temperature** | PVWatts System Loss Model | National Renewable Energy Laboratory (NREL), USA | System Performance Ratio: 82% (temperature, inverter, wiring and soiling losses together; RoofRay has no separate temperature model) | NREL Open Access Technical Reports |
 
 ---
 

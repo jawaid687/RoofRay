@@ -50,6 +50,14 @@ export function getPanelShadingLossPct(panel: PlacedPanel): number | null {
   return Math.max(0, (1 - panel.annualKWh / panel.unshadedAnnualKWh) * 100);
 }
 
+/**
+ * Shading loss for display, to whole percent. The yield model applies the clear-sky diffuse
+ * share (about 10%) in cloudy months too, so a decimal place would claim precision it lacks.
+ */
+export function formatShadingLossPct(loss: number | null): string {
+  return loss === null || !Number.isFinite(loss) ? '—' : `${Math.round(loss)}%`;
+}
+
 export function getBestPanelKWh(panels: readonly PlacedPanel[]): number {
   let best = 0;
   for (const p of panels) if ((p.annualKWh ?? 0) > best) best = p.annualKWh ?? 0;

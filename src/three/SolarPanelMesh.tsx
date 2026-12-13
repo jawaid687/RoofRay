@@ -17,6 +17,7 @@ import {
   getRelativeYield,
   getYieldOverlayMaterial,
   getPanelShadingLossPct,
+  formatShadingLossPct,
   placeHoverCard,
 } from './panelYieldView';
 import { useLanguage } from '../i18n/useLanguage';
@@ -219,10 +220,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
             <div className="flex justify-between gap-3">
               <span className="text-secondary">{t.panelYield.shadingLoss}</span>
               <span className="font-mono">
-                {(() => {
-                  const loss = getPanelShadingLossPct(panel);
-                  return loss === null ? '—' : `${loss.toFixed(1)}%`;
-                })()}
+                {formatShadingLossPct(getPanelShadingLossPct(panel))}
               </span>
             </div>
             <div className="flex justify-between gap-3">

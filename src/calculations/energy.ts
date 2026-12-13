@@ -1,5 +1,11 @@
 import { EnergyResult, IrradianceBasis, PanelType, PlacedPanel } from '../types';
 
+/** Rated power used for capacity: the panel's own rating if usable, otherwise the selected type's. */
+function effectiveWattage(panel: PlacedPanel, panelType: PanelType): number {
+  const w = panel.wattage;
+  return typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : panelType.wattage;
+}
+
 /**
  * Computes deterministic solar energy generation and electricity demand coverage.
  */
@@ -31,7 +37,7 @@ export function calculateEnergyProfile(
 
   // System Size in kW: strictly sum of individual per-panel capacities (FR-8.1)
   const installedCapacityKW = Math.round(
-    panels.reduce((sum, p) => sum + (p.wattage || panelType.wattage) / 1000, 0) * 100
+    panels.reduce((sum, p) => sum + effectiveWattage(p, panelType) / 1000, 0) * 100
   ) / 100;
 
   // Annual Generation: strictly the sum of per-panel canonical yields (FR-8.1). Per-panel values

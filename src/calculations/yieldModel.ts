@@ -26,8 +26,14 @@
  *   clear-sky model and sampling the analysis uses for POA.
  *   Applying a horizontal ratio to tilted, partly shaded irradiation assumes the clear-sky
  *   transposition and beam/diffuse split also hold under clouds. Under clouds the diffuse share
- *   rises, so this slightly overstates tilt gain and slightly overstates shading losses. At the
- *   10° installed tilt both effects are small, but the result is still an approximation.
+ *   rises (clear-sky model: about 10% of POA; Erbs monthly estimate for Dhaka: 31–50%), so this
+ *   overstates tilt gain and overstates shading losses. Audit 2026-12-14 (8 demo buildings,
+ *   auto layouts): layout shading loss 4–14% would be about 3–10% with a cloudy-sky diffuse share
+ *   in Dhaka (totals +1.3% to +4.8%), and up to +13% totals in London. Shaded samples also keep
+ *   the full isotropic diffuse (no sky-view loss), which pulls the other way. Shading loss is
+ *   therefore shown to whole percent only.
+ *   No temperature or angle-of-incidence model: PR covers them. Unshaded results are 7–10% above
+ *   PVGIS annually, and up to +22% in hot months (Dhaka Aug), −11% in Dhaka January.
  *
  * ── Fallback ─────────────────────────────────────────────────────────────────────────────
  *   If NASA POWER data is missing, invalid, incomplete or for another location, f_m = 1 for every
@@ -40,6 +46,22 @@ import type { AnnualAnalysisOutput } from '../simulation/annualAnalysis';
 import type { SolarResourceData } from '../services/solarResourceService';
 
 export const DAYS_IN_MONTH_NON_LEAP = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] as const;
+
+/** Fallback reason while the NASA POWER request has not returned yet (not a failure). */
+export const NASA_NOT_LOADED_REASON = 'NASA POWER data not loaded';
+
+/** Which basis note the UI shows for a set of yields. */
+export type YieldBasisNote = 'weatherAdjusted' | 'clearSkyLoading' | 'clearSky' | 'mixed' | 'unavailable';
+
+export function getYieldBasisNote(
+  basis: IrradianceBasis | 'mixed' | 'unavailable' | undefined,
+  fallbackReason: string | undefined
+): YieldBasisNote {
+  if (basis === 'nasa_power_weather_adjusted') return 'weatherAdjusted';
+  if (basis === 'clear_sky_unadjusted') return fallbackReason === NASA_NOT_LOADED_REASON ? 'clearSkyLoading' : 'clearSky';
+  if (basis === 'mixed') return 'mixed';
+  return 'unavailable';
+}
 
 /** Resource coordinates are rounded to 0.01°; this tolerance matches a location to its resource. */
 const LOCATION_MATCH_TOLERANCE_DEG = 0.006;
@@ -99,7 +121,7 @@ export function buildWeatherCorrection(
   resource: SolarResourceData | null | undefined,
   analysis: Pick<AnnualAnalysisOutput, 'latitude' | 'longitude' | 'monthlyClearSkyGhiKWhPerM2'>
 ): MonthlyWeatherCorrection {
-  if (!resource) return clearSkyFallback('NASA POWER data not loaded');
+  if (!resource) return clearSkyFallback(NASA_NOT_LOADED_REASON);
   if (!resource.available) {
     return clearSkyFallback(`NASA POWER data unavailable${resource.error ? `: ${resource.error}` : ''}`);
   }
@@ -221,6 +243,8 @@ export function estimatePanelYield(
   context: PanelYieldContext
 ): PanelYieldResult | null {
   const { annualAnalysis, weather } = context;
+  // A panel without a usable rating has no estimate (counted as such), not an estimate of 0 kWh.
+  if (!isPositiveFinite(panel.ratedPowerW)) return null;
   if (Math.abs(panel.tiltDeg - annualAnalysis.panelTiltDeg) > SIMULATION_ASSUMPTIONS.yieldTiltMatchToleranceDeg) {
     return null;
   }
