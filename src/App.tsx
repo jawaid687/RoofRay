@@ -1,16 +1,17 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Header } from './components/layout/Header';
 import { Scene } from './three/Scene';
 import { ControlPanel } from './components/panels/ControlPanel';
 import { ViewportControls } from './components/layout/ViewportControls';
 import { HeatmapLegend } from './components/ui/HeatmapLegend';
 import { DemoTourOverlay } from './components/ui/DemoTourOverlay';
-import { CameraGuidanceToast } from './components/ui/CameraGuidanceToast';
+import { StartCard } from './components/ui/StartCard';
 import { SpotlightTutorial } from './components/ui/SpotlightTutorial';
 import { GuideHelpModal } from './components/ui/GuideHelpModal';
 import { useSolarStore } from './store/useSolarStore';
 
 export function App() {
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const resetToDefaultView = useSolarStore((s) => s.resetToDefaultView);
   const showHeatmap = useSolarStore((s) => s.showHeatmap);
   const setShowHeatmap = useSolarStore((s) => s.setShowHeatmap);
@@ -149,10 +150,13 @@ export function App() {
       {/* Top Application Navigation Bar */}
       <Header />
 
+      {/* First-run introduction: non-blocking, over the 3D view on wide screens */}
+      <StartCard viewport={viewport} />
+
       {/* Main Workspace Body */}
-      <main className="flex-1 flex w-full h-[calc(100vh-var(--header-height))] relative overflow-hidden">
+      <main className="flex-1 min-h-0 flex w-full relative overflow-hidden">
         {/* Left 3D Interactive Viewport */}
-        <div className="flex-1 h-full relative overflow-hidden bg-bg">
+        <div ref={setViewport} className="flex-1 h-full relative overflow-hidden bg-bg">
           {/* Three.js R3F 3D Canvas */}
           <Scene />
 
@@ -182,10 +186,7 @@ export function App() {
         <ControlPanel />
       </main>
 
-      {/* First-Time Welcome & Camera Guidance Modal Overlay */}
-      <CameraGuidanceToast />
-
-      {/* Interactive Section Spotlight Tutorial Overlay */}
+      {/* Optional section guides, opened from Guide & Help */}
       <SpotlightTutorial />
 
       {/* Guide & Help Central Dialog */}

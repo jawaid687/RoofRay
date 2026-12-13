@@ -8,7 +8,16 @@ interface LanguageStore {
   t: TranslationSchema;
 }
 
-const savedLang = (typeof window !== 'undefined' ? localStorage.getItem('roofray_language') : null) as Language | null;
+function readSavedLanguage(): string | null {
+  try {
+    return typeof window !== 'undefined' ? localStorage.getItem('roofray_language') : null;
+  } catch {
+    // Storage blocked by the browser: start in the default language instead of failing to load.
+    return null;
+  }
+}
+
+const savedLang = readSavedLanguage() as Language | null;
 const initialLanguage: Language = savedLang === 'bn' || savedLang === 'en' ? savedLang : 'en';
 
 export const useLanguage = create<LanguageStore>((set) => ({

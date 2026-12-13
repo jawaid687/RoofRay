@@ -34,6 +34,8 @@ interface PlannerState {
   next: () => void;
   back: () => void;
   goTo: (step: number) => void;
+  /** Jumps to a step from outside the Planner, stopping at the first earlier step that does not validate. */
+  visit: (step: number) => void;
   toggle: (key: PlannerSectionKey) => void;
   typeConsumption: (text: string) => void;
   blurConsumption: () => void;
@@ -95,6 +97,12 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
     set({ step: target, furthestStep: Math.max(furthestStep, target), attemptedStep: null });
   },
 
+  visit: (target) => {
+    const blocked = firstBlockedStep(target);
+    const step = blocked ?? target;
+    set((s) => ({ step, furthestStep: Math.max(s.furthestStep, step), attemptedStep: blocked }));
+  },
+
   back: () => set((s) => ({ step: Math.max(0, s.step - 1), attemptedStep: null })),
 
   goTo: (target) => {
@@ -143,11 +151,26 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
     const solar = useSolarStore.getState();
     // The button is disabled in these states; this also covers a second click in the same frame.
     if (!solar.getSelectedBuilding() || solar.analysisStatus !== 'analyzed' || solar.layoutStatus === 'generating') return;
+    const previousPanels = solar.placedPanels;
     await solar.generateSolarLayout();
+
+    // A first layout the user asked for is where the introduction leads, so it closes and leaves the
+    // roof in view. Only this button does that: the demo and manual placement do not come through here.
+    const { layoutStatus, placedPanels } = useSolarStore.getState();
+    const guidance = useGuidanceStore.getState();
+    if (layoutStatus === 'generated' && placedPanels !== previousPanels && placedPanels.length > 0 && guidance.isStartCardOpen) {
+      guidance.closeStartCard('completed');
+    }
   },
 
   reset: () => set(initialState),
 }));
+
+/** Opens the Planner tab at a step, stopping at an earlier step that still needs an answer. */
+export function showPlannerStep(step: number) {
+  useGuidanceStore.getState().notifyTabChange('planner');
+  usePlannerStore.getState().visit(step);
+}
 
 // The guided demo fills in the plan by itself, so the Planner follows it from step to step.
 const DEMO_STEP_TO_PLANNER_STEP = [0, 0, 0, 0, 1, 2, 2];

@@ -53,7 +53,7 @@ export function ControlPanel() {
   };
 
   return (
-    <aside className={`w-full ${isWide && activeTab === 'advisor' ? 'lg:w-[680px] xl:w-[780px] 2xl:w-[860px]' : 'lg:w-[440px] xl:w-[480px]'} h-[calc(100vh-var(--header-height))] glass-panel bg-bg/98 border-l border-default flex flex-col shrink-0 z-10 overflow-hidden transition-all duration-300 ease-in-out`}>
+    <aside className={`w-full ${isWide && activeTab === 'advisor' ? 'lg:w-[680px] xl:w-[780px] 2xl:w-[860px]' : 'lg:w-[440px] xl:w-[480px]'} h-full glass-panel bg-bg/98 border-l border-default flex flex-col shrink-0 z-10 overflow-hidden transition-all duration-300 ease-in-out`}>
       {/* Top Segmented Tab Switcher */}
       <div className="flex border-b border-default bg-bg p-1.5 gap-1 shrink-0 overflow-x-auto">
         <button

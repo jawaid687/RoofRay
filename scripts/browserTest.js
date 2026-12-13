@@ -274,9 +274,9 @@ async function runBrowserTests() {
     assert(englishRestored, 'Application DOM cleanly restored English UI state');
 
     // ==========================================
-    // Suite 4: Application Planner Studio (/app) & Camera Guidance (Feature A)
+    // Suite 4: Application Planner Studio (/app) & First-Run Start Card
     // ==========================================
-    console.log('\n4. Testing Planner Studio (/app) & First-Entry Camera Guidance (Feature A)...');
+    console.log('\n4. Testing Planner Studio (/app) & First-Run Start Card...');
     await cdpCall('Page.navigate', { url: `http://localhost:${serverPort}/app` });
     await new Promise((r) => setTimeout(r, 2000));
 
@@ -302,42 +302,31 @@ async function runBrowserTests() {
     assert(Boolean(canvasInfo?.found), 'Three.js WebGL <canvas> element mounted on /app');
     assert(Boolean(canvasInfo && canvasInfo.width > 200 && canvasInfo.height > 200), 'Three.js canvas has active render dimensions');
 
-    // Verify First-Time Camera Guidance Toast Exact Content (Feature A)
-    const toastDetails = await evaluate(`(() => {
-      const toast = document.getElementById('camera-guidance-toast');
-      if (!toast) return null;
-      const text = toast.innerText;
-      const hasHeading = text.includes('Welcome to RoofRay!');
-      const hasMessage = text.includes('Zoom out for a better view of the complete 3D building model.');
-      const fitBtn = Array.from(toast.querySelectorAll('button')).some(b => b.textContent?.includes('Fit Full Model'));
-      const gotItBtn = Array.from(toast.querySelectorAll('button')).some(b => b.textContent?.includes('Got It'));
-      return { found: true, hasHeading, hasMessage, fitBtn, gotItBtn };
+    // Verify the first-run start card: present, non-blocking and the only introduction
+    const cardDetails = await evaluate(`(() => {
+      const card = document.getElementById('start-card');
+      if (!card) return null;
+      return {
+        found: true,
+        hasTitle: card.innerText.includes('Get started with RoofRay'),
+        hasPages: card.querySelectorAll('ol button').length === 3,
+        hasSkip: Boolean(document.getElementById('start-card-skip')),
+        blocking: Boolean(document.querySelector('[aria-modal="true"]')),
+      };
     })()`);
 
-    assert(Boolean(toastDetails?.found), 'Camera Guidance Toast renders automatically on first entry');
-    assert(Boolean(toastDetails?.hasHeading), 'Camera Guidance Toast displays exact heading: "Welcome to RoofRay!"');
-    assert(Boolean(toastDetails?.hasMessage), 'Camera Guidance Toast displays exact message: "Zoom out for a better view of the complete 3D building model."');
-    assert(Boolean(toastDetails?.fitBtn && toastDetails?.gotItBtn), 'Camera Guidance Toast provides both "Fit Full Model" and "Got It" action buttons');
+    assert(Boolean(cardDetails?.found), 'Start card renders on first entry');
+    assert(Boolean(cardDetails?.hasTitle && cardDetails?.hasPages), 'Start card shows its title and three pages');
+    assert(Boolean(cardDetails?.hasSkip && !cardDetails?.blocking), 'Start card can be skipped and blocks nothing');
 
-    // Click "Fit Full Model" and verify dismissal + localStorage persistence
-    const fitFullModelClicked = await evaluate(`(() => {
-      const btn = Array.from(document.querySelectorAll('button')).find(
-        (b) => b.textContent?.includes('Fit Full Model')
-      );
-      if (btn) {
-        btn.click();
-        return true;
-      }
-      return false;
-    })()`);
-    assert(fitFullModelClicked, 'Fit Full Model button clicked in Camera Guidance Toast');
+    await evaluate('document.getElementById("start-card-skip")?.click()');
     await new Promise((r) => setTimeout(r, 250));
 
-    const cameraDismissedPersisted = await evaluate('window.localStorage.getItem("roofray_camera_guidance_dismissed") === "true"');
-    assert(cameraDismissedPersisted, 'Camera guidance dismissal explicitly persisted in localStorage ("roofray_camera_guidance_dismissed")');
+    const skipPersisted = await evaluate('window.localStorage.getItem("roofray_onboarding") === "dismissed"');
+    assert(skipPersisted, 'Skipping the introduction is persisted in localStorage ("roofray_onboarding")');
 
-    const toastClosed = await evaluate('!document.getElementById("camera-guidance-toast")');
-    assert(toastClosed, 'Camera guidance toast cleanly dismissed from DOM after action');
+    const cardClosed = await evaluate('!document.getElementById("start-card")');
+    assert(cardClosed, 'Start card removed from DOM after Skip');
 
     // Attach wheel event listener to verify 3D zoom mouse-wheel interaction
     await evaluate(`(() => {
@@ -379,10 +368,16 @@ async function runBrowserTests() {
     assert(pageScrollAfterCanvasWheel === 0, 'Page window scroll remains locked at 0 during 3D canvas interaction');
 
     // ==========================================
-    // Suite 5: First-Entry Planner Section Guidance & Spotlight (Feature B)
+    // Suite 5: Planner Section Guide & Spotlight
     // ==========================================
-    console.log('\n5. Testing First-Entry Planner Section Guidance & Spotlight (Feature B)...');
-    // Wait for the planner tutorial to auto-trigger after camera guidance dismissal
+    console.log('\n5. Testing Planner Section Guide & Spotlight...');
+    // No guide may open by itself; the planner guide is started from Guide & Help
+    await new Promise((r) => setTimeout(r, 400));
+    const nothingAutoOpened = await evaluate('!document.getElementById("spotlight-tutorial-card")');
+    assert(nothingAutoOpened, 'No tutorial launches by itself after the introduction is closed');
+    await evaluate('document.getElementById("tour-guide-help")?.click()');
+    await new Promise((r) => setTimeout(r, 300));
+    await evaluate('document.getElementById("guide-launch-planner")?.click()');
     await new Promise((r) => setTimeout(r, 400));
 
     const plannerTutorialActive = await evaluate(`(() => {
@@ -399,7 +394,7 @@ async function runBrowserTests() {
       };
     })()`);
 
-    assert(Boolean(plannerTutorialActive?.found), 'Planner tutorial automatically launches after camera guidance dismissal');
+    assert(Boolean(plannerTutorialActive?.found), 'Planner guide launches from Guide & Help');
     assert(plannerTutorialActive?.counter?.includes('1/6'), `Planner step indicator shows Step 1/6 (got: "${plannerTutorialActive?.counter}")`);
     assert(
       plannerTutorialActive?.title?.includes('Building Selection'),
@@ -476,7 +471,14 @@ async function runBrowserTests() {
     assert(manualTabClicked, 'Switched to Manual Studio tab');
     await new Promise((r) => setTimeout(r, 450));
 
-    // Verify Manual Studio tutorial auto-launches on first entry
+    // The Manual Studio guide must not open on entry; start it from Guide & Help
+    const manualDidNotAutoOpen = await evaluate('!document.getElementById("spotlight-tutorial-card")');
+    assert(manualDidNotAutoOpen, 'Manual Studio guide does not open on first entry');
+    await evaluate('document.getElementById("tour-guide-help")?.click()');
+    await new Promise((r) => setTimeout(r, 300));
+    await evaluate('document.getElementById("guide-launch-manual")?.click()');
+    await new Promise((r) => setTimeout(r, 400));
+
     const manualTutorialActive = await evaluate(`(() => {
       const card = document.getElementById('spotlight-tutorial-card');
       if (!card) return null;
@@ -485,7 +487,7 @@ async function runBrowserTests() {
       return { found: true, counter, title };
     })()`);
 
-    assert(Boolean(manualTutorialActive?.found), 'Manual Studio tutorial automatically launches on first entry to that section');
+    assert(Boolean(manualTutorialActive?.found), 'Manual Studio guide launches from Guide & Help');
     assert(manualTutorialActive?.counter?.includes('1/7'), `Manual Studio step counter shows Step 1/7 (got: "${manualTutorialActive?.counter}")`);
 
     // Skip Manual Studio tutorial
@@ -509,7 +511,7 @@ async function runBrowserTests() {
     await new Promise((r) => setTimeout(r, 450));
 
     const noAutoReopen = await evaluate('!document.getElementById("spotlight-tutorial-card")');
-    assert(noAutoReopen, 'Previously completed tutorial does NOT display automatically on subsequent visits');
+    assert(noAutoReopen, 'Guides do not display automatically on later visits');
 
     // Test Guide & Help Modal in Header
     const openGuideHelp = await evaluate(`(() => {
@@ -526,7 +528,7 @@ async function runBrowserTests() {
     const guideHelpModalActive = await evaluate(`(() => {
       const modal = document.getElementById('guide-help-modal');
       if (!modal) return null;
-      const guides = ['camera', 'planner', 'manual', 'analytics', 'advisor', 'rationale'];
+      const guides = ['start', 'camera', 'planner', 'manual', 'analytics', 'advisor', 'rationale'];
       const foundGuides = guides.filter(id => Boolean(document.getElementById('guide-card-' + id)));
       return {
         found: true,
@@ -537,7 +539,7 @@ async function runBrowserTests() {
     })()`);
 
     assert(Boolean(guideHelpModalActive?.found), 'Guide & Help modal opens cleanly');
-    assert(guideHelpModalActive?.count === 6, `Guide & Help modal lists all 6 individual guides (found ${guideHelpModalActive?.count}/6)`);
+    assert(guideHelpModalActive?.count === 7, `Guide & Help modal lists the introduction and all 6 guides (found ${guideHelpModalActive?.count}/7)`);
     assert(Boolean(guideHelpModalActive?.hasCompletedPlanner), 'Planner guide displays "Completed" badge in Help modal');
     assert(Boolean(guideHelpModalActive?.hasCompletedManual), 'Manual Studio guide displays "Completed" badge in Help modal');
 
@@ -620,16 +622,9 @@ async function runBrowserTests() {
     assert(tabClicked, 'AI Advisor tab button located and clicked');
     await new Promise((r) => setTimeout(r, 600));
 
-    // Verify AI Advisor tutorial automatically mounts on first entry to this section
-    const advisorTutorial = await evaluate(`(() => {
-      const card = document.getElementById('spotlight-tutorial-card');
-      return !!card && (document.getElementById('spotlight-step-counter')?.innerText || '').includes('1/4');
-    })()`);
-    assert(advisorTutorial, 'AI Advisor tutorial launches automatically on first entry to Advisor tab (Step 1/4)');
-
-    // Dismiss AI Advisor tutorial via Skip
-    await evaluate('document.getElementById("spotlight-skip-btn")?.click()');
-    await new Promise((r) => setTimeout(r, 300));
+    // The AI Advisor tab must open without a guide over it
+    const advisorClear = await evaluate('!document.getElementById("spotlight-tutorial-card")');
+    assert(advisorClear, 'AI Advisor tab opens without an automatic tutorial');
 
     // Verify Welcome Screen title
     const welcomeTitleFound = await evaluate(`(() => {

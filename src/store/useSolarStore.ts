@@ -403,7 +403,12 @@ function computeDerivedSnapshots(
     emissionSource
   );
 
-  const currentLang = typeof window !== 'undefined' && window.localStorage?.getItem('roofray_language') === 'bn' ? 'bn' : 'en';
+  let currentLang: 'en' | 'bn' = 'en';
+  try {
+    if (typeof window !== 'undefined' && window.localStorage?.getItem('roofray_language') === 'bn') currentLang = 'bn';
+  } catch {
+    // Storage blocked: reading it throws, which must not fail layout generation.
+  }
 
   const solarRecommendation =
     bldg && analysis && placedPanels.length > 0

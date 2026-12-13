@@ -1,4 +1,5 @@
-import { useGuidanceStore } from '../../store/useGuidanceStore';
+import { readOnboardingStatus, useGuidanceStore } from '../../store/useGuidanceStore';
+import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import {
   X,
@@ -11,24 +12,25 @@ import {
   Play,
   RotateCcw,
   CheckCircle2,
+  Flag,
+  Maximize2,
 } from 'lucide-react';
 import { TutorialSectionKey } from '../../config/tutorialContent';
 
 interface GuideItem {
-  id: 'camera' | TutorialSectionKey;
+  id: 'start' | 'camera' | TutorialSectionKey;
   icon: React.ReactNode;
   titleKey: string;
   descKey: string;
-  isSection: boolean;
 }
 
 export function GuideHelpModal() {
   const isHelpModalOpen = useGuidanceStore((s) => s.isHelpModalOpen);
   const closeHelpModal = useGuidanceStore((s) => s.closeHelpModal);
-  const showCameraGuidance = useGuidanceStore((s) => s.showCameraGuidance);
+  const openStartCard = useGuidanceStore((s) => s.openStartCard);
+  const fitFullModel = useSolarStore((s) => s.fitFullModel);
   const startSectionTutorial = useGuidanceStore((s) => s.startSectionTutorial);
   const isSectionCompleted = useGuidanceStore((s) => s.isSectionCompleted);
-  const isCameraCompleted = useGuidanceStore((s) => s.isCameraCompleted);
 
   const { t } = useLanguage();
 
@@ -36,55 +38,59 @@ export function GuideHelpModal() {
 
   const guideItems: GuideItem[] = [
     {
+      id: 'start',
+      icon: <Flag className="w-4 h-4 text-accent" />,
+      titleKey: t.guideHelp.gettingStarted,
+      descKey: t.guideHelp.gettingStartedDesc,
+    },
+    {
       id: 'camera',
       icon: <Compass className="w-4 h-4 text-accent" />,
       titleKey: t.guideHelp?.cameraGuide || 'Camera & 3D Navigation Guide',
       descKey: t.guideHelp?.cameraDesc || 'Explore orbit rotation, panning, zoom, and full neighborhood framing.',
-      isSection: false,
     },
     {
       id: 'planner',
       icon: <Building2 className="w-4 h-4 text-accent" />,
       titleKey: t.guideHelp?.plannerGuide || 'Planner Guide',
       descKey: t.guideHelp?.plannerDesc || 'Learn building selection, ephemeris sun paths, and 3D raycasting.',
-      isSection: true,
     },
     {
       id: 'manual',
       icon: <MousePointer className="w-4 h-4 text-accent" />,
       titleKey: t.guideHelp?.manualGuide || 'Manual Studio Guide',
       descKey: t.guideHelp?.manualDesc || 'Master panel placement, rotation, setbacks, and heuristic layout.',
-      isSection: true,
     },
     {
       id: 'analytics',
       icon: <BarChart3 className="w-4 h-4 text-info" />,
       titleKey: t.guideHelp?.economicsGuide || 'Economics Guide',
       descKey: t.guideHelp?.economicsDesc || 'Understand CapEx, payback, tariffs, net metering, and 20-year ROI.',
-      isSection: true,
     },
     {
       id: 'advisor',
       icon: <Sparkles className="w-4 h-4 text-accent" />,
       titleKey: t.guideHelp?.advisorGuide || 'AI Advisor Guide',
       descKey: t.guideHelp?.advisorDesc || 'Consult the conversational AI engineer grounded in regional regulations.',
-      isSection: true,
     },
     {
       id: 'rationale',
       icon: <HelpCircle className="w-4 h-4 text-success" />,
       titleKey: t.guideHelp?.whyPlanGuide || 'Why Plan Guide',
       descKey: t.guideHelp?.whyPlanDesc || 'Review engineering rationale, obstacle setbacks, and shade avoidance.',
-      isSection: true,
     },
   ];
 
   const handleLaunch = (item: GuideItem) => {
     closeHelpModal();
-    if (item.id === 'camera') {
-      showCameraGuidance();
+    if (item.id === 'start') {
+      openStartCard();
+      // Move keyboard focus to the card, which opens away from the dialog that was just closed.
+      requestAnimationFrame(() => document.getElementById('start-card')?.focus());
+    } else if (item.id === 'camera') {
+      fitFullModel();
     } else {
-      startSectionTutorial(item.id, true);
+      startSectionTutorial(item.id);
     }
   };
 
@@ -114,7 +120,8 @@ export function GuideHelpModal() {
             id="guide-help-close-btn"
             onClick={closeHelpModal}
             className="p-1.5 rounded-lg text-secondary hover:text-white hover:bg-slate-800 transition-colors"
-            title="Close Guide & Help"
+            title={t.guideHelp.close}
+            aria-label={t.guideHelp.close}
           >
             <X className="w-4 h-4" />
           </button>
@@ -123,7 +130,10 @@ export function GuideHelpModal() {
         {/* Guides List */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5">
           {guideItems.map((item) => {
-            const completed = item.id === 'camera' ? isCameraCompleted() : isSectionCompleted(item.id);
+            const completed =
+              item.id === 'start'
+                ? readOnboardingStatus() === 'completed'
+                : item.id !== 'camera' && isSectionCompleted(item.id);
 
             return (
               <div
@@ -167,12 +177,14 @@ export function GuideHelpModal() {
                   {completed ? (
                     <>
                       <RotateCcw className="w-3 h-3 text-accent" />
-                      <span>Restart</span>
+                      <span>{t.guideHelp.restart}</span>
                     </>
                   ) : (
                     <>
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>Start</span>
+                      {item.id === 'camera' ? <Maximize2 className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
+                      <span>
+                        {item.id === 'camera' ? t.guideHelp.fitModel : item.id === 'start' ? t.guideHelp.open : t.guideHelp.start}
+                      </span>
                     </>
                   )}
                 </button>
@@ -183,7 +195,7 @@ export function GuideHelpModal() {
 
         {/* Footer */}
         <div className="px-5 py-3 border-t border-default bg-bg flex items-center justify-between text-xs text-muted">
-          <span>Tutorials can be reviewed anytime without losing simulation progress.</span>
+          <span>{t.guideHelp.footnote}</span>
           <button
             id="guide-help-footer-close-btn"
             onClick={closeHelpModal}

@@ -206,3 +206,16 @@ body.app-mode {
   }
 }
 
+
+@media (prefers-reduced-motion: no-preference) {
+  .start-card-enter {
+    animation: start-card-in 200ms ease-out;
+  }
+}
+
+@keyframes start-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
