@@ -75,3 +75,154 @@ export function toNasaPayload(loc: ReferenceLocation) {
     },
   };
 }
+
+// -------------------------------------------------------------------------------------------------
+// A2 physics reference fixtures: diffuse irradiance, temperature, wind and PVGIS plane-of-array data
+// -------------------------------------------------------------------------------------------------
+
+/**
+ * Additional recorded reference data for physics work (diffuse split, temperature and angular
+ * losses). Fixtures only: no model reads these values. Same coordinates as REFERENCE_LOCATIONS.
+ * Every number is copied from the API response; nothing is estimated or filled in.
+ *
+ * NASA POWER climatology, same endpoint and point as above:
+ *   ?parameters=ALLSKY_SFC_SW_DWN,CLRSKY_SFC_SW_DWN,ALLSKY_SFC_SW_DIFF,T2M,T2M_MAX,WS2M&community=RE
+ *   Retrieved 2026-12-14. API v2.10.2, sources MERRA2, SYN1DEG, POWER; climatology period
+ *   January 2001 - December 2025; time standard LST. The ALLSKY_SFC_SW_DWN and CLRSKY_SFC_SW_DWN
+ *   values in this response are identical to the 2026-12-12 capture above.
+ *   - ALLSKY_SFC_SW_DIFF: all-sky surface shortwave diffuse irradiation on a horizontal surface,
+ *     monthly-mean daily total, kWh/m²/day (API units "kW-hr/m^2/day").
+ *   - T2M: air temperature at 2 m, monthly mean, °C.
+ *   - T2M_MAX: air temperature at 2 m, maximum, °C. This is an extreme, not an average of daily
+ *     maxima: NASA's processing notes say extreme-value parameters such as T2M_MAX "retain the
+ *     instantaneous hourly extreme rather than averaging" (power.larc.nasa.gov/docs/methodology/
+ *     data/processing/). Checked for London against the daily API (2001-2025): each monthly value
+ *     equals one day's daily T2M_MAX in the period; in 4 months the current daily series has a higher
+ *     day. Do not use as a typical daily maximum or as module operating temperature. The climatology
+ *     T2M_MAX_AVG is not a typical daily maximum either: for London it gives JAN 11.59 and JUL 28.70 °C,
+ *     close to the yearly monthly maxima averaged over the years (11.72, 28.99), while the mean of the
+ *     daily T2M_MAX values is 6.89 and 22.66 °C. A typical daily maximum needs the daily API.
+ *   - WS2M: wind speed at 2 m, monthly mean, m/s.
+ *   - annual: the response's ANN values. For the means these equal the day-weighted mean of the
+ *     months to within 0.01; for T2M_MAX it is the highest month.
+ *   - nasa.elevationM: geometry.coordinates[2] of the response. The API gives no unit for it; metres
+ *     is assumed (it matches the site elevations to within tens of metres).
+ *
+ * PVGIS 5.3 PVcalc, same request and system as above (1 kWp c-Si, 14% system loss, 10° tilt,
+ * facing south, free-standing, horizon from DEM, 2005-2023). Retrieved 2026-12-14; the monthly E_m
+ * and E_y values are identical to the 2026-12-12 capture above.
+ *   - planeOfArrayMonthlyKWhPerM2: outputs.monthly.fixed[].H(i)_m, average monthly sum of global
+ *     irradiation on the module plane, kWh/m²/month.
+ *   - planeOfArrayAnnualKWhPerM2: outputs.totals.fixed.H(i)_y, kWh/m²/year.
+ *   - angleOfIncidenceLossPercent: outputs.totals.fixed.l_aoi, %, annual (PVGIS gives no monthly value).
+ *   - temperatureIrradianceLossPercent: outputs.totals.fixed.l_tg, %, annual; PVGIS combines module
+ *     temperature and low-irradiance losses in this one figure and gives no monthly value.
+ *   - spectralLossPercent: outputs.totals.fixed.l_spec exactly as returned: PVGIS sends it as text,
+ *     and for Phoenix the text is "?(0)", not a number. PVGIS does not explain this value in the
+ *     response; the loss chain below reproduces E_y when it is taken as 0.
+ *   - totalLossPercent: outputs.totals.fixed.l_total, %.
+ *   PVGIS gives only "%" as the unit. The losses chain as factors, in this order:
+ *   E_y = H(i)_y x (1 + l_aoi) x (1 + l_spec) x (1 + l_tg) x (1 - system loss 14%) = H(i)_y x (1 + l_total),
+ *   which the recorded values reproduce (Phoenix with l_spec 0). So only l_aoi is relative to the
+ *   plane-of-array irradiation; each later loss applies to what is left.
+ *   - radiationDb and elevationM: as reported in inputs (PVGIS uses its own elevation, not NASA's).
+ */
+export interface NasaClimateReference {
+  elevationM: number;
+  diffuse: NasaMonthlyRecord;            // ALLSKY_SFC_SW_DIFF, kWh/m²/day
+  airTemperatureC: NasaMonthlyRecord;    // T2M, °C (monthly mean)
+  maxAirTemperatureC: NasaMonthlyRecord; // T2M_MAX, °C (extreme, see above)
+  windSpeed2mMS: NasaMonthlyRecord;      // WS2M, m/s
+  annual: { ALLSKY_SFC_SW_DIFF: number; T2M: number; T2M_MAX: number; WS2M: number };
+}
+
+export interface PvgisPlaneOfArrayReference {
+  radiationDb: string;
+  elevationM: number;
+  planeOfArrayMonthlyKWhPerM2: number[]; // H(i)_m, Jan..Dec
+  planeOfArrayAnnualKWhPerM2: number;    // H(i)_y
+  angleOfIncidenceLossPercent: number;   // l_aoi (annual)
+  temperatureIrradianceLossPercent: number; // l_tg (annual)
+  spectralLossPercent: string;           // l_spec, verbatim text (may be "?(0)")
+  totalLossPercent: number;              // l_total (annual)
+}
+
+export interface PhysicsReferenceLocation {
+  id: string;
+  latitude: number;
+  longitude: number;
+  nasa: NasaClimateReference;
+  pvgis: PvgisPlaneOfArrayReference;
+}
+
+export const PHYSICS_REFERENCE_LOCATIONS: Record<'dhaka' | 'phoenix' | 'london', PhysicsReferenceLocation> = {
+  dhaka: {
+    id: 'dhaka',
+    latitude: 23.81,
+    longitude: 90.41,
+    nasa: {
+      elevationM: 10.06,
+      diffuse: { JAN: 1.6901, FEB: 1.9538, MAR: 2.3758, APR: 2.8627, MAY: 2.9148, JUN: 2.8325, JUL: 2.832, AUG: 2.8836, SEP: 2.6213, OCT: 2.021, NOV: 1.5614, DEC: 1.476 },
+      airTemperatureC: { JAN: 17.65, FEB: 21.68, MAR: 26.74, APR: 29.55, MAY: 29.61, JUN: 28.77, JUL: 28.39, AUG: 28.24, SEP: 27.79, OCT: 26.14, NOV: 22.54, DEC: 18.87 },
+      maxAirTemperatureC: { JAN: 30.24, FEB: 36.53, MAR: 41.2, APR: 42.54, MAY: 41.61, JUN: 39.14, JUL: 34.66, AUG: 34.55, SEP: 33.74, OCT: 33.26, NOV: 31.94, DEC: 30.4 },
+      windSpeed2mMS: { JAN: 1.47, FEB: 1.58, MAR: 1.84, APR: 2.41, MAY: 2.39, JUN: 2.76, JUL: 2.92, AUG: 2.42, SEP: 1.83, OCT: 1.34, NOV: 1.19, DEC: 1.25 },
+      annual: { ALLSKY_SFC_SW_DIFF: 2.3369, T2M: 25.51, T2M_MAX: 42.54, WS2M: 1.95 },
+    },
+    pvgis: {
+      radiationDb: 'PVGIS-ERA5',
+      elevationM: 18.0,
+      planeOfArrayMonthlyKWhPerM2: [156.93, 160.7, 191.41, 175.14, 154.24, 123.69, 121.79, 125.29, 126.26, 141.26, 146.6, 142.5],
+      planeOfArrayAnnualKWhPerM2: 1765.79,
+      angleOfIncidenceLossPercent: -2.79,
+      temperatureIrradianceLossPercent: -10.83,
+      spectralLossPercent: '0.67',
+      totalLossPercent: -24.95,
+    },
+  },
+  phoenix: {
+    id: 'phoenix',
+    latitude: 33.45,
+    longitude: -112.07,
+    nasa: {
+      elevationM: 494.49,
+      diffuse: { JAN: 0.9797, FEB: 1.2706, MAR: 1.4933, APR: 1.5938, MAY: 1.5917, JUN: 1.3858, JUL: 1.8936, AUG: 1.6267, SEP: 1.2401, OCT: 1.0214, NOV: 0.9094, DEC: 0.9187 },
+      airTemperatureC: { JAN: 11.41, FEB: 12.87, MAR: 16.84, APR: 20.61, MAY: 25.92, JUN: 31.96, JUL: 33.91, AUG: 32.96, SEP: 29.97, OCT: 23.42, NOV: 16.82, DEC: 10.98 },
+      maxAirTemperatureC: { JAN: 30.03, FEB: 29.95, MAR: 36.99, APR: 39.92, MAY: 44.16, JUN: 48.57, JUL: 47.43, AUG: 46.58, SEP: 45.82, OCT: 40.99, NOV: 36.35, DEC: 28.39 },
+      windSpeed2mMS: { JAN: 1.92, FEB: 1.87, MAR: 1.94, APR: 2.2, MAY: 2.2, JUN: 2.19, JUL: 2.02, AUG: 1.75, SEP: 1.91, OCT: 1.94, NOV: 1.95, DEC: 1.82 },
+      annual: { ALLSKY_SFC_SW_DIFF: 1.3279, T2M: 22.35, T2M_MAX: 48.57, WS2M: 1.97 },
+    },
+    pvgis: {
+      radiationDb: 'PVGIS-ERA5',
+      elevationM: 337.0,
+      planeOfArrayMonthlyKWhPerM2: [133.82, 149.34, 203.85, 233.37, 255.02, 249.06, 229.27, 217.83, 196.22, 179.36, 140.64, 120.12],
+      planeOfArrayAnnualKWhPerM2: 2307.91,
+      angleOfIncidenceLossPercent: -2.83,
+      temperatureIrradianceLossPercent: -11.45,
+      spectralLossPercent: '?(0)',
+      totalLossPercent: -26.0,
+    },
+  },
+  london: {
+    id: 'london',
+    latitude: 51.51,
+    longitude: -0.13,
+    nasa: {
+      elevationM: 73.15,
+      diffuse: { JAN: 0.4553, FEB: 0.8201, MAR: 1.4549, APR: 2.1386, MAY: 2.6222, JUN: 2.9278, JUL: 2.7278, AUG: 2.3213, SEP: 1.7069, OCT: 1.0063, NOV: 0.533, DEC: 0.3636 },
+      airTemperatureC: { JAN: 4.14, FEB: 4.27, MAR: 6.09, APR: 9.02, MAY: 12.27, JUN: 15.48, JUL: 17.63, AUG: 17.31, SEP: 14.65, OCT: 11.29, NOV: 7.33, DEC: 4.79 },
+      maxAirTemperatureC: { JAN: 12.99, FEB: 16.88, MAR: 19.38, APR: 25.19, MAY: 26.47, JUN: 28.96, JUL: 33.96, AUG: 32.79, SEP: 27.94, OCT: 27.07, NOV: 17.67, DEC: 13.94 },
+      windSpeed2mMS: { JAN: 3.87, FEB: 3.88, MAR: 3.66, APR: 3.12, MAY: 3.17, JUN: 2.97, JUL: 2.99, AUG: 3.04, SEP: 3.12, OCT: 3.45, NOV: 3.43, DEC: 3.63 },
+      annual: { ALLSKY_SFC_SW_DIFF: 1.5931, T2M: 10.39, T2M_MAX: 33.96, WS2M: 3.36 },
+    },
+    pvgis: {
+      radiationDb: 'PVGIS-SARAH3',
+      elevationM: 25.0,
+      planeOfArrayMonthlyKWhPerM2: [32.56, 47.93, 88.46, 131.87, 150.88, 161.48, 162.73, 137.29, 105.54, 66.62, 39.85, 27.8],
+      planeOfArrayAnnualKWhPerM2: 1153.01,
+      angleOfIncidenceLossPercent: -4.02,
+      temperatureIrradianceLossPercent: -4.98,
+      spectralLossPercent: '1.79',
+      totalLossPercent: -20.17,
+    },
+  },
+};

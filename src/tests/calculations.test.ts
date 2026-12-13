@@ -40,6 +40,7 @@ import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
 import { runProjectPersistenceTests } from '../../tests/projectPersistence.test';
+import { runSolarReferenceFixtureTests } from '../../tests/solarReferenceFixtures.test';
 
 async function runUnitTests() {
   const sunResults = runSunPositionTests();
@@ -164,6 +165,11 @@ async function runUnitTests() {
 
   const persistenceResults = await runProjectPersistenceTests();
   if (persistenceResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const fixtureResults = runSolarReferenceFixtureTests();
+  if (fixtureResults.failed > 0) {
     process.exit(1);
   }
 
