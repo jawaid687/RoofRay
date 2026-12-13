@@ -4,13 +4,33 @@
 
 :root {
   color-scheme: dark;
+
+  /* Design tokens. RGB channels so Tailwind opacity modifiers work (bg-surface-1/60). */
+  --color-bg: 11 18 32;              /* #0B1220 */
+  --color-surface-1: 17 26 43;       /* #111A2B */
+  --color-surface-2: 24 35 58;       /* #18233A */
+  --color-border: 36 50 74;          /* #24324A  decorative dividers */
+  --color-border-strong: 58 78 116;  /* #3A4E74  emphasised dividers */
+  --color-border-control: 91 110 150;/* #5B6E96  form controls, 3:1 on surfaces */
+  --color-text-primary: 230 237 247;   /* #E6EDF7 */
+  --color-text-secondary: 163 177 198; /* #A3B1C6 */
+  --color-text-muted: 133 147 172;     /* #8593AC  raised from #73819A to pass 4.5:1 */
+  --color-accent: 245 184 61;        /* #F5B83D */
+  --color-success: 34 197 94;        /* #22C55E */
+  --color-warning: 245 158 11;       /* #F59E0B */
+  --color-danger: 239 68 68;         /* #EF4444  fills and icons */
+  --color-danger-text: 248 113 113;  /* #F87171  text (passes 4.5:1 on surface-2) */
+  --color-info: 56 189 248;          /* #38BDF8 */
+
+  /* One source of truth for the app header and the area under it. */
+  --header-height: 3.5rem;
 }
 
 html, body {
   margin: 0;
   padding: 0;
-  background-color: #080c15;
-  color: #f1f5f9;
+  background-color: rgb(var(--color-bg));
+  color: rgb(var(--color-text-primary));
   font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -64,20 +84,16 @@ body.app-mode {
     linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
 }
 
-/* Clean, crisp surface panel styling (replaces murky glassmorphism) */
+/* Solid instrument-panel surface (class name kept for existing markup) */
 .glass-panel {
-  background: rgba(11, 17, 32, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+  background: rgb(var(--color-surface-1) / 0.97);
+  border: 1px solid rgb(var(--color-border));
+  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
 }
 
 .glass-panel-subtle {
-  background: rgba(14, 21, 38, 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgb(var(--color-surface-1) / 0.9);
+  border: 1px solid rgb(var(--color-border));
 }
 
 .glass-card-interactive {
@@ -91,15 +107,15 @@ body.app-mode {
 
 /* Restrained, crisp elevation accents */
 .solar-glow {
-  box-shadow: 0 2px 12px -2px rgba(245, 158, 11, 0.25);
+  box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.25);
 }
 
 .solar-glow-lg {
-  box-shadow: 0 4px 20px -2px rgba(245, 158, 11, 0.3);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
 }
 
 .cyan-glow {
-  box-shadow: 0 2px 12px -2px rgba(56, 189, 248, 0.25);
+  box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.25);
 }
 
 /* ========================================================================= */

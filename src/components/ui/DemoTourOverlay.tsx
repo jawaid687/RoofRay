@@ -14,29 +14,29 @@ export function DemoTourOverlay() {
   return (
     <div className="absolute top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
       <div className="glass-panel border-amber-500/40 rounded-2xl px-5 py-3 shadow-2xl flex items-center gap-4 text-sm animate-pulse-subtle">
-        <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400">
+        <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-accent">
           {isDemoPlaying ? (
             <Play className="w-4 h-4 fill-amber-400" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-success" />
           )}
         </div>
 
         <div>
-          <div className="font-semibold text-slate-100 flex items-center gap-2">
+          <div className="font-semibold text-primary flex items-center gap-2">
             <span>{t.demoTour.title}</span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent font-mono">
               {t.demoTour.step} {demoStep}/6
             </span>
           </div>
-          <div className="text-xs text-slate-300 font-mono mt-0.5 max-w-md">
+          <div className="text-xs text-secondary font-mono mt-0.5 max-w-md">
             {demoStatusText}
           </div>
         </div>
 
         <button
           onClick={stopDemoTour}
-          className="p-1 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
+          className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-slate-800 transition-colors"
           title="Close Tour Banner"
         >
           <X className="w-4 h-4" />

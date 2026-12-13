@@ -376,7 +376,7 @@ export function LandingPage() {
               title="GitHub Repository"
             >
               <span>GitHub</span>
-              <ExternalLink className="w-3 h-3 text-slate-500" />
+              <ExternalLink className="w-3 h-3 text-muted" />
             </a>
           </nav>
 
@@ -509,19 +509,19 @@ export function LandingPage() {
               <div className="text-xs sm:text-sm font-bold text-amber-400 font-mono">
                 {t.hero.stat1Value}
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">{t.hero.stat1Label}</div>
+              <div className="text-xs text-slate-400 mt-0.5">{t.hero.stat1Label}</div>
             </div>
             <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800/80">
               <div className="text-xs sm:text-sm font-bold text-emerald-400 font-mono">
                 {t.hero.stat2Value}
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">{t.hero.stat2Label}</div>
+              <div className="text-xs text-slate-400 mt-0.5">{t.hero.stat2Label}</div>
             </div>
             <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800/80">
               <div className="text-xs sm:text-sm font-bold text-sky-400 font-mono">
                 {t.hero.stat3Value}
               </div>
-              <div className="text-[10px] text-slate-400 mt-0.5">{t.hero.stat3Label}</div>
+              <div className="text-xs text-slate-400 mt-0.5">{t.hero.stat3Label}</div>
             </div>
           </div>
         </div>
@@ -535,16 +535,16 @@ export function LandingPage() {
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="font-semibold text-white font-mono text-[11px]">Apex Lofts (15m × 18m)</span>
+                <span className="font-semibold text-white font-mono text-xs">Apex Lofts (15m × 18m)</span>
               </div>
-              <span className="text-slate-500 hidden sm:inline">|</span>
-              <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
+              <span className="text-muted hidden sm:inline">|</span>
+              <span className="text-xs text-slate-400 font-mono hidden sm:inline">
                 Lat: 37.7749°N • Lon: 122.4194°W • San Francisco
               </span>
             </div>
 
             {/* Mode Switcher */}
-            <div className="flex items-center bg-slate-900/80 rounded-lg p-0.5 border border-slate-800 text-[11px]">
+            <div className="flex items-center bg-slate-900/80 rounded-lg p-0.5 border border-slate-800 text-xs">
               <button
                 onClick={() => setHeroMode('raycast')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all ${
@@ -585,7 +585,7 @@ export function LandingPage() {
 
             {/* Simulated Celestial Sun Telemetry Pill */}
             <div className="absolute top-4 right-4 sm:right-6 z-20 flex items-center gap-2 bg-[#0d1628]/95 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-300 shadow-lg">
-              <Sun className={`w-3.5 h-3.5 ${isDaylight ? 'text-amber-400' : 'text-slate-500'}`} />
+              <Sun className={`w-3.5 h-3.5 ${isDaylight ? 'text-amber-400' : 'text-muted'}`} />
               <span>
                 {Math.floor(heroHour)}:{String(Math.floor((heroHour % 1) * 60)).padStart(2, '0')} {heroHour >= 12 ? 'PM' : 'AM'}
               </span>
@@ -594,7 +594,7 @@ export function LandingPage() {
             </div>
 
             {/* True North Orientation Marker in Viewport */}
-            <div className="absolute top-4 left-4 z-20 hidden sm:flex items-center gap-1.5 bg-[#0d1628]/90 border border-slate-800 rounded-md px-2 py-1 text-[10px] font-mono text-slate-400">
+            <div className="absolute top-4 left-4 z-20 hidden sm:flex items-center gap-1.5 bg-[#0d1628]/90 border border-slate-800 rounded-md px-2 py-1 text-xs font-mono text-slate-400">
               <Compass className="w-3 h-3 text-sky-400" />
               <span>True North (-Z)</span>
             </div>
@@ -842,7 +842,7 @@ export function LandingPage() {
                     x={buildingGeometry.northMarker[0] - 3}
                     y={buildingGeometry.northMarker[1] - 4}
                     fill="#38bdf8"
-                    fontSize="9"
+                    fontSize="12"
                     fontFamily="monospace"
                     fontWeight="bold"
                   >
@@ -861,8 +861,8 @@ export function LandingPage() {
             </div>
 
             {/* Precision HUD Telemetry Readout */}
-            <div className="absolute bottom-4 left-4 z-20 flex flex-col gap-1 text-[11px] font-mono text-slate-300 bg-[#0d1628]/95 border border-slate-800 p-2.5 rounded-lg shadow-xl backdrop-blur-sm">
-              <div className="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">
+            <div className="absolute bottom-4 left-4 z-20 flex flex-col gap-1 text-xs font-mono text-slate-300 bg-[#0d1628]/95 border border-slate-800 p-2.5 rounded-lg shadow-xl backdrop-blur-sm">
+              <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">
                 Telemetry Readout
               </div>
               <div className="flex items-center gap-2">
@@ -908,7 +908,7 @@ export function LandingPage() {
                 {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
               </button>
 
-              <span className="text-slate-400 text-[11px] font-mono flex items-center gap-1.5">
+              <span className="text-slate-400 text-xs font-mono flex items-center gap-1.5">
                 <Sliders className="w-3.5 h-3.5 text-amber-400" />
                 Time Scrubber:
               </span>
@@ -925,12 +925,12 @@ export function LandingPage() {
                 className="flex-1 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-400"
                 aria-label="Simulated Sun Time Scrubber"
               />
-              <span className="text-amber-400 font-mono font-semibold text-[11px] min-w-[56px]">
+              <span className="text-amber-400 font-mono font-semibold text-xs min-w-[56px]">
                 {Math.floor(heroHour)}:{String(Math.floor((heroHour % 1) * 60)).padStart(2, '0')} {heroHour >= 12 ? 'PM' : 'AM'}
               </span>
 
               {/* Quick time jump presets */}
-              <div className="hidden lg:flex items-center gap-1 text-[10px] font-mono">
+              <div className="hidden lg:flex items-center gap-1 text-xs font-mono">
                 <button
                   onClick={() => {
                     setIsPlaying(false);
@@ -1020,14 +1020,14 @@ export function LandingPage() {
             {/* Card 1 */}
             <div className="p-6 rounded-2xl bg-[#080c15] border border-slate-800 space-y-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-rose-400 uppercase tracking-wider">
+                <span className="text-xs font-mono font-semibold text-rose-400 uppercase tracking-wider">
                   {t.problemSolution.problemBadge || 'Problem'} 01
                 </span>
                 <h3 className="text-sm font-bold text-white">{t.problemSolution.p1Title}</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">{t.problemSolution.p1Desc}</p>
               </div>
               <div className="pt-3 border-t border-slate-800/80 space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-xs font-mono font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{t.problemSolution.solutionBadge || 'RoofRay Solution'}</span>
                 </span>
@@ -1039,14 +1039,14 @@ export function LandingPage() {
             {/* Card 2 */}
             <div className="p-6 rounded-2xl bg-[#080c15] border border-slate-800 space-y-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-rose-400 uppercase tracking-wider">
+                <span className="text-xs font-mono font-semibold text-rose-400 uppercase tracking-wider">
                   {t.problemSolution.problemBadge || 'Problem'} 02
                 </span>
                 <h3 className="text-sm font-bold text-white">{t.problemSolution.p2Title}</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">{t.problemSolution.p2Desc}</p>
               </div>
               <div className="pt-3 border-t border-slate-800/80 space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-xs font-mono font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{t.problemSolution.solutionBadge || 'RoofRay Solution'}</span>
                 </span>
@@ -1058,14 +1058,14 @@ export function LandingPage() {
             {/* Card 3 */}
             <div className="p-6 rounded-2xl bg-[#080c15] border border-slate-800 space-y-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-rose-400 uppercase tracking-wider">
+                <span className="text-xs font-mono font-semibold text-rose-400 uppercase tracking-wider">
                   {t.problemSolution.problemBadge || 'Problem'} 03
                 </span>
                 <h3 className="text-sm font-bold text-white">{t.problemSolution.p3Title}</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">{t.problemSolution.p3Desc}</p>
               </div>
               <div className="pt-3 border-t border-slate-800/80 space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-xs font-mono font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{t.problemSolution.solutionBadge || 'RoofRay Solution'}</span>
                 </span>
@@ -1077,14 +1077,14 @@ export function LandingPage() {
             {/* Card 4 */}
             <div className="p-6 rounded-2xl bg-[#080c15] border border-slate-800 space-y-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-rose-400 uppercase tracking-wider">
+                <span className="text-xs font-mono font-semibold text-rose-400 uppercase tracking-wider">
                   {t.problemSolution.problemBadge || 'Problem'} 04
                 </span>
                 <h3 className="text-sm font-bold text-white">{t.problemSolution.p4Title}</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">{t.problemSolution.p4Desc}</p>
               </div>
               <div className="pt-3 border-t border-slate-800/80 space-y-1">
-                <span className="text-[10px] font-mono font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-xs font-mono font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{t.problemSolution.solutionBadge || 'RoofRay Solution'}</span>
                 </span>
@@ -1175,7 +1175,7 @@ export function LandingPage() {
               </div>
               <h3 className="text-base font-bold text-white flex items-center gap-2">
                 <span>{t.features.f7Title}</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-amber-300 font-mono border border-slate-800">
+                <span className="text-xs px-2 py-0.5 rounded bg-slate-900 text-amber-300 font-mono border border-slate-800">
                   RAG Grounded
                 </span>
               </h3>
@@ -1365,7 +1365,7 @@ export function LandingPage() {
       {/* ========================================================================= */}
       {/* I. FOOTER */}
       {/* ========================================================================= */}
-      <footer className="border-t border-slate-800/80 bg-[#060911] text-xs text-slate-500 py-12 relative z-10">
+      <footer className="border-t border-slate-800/80 bg-[#060911] text-xs text-muted py-12 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2.5">
@@ -1411,11 +1411,11 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-[11px] leading-relaxed text-slate-400">
+          <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs leading-relaxed text-slate-400">
             <strong className="text-slate-300">Engineering Disclaimer:</strong> {t.footer.disclaimer}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-800 pt-5 text-[11px]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-800 pt-5 text-xs">
             <span>© 2026 {t.footer.copyright}</span>
             <span>{t.footer.targetTrack}</span>
           </div>

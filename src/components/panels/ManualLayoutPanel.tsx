@@ -45,7 +45,7 @@ export function ManualLayoutPanel() {
 
   if (!building) {
     return (
-      <div className="p-4 text-center text-slate-400 text-xs">
+      <div className="p-4 text-center text-secondary text-xs">
         {t.manualLayout.selectBuildingPrompt}
       </div>
     );
@@ -76,22 +76,22 @@ export function ManualLayoutPanel() {
     <div className="space-y-4 text-xs font-sans">
       {/* Tool Selector Bar (FR-7.1) */}
       <div data-tour="manual-tools" className="space-y-1.5">
-        <label className="text-[11px] font-semibold text-slate-300 flex items-center justify-between">
+        <label className="text-xs font-semibold text-secondary flex items-center justify-between">
           <span>{t.manualLayout.tools}</span>
-          <span className="text-[10px] text-slate-500 font-mono">{t.manualLayout.gridSnap}</span>
+          <span className="text-xs text-muted font-mono">{t.manualLayout.gridSnap}</span>
         </label>
-        <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-900/80 rounded-xl border border-slate-800">
+        <div className="grid grid-cols-3 gap-1.5 p-1 bg-surface-1/80 rounded-xl border border-default">
           <button
             data-tour="manual-select-mode"
             onClick={() => setPlacementMode('select')}
             className={`py-2 px-2 rounded-lg font-medium flex flex-col items-center gap-1 transition-all ${
               placementMode === 'select'
-                ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
+                ? 'bg-sky-500/20 text-info border border-sky-500/40 shadow-sm'
+                : 'text-secondary hover:text-primary hover:bg-slate-800/60 border border-transparent'
             }`}
           >
             <MousePointer className="w-4 h-4" />
-            <span className="text-[10px]">{t.manualLayout.selectMove}</span>
+            <span className="text-xs">{t.manualLayout.selectMove}</span>
           </button>
 
           <button
@@ -99,33 +99,33 @@ export function ManualLayoutPanel() {
             onClick={() => setPlacementMode('place')}
             className={`py-2 px-2 rounded-lg font-medium flex flex-col items-center gap-1 transition-all ${
               placementMode === 'place'
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
+                ? 'bg-emerald-500/20 text-success border border-emerald-500/40 shadow-sm'
+                : 'text-secondary hover:text-primary hover:bg-slate-800/60 border border-transparent'
             }`}
           >
             <PlusSquare className="w-4 h-4" />
-            <span className="text-[10px]">{t.manualLayout.placePanel}</span>
+            <span className="text-xs">{t.manualLayout.placePanel}</span>
           </button>
 
           <button
             onClick={() => setPlacementMode('fill')}
             className={`py-2 px-2 rounded-lg font-medium flex flex-col items-center gap-1 transition-all ${
               placementMode === 'fill'
-                ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40 shadow-sm'
-                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
+                ? 'bg-info/20 text-info border border-info/40 shadow-sm'
+                : 'text-secondary hover:text-primary hover:bg-slate-800/60 border border-transparent'
             }`}
           >
             <Maximize2 className="w-4 h-4" />
-            <span className="text-[10px]">{t.manualLayout.fillZone}</span>
+            <span className="text-xs">{t.manualLayout.fillZone}</span>
           </button>
         </div>
       </div>
 
       {/* Orientation & Rotate Controls (FR-7.5) */}
-      <div data-tour="manual-orientation" className="glass-panel p-3 rounded-xl border border-slate-800/80 space-y-2">
+      <div data-tour="manual-orientation" className="glass-panel p-3 rounded-xl border border-default/80 space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold text-slate-300">{t.panelConfig.orientation}</span>
-          <span className="text-[10px] text-slate-400 font-mono">
+          <span className="text-xs font-semibold text-secondary">{t.panelConfig.orientation}</span>
+          <span className="text-xs text-secondary font-mono">
             {panelOrientation === 'portrait'
               ? `${panelType.width}m × ${panelType.length}m`
               : `${panelType.length}m × ${panelType.width}m`}
@@ -135,20 +135,20 @@ export function ManualLayoutPanel() {
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={() => setPanelOrientation('portrait')}
-            className={`py-1.5 px-2 rounded-lg text-[11px] font-medium transition-all ${
+            className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all ${
               panelOrientation === 'portrait'
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
+                ? 'bg-amber-500/20 text-accent border border-amber-500/40'
+                : 'bg-surface-1/60 text-secondary hover:text-primary border border-default'
             }`}
           >
             {t.panelConfig.portrait} (T)
           </button>
           <button
             onClick={() => setPanelOrientation('landscape')}
-            className={`py-1.5 px-2 rounded-lg text-[11px] font-medium transition-all ${
+            className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all ${
               panelOrientation === 'landscape'
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
+                ? 'bg-amber-500/20 text-accent border border-amber-500/40'
+                : 'bg-surface-1/60 text-secondary hover:text-primary border border-default'
             }`}
           >
             {t.panelConfig.landscape} (T)
@@ -157,7 +157,7 @@ export function ManualLayoutPanel() {
 
         <button
           onClick={togglePanelOrientation}
-          className="w-full py-1.5 px-2 rounded-lg text-[11px] font-medium bg-slate-900/60 hover:bg-slate-800/60 text-slate-300 hover:text-slate-100 border border-slate-800 flex items-center justify-center gap-1.5 transition-all"
+          className="w-full py-1.5 px-2 rounded-lg text-xs font-medium bg-surface-1/60 hover:bg-slate-800/60 text-secondary hover:text-primary border border-default flex items-center justify-center gap-1.5 transition-all"
         >
           <RotateCw className="w-3.5 h-3.5" />
           <span>{t.manualLayout.rotate}</span>
@@ -171,10 +171,10 @@ export function ManualLayoutPanel() {
           disabled={history.past.length === 0}
           title="Undo (Ctrl+Z)"
           aria-label="Undo"
-          className="flex-1 py-1.5 px-2 rounded-lg font-medium text-[11px] bg-slate-900/80 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-800 flex items-center justify-center gap-1 transition-all"
+          className="flex-1 py-1.5 px-2 rounded-lg font-medium text-xs bg-surface-1/80 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-primary border border-default flex items-center justify-center gap-1 transition-all"
         >
           <Undo2 className="w-3.5 h-3.5" />
-          <span className="font-mono text-[10px]">({history.past.length})</span>
+          <span className="font-mono text-xs">({history.past.length})</span>
         </button>
 
         <button
@@ -182,10 +182,10 @@ export function ManualLayoutPanel() {
           disabled={history.future.length === 0}
           title="Redo (Ctrl+Y)"
           aria-label="Redo"
-          className="flex-1 py-1.5 px-2 rounded-lg font-medium text-[11px] bg-slate-900/80 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-800 flex items-center justify-center gap-1 transition-all"
+          className="flex-1 py-1.5 px-2 rounded-lg font-medium text-xs bg-surface-1/80 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-primary border border-default flex items-center justify-center gap-1 transition-all"
         >
           <Redo2 className="w-3.5 h-3.5" />
-          <span className="font-mono text-[10px]">({history.future.length})</span>
+          <span className="font-mono text-xs">({history.future.length})</span>
         </button>
 
         {selectedPanelIds.length > 0 && (
@@ -193,10 +193,10 @@ export function ManualLayoutPanel() {
             onClick={deleteSelectedPanels}
             title="Delete Selected Panels (Del)"
             aria-label="Delete"
-            className="py-1.5 px-2.5 rounded-lg font-medium text-[11px] bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 flex items-center justify-center gap-1 transition-all"
+            className="py-1.5 px-2.5 rounded-lg font-medium text-xs bg-red-500/20 hover:bg-red-500/30 text-danger border border-red-500/40 flex items-center justify-center gap-1 transition-all"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span className="font-mono text-[10px]">({selectedPanelIds.length})</span>
+            <span className="font-mono text-xs">({selectedPanelIds.length})</span>
           </button>
         )}
 
@@ -205,7 +205,7 @@ export function ManualLayoutPanel() {
             onClick={clearAllPanels}
             title="Clear all panels"
             aria-label="Clear all"
-            className="p-1.5 rounded-lg font-medium text-[11px] bg-slate-900/60 hover:bg-red-500/20 text-slate-400 hover:text-red-300 border border-slate-800 hover:border-red-500/30 flex items-center justify-center transition-all"
+            className="p-1.5 rounded-lg font-medium text-xs bg-surface-1/60 hover:bg-red-500/20 text-secondary hover:text-danger border border-default hover:border-red-500/30 flex items-center justify-center transition-all"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -213,18 +213,18 @@ export function ManualLayoutPanel() {
       </div>
 
       {/* Smart Optimization Suggestions (FR-7.6) */}
-      <div data-tour="manual-smart" className="glass-panel p-3 rounded-xl border border-slate-800/80 space-y-2.5">
+      <div data-tour="manual-smart" className="glass-panel p-3 rounded-xl border border-default/80 space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-accent">
+            <Sparkles className="w-3.5 h-3.5 text-accent" />
             <span>{t.manualLayout.smartSolarPlacement}</span>
           </div>
           <button
             onClick={() => setShowBestSpots(!showBestSpots)}
-            className={`py-1 px-2 rounded-md text-[10px] font-medium flex items-center gap-1 transition-all ${
+            className={`py-1 px-2 rounded-md text-xs font-medium flex items-center gap-1 transition-all ${
               showBestSpots
-                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
-                : 'bg-slate-900/60 text-slate-400 hover:text-slate-200 border border-slate-800'
+                ? 'bg-amber-500/20 text-accent border border-amber-500/40'
+                : 'bg-surface-1/60 text-secondary hover:text-primary border border-default'
             }`}
           >
             {showBestSpots ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
@@ -232,13 +232,13 @@ export function ManualLayoutPanel() {
           </button>
         </div>
 
-        <p className="text-[10px] text-slate-400 leading-relaxed">
+        <p className="text-xs text-secondary leading-relaxed">
           {t.manualLayout.smartSolarDesc}
         </p>
 
         <button
           onClick={suggestNextManualPanel}
-          className="w-full py-2 px-3 rounded-xl font-bold text-xs bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-md shadow-amber-500/20 flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
+          className="w-full py-2 px-3 rounded-xl font-bold text-xs bg-accent hover:bg-amber-300 text-slate-950 shadow-md flex items-center justify-center gap-1.5 transition-all active:scale-[0.98]"
         >
           <Sparkles className="w-4 h-4" />
           <span>{t.manualLayout.suggestNext}</span>
@@ -246,29 +246,29 @@ export function ManualLayoutPanel() {
       </div>
 
       {/* Placed Panels Metrics Card (FR-7.8) */}
-      <div data-tour="manual-setbacks" className="glass-panel p-3 rounded-xl border border-slate-800/80 space-y-2">
-        <div className="flex items-center justify-between border-b border-slate-800/60 pb-1.5">
-          <span className="text-[11px] font-semibold text-slate-300">{t.manualLayout.rooftopArraySummary}</span>
-          <span className="text-[10px] text-slate-500 font-mono">
+      <div data-tour="manual-setbacks" className="glass-panel p-3 rounded-xl border border-default/80 space-y-2">
+        <div className="flex items-center justify-between border-b border-default/60 pb-1.5">
+          <span className="text-xs font-semibold text-secondary">{t.manualLayout.rooftopArraySummary}</span>
+          <span className="text-xs text-muted font-mono">
             {placedPanels.length} {placedPanels.length === 1 ? t.manualLayout.moduleSingular : t.manualLayout.modulePlural}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 text-[11px]">
-          <div className="p-2 bg-slate-900/60 rounded-lg border border-slate-800/60">
-            <div className="text-[10px] text-slate-400">{t.manualLayout.totalCapacity}</div>
-            <div className="text-sm font-bold text-sky-300 font-mono">{totalCapacityKW} kW</div>
+        <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="p-2 bg-surface-1/60 rounded-lg border border-default/60">
+            <div className="text-xs text-secondary">{t.manualLayout.totalCapacity}</div>
+            <div className="text-sm font-bold text-info font-mono">{totalCapacityKW} kW</div>
           </div>
-          <div className="p-2 bg-slate-900/60 rounded-lg border border-slate-800/60">
-            <div className="text-[10px] text-slate-400">{t.manualLayout.avgExposure}</div>
-            <div className="text-sm font-bold text-emerald-300 font-mono">{avgExposure}%</div>
+          <div className="p-2 bg-surface-1/60 rounded-lg border border-default/60">
+            <div className="text-xs text-secondary">{t.manualLayout.avgExposure}</div>
+            <div className="text-sm font-bold text-success font-mono">{avgExposure}%</div>
           </div>
         </div>
 
         {/* String Mismatch Warning Indicator (FR-7.8) */}
         {hasStringMismatch && (
-          <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-amber-300 text-[10px]">
-            <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+          <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-start gap-2 text-accent text-xs">
+            <AlertTriangle className="w-4 h-4 shrink-0 text-accent mt-0.5" />
             <div>
               <span className="font-semibold">{t.manualLayout.stringMismatchTitle}:</span>{' '}
               {lowExposurePanels.length > 0 &&
@@ -284,47 +284,47 @@ export function ManualLayoutPanel() {
       {singleSelectedPanel && (
         <div className="glass-panel p-3 rounded-xl border border-sky-500/40 bg-sky-950/20 space-y-2">
           <div className="flex items-center justify-between border-b border-sky-500/30 pb-1">
-            <span className="text-[11px] font-bold text-sky-300 flex items-center gap-1">
+            <span className="text-xs font-bold text-info flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{t.manualLayout.selectedPanel} ({singleSelectedPanel.id})</span>
             </span>
             <button
               onClick={() => setSelectedPanelIds([])}
-              className="text-[10px] text-sky-400 hover:text-sky-200 underline font-sans"
+              className="text-xs text-info hover:text-sky-200 underline font-sans"
             >
               {t.manualLayout.deselect}
             </button>
           </div>
 
-          <div className="space-y-1 text-[11px] font-mono">
-            <div className="flex justify-between text-slate-300">
+          <div className="space-y-1 text-xs font-mono">
+            <div className="flex justify-between text-secondary">
               <span>{t.manualLayout.localPosition}:</span>
-              <span className="text-slate-200">
+              <span className="text-primary">
                 ({singleSelectedPanel.localX.toFixed(1)}m, {singleSelectedPanel.localZ.toFixed(1)}m)
               </span>
             </div>
-            <div className="flex justify-between text-slate-300">
+            <div className="flex justify-between text-secondary">
               <span>{t.panelConfig.orientation}:</span>
-              <span className="capitalize text-slate-200">{singleSelectedPanel.orientation}</span>
+              <span className="capitalize text-primary">{singleSelectedPanel.orientation}</span>
             </div>
-            <div className="flex justify-between text-slate-300">
+            <div className="flex justify-between text-secondary">
               <span>{t.manualLayout.annualExposure}:</span>
               <span
                 className={`font-bold ${
                   singleSelectedPanel.exposureScore >= 0.8
-                    ? 'text-emerald-400'
+                    ? 'text-success'
                     : singleSelectedPanel.exposureScore >= 0.6
-                    ? 'text-amber-400'
-                    : 'text-red-400'
+                    ? 'text-accent'
+                    : 'text-danger'
                 }`}
               >
                 {Math.round(singleSelectedPanel.exposureScore * 100)}%
               </span>
             </div>
             {singleSelectedPanel.annualKWh !== undefined && (
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-secondary">
                 <span>{t.manualLayout.annualGeneration}:</span>
-                <span className="font-bold text-sky-300">
+                <span className="font-bold text-info">
                   ~{singleSelectedPanel.annualKWh} kWh/yr
                 </span>
               </div>
@@ -334,18 +334,18 @@ export function ManualLayoutPanel() {
       )}
 
       {/* Keyboard Shortcuts Reference */}
-      <div className="p-2.5 rounded-xl bg-slate-900/50 border border-slate-800/60 space-y-1.5 text-[10px] text-slate-400">
-        <div className="font-semibold text-slate-300 flex items-center gap-1 text-[10px]">
-          <HelpCircle className="w-3 h-3 text-slate-400" />
+      <div className="p-2.5 rounded-xl bg-surface-1/50 border border-default/60 space-y-1.5 text-xs text-secondary">
+        <div className="font-semibold text-secondary flex items-center gap-1 text-xs">
+          <HelpCircle className="w-3 h-3 text-secondary" />
           <span>{t.manualLayout.shortcutsTitle}</span>
         </div>
-        <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-[9px]">
-          <div><span className="text-slate-300 font-bold">Q / E / T:</span> {t.manualLayout.rotate90}</div>
-          <div><span className="text-slate-300 font-bold">Del:</span> {t.manualLayout.removePanel}</div>
-          <div><span className="text-slate-300 font-bold">Ctrl+Z:</span> {t.manualLayout.undoAction}</div>
-          <div><span className="text-slate-300 font-bold">Ctrl+Y:</span> {t.manualLayout.redoAction}</div>
-          <div><span className="text-slate-300 font-bold">Ctrl+A:</span> {t.manualLayout.selectAllAction}</div>
-          <div><span className="text-slate-300 font-bold">Drag:</span> {t.manualLayout.moveSlotAction}</div>
+        <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono text-xs">
+          <div><span className="text-secondary font-bold">Q / E / T:</span> {t.manualLayout.rotate90}</div>
+          <div><span className="text-secondary font-bold">Del:</span> {t.manualLayout.removePanel}</div>
+          <div><span className="text-secondary font-bold">Ctrl+Z:</span> {t.manualLayout.undoAction}</div>
+          <div><span className="text-secondary font-bold">Ctrl+Y:</span> {t.manualLayout.redoAction}</div>
+          <div><span className="text-secondary font-bold">Ctrl+A:</span> {t.manualLayout.selectAllAction}</div>
+          <div><span className="text-secondary font-bold">Drag:</span> {t.manualLayout.moveSlotAction}</div>
         </div>
       </div>
     </div>

@@ -100,31 +100,31 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           id: 'viability',
           text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
           icon: Zap,
-          color: 'text-amber-400',
+          color: 'text-accent',
         },
         {
           id: 'placement',
           text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
           icon: Layers,
-          color: 'text-sky-400',
+          color: 'text-info',
         },
         {
           id: 'shading',
           text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & obstacle impact.',
           icon: Sun,
-          color: 'text-amber-300',
+          color: 'text-accent',
         },
         {
           id: 'payback',
           text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback in BDT.',
           icon: TrendingUp,
-          color: 'text-emerald-400',
+          color: 'text-success',
         },
         {
           id: 'bd-netmetering',
           text: t.aiAdvisor.suggestedBdNetMetering || 'Check Bangladesh SREDA 2025 Net Metering Guideline eligibility & capacity limits.',
           icon: ShieldCheck,
-          color: 'text-purple-400',
+          color: 'text-info',
         },
         {
           id: 'bd-bpdb',
@@ -141,31 +141,31 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           id: 'viability',
           text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
           icon: Zap,
-          color: 'text-amber-400',
+          color: 'text-accent',
         },
         {
           id: 'placement',
           text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
           icon: Layers,
-          color: 'text-sky-400',
+          color: 'text-info',
         },
         {
           id: 'shading',
           text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & obstacle impact.',
           icon: Sun,
-          color: 'text-amber-300',
+          color: 'text-accent',
         },
         {
           id: 'payback',
           text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback & energy coverage.',
           icon: TrendingUp,
-          color: 'text-emerald-400',
+          color: 'text-success',
         },
         {
           id: 'us-regs',
           text: t.aiAdvisor.suggestedUsRegs || 'Check California solar regulations & NEM 3.0 rules.',
           icon: ShieldCheck,
-          color: 'text-purple-400',
+          color: 'text-info',
         },
         {
           id: 'us-interconnect',
@@ -182,31 +182,31 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           id: 'viability',
           text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
           icon: Zap,
-          color: 'text-amber-400',
+          color: 'text-accent',
         },
         {
           id: 'placement',
           text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
           icon: Layers,
-          color: 'text-sky-400',
+          color: 'text-info',
         },
         {
           id: 'shading',
           text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & obstacle impact.',
           icon: Sun,
-          color: 'text-amber-300',
+          color: 'text-accent',
         },
         {
           id: 'payback',
           text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback & feed-in tariffs.',
           icon: TrendingUp,
-          color: 'text-emerald-400',
+          color: 'text-success',
         },
         {
           id: 'au-regs',
           text: t.aiAdvisor.suggestedAuRegs || 'Check Clean Energy Council guidelines & STC incentives.',
           icon: ShieldCheck,
-          color: 'text-purple-400',
+          color: 'text-info',
         },
         {
           id: 'orientation',
@@ -223,31 +223,31 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           id: 'viability',
           text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
           icon: Zap,
-          color: 'text-amber-400',
+          color: 'text-accent',
         },
         {
           id: 'placement',
           text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
           icon: Layers,
-          color: 'text-sky-400',
+          color: 'text-info',
         },
         {
           id: 'shading',
           text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & seasonal variation.',
           icon: Sun,
-          color: 'text-amber-300',
+          color: 'text-accent',
         },
         {
           id: 'payback',
           text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback & energy coverage.',
           icon: TrendingUp,
-          color: 'text-emerald-400',
+          color: 'text-success',
         },
         {
           id: 'uk-regs',
           text: t.aiAdvisor.suggestedUkRegs || 'Check UK Smart Export Guarantee (SEG) & G98/G99 rules.',
           icon: ShieldCheck,
-          color: 'text-purple-400',
+          color: 'text-info',
         },
         {
           id: 'orientation',
@@ -264,31 +264,31 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         id: 'viability',
         text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
         icon: Zap,
-        color: 'text-amber-400',
+        color: 'text-accent',
       },
       {
         id: 'placement',
         text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
         icon: Layers,
-        color: 'text-sky-400',
+        color: 'text-info',
       },
       {
         id: 'shading',
         text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & obstacle impact.',
         icon: Sun,
-        color: 'text-amber-300',
+        color: 'text-accent',
       },
       {
         id: 'payback',
         text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback & energy coverage.',
         icon: TrendingUp,
-        color: 'text-emerald-400',
+        color: 'text-success',
       },
       {
         id: 'netmetering',
         text: t.aiAdvisor.suggestedNetMetering || 'Check local net-metering regulations & utility caps.',
         icon: ShieldCheck,
-        color: 'text-purple-400',
+        color: 'text-info',
       },
       {
         id: 'orientation',
@@ -592,44 +592,44 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
   if (!building) {
     return (
       <div className="h-full flex items-center justify-center p-6 text-center">
-        <div className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3 max-w-sm">
-          <Bot className="w-10 h-10 text-slate-500 mx-auto" />
-          <h4 className="text-sm font-bold text-slate-200">{t.aiAdvisor.selectBuildingPrompt}</h4>
-          <p className="text-xs text-slate-400 leading-relaxed">{t.aiAdvisor.selectBuildingDesc}</p>
+        <div className="p-6 rounded-2xl bg-surface-1/60 border border-default space-y-3 max-w-sm">
+          <Bot className="w-10 h-10 text-muted mx-auto" />
+          <h4 className="text-sm font-bold text-primary">{t.aiAdvisor.selectBuildingPrompt}</h4>
+          <p className="text-xs text-secondary leading-relaxed">{t.aiAdvisor.selectBuildingDesc}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-full flex flex-col bg-[#080c15] text-slate-100 overflow-hidden relative font-sans">
+    <div className="h-full flex flex-col bg-bg text-primary overflow-hidden relative font-sans">
       {/* 1. TOP HEADER / PROJECT CONTEXT INDICATOR */}
-      <div className="shrink-0 p-3 bg-[#0c1424] border-b border-slate-800 flex items-center justify-between gap-2 z-10">
+      <div className="shrink-0 p-3 bg-surface-1 border-b border-default flex items-center justify-between gap-2 z-10">
         <div data-tour="advisor-context" className="flex items-center gap-2.5 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-accent shrink-0">
             <Sparkles className="w-3.5 h-3.5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h3 className="text-xs font-bold text-white truncate flex items-center gap-1">
                 <span>{building.name}</span>
-                <span className="text-slate-500 font-normal">·</span>
-                <span className="text-slate-300 font-medium">{location.city}, {location.country}</span>
+                <span className="text-muted font-normal">·</span>
+                <span className="text-secondary font-medium">{location.city}, {location.country}</span>
               </h3>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-slate-400 truncate mt-0.5">
-              <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
+            <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-secondary mt-0.5">
+              <span className="inline-flex items-center gap-1 text-success font-medium">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                 <span>{energy.installedCapacityKW} kW</span>
               </span>
               <span>•</span>
               <span>{energy.panelCount} {t.aiAdvisor.panels || 'panels'}</span>
               <span>•</span>
-              <span className="text-amber-300">{exposureScore !== null ? `${exposureScore}% ${t.aiAdvisor.sun || 'sun'}` : (t.aiAdvisor.notAnalyzed || 'Not Analyzed')}</span>
+              <span className="text-accent">{exposureScore !== null ? `${exposureScore}% ${t.aiAdvisor.sun || 'sun'}` : (t.aiAdvisor.notAnalyzed || 'Not Analyzed')}</span>
               <span>•</span>
-              <span className="text-sky-300 font-mono">{formattedCapex}</span>
+              <span className="text-info font-mono">{formattedCapex}</span>
               <span>•</span>
-              <span className="text-slate-300">{energy.solarCoveragePercent}% {t.aiAdvisor.annualCoverage || 'annual coverage'}</span>
+              <span className="text-secondary">{energy.solarCoveragePercent}% {t.aiAdvisor.annualCoverage || 'annual coverage'}</span>
             </div>
           </div>
         </div>
@@ -640,17 +640,17 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             <button
               data-tour="advisor-report"
               onClick={onOpenReportModal}
-              className="px-2 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white text-[11px] font-semibold flex items-center gap-1 transition-all"
+              className="px-2 py-1.5 rounded-lg bg-surface-1/80 hover:bg-slate-800 border border-strong/80 text-secondary hover:text-white text-xs font-semibold flex items-center gap-1 transition-all"
               title="Open full printable engineering report"
             >
-              <FileText className="w-3.5 h-3.5 text-sky-400" />
+              <FileText className="w-3.5 h-3.5 text-info" />
               <span className="hidden sm:inline">{t.aiAdvisor.fullReport}</span>
             </button>
           )}
 
           <button
             onClick={() => handleClearConversation()}
-            className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-white transition-all"
+            className="p-1.5 rounded-lg bg-surface-1/80 hover:bg-slate-800 border border-strong/80 text-secondary hover:text-white transition-all"
             title={t.aiAdvisor.startNewChat || 'Start New Chat'}
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -659,7 +659,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           {messages.length > 0 && (
             <button
               onClick={() => setShowClearConfirm(true)}
-              className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-red-950/50 border border-slate-700/80 hover:border-red-800/60 text-slate-400 hover:text-red-400 transition-all"
+              className="p-1.5 rounded-lg bg-surface-1/80 hover:bg-red-950/50 border border-strong/80 hover:border-red-800/60 text-secondary hover:text-danger transition-all"
               title={t.aiAdvisor.clearConversation || 'Clear Conversation'}
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -669,11 +669,11 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           {onToggleWide && (
             <button
               onClick={onToggleWide}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-white text-[11px] font-semibold transition-all shadow-sm"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-1/80 hover:bg-slate-800 border border-strong/80 text-secondary hover:text-white text-xs font-semibold transition-all shadow-sm"
               title={isWide ? (t.aiAdvisor.collapseChat || 'Collapse Chat') : (t.aiAdvisor.expandChat || 'Expand Chat')}
               aria-label={isWide ? 'Collapse chat view' : 'Expand chat view'}
             >
-              {isWide ? <Minimize2 className="w-3.5 h-3.5 text-amber-400" /> : <Maximize2 className="w-3.5 h-3.5 text-amber-400" />}
+              {isWide ? <Minimize2 className="w-3.5 h-3.5 text-accent" /> : <Maximize2 className="w-3.5 h-3.5 text-accent" />}
               <span className="hidden sm:inline">{isWide ? (t.aiAdvisor.collapseChat || 'Collapse') : (t.aiAdvisor.expandChat || 'Expand')}</span>
             </button>
           )}
@@ -682,16 +682,16 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
       {/* Inquiry Location Discrepancy Banner */}
       {inquiryLocation && inquiryLocation !== `${location.city}, ${location.country}` && (
-        <div className="shrink-0 px-3 py-1.5 bg-amber-950/30 border-b border-amber-800/40 text-[11px] text-amber-200 flex items-center justify-between">
+        <div className="shrink-0 px-3 py-1.5 bg-amber-950/30 border-b border-amber-800/40 text-xs text-amber-200 flex items-center justify-between">
           <div className="flex items-center gap-1.5 truncate">
-            <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+            <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
             <span>
               Target Inquiry: <strong className="text-white">{inquiryLocation}</strong> (Applying 3D building geometry to {inquiryLocation} solar ephemeris)
             </span>
           </div>
           <button
             onClick={() => setInquiryLocation(null)}
-            className="text-[10px] text-amber-300 hover:text-white ml-2 underline shrink-0"
+            className="text-xs text-accent hover:text-white ml-2 underline shrink-0"
           >
             Reset
           </button>
@@ -700,12 +700,12 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
       {/* Clear Confirmation Modal Popover */}
       {showClearConfirm && (
-        <div className="absolute top-14 right-3 z-30 p-3 bg-slate-900 border border-red-800/60 rounded-xl shadow-xl space-y-2 max-w-xs animate-in fade-in zoom-in-95">
-          <p className="text-xs text-slate-200">{t.aiAdvisor.clearConfirm || 'Clear all messages in this conversation?'}</p>
+        <div className="absolute top-14 right-3 z-30 p-3 bg-surface-1 border border-red-800/60 rounded-xl shadow-xl space-y-2 max-w-xs animate-in fade-in zoom-in-95">
+          <p className="text-xs text-primary">{t.aiAdvisor.clearConfirm || 'Clear all messages in this conversation?'}</p>
           <div className="flex justify-end gap-2 pt-1">
             <button
               onClick={() => setShowClearConfirm(false)}
-              className="px-2.5 py-1 rounded-md text-xs text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700"
+              className="px-2.5 py-1 rounded-md text-xs text-secondary hover:text-white bg-surface-2 hover:bg-slate-700"
             >
               Cancel
             </button>
@@ -729,30 +729,30 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         {messages.length === 0 && (
           <div className="py-4 space-y-5 animate-in fade-in duration-300 max-w-2xl mx-auto">
             {/* Assistant Welcome Banner */}
-            <div data-tour="advisor-recommendations" className="p-4 sm:p-5 rounded-xl bg-[#0c1322] border border-slate-800 space-y-3 shadow-md">
+            <div data-tour="advisor-recommendations" className="p-4 sm:p-5 rounded-xl bg-surface-1 border border-default space-y-3 shadow-md">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-accent">
                   <Bot className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
                     <span>{t.aiAdvisor.welcomeTitle || 'Your AI Solar Engineering Assistant'}</span>
                   </h3>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-secondary mt-0.5">
                     {t.aiAdvisor.welcomeDesc || 'Ask questions about rooftop solar potential, panel optimization, shading, energy generation and financial performance.'}
                   </p>
                 </div>
               </div>
 
               {/* Active Simulation Context Card */}
-              <div className="p-2.5 rounded-lg bg-[#080d19] border border-slate-800 flex items-center justify-between text-xs">
+              <div className="p-2.5 rounded-lg bg-bg border border-default flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span className="text-slate-300">
+                  <ShieldCheck className="w-4 h-4 text-success" />
+                  <span className="text-secondary">
                     {t.aiAdvisor.groundedNotice || 'Grounded in RoofRay 3D Raycasting & verified engineering knowledge'}
                   </span>
                 </div>
-                <span className="text-[10px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded">
+                <span className="text-xs font-mono text-accent bg-amber-500/10 px-2 py-0.5 rounded">
                   {t.aiAdvisor.singleSourceOfTruth || 'Single Source of Truth'}
                 </span>
               </div>
@@ -761,10 +761,10 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             {/* Context-Aware Suggested Prompts Grid */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between px-1">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-secondary">
                   {(t.aiAdvisor.locationQuestions || 'Location-Specific Questions ({city})').replace('{city}', location.city)}
                 </span>
-                <span className="text-[10px] text-amber-400 font-mono">
+                <span className="text-xs text-accent font-mono">
                   {location.country}
                 </span>
               </div>
@@ -775,12 +775,12 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                     <button
                       key={sp.id}
                       onClick={() => handleSendMessage(sp.text)}
-                      className="p-3 rounded-xl bg-[#0c1322] hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 text-left transition-all group flex items-start gap-2.5 shadow-sm"
+                      className="p-3 rounded-xl bg-surface-1 hover:bg-slate-800/80 border border-default hover:border-strong text-left transition-all group flex items-start gap-2.5 shadow-sm"
                     >
-                      <div className={`p-1.5 rounded-lg bg-slate-900 border border-slate-800 ${sp.color} shrink-0`}>
+                      <div className={`p-1.5 rounded-lg bg-surface-1 border border-default ${sp.color} shrink-0`}>
                         <Icon className="w-3.5 h-3.5" />
                       </div>
-                      <span className="text-[12px] text-slate-200 group-hover:text-white leading-snug font-medium">
+                      <span className="text-xs text-primary group-hover:text-white leading-snug font-medium">
                         {sp.text}
                       </span>
                     </button>
@@ -799,14 +799,14 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             return (
               <div key={msg.id} className="flex justify-end items-end gap-2 group">
                 <div className="max-w-[85%] sm:max-w-[78%] p-3.5 rounded-xl rounded-tr-sm bg-[#141f36] border border-sky-500/30 text-white shadow-sm space-y-1">
-                  <p className="text-[13px] leading-relaxed whitespace-pre-wrap font-sans text-slate-100">
+                  <p className="text-sm leading-relaxed whitespace-pre-wrap font-sans text-primary">
                     {msg.text}
                   </p>
-                  <div className="text-[10px] text-slate-400 text-right font-mono">
+                  <div className="text-xs text-secondary text-right font-mono">
                     {msg.timestamp}
                   </div>
                 </div>
-                <div className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-200 shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-surface-2 border border-strong flex items-center justify-center text-primary shrink-0">
                   <User className="w-3.5 h-3.5" />
                 </div>
               </div>
@@ -823,33 +823,33 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
           return (
             <div key={msg.id} className="flex justify-start items-start gap-2.5 group">
-              <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
+              <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-accent shrink-0 mt-0.5">
                 <Bot className="w-3.5 h-3.5" />
               </div>
 
               <div className="max-w-[92%] sm:max-w-[88%] space-y-3">
                 {/* Assistant Message Container */}
-                <div className="p-4 rounded-xl rounded-tl-sm bg-[#0c1424] border border-slate-700/80 text-slate-100 shadow-md space-y-3">
+                <div className="p-4 rounded-xl rounded-tl-sm bg-surface-1 border border-strong/80 text-primary shadow-md space-y-3">
                   {/* Assistant Header Row */}
-                  <div className="flex items-center justify-between text-xs pb-1.5 border-b border-slate-800">
+                  <div className="flex items-center justify-between text-xs pb-1.5 border-b border-default">
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-white flex items-center gap-1.5 text-xs">
                         <span>RoofRay Advisor</span>
                       </span>
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-800 font-mono font-medium">
+                      <span className="text-xs px-2 py-0.5 rounded bg-surface-1 text-secondary border border-default font-mono font-medium">
                         Solar AI
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 text-slate-400">
-                      <span className="text-[10px] font-mono mr-1">{msg.timestamp}</span>
+                    <div className="flex items-center gap-1.5 text-secondary">
+                      <span className="text-xs font-mono mr-1">{msg.timestamp}</span>
                       <button
                         onClick={() => handleCopyMessage(msg.id, msg.text)}
                         className="p-1.5 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
                         title="Copy Response"
                       >
                         {copiedId === msg.id ? (
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 text-success" />
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
@@ -857,7 +857,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                       {msg.userPromptOriginal && (
                         <button
                           onClick={() => handleRetryLast(msg.userPromptOriginal)}
-                          className="p-1.5 rounded-lg hover:bg-slate-800 hover:text-purple-300 transition-colors"
+                          className="p-1.5 rounded-lg hover:bg-slate-800 hover:text-info transition-colors"
                           title="Retry Inquiry"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
@@ -867,23 +867,23 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                   </div>
 
                   {/* Primary Narrative Summary */}
-                  <div className="text-[13px] sm:text-[14px] text-slate-100 leading-relaxed font-sans space-y-2.5">
+                  <div className="text-sm sm:text-sm text-primary leading-relaxed font-sans space-y-2.5">
                     <p className="whitespace-pre-wrap">{msg.text}</p>
                   </div>
 
                   {/* Unconfigured Gemini Notice */}
                   {data && !data.configured && (
                     <div className="p-3.5 rounded-xl bg-amber-950/30 border border-amber-800/50 space-y-2 text-xs">
-                      <div className="flex items-center gap-1.5 text-amber-300 font-bold">
-                        <Key className="w-4 h-4 text-amber-400" />
+                      <div className="flex items-center gap-1.5 text-accent font-bold">
+                        <Key className="w-4 h-4 text-accent" />
                         <span>{t.aiAdvisor.keySetupRequired}</span>
                       </div>
-                      <p className="text-[12px] text-amber-200/90 leading-relaxed">
+                      <p className="text-xs text-amber-200/90 leading-relaxed">
                         {t.aiAdvisor.keySetupDesc}
                       </p>
-                      <div className="p-2.5 rounded-lg bg-slate-950/80 font-mono text-[11px] text-slate-300 space-y-1">
-                        <div>1. Get free key: <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" className="text-sky-400 underline">aistudio.google.com</a></div>
-                        <div>2. In .env: <code className="text-amber-300">GEMINI_API_KEY=your_key</code></div>
+                      <div className="p-2.5 rounded-lg bg-bg/80 font-mono text-xs text-secondary space-y-1">
+                        <div>1. Get free key: <a href="https://aistudio.google.com" target="_blank" rel="noopener noreferrer" className="text-info underline">aistudio.google.com</a></div>
+                        <div>2. In .env: <code className="text-accent">GEMINI_API_KEY=your_key</code></div>
                         <div>3. Restart RoofRay</div>
                       </div>
                     </div>
@@ -891,28 +891,28 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
                   {/* Collapsible Deep-Dive Sections */}
                   {data && data.configured && (
-                    <div className="space-y-2.5 pt-1.5 border-t border-slate-800/80">
+                    <div className="space-y-2.5 pt-1.5 border-t border-default/80">
                       {/* 1. Engineering Recommendations */}
                       {data.recommendations && data.recommendations.length > 0 && (
-                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                        <div className="rounded-xl border border-default bg-bg/60 overflow-hidden">
                           <button
                             onClick={() => toggleSection(`${msg.id}-recs`)}
-                            className="w-full p-3 flex items-center justify-between text-xs font-bold text-amber-300 hover:bg-slate-900/60 transition-colors"
+                            className="w-full p-3 flex items-center justify-between text-xs font-bold text-accent hover:bg-surface-1/60 transition-colors"
                           >
                             <div className="flex items-center gap-2">
-                              <CheckCircle2 className="w-4 h-4 text-amber-400" />
+                              <CheckCircle2 className="w-4 h-4 text-accent" />
                               <span>{t.aiAdvisor.engineeringRecommendations || 'Engineering Recommendations'}</span>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono">
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent font-mono">
                                 {data.recommendations.length}
                               </span>
                             </div>
-                            {recsOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                            {recsOpen ? <ChevronUp className="w-4 h-4 text-secondary" /> : <ChevronDown className="w-4 h-4 text-secondary" />}
                           </button>
                           {recsOpen && (
-                            <div className="p-3.5 pt-0 border-t border-slate-800/50 space-y-2">
+                            <div className="p-3.5 pt-0 border-t border-default/50 space-y-2">
                               {data.recommendations.map((rec, i) => (
-                                <div key={i} className="flex items-start gap-2 text-[12px] sm:text-[13px] text-slate-200">
-                                  <span className="text-amber-400 mt-0.5 font-bold shrink-0">▸</span>
+                                <div key={i} className="flex items-start gap-2 text-xs sm:text-sm text-primary">
+                                  <span className="text-accent mt-0.5 font-bold shrink-0">▸</span>
                                   <span className="leading-relaxed">{rec}</span>
                                 </div>
                               ))}
@@ -923,28 +923,28 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
                       {/* 2. Key Advantages & Operational Risks */}
                       {((data.advantages && data.advantages.length > 0) || (data.risks && data.risks.length > 0)) && (
-                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                        <div className="rounded-xl border border-default bg-bg/60 overflow-hidden">
                           <button
                             onClick={() => toggleSection(`${msg.id}-adv`)}
-                            className="w-full p-3 flex items-center justify-between text-xs font-bold text-emerald-300 hover:bg-slate-900/60 transition-colors"
+                            className="w-full p-3 flex items-center justify-between text-xs font-bold text-success hover:bg-surface-1/60 transition-colors"
                           >
                             <div className="flex items-center gap-2">
-                              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                              <ShieldCheck className="w-4 h-4 text-success" />
                               <span>{t.aiAdvisor.advantagesRisksTitle || 'Key Advantages & Risk Analysis'}</span>
                             </div>
-                            {advOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                            {advOpen ? <ChevronUp className="w-4 h-4 text-secondary" /> : <ChevronDown className="w-4 h-4 text-secondary" />}
                           </button>
                           {advOpen && (
-                            <div className="p-3.5 pt-0 border-t border-slate-800/50 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div className="p-3.5 pt-0 border-t border-default/50 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                               {/* Advantages */}
                               <div className="p-3 rounded-lg bg-emerald-950/20 border border-emerald-800/30 space-y-1.5">
-                                <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 uppercase tracking-wider">
+                                <span className="text-xs font-bold text-success flex items-center gap-1 uppercase tracking-wider">
                                   <span>{t.aiAdvisor.advantagesTitle || 'Advantages'}</span>
                                 </span>
                                 <div className="space-y-1.5">
                                   {data.advantages?.map((adv, i) => (
-                                    <div key={i} className="flex items-start gap-2 text-[12px] text-slate-200">
-                                      <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                                    <div key={i} className="flex items-start gap-2 text-xs text-primary">
+                                      <Check className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
                                       <span className="leading-relaxed">{adv}</span>
                                     </div>
                                   ))}
@@ -953,14 +953,14 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
                               {/* Risks */}
                               <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-800/30 space-y-1.5">
-                                <span className="text-[10px] font-bold text-amber-400 flex items-center gap-1 uppercase tracking-wider">
-                                  <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+                                <span className="text-xs font-bold text-accent flex items-center gap-1 uppercase tracking-wider">
+                                  <AlertTriangle className="w-3.5 h-3.5 text-accent" />
                                   <span>{t.aiAdvisor.risksTitle || 'Risks & Limitations'}</span>
                                 </span>
                                 <div className="space-y-1.5">
                                   {data.risks?.map((risk, i) => (
-                                    <div key={i} className="flex items-start gap-2 text-[12px] text-slate-200">
-                                      <span className="text-amber-400 shrink-0 font-bold">!</span>
+                                    <div key={i} className="flex items-start gap-2 text-xs text-primary">
+                                      <span className="text-accent shrink-0 font-bold">!</span>
                                       <span className="leading-relaxed">{risk}</span>
                                     </div>
                                   ))}
@@ -972,55 +972,55 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                       )}
 
                       {/* 3. Financial Performance & Payback Metrics */}
-                      <div className="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                      <div className="rounded-xl border border-default bg-bg/60 overflow-hidden">
                         <button
                           onClick={() => toggleSection(`${msg.id}-fin`)}
-                          className="w-full p-3 flex items-center justify-between text-xs font-bold text-sky-300 hover:bg-slate-900/60 transition-colors"
+                          className="w-full p-3 flex items-center justify-between text-xs font-bold text-info hover:bg-surface-1/60 transition-colors"
                         >
                           <div className="flex items-center gap-2">
-                            <TrendingUp className="w-4 h-4 text-sky-400" />
+                            <TrendingUp className="w-4 h-4 text-info" />
                             <span>{t.aiAdvisor.financialPerformanceTitle || 'Financial Performance & Economic Transparency'}</span>
                           </div>
-                          {finOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                          {finOpen ? <ChevronUp className="w-4 h-4 text-secondary" /> : <ChevronDown className="w-4 h-4 text-secondary" />}
                         </button>
                         {finOpen && (
-                          <div className="p-3.5 pt-0 border-t border-slate-800/50 space-y-3">
+                          <div className="p-3.5 pt-0 border-t border-default/50 space-y-3">
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-                              <div className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                                <span className="text-[10px] text-slate-400 block font-medium">{t.aiAdvisor.totalCapitalCost || 'Total Capital Cost'}</span>
-                                <span className="text-[13px] font-mono font-bold text-white mt-0.5 block">{currencySymbol}{financial.totalSystemCost.toLocaleString()}</span>
+                              <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.totalCapitalCost || 'Total Capital Cost'}</span>
+                                <span className="text-sm font-mono font-bold text-white mt-0.5 block">{currencySymbol}{financial.totalSystemCost.toLocaleString()}</span>
                               </div>
-                              <div className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                                <span className="text-[10px] text-slate-400 block font-medium">{t.aiAdvisor.annualBillSavings || 'Annual Bill Savings'}</span>
-                                <span className="text-[13px] font-mono font-bold text-emerald-400 mt-0.5 block">{currencySymbol}{(financial.annualSavings ?? financial.annualSavingsUSD ?? 0).toLocaleString()}/yr</span>
+                              <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.annualBillSavings || 'Annual Bill Savings'}</span>
+                                <span className="text-sm font-mono font-bold text-success mt-0.5 block">{currencySymbol}{(financial.annualSavings ?? financial.annualSavingsUSD ?? 0).toLocaleString()}/yr</span>
                               </div>
-                              <div className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                                <span className="text-[10px] text-slate-400 block font-medium">{t.aiAdvisor.estimatedPayback || 'Estimated Payback'}</span>
-                                <span className="text-[13px] font-mono font-bold text-amber-300 mt-0.5 block">{financial.paybackYears !== null ? `${financial.paybackYears} years` : 'N/A'}</span>
+                              <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.estimatedPayback || 'Estimated Payback'}</span>
+                                <span className="text-sm font-mono font-bold text-accent mt-0.5 block">{financial.paybackYears !== null ? `${financial.paybackYears} years` : 'N/A'}</span>
                               </div>
-                              <div className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                                <span className="text-[10px] text-slate-400 block font-medium">{t.aiAdvisor.twentyYearNetBenefit || '20-Year Net Benefit'}</span>
-                                <span className="text-[13px] font-mono font-bold text-sky-300 mt-0.5 block">{currencySymbol}{(financial.twentyYearNetSavings ?? financial.twentyYearNetSavingsUSD ?? 0).toLocaleString()}</span>
+                              <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.twentyYearNetBenefit || '20-Year Net Benefit'}</span>
+                                <span className="text-sm font-mono font-bold text-info mt-0.5 block">{currencySymbol}{(financial.twentyYearNetSavings ?? financial.twentyYearNetSavingsUSD ?? 0).toLocaleString()}</span>
                               </div>
-                              <div className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                                <span className="text-[10px] text-slate-400 block font-medium">{t.aiAdvisor.projectRoi || 'Project ROI'}</span>
-                                <span className="text-[13px] font-mono font-bold text-purple-300 mt-0.5 block">{financial.roiPercent}%</span>
+                              <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.projectRoi || 'Project ROI'}</span>
+                                <span className="text-sm font-mono font-bold text-info mt-0.5 block">{financial.roiPercent}%</span>
                               </div>
-                              <div className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800">
-                                <span className="text-[10px] text-slate-400 block font-medium">{t.aiAdvisor.annualEnergyCoverage || 'Annual Energy Coverage'}</span>
-                                <span className="text-[13px] font-mono font-bold text-slate-200 mt-0.5 block">{energy.solarCoveragePercent}%</span>
+                              <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.annualEnergyCoverage || 'Annual Energy Coverage'}</span>
+                                <span className="text-sm font-mono font-bold text-primary mt-0.5 block">{energy.solarCoveragePercent}%</span>
                               </div>
                             </div>
 
                             {/* Financial Disclosure & Transparency Note */}
-                            <div className="p-2.5 rounded-lg bg-slate-950/80 border border-slate-800/80 text-[11px] text-slate-400 leading-relaxed space-y-1">
-                              <span className="font-bold text-slate-300 block text-[10px] uppercase tracking-wider">
+                            <div className="p-2.5 rounded-lg bg-bg/80 border border-default/80 text-xs text-secondary leading-relaxed space-y-1">
+                              <span className="font-bold text-secondary block text-xs uppercase tracking-wider">
                                 {t.aiAdvisor.financialDisclosure || 'Financial Transparency & Simulation Disclosure'}:
                               </span>
                               <p>
-                                {t.aiAdvisor.financialDisclosureText || 'Annual bill savings and payback reflect annualized net-metering offset under the applied flat tariff. Actual bill savings depend on utility rate structures, time-of-use tariffs, and interval load profiles.'} Applied Tariff: <strong className="text-slate-200 font-mono">{currencySymbol}{financial.tariffPerKWh ?? 'N/A'}/kWh</strong>.
+                                {t.aiAdvisor.financialDisclosureText || 'Annual bill savings and payback reflect annualized net-metering offset under the applied flat tariff. Actual bill savings depend on utility rate structures, time-of-use tariffs, and interval load profiles.'} Applied Tariff: <strong className="text-primary font-mono">{currencySymbol}{financial.tariffPerKWh ?? 'N/A'}/kWh</strong>.
                               </p>
-                              <p className="text-[10px] text-slate-500">
+                              <p className="text-xs text-muted">
                                 Note: This simulation models annualized geometric energy offset (annual generation / consumption). Real-world sub-hourly self-consumption requires interval smart-meter load monitoring.
                               </p>
                             </div>
@@ -1030,36 +1030,36 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
                       {/* 4. Actionable Next Steps & Engineering Assumptions */}
                       {((data.next_steps && data.next_steps.length > 0) || (data.assumptions && data.assumptions.length > 0)) && (
-                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                        <div className="rounded-xl border border-default bg-bg/60 overflow-hidden">
                           <button
                             onClick={() => toggleSection(`${msg.id}-next`)}
-                            className="w-full p-3 flex items-center justify-between text-xs font-bold text-sky-300 hover:bg-slate-900/60 transition-colors"
+                            className="w-full p-3 flex items-center justify-between text-xs font-bold text-info hover:bg-surface-1/60 transition-colors"
                           >
                             <div className="flex items-center gap-2">
-                              <ArrowRightCircle className="w-4 h-4 text-sky-400" />
+                              <ArrowRightCircle className="w-4 h-4 text-info" />
                               <span>Project Next Steps & Engineering Assumptions</span>
                             </div>
-                            {nextOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                            {nextOpen ? <ChevronUp className="w-4 h-4 text-secondary" /> : <ChevronDown className="w-4 h-4 text-secondary" />}
                           </button>
                           {nextOpen && (
-                            <div className="p-3.5 pt-0 border-t border-slate-800/50 space-y-2.5">
+                            <div className="p-3.5 pt-0 border-t border-default/50 space-y-2.5">
                               {data.next_steps && data.next_steps.length > 0 && (
                                 <div className="space-y-1.5">
-                                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Recommended Next Steps:</span>
+                                  <span className="text-xs font-bold text-secondary uppercase tracking-wider block">Recommended Next Steps:</span>
                                   {data.next_steps.map((ns, i) => (
-                                    <div key={i} className="flex items-start gap-2 text-[12px] text-slate-200">
-                                      <span className="text-sky-400 font-bold">{i + 1}.</span>
+                                    <div key={i} className="flex items-start gap-2 text-xs text-primary">
+                                      <span className="text-info font-bold">{i + 1}.</span>
                                       <span className="leading-relaxed">{ns}</span>
                                     </div>
                                   ))}
                                 </div>
                               )}
                               {data.assumptions && data.assumptions.length > 0 && (
-                                <div className="space-y-1.5 pt-2 border-t border-slate-800/50">
-                                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Physical Assumptions:</span>
+                                <div className="space-y-1.5 pt-2 border-t border-default/50">
+                                  <span className="text-xs font-bold text-secondary uppercase tracking-wider block">Physical Assumptions:</span>
                                   {data.assumptions.map((as, i) => (
-                                    <div key={i} className="flex items-start gap-2 text-[11px] text-slate-400">
-                                      <span className="text-slate-500">•</span>
+                                    <div key={i} className="flex items-start gap-2 text-xs text-secondary">
+                                      <span className="text-muted">•</span>
                                       <span className="leading-relaxed">{as}</span>
                                     </div>
                                   ))}
@@ -1072,32 +1072,32 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
                       {/* 5. Verified Citations & Regulatory Grounding */}
                       {data.sources && data.sources.length > 0 && (
-                        <div className="rounded-xl border border-slate-800 bg-slate-950/60 overflow-hidden">
+                        <div className="rounded-xl border border-default bg-bg/60 overflow-hidden">
                           <button
                             onClick={() => toggleSection(`${msg.id}-sources`)}
-                            className="w-full p-3 flex items-center justify-between text-xs font-bold text-sky-300 hover:bg-slate-900/60 transition-colors"
+                            className="w-full p-3 flex items-center justify-between text-xs font-bold text-info hover:bg-surface-1/60 transition-colors"
                           >
                             <div className="flex items-center gap-2">
-                              <Info className="w-4 h-4 text-sky-400" />
+                              <Info className="w-4 h-4 text-info" />
                               <span>{t.aiAdvisor.citationsGrounding || 'Technical Citations Grounding'}</span>
-                              <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono">
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-info font-mono">
                                 {data.sources.length} sources
                               </span>
                             </div>
-                            {sourcesOpen ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                            {sourcesOpen ? <ChevronUp className="w-4 h-4 text-secondary" /> : <ChevronDown className="w-4 h-4 text-secondary" />}
                           </button>
                           {sourcesOpen && (
-                            <div className="p-3.5 pt-0 border-t border-slate-800/50 space-y-2.5">
+                            <div className="p-3.5 pt-0 border-t border-default/50 space-y-2.5">
                               {data.sources.map((src, i) => (
                                 <div
                                   key={i}
-                                  className="p-2.5 rounded-lg bg-slate-900/70 border border-slate-800/60 space-y-1.5"
+                                  className="p-2.5 rounded-lg bg-surface-1/70 border border-default/60 space-y-1.5"
                                 >
                                   <div className="flex items-start justify-between gap-2">
-                                    <div className="text-[12px] font-semibold text-slate-200">
+                                    <div className="text-xs font-semibold text-primary">
                                       {src.title}
                                       {src.authorOrg && (
-                                        <span className="text-slate-400 font-normal ml-1">
+                                        <span className="text-secondary font-normal ml-1">
                                           ({src.authorOrg})
                                         </span>
                                       )}
@@ -1106,11 +1106,11 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                                       <div className="flex items-center gap-1.5 shrink-0">
                                         <button
                                           onClick={() => handleCopyCitation(src.url!)}
-                                          className="p-1 rounded text-slate-400 hover:text-white"
+                                          className="p-1 rounded text-secondary hover:text-white"
                                           title="Copy source link"
                                         >
                                           {copiedUrl === src.url ? (
-                                            <Check className="w-3 h-3 text-emerald-400" />
+                                            <Check className="w-3 h-3 text-success" />
                                           ) : (
                                             <Copy className="w-3 h-3" />
                                           )}
@@ -1119,7 +1119,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                                           href={src.url}
                                           target="_blank"
                                           rel="noopener noreferrer"
-                                          className="text-sky-400 hover:text-sky-300 flex items-center gap-1 text-[11px] font-medium"
+                                          className="text-info hover:text-info flex items-center gap-1 text-xs font-medium"
                                         >
                                           <span>Doc</span>
                                           <ExternalLink className="w-3 h-3" />
@@ -1127,7 +1127,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                                       </div>
                                     )}
                                   </div>
-                                  <div className="text-[11px] text-slate-400 font-sans leading-relaxed">
+                                  <div className="text-xs text-secondary font-sans leading-relaxed">
                                     {src.relevance}
                                   </div>
                                 </div>
@@ -1143,13 +1143,13 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                   {msg.isError && (
                     <div className="p-3 rounded-xl bg-red-950/40 border border-red-800/60 text-xs text-red-200 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                        <AlertCircle className="w-4 h-4 text-danger shrink-0" />
                         <span>{msg.text}</span>
                       </div>
                       {msg.userPromptOriginal && (
                         <button
                           onClick={() => handleRetryLast(msg.userPromptOriginal)}
-                          className="px-2.5 py-1 rounded bg-red-800/50 hover:bg-red-700/60 text-[11px] font-bold text-white shrink-0"
+                          className="px-2.5 py-1 rounded bg-red-800/50 hover:bg-red-700/60 text-xs font-bold text-white shrink-0"
                         >
                           Retry
                         </button>
@@ -1165,21 +1165,21 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         {/* 3. THINKING / LOADING INDICATOR */}
         {loading && (
           <div className="flex justify-start items-start gap-2.5 animate-in fade-in duration-200">
-            <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-accent shrink-0">
               <Bot className="w-3.5 h-3.5 animate-spin" />
             </div>
-            <div className="p-3.5 rounded-xl rounded-tl-sm bg-[#0c1424] border border-slate-700/80 text-slate-200 shadow-sm space-y-1 max-w-sm">
+            <div className="p-3.5 rounded-xl rounded-tl-sm bg-surface-1 border border-strong/80 text-primary shadow-sm space-y-1 max-w-sm">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-amber-300">
+                <span className="text-xs font-semibold text-accent">
                   {t.aiAdvisor.analyzing || 'Analyzing your solar data...'}
                 </span>
                 <div className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style={{ animationDelay: '0ms' }}></span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style={{ animationDelay: '150ms' }}></span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce" style={{ animationDelay: '300ms' }}></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '0ms' }}></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '150ms' }}></span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '300ms' }}></span>
                 </div>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">
+              <p className="text-xs text-secondary leading-relaxed">
                 Evaluating 3D raycasting, shading exposure & verified regulatory guidelines.
               </p>
             </div>
@@ -1194,7 +1194,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
       {userScrolledUp && (
         <button
           onClick={() => scrollToBottom(true)}
-          className="absolute right-4 bottom-20 z-20 px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-semibold shadow-lg flex items-center gap-1.5 transition-all"
+          className="absolute right-4 bottom-20 z-20 px-3 py-1.5 rounded-full bg-surface-2 hover:bg-slate-700 border border-slate-600 text-white text-xs font-semibold shadow-lg flex items-center gap-1.5 transition-all"
         >
           <span>↓</span>
           <span>{t.aiAdvisor.scrollToBottom || 'New message'}</span>
@@ -1202,17 +1202,17 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
       )}
 
       {/* 4. FIXED MESSAGE COMPOSER AT BOTTOM */}
-      <div data-tour="advisor-chat" className="shrink-0 p-3 bg-[#0a0f1d] border-t border-slate-800 space-y-2 z-10">
+      <div data-tour="advisor-chat" className="shrink-0 p-3 bg-bg border-t border-default space-y-2 z-10">
         {/* Error notification banner */}
         {errorMsg && (
-          <div className="p-2 rounded-xl bg-red-950/40 border border-red-800/60 text-[11px] text-red-200 flex items-center justify-between gap-2">
+          <div className="p-2 rounded-xl bg-red-950/40 border border-red-800/60 text-xs text-red-200 flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 truncate">
-              <AlertCircle className="w-3.5 h-3.5 text-red-400 shrink-0" />
+              <AlertCircle className="w-3.5 h-3.5 text-danger shrink-0" />
               <span className="truncate">{errorMsg}</span>
             </div>
             <button
               onClick={() => setErrorMsg(null)}
-              className="text-[10px] text-red-300 hover:text-white underline shrink-0"
+              className="text-xs text-danger hover:text-white underline shrink-0"
             >
               Dismiss
             </button>
@@ -1221,12 +1221,12 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
         {/* Quick Follow-up Chips (When conversation is active) */}
         {messages.length > 0 && !loading && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-[10px] scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-none">
             {followUpChips.map((chip, idx) => (
               <button
                 key={idx}
                 onClick={() => handleSendMessage(chip)}
-                className="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white whitespace-nowrap transition-all shrink-0 font-medium"
+                className="px-2.5 py-1 rounded-full bg-surface-1 hover:bg-slate-800 border border-default hover:border-strong text-secondary hover:text-white whitespace-nowrap transition-all shrink-0 font-medium"
               >
                 {chip}
               </button>
@@ -1235,7 +1235,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         )}
 
         {/* Composer Input Box */}
-        <div className="relative flex items-end gap-2 bg-slate-900/90 border border-slate-800 rounded-xl p-1.5 focus-within:border-amber-400/80 focus-within:ring-1 focus-within:ring-amber-400/20 transition-all">
+        <div className="relative flex items-end gap-2 bg-surface-1/90 border border-default rounded-xl p-1.5 focus-within:border-amber-400/80 focus-within:ring-1 focus-within:ring-amber-400/20 transition-all">
           <textarea
             ref={textareaRef}
             rows={2}
@@ -1243,13 +1243,13 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={t.aiAdvisor.chatInputPlaceholder || 'Ask anything about your solar project (Enter to send, Shift+Enter for newline)...'}
-            className="flex-1 bg-transparent p-1.5 text-xs sm:text-[13px] text-slate-100 placeholder-slate-500 focus:outline-none resize-none font-sans max-h-24 leading-relaxed"
+            className="flex-1 bg-transparent p-1.5 text-xs sm:text-sm text-primary placeholder-slate-500 focus:outline-none resize-none font-sans max-h-24 leading-relaxed"
             disabled={loading}
           />
           <button
             onClick={() => handleSendMessage()}
             disabled={!input.trim() || loading}
-            className="p-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
+            className="p-2 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
             title="Send to AI Solar Advisor (Enter)"
           >
             {loading ? (

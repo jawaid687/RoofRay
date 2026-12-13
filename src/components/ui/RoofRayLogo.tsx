@@ -104,7 +104,7 @@ export const RoofRayLogo: React.FC<RoofRayLogoProps> = ({
       {/* Optional Integrated Wordmark */}
       {showWordmark && (
         <span className="text-lg font-bold tracking-tight text-white font-sans">
-          Roof<span className="text-amber-400">Ray</span>
+          Roof<span className="text-accent">Ray</span>
         </span>
       )}
     </div>

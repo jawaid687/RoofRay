@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { SegmentedControl } from '../ui/SegmentedControl';
 import { CITY_PRESETS } from '../../config/assumptions';
 import { isValidTimezone } from '../../simulation/timezone';
 import {
@@ -120,15 +121,15 @@ export function LocationTimeCard() {
   return (
     <div data-tour="location-time" className="space-y-4">
       {/* City Presets & Location Header */}
-      <div className="space-y-2 p-3.5 rounded-xl bg-slate-900/60 border border-slate-800">
+      <div className="space-y-2 p-3.5 rounded-xl bg-surface-1/60 border border-default">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-            <Globe className="w-4 h-4 text-sky-400" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary">
+            <Globe className="w-4 h-4 text-info" />
             <span>{t.locationTime.title}</span>
           </div>
           <button
             onClick={() => setShowAdvancedCoords(!showAdvancedCoords)}
-            className="text-[11px] font-mono text-sky-400 hover:text-sky-300 flex items-center gap-1"
+            className="text-xs font-mono text-info hover:text-info flex items-center gap-1"
           >
             <span>{showAdvancedCoords ? t.locationTime.simple : t.locationTime.customCoordinates}</span>
             {showAdvancedCoords ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -151,7 +152,7 @@ export function LocationTimeCard() {
               }
             }
           }}
-          className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 font-medium focus:outline-none focus:border-sky-500 cursor-pointer"
+          className="w-full px-3 py-2 bg-bg border border-control rounded-xl text-xs text-primary font-medium focus:outline-none focus:border-sky-500 cursor-pointer"
         >
           <optgroup label={t.locationTime.bdDivisionsLabel}>
             {CITY_PRESETS.filter((c) => c.country === 'Bangladesh').map((c) => (
@@ -173,64 +174,64 @@ export function LocationTimeCard() {
         </select>
 
         {/* Illustrative Geometry Disclaimer */}
-        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[10px] text-amber-300/90 flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-accent/90 flex items-center gap-1.5">
+          <Info className="w-3.5 h-3.5 text-accent shrink-0" />
           <span className="truncate">{t.locationTime.simulatedArchetypeNotice}</span>
         </div>
 
         {/* Advanced Coordinates Form */}
         {showAdvancedCoords && (
-          <form onSubmit={handleApplyCoordinates} className="pt-2 border-t border-slate-800/80 space-y-2">
+          <form onSubmit={handleApplyCoordinates} className="pt-2 border-t border-default/80 space-y-2">
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
-                <label className="text-[10px] text-slate-400 font-mono">{t.locationTime.latLabel}</label>
+                <label className="text-xs text-secondary font-mono">{t.locationTime.latLabel}</label>
                 <input
                   type="text"
                   value={manualLat}
                   onChange={(e) => setManualLat(e.target.value)}
-                  className="w-full mt-0.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 font-mono text-xs focus:outline-none focus:border-sky-500"
+                  className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-sky-500"
                 />
               </div>
               <div>
-                <label className="text-[10px] text-slate-400 font-mono">{t.locationTime.lonLabel}</label>
+                <label className="text-xs text-secondary font-mono">{t.locationTime.lonLabel}</label>
                 <input
                   type="text"
                   value={manualLon}
                   onChange={(e) => setManualLon(e.target.value)}
-                  className="w-full mt-0.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 font-mono text-xs focus:outline-none focus:border-sky-500"
+                  className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-sky-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-[10px] text-slate-400 font-mono">{t.locationTime.tzLabel}</label>
+              <label className="text-xs text-secondary font-mono">{t.locationTime.tzLabel}</label>
               <input
                 type="text"
                 value={manualTz}
                 onChange={(e) => setManualTz(e.target.value)}
                 placeholder="e.g. America/Los_Angeles, Europe/London"
-                className="w-full mt-0.5 px-2.5 py-1.5 bg-slate-950 border border-slate-800 rounded-lg text-slate-200 font-mono text-xs focus:outline-none focus:border-sky-500"
+                className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-sky-500"
               />
             </div>
 
             {coordError && (
-              <div className="text-[11px] text-red-400 bg-red-950/40 p-2 rounded-lg border border-red-500/20">
+              <div className="text-xs text-danger bg-red-950/40 p-2 rounded-lg border border-red-500/20">
                 {coordError}
               </div>
             )}
 
             <button
               type="submit"
-              className="w-full py-1.5 px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/30 text-xs font-semibold transition-colors"
+              className="w-full py-1.5 px-3 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-info border border-sky-500/30 text-xs font-semibold transition-colors"
             >
               {t.locationTime.applyCoordinates}
             </button>
           </form>
         )}
 
-        <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 pt-1">
+        <div className="flex items-center justify-between text-xs font-mono text-secondary pt-1">
           <span className="flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-sky-400" />
+            <MapPin className="w-3 h-3 text-info" />
             {location.latitude.toFixed(4)}°, {location.longitude.toFixed(4)}°
           </span>
           <span>{location.timezone}</span>
@@ -238,13 +239,13 @@ export function LocationTimeCard() {
       </div>
 
       {/* Date & Astronomical Seasons */}
-      <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2.5">
+      <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2.5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-            <Calendar className="w-4 h-4 text-amber-400" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary">
+            <Calendar className="w-4 h-4 text-accent" />
             <span>{t.locationTime.dateTime}</span>
           </div>
-          <span className="text-[10px] font-mono text-slate-400">NOAA Ephemeris</span>
+          <span className="text-xs font-mono text-secondary">NOAA Ephemeris</span>
         </div>
 
         {/* Date Input */}
@@ -257,17 +258,17 @@ export function LocationTimeCard() {
               setDate(parts[0], parts[1], parts[2]);
             }
           }}
-          className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-100 font-mono focus:outline-none focus:border-amber-500 cursor-pointer"
+          className="w-full px-3 py-2 bg-bg border border-control rounded-xl text-xs text-primary font-mono focus:outline-none focus:border-amber-500 cursor-pointer"
         />
 
         {/* Season Solstice / Equinox Presets */}
-        <div className="grid grid-cols-4 gap-1.5 text-[10px] font-medium pt-1">
+        <div className="grid grid-cols-4 gap-1.5 text-xs font-medium pt-1">
           <button
             onClick={() => handleSeasonPreset(3, 20)}
             className={`py-1.5 px-1 rounded-lg text-center transition-colors border ${
               dateTime.month === 3 && dateTime.day === 20
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : 'bg-slate-950 hover:bg-slate-800 text-slate-400 border-slate-800'
+                ? 'bg-amber-500/20 text-accent border-amber-500/40'
+                : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
             title="Spring Equinox"
           >
@@ -277,8 +278,8 @@ export function LocationTimeCard() {
             onClick={() => handleSeasonPreset(6, 21)}
             className={`py-1.5 px-1 rounded-lg text-center transition-colors border ${
               dateTime.month === 6 && dateTime.day === 21
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : 'bg-slate-950 hover:bg-slate-800 text-slate-400 border-slate-800'
+                ? 'bg-amber-500/20 text-accent border-amber-500/40'
+                : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
             title="Summer Solstice"
           >
@@ -288,8 +289,8 @@ export function LocationTimeCard() {
             onClick={() => handleSeasonPreset(9, 22)}
             className={`py-1.5 px-1 rounded-lg text-center transition-colors border ${
               dateTime.month === 9 && dateTime.day === 22
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : 'bg-slate-950 hover:bg-slate-800 text-slate-400 border-slate-800'
+                ? 'bg-amber-500/20 text-accent border-amber-500/40'
+                : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
             title="Autumn Equinox"
           >
@@ -299,8 +300,8 @@ export function LocationTimeCard() {
             onClick={() => handleSeasonPreset(12, 21)}
             className={`py-1.5 px-1 rounded-lg text-center transition-colors border ${
               dateTime.month === 12 && dateTime.day === 21
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                : 'bg-slate-950 hover:bg-slate-800 text-slate-400 border-slate-800'
+                ? 'bg-amber-500/20 text-accent border-amber-500/40'
+                : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
             title="Winter Solstice"
           >
@@ -309,53 +310,46 @@ export function LocationTimeCard() {
         </div>
 
         {/* Play Year Seasonal Animation Control (FR-2.4) */}
-        <div className="flex items-center justify-between pt-2 border-t border-slate-800/80">
+        <div className="flex items-center justify-between pt-2 border-t border-default/80">
           <button
             onClick={togglePlayYear}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
               isPlayingYear
-                ? 'bg-sky-500 text-slate-950 font-bold shadow-md shadow-sky-500/30'
-                : 'bg-slate-950 hover:bg-slate-800 text-sky-300 border border-sky-500/30'
+                ? 'bg-sky-500 text-slate-950 font-bold shadow-md'
+                : 'bg-bg hover:bg-slate-800 text-info border border-sky-500/30'
             }`}
           >
             {isPlayingYear ? <Pause className="w-3.5 h-3.5 fill-current" /> : <RotateCw className="w-3.5 h-3.5" />}
             <span>{isPlayingYear ? t.locationTime.pauseAnnual : t.locationTime.playYear}</span>
           </button>
 
-          <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400">
-            <span>Speed:</span>
-            {[1, 2, 4].map((spd) => (
-              <button
-                key={spd}
-                onClick={() => setPlaySpeed(spd)}
-                className={`px-1.5 py-0.5 rounded transition-colors ${
-                  playSpeed === spd
-                    ? 'bg-sky-500/20 text-sky-300 font-bold border border-sky-500/30'
-                    : 'hover:text-slate-200'
-                }`}
-              >
-                {spd}x
-              </button>
-            ))}
+          <div className="flex items-center gap-1 text-xs font-mono text-secondary">
+            <span>{t.locationTime.speed}</span>
+            <SegmentedControl
+              label={t.locationTime.speed}
+              value={playSpeed}
+              onChange={setPlaySpeed}
+              options={[1, 2, 4].map((spd) => ({ value: spd, label: `${spd}x` }))}
+            />
           </div>
         </div>
       </div>
 
       {/* Diurnal Time Slider & Solar Status (FR-2.4) */}
-      <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3">
+      <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-            <Clock className="w-4 h-4 text-amber-400" />
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary">
+            <Clock className="w-4 h-4 text-accent" />
             <span>{t.locationTime.localTimeOfDay}</span>
           </div>
           <div className="flex items-center gap-2">
             {/* Play Day Button */}
             <button
               onClick={togglePlayDay}
-              className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold transition-all ${
+              className={`flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold transition-all ${
                 isPlayingDay
-                  ? 'bg-amber-500 text-slate-950 font-bold shadow-sm shadow-amber-500/30'
-                  : 'bg-slate-950 hover:bg-slate-800 text-amber-300 border border-amber-500/30'
+                  ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
+                  : 'bg-bg hover:bg-slate-800 text-accent border border-amber-500/30'
               }`}
               title="Play diurnal 24-hour sun cycle"
             >
@@ -364,33 +358,33 @@ export function LocationTimeCard() {
             </button>
             {/* Solar State Badge */}
             {sunState.isPolarDay && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/20 text-info border border-sky-500/30">
                 Midnight Sun (Polar Day)
               </span>
             )}
             {sunState.isPolarNight && (
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-info/20 text-info border border-info/30">
                 Polar Night (0h Sun)
               </span>
             )}
             {!sunState.isPolarDay && !sunState.isPolarNight && (
               <>
                 {sunState.elevationDeg > 0 ? (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-success border border-emerald-500/20">
                     {t.locationTime.daylight}
                   </span>
                 ) : sunState.elevationDeg >= -6 ? (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-info/20 text-info border border-info/30">
                     {t.locationTime.civilTwilight}
                   </span>
                 ) : (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-surface-2 text-secondary border border-strong">
                     {t.locationTime.night}
                   </span>
                 )}
               </>
             )}
-            <span className="font-mono text-amber-300 font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md text-xs">
+            <span className="font-mono text-accent font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md text-xs">
               {sunState.formattedTime}
             </span>
           </div>
@@ -404,8 +398,8 @@ export function LocationTimeCard() {
               className="absolute top-0 transform -translate-x-1/2 flex flex-col items-center pointer-events-none"
               style={{ left: `${sunriseFraction}%` }}
             >
-              <span className="text-[9px] font-mono text-amber-400 font-bold">▲</span>
-              <span className="text-[8px] font-mono text-amber-400 -mt-1">Rise</span>
+              <span className="text-xs font-mono text-accent font-bold">▲</span>
+              <span className="text-xs font-mono text-accent -mt-1">Rise</span>
             </div>
           )}
           {sunsetFraction !== null && (
@@ -413,8 +407,8 @@ export function LocationTimeCard() {
               className="absolute top-0 transform -translate-x-1/2 flex flex-col items-center pointer-events-none"
               style={{ left: `${sunsetFraction}%` }}
             >
-              <span className="text-[9px] font-mono text-orange-400 font-bold">▲</span>
-              <span className="text-[8px] font-mono text-orange-400 -mt-1">Set</span>
+              <span className="text-xs font-mono text-orange-400 font-bold">▲</span>
+              <span className="text-xs font-mono text-orange-400 -mt-1">Set</span>
             </div>
           )}
 
@@ -425,10 +419,10 @@ export function LocationTimeCard() {
             step={0.1}
             value={dateTime.timeDecimal}
             onChange={(e) => setTimeOfDay(parseFloat(e.target.value))}
-            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500 hover:accent-amber-400 mt-3"
+            className="w-full h-2 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-amber-500 hover:accent-amber-400 mt-3"
           />
 
-          <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+          <div className="flex justify-between text-xs font-mono text-muted mt-1">
             <span>00:00</span>
             <span>06:00</span>
             <span>12:00</span>
@@ -439,44 +433,44 @@ export function LocationTimeCard() {
       </div>
 
       {/* Persistent Astronomical Readout (FR-2.3) */}
-      <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2.5">
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
+      <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2.5">
+        <div className="flex items-center justify-between text-xs font-semibold text-secondary">
           <span className="flex items-center gap-1.5">
-            <Compass className="w-3.5 h-3.5 text-sky-400" />
+            <Compass className="w-3.5 h-3.5 text-info" />
             {t.locationTime.astronomicalReadout}
           </span>
-          <span className="text-[10px] font-mono text-slate-400">
+          <span className="text-xs font-mono text-secondary">
             UTC: {sunState.utcDate.toISOString().slice(11, 16)}
           </span>
         </div>
 
         <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-          <div className="p-2 rounded-lg bg-slate-950 border border-slate-800/80">
-            <div className="text-[10px] text-slate-400 uppercase">{t.locationTime.solarElevation}</div>
-            <div className="text-sm font-bold text-slate-100 mt-0.5 flex items-baseline gap-1">
+          <div className="p-2 rounded-lg bg-bg border border-default/80">
+            <div className="text-xs text-secondary uppercase">{t.locationTime.solarElevation}</div>
+            <div className="text-sm font-bold text-primary mt-0.5 flex items-baseline gap-1">
               <span>{sunState.elevationDeg}°</span>
-              <span className="text-[10px] text-slate-500 font-normal">
+              <span className="text-xs text-muted font-normal">
                 ({sunState.unrefractedElevationDeg}° geom)
               </span>
             </div>
           </div>
 
-          <div className="p-2 rounded-lg bg-slate-950 border border-slate-800/80">
-            <div className="text-[10px] text-slate-400 uppercase">{t.locationTime.solarAzimuth}</div>
-            <div className="text-sm font-bold text-slate-100 mt-0.5 flex items-baseline gap-1">
+          <div className="p-2 rounded-lg bg-bg border border-default/80">
+            <div className="text-xs text-secondary uppercase">{t.locationTime.solarAzimuth}</div>
+            <div className="text-sm font-bold text-primary mt-0.5 flex items-baseline gap-1">
               <span>{sunState.azimuthDeg}°</span>
-              <span className="text-[10px] text-sky-400 font-normal">
+              <span className="text-xs text-info font-normal">
                 ({getCardinalDirection(sunState.azimuthDeg)})
               </span>
             </div>
           </div>
 
-          <div className="p-2 rounded-lg bg-slate-950 border border-slate-800/80">
-            <div className="text-[10px] text-slate-400 uppercase flex items-center gap-1">
-              <Sunrise className="w-3 h-3 text-amber-400" />
+          <div className="p-2 rounded-lg bg-bg border border-default/80">
+            <div className="text-xs text-secondary uppercase flex items-center gap-1">
+              <Sunrise className="w-3 h-3 text-accent" />
               <span>{t.locationTime.sunriseSunset}</span>
             </div>
-            <div className="text-xs font-bold text-slate-200 mt-1">
+            <div className="text-xs font-bold text-primary mt-1">
               {sunState.isPolarDay
                 ? 'Sun never sets (24h)'
                 : sunState.isPolarNight
@@ -485,12 +479,12 @@ export function LocationTimeCard() {
             </div>
           </div>
 
-          <div className="p-2 rounded-lg bg-slate-950 border border-slate-800/80">
-            <div className="text-[10px] text-slate-400 uppercase flex items-center gap-1">
-              <Sun className="w-3 h-3 text-amber-400" />
+          <div className="p-2 rounded-lg bg-bg border border-default/80">
+            <div className="text-xs text-secondary uppercase flex items-center gap-1">
+              <Sun className="w-3 h-3 text-accent" />
               <span>{t.locationTime.solarNoonDayLen}</span>
             </div>
-            <div className="text-xs font-bold text-slate-200 mt-1">
+            <div className="text-xs font-bold text-primary mt-1">
               {sunState.solarNoon.localTimeFormatted} ({sunState.solarNoon.elevationDeg}°) • {Math.floor(sunState.dayLengthMinutes / 60)}h {sunState.dayLengthMinutes % 60}m
             </div>
           </div>
@@ -498,37 +492,37 @@ export function LocationTimeCard() {
       </div>
 
       {/* Heatmap Mode & Shading Metric (FR-4.5, FR-5.3, FR-6.5) */}
-      <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2.5">
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
+      <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2.5">
+        <div className="flex items-center justify-between text-xs font-semibold text-secondary">
           <span className="flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-emerald-400" />
+            <Layers className="w-3.5 h-3.5 text-success" />
             {t.locationTime.heatmapModeTitle}
           </span>
           {heatmapMode === 'live' && liveShading && (
-            <span className="text-[10px] font-mono text-emerald-400 font-bold">
+            <span className="text-xs font-mono text-success font-bold">
               {Math.round(liveShading.litRatio * 100)}% Roof Lit Now
             </span>
           )}
           {heatmapMode === 'annual' && annualAnalysisResult && (
-            <span className="text-[10px] font-mono text-sky-400 font-bold">
+            <span className="text-xs font-mono text-info font-bold">
               {annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr
             </span>
           )}
           {heatmapMode === 'monthly' && annualAnalysisResult && (
-            <span className="text-[10px] font-mono text-amber-400 font-bold">
+            <span className="text-xs font-mono text-accent font-bold">
               {annualAnalysisResult.monthlyAveragesKWhPerM2[selectedMonth]} kWh/m²
             </span>
           )}
         </div>
 
         {/* 3-Way Heatmap Mode Switcher */}
-        <div className="grid grid-cols-3 gap-1 text-[11px] font-medium">
+        <div className="grid grid-cols-3 gap-1 text-xs font-medium">
           <button
             onClick={() => setHeatmapMode('live')}
             className={`py-2 px-1.5 rounded-xl border flex items-center justify-center gap-1 transition-all ${
               heatmapMode === 'live'
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-sm shadow-emerald-500/10 font-semibold'
-                : 'bg-slate-950 hover:bg-slate-800 text-slate-400 border-slate-800'
+                ? 'bg-emerald-500/20 text-success border-emerald-500/40 shadow-sm font-semibold'
+                : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
@@ -539,8 +533,8 @@ export function LocationTimeCard() {
             onClick={() => setHeatmapMode('annual')}
             className={`py-2 px-1.5 rounded-xl border flex items-center justify-center gap-1 transition-all ${
               heatmapMode === 'annual'
-                ? 'bg-sky-500/20 text-sky-300 border-sky-500/40 shadow-sm shadow-sky-500/10 font-semibold'
-                : 'bg-slate-950 hover:bg-slate-800 text-slate-400 border-slate-800'
+                ? 'bg-sky-500/20 text-info border-sky-500/40 shadow-sm font-semibold'
+                : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
@@ -551,34 +545,34 @@ export function LocationTimeCard() {
             onClick={() => setHeatmapMode('monthly')}
             className={`py-2 px-1.5 rounded-xl border flex items-center justify-center gap-1 transition-all ${
               heatmapMode === 'monthly'
-                ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-sm shadow-amber-500/10 font-semibold'
-                : 'bg-slate-950 hover:bg-slate-800 text-slate-400 border-slate-800'
+                ? 'bg-amber-500/20 text-accent border-amber-500/40 shadow-sm font-semibold'
+                : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />
+            <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
             <span>{t.locationTime.monthlyMode}</span>
           </button>
         </div>
 
         {/* 12-Month Selector (visible when Monthly mode is active) */}
         {heatmapMode === 'monthly' && (
-          <div className="pt-1.5 border-t border-slate-800 space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+          <div className="pt-1.5 border-t border-default space-y-1.5">
+            <div className="flex items-center justify-between text-xs text-secondary font-mono">
               <span>{t.locationTime.selectMonth}</span>
-              <span className="text-amber-300 font-bold">
+              <span className="text-accent font-bold">
                 {t.locationTime.monthNames[selectedMonth]}
               </span>
             </div>
 
-            <div className="grid grid-cols-6 gap-1 text-[10px] font-mono">
+            <div className="grid grid-cols-6 gap-1 text-xs font-mono">
               {t.locationTime.monthNamesShort.map((monthName, idx) => (
                 <button
                   key={monthName}
                   onClick={() => setSelectedMonth(idx)}
                   className={`py-1 rounded-lg border text-center transition-all ${
                     selectedMonth === idx
-                      ? 'bg-amber-500/30 text-amber-200 border-amber-500/60 font-bold shadow-sm shadow-amber-500/20'
-                      : 'bg-slate-950 hover:bg-slate-800/80 text-slate-400 border-slate-800/80'
+                      ? 'bg-amber-500/30 text-amber-200 border-amber-500/60 font-bold shadow-sm'
+                      : 'bg-bg hover:bg-slate-800/80 text-secondary border-default/80'
                   }`}
                 >
                   {monthName}
@@ -589,7 +583,7 @@ export function LocationTimeCard() {
         )}
 
         {heatmapMode === 'live' && liveShading && (
-          <div className="text-[11px] text-slate-400 flex items-center justify-between pt-1 font-mono">
+          <div className="text-xs text-secondary flex items-center justify-between pt-1 font-mono">
             <span>Lit: {liveShading.litCellsCount} cells</span>
             <span>Shaded: {liveShading.shadedCellsCount} cells</span>
             <span>Obstacles: {liveShading.obstacleCellsCount}</span>

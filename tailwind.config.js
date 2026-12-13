@@ -1,3 +1,5 @@
+const token = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -7,6 +9,14 @@ export default {
   theme: {
     extend: {
       colors: {
+        bg: token('bg'),
+        'surface-1': token('surface-1'),
+        'surface-2': token('surface-2'),
+        accent: token('accent'),
+        success: token('success'),
+        warning: token('warning'),
+        danger: token('danger'),
+        info: token('info'),
         solar: {
           50: '#fffbeb',
           100: '#fef3c7',
@@ -23,6 +33,25 @@ export default {
           850: '#151f32',
           950: '#070b14',
         }
+      },
+      textColor: {
+        primary: token('text-primary'),
+        secondary: token('text-secondary'),
+        muted: token('text-muted'),
+        danger: token('danger-text'),
+      },
+      borderColor: {
+        default: token('border'),
+        strong: token('border-strong'),
+        control: token('border-control'),
+      },
+      /* Type scale: 12 / 14 / 16 / 20 / 28 / 40. text-xs, -sm, -base, -xl already match the first four. */
+      fontSize: {
+        headline: ['1.75rem', { lineHeight: '2.25rem' }],
+        display: ['2.5rem', { lineHeight: '3rem' }],
+      },
+      spacing: {
+        header: 'var(--header-height)',
       },
       fontFamily: {
         sans: ['Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'system-ui', '-apple-system', 'sans-serif'],

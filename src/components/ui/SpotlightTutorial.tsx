@@ -128,15 +128,15 @@ export function SpotlightTutorial() {
   const getSectionIcon = () => {
     switch (activeTutorial) {
       case 'planner':
-        return <Building2 className="w-3.5 h-3.5 text-amber-400" />;
+        return <Building2 className="w-3.5 h-3.5 text-accent" />;
       case 'manual':
-        return <MousePointer className="w-3.5 h-3.5 text-purple-400" />;
+        return <MousePointer className="w-3.5 h-3.5 text-info" />;
       case 'analytics':
-        return <BarChart3 className="w-3.5 h-3.5 text-sky-400" />;
+        return <BarChart3 className="w-3.5 h-3.5 text-info" />;
       case 'advisor':
-        return <Sparkles className="w-3.5 h-3.5 text-indigo-400" />;
+        return <Sparkles className="w-3.5 h-3.5 text-info" />;
       case 'rationale':
-        return <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />;
+        return <HelpCircle className="w-3.5 h-3.5 text-success" />;
     }
   };
 
@@ -203,7 +203,7 @@ export function SpotlightTutorial() {
   return (
     <div className="fixed inset-0 z-40 pointer-events-none">
       {/* Dark backdrop overlay */}
-      <div className="absolute inset-0 bg-slate-950/40 transition-opacity duration-300 pointer-events-none" />
+      <div className="absolute inset-0 bg-bg/40 transition-opacity duration-300 pointer-events-none" />
 
       {/* Spotlight cutout around the target element */}
       {targetRect && (
@@ -232,14 +232,14 @@ export function SpotlightTutorial() {
         id="spotlight-tutorial-card"
         data-testid="spotlight-tutorial"
         style={getTooltipStyle()}
-        className="pointer-events-auto glass-panel bg-slate-900/95 border border-purple-500/40 rounded-2xl p-4 shadow-2xl shadow-purple-950/40 backdrop-blur-xl flex flex-col gap-3 animate-fade-in"
+        className="pointer-events-auto glass-panel bg-surface-1/95 border border-info/40 rounded-2xl p-4 shadow-2xl flex flex-col gap-3 animate-fade-in"
       >
         {/* Header Row: Badge, Step counter, Close */}
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-100">
+        <div className="flex items-center justify-between gap-2 border-b border-default/80 pb-2">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-primary">
             {getSectionIcon()}
             <span id="spotlight-step-badge">{currentStep.badge}</span>
-            <span id="spotlight-step-counter" className="text-[11px] font-mono text-purple-300 px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/30 ml-1">
+            <span id="spotlight-step-counter" className="text-xs font-mono text-info px-2 py-0.5 rounded-full bg-info/20 border border-info/30 ml-1">
               {t.tourUI?.stepOf || 'Step'} {tutorialStepIndex + 1}/{totalSteps}
             </span>
           </div>
@@ -247,7 +247,7 @@ export function SpotlightTutorial() {
           <button
             id="spotlight-close-btn"
             onClick={skipTutorial}
-            className="p-1 rounded-md text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
+            className="p-1 rounded-md text-secondary hover:text-primary hover:bg-slate-800 transition-colors"
             title={t.tourUI?.skip || 'Skip Tour'}
           >
             <X className="w-3.5 h-3.5" />
@@ -259,17 +259,17 @@ export function SpotlightTutorial() {
           <h4 id="spotlight-step-title" className="text-sm font-bold text-white tracking-tight">
             {currentStep.title}
           </h4>
-          <p id="spotlight-step-content" className="text-xs text-slate-300 leading-relaxed whitespace-pre-line">
+          <p id="spotlight-step-content" className="text-xs text-secondary leading-relaxed whitespace-pre-line">
             {currentStep.content}
           </p>
         </div>
 
         {/* Navigation Actions Row */}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-default/80 text-xs">
           <button
             id="spotlight-skip-btn"
             onClick={skipTutorial}
-            className="text-[11px] text-slate-400 hover:text-slate-200 transition-colors px-1.5 py-1"
+            className="text-xs text-secondary hover:text-primary transition-colors px-1.5 py-1"
           >
             {t.tourUI?.skip || 'Skip'}
           </button>
@@ -279,7 +279,7 @@ export function SpotlightTutorial() {
               id="spotlight-back-btn"
               onClick={prevTutorialStep}
               disabled={tutorialStepIndex === 0}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed text-slate-300 hover:text-white flex items-center gap-1 transition-all"
+              className="px-2.5 py-1.5 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed text-secondary hover:text-white flex items-center gap-1 transition-all"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
               <span>{t.tourUI?.back || 'Back'}</span>
@@ -289,7 +289,7 @@ export function SpotlightTutorial() {
               <button
                 id="spotlight-finish-btn"
                 onClick={finishTutorial}
-                className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold flex items-center gap-1.5 transition-all shadow-md shadow-emerald-500/20 active:scale-95"
+                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>{t.tourUI?.finish || 'Finish'}</span>
@@ -298,7 +298,7 @@ export function SpotlightTutorial() {
               <button
                 id="spotlight-next-btn"
                 onClick={() => nextTutorialStep(totalSteps)}
-                className="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold flex items-center gap-1.5 transition-all shadow-md shadow-purple-500/20 active:scale-95"
+                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
                 <span>{t.tourUI?.next || 'Next'}</span>
                 <ChevronRight className="w-3.5 h-3.5" />

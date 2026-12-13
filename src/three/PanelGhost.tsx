@@ -101,15 +101,15 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
           style={{ pointerEvents: 'none', userSelect: 'none' }}
           className="pointer-events-none select-none glass-panel px-3 py-1.5 rounded-xl text-slate-100 shadow-2xl border border-slate-700/80 backdrop-blur-md min-w-[190px] max-w-[220px] space-y-1 font-sans"
         >
-          <div className="flex items-center justify-between gap-3 text-[11px] font-semibold border-b border-slate-700/60 pb-1 pointer-events-none select-none">
+          <div className="flex items-center justify-between gap-3 text-xs font-semibold border-b border-slate-700/60 pb-1 pointer-events-none select-none">
             <span style={{ color: borderColor }}>{badgeText}</span>
-            <span className="font-mono text-[10px] text-slate-400 capitalize">
+            <span className="font-mono text-xs text-slate-400 capitalize">
               {orientation}
             </span>
           </div>
 
           {isValid ? (
-            <div className="space-y-0.5 text-[10px] font-mono pointer-events-none select-none">
+            <div className="space-y-0.5 text-xs font-mono pointer-events-none select-none">
               <div className="flex justify-between items-center text-slate-300">
                 <span>Annual Exposure:</span>
                 <span className="font-bold font-sans" style={{ color: borderColor }}>
@@ -125,7 +125,7 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
               <div className="flex justify-between items-center text-slate-300">
                 <span>Sunlight Now:</span>
                 <span
-                  className={`text-[9px] font-sans font-semibold px-1 rounded ${
+                  className={`text-xs font-sans font-semibold px-1 rounded ${
                     isLitNow
                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                       : 'bg-red-500/20 text-red-300 border border-red-500/30'
@@ -134,16 +134,16 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
                   {isLitNow ? 'Lit by Sun' : 'In Shadow'}
                 </span>
               </div>
-              <div className="text-[9px] text-slate-400 text-center pt-0.5 font-sans border-t border-slate-800">
+              <div className="text-xs text-slate-400 text-center pt-0.5 font-sans border-t border-slate-800">
                 Click to place • Q / E rotate
               </div>
             </div>
           ) : (
-            <div className="space-y-0.5 text-[10px] pointer-events-none select-none">
+            <div className="space-y-0.5 text-xs pointer-events-none select-none">
               <div className="text-red-400 font-medium">
                 {rejectionDetail || 'Placement blocked at this spot.'}
               </div>
-              <div className="text-[9px] text-slate-400 font-mono">
+              <div className="text-xs text-slate-400 font-mono">
                 {rejectionReason === 'outside_setback'
                   ? 'Keep panels ≥ 0.8m from perimeter.'
                   : rejectionReason === 'obstacle_collision'

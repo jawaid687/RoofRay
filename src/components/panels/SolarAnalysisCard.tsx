@@ -6,10 +6,12 @@ import { MetricCard } from '../ui/MetricCard';
 import { getSolarResourceKey } from '../../services/solarResourceService';
 import { buildWeatherCorrection } from '../../calculations/yieldModel';
 
-const MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function SolarAnalysisCard() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const monthNames = Array.from({ length: 12 }, (_, i) =>
+    new Date(2000, i, 1).toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-US', { month: 'short' })
+  );
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
   const buildings = useSolarStore((s) => s.buildings);
   const analysisResults = useSolarStore((s) => s.analysisResults);
@@ -89,10 +91,10 @@ export function SolarAnalysisCard() {
           onClick={() => runAnalysis()}
           disabled={isBusy}
           className={`flex-1 py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-lg transition-all ${isBusy
-              ? 'bg-sky-600/50 text-sky-200 cursor-wait'
+              ? 'bg-surface-2 text-secondary cursor-wait'
               : isStale
-                ? 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 shadow-amber-500/25 active:scale-[0.99]'
-                : 'bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white shadow-sky-500/20 hover:shadow-sky-500/35 active:scale-[0.99]'
+                ? 'bg-accent hover:bg-amber-300 text-slate-950 active:scale-[0.99]'
+                : 'bg-info hover:bg-sky-300 text-slate-950 active:scale-[0.99]'
             }`}
         >
           {isBusy ? (
@@ -122,7 +124,7 @@ export function SolarAnalysisCard() {
           <button
             onClick={() => cancelAnalysis()}
             title="Cancel running analysis"
-            className="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 text-xs font-semibold flex items-center gap-1 transition-all"
+            className="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-danger border border-red-500/40 text-xs font-semibold flex items-center gap-1 transition-all"
           >
             <XCircle className="w-4 h-4" />
             <span>{t.solarAnalysis.cancel}</span>
@@ -133,23 +135,23 @@ export function SolarAnalysisCard() {
       {/* Web Worker Simulation Scanning State */}
       {isBusy && (
         <div className="p-3.5 rounded-xl bg-sky-950/40 border border-sky-800/60 text-xs space-y-2.5">
-          <div className="flex items-center justify-between text-sky-300">
+          <div className="flex items-center justify-between text-info">
             <span className="font-semibold flex items-center gap-1.5">
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-info" />
               {t.solarAnalysis.webWorkerTitle}
             </span>
-            <span className="text-[11px] font-mono font-bold text-sky-400">{analysisProgress}%</span>
+            <span className="text-xs font-mono font-bold text-info">{analysisProgress}%</span>
           </div>
 
           {/* Progress bar */}
-          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div className="w-full h-2 bg-surface-2 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-150 rounded-full"
+              className="h-full bg-info transition-all duration-150 rounded-full"
               style={{ width: `${Math.max(5, analysisProgress)}%` }}
             />
           </div>
 
-          <p className="text-[11px] text-sky-400/80 leading-relaxed">
+          <p className="text-xs text-info/80 leading-relaxed">
             {t.solarAnalysis.webWorkerDesc}
           </p>
         </div>
@@ -158,12 +160,12 @@ export function SolarAnalysisCard() {
       {/* Stale Geometry Advisory */}
       {isStale && (
         <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-800/60 text-xs text-amber-200 flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-accent shrink-0 mt-0.5" />
           <div className="space-y-0.5">
-            <div className="font-bold text-amber-300">
+            <div className="font-bold text-accent">
               {analysisStaleMessage || t.solarAnalysis.staleAnalysisTitle}
             </div>
-            <p className="text-[11px] text-amber-300/80 leading-relaxed">
+            <p className="text-xs text-accent/80 leading-relaxed">
               Location or settings changed. Run re-analysis to calculate updated shadow vectors.
             </p>
           </div>
@@ -172,16 +174,16 @@ export function SolarAnalysisCard() {
 
       {/* Success Notification with Execution Time */}
       {isAnalyzed && !isBusy && (
-        <div className="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-800/50 text-xs text-emerald-300 flex items-center justify-between gap-2">
+        <div className="p-2.5 rounded-xl bg-emerald-950/40 border border-emerald-800/50 text-xs text-success flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="font-medium text-[11px]">
+            <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
+            <span className="font-medium text-xs">
               {analysisSuccessMessage || 'Annual solar potential analyzed successfully.'}
             </span>
           </div>
           {analysisExecutionTimeMs !== null && (
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap flex items-center gap-1">
-              <Zap className="w-3 h-3 text-emerald-400" />
+            <span className="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-success border border-emerald-500/30 whitespace-nowrap flex items-center gap-1">
+              <Zap className="w-3 h-3 text-success" />
               <span>{analysisExecutionTimeMs} ms</span>
             </span>
           )}
@@ -191,19 +193,19 @@ export function SolarAnalysisCard() {
       {/* Error Notification */}
       {analysisErrorMessage && (
         <div className="p-3 rounded-xl bg-red-950/40 border border-red-800 text-xs text-red-200 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+          <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
           <div>
             <div className="font-bold">Solar Analysis Error</div>
-            <p className="text-[11px] text-red-300 mt-0.5">{analysisErrorMessage}</p>
+            <p className="text-xs text-danger mt-0.5">{analysisErrorMessage}</p>
           </div>
         </div>
       )}
 
       {/* Not Analyzed Empty Prompt */}
       {!isAnalyzed && !isBusy && !isStale && (
-        <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-center space-y-1.5">
-          <Info className="w-4 h-4 text-sky-400/80 mx-auto" />
-          <div className="text-xs font-semibold text-slate-300">
+        <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default text-center space-y-1.5">
+          <Info className="w-4 h-4 text-info/80 mx-auto" />
+          <div className="text-xs font-semibold text-secondary">
             Click above to raycast solar exposure.
           </div>
         </div>
@@ -213,15 +215,15 @@ export function SolarAnalysisCard() {
       {isAnalyzed && (
         <div className="space-y-3.5">
           {/* Solar Suitability Overview Header */}
-          <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2.5">
+          <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold text-slate-300">{t.solarAnalysis.roofSuitability}</span>
-                <span className="text-[10px] text-sky-400 font-mono px-1.5 py-0.2 rounded bg-sky-500/10 border border-sky-500/20">
+                <span className="text-xs font-semibold text-secondary">{t.solarAnalysis.roofSuitability}</span>
+                <span className="text-xs text-info font-mono px-1.5 py-0.2 rounded bg-sky-500/10 border border-sky-500/20">
                   {t.solarAnalysis.clearSkyEstimate}
                 </span>
               </div>
-              <span className="text-sm font-bold font-mono text-emerald-400">
+              <span className="text-sm font-bold font-mono text-success">
                 {suitabilityPercent}% {t.solarAnalysis.viable}
               </span>
             </div>
@@ -229,7 +231,7 @@ export function SolarAnalysisCard() {
             {/* Proportional Stacked Exposure Bar */}
             {analysis && (
               <>
-                <div className="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+                <div className="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden flex">
                   <div
                     style={{ width: `${(analysis.excellentArea / analysis.totalRoofArea) * 100}%` }}
                     className="bg-emerald-500 h-full"
@@ -252,20 +254,20 @@ export function SolarAnalysisCard() {
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono">
-                  <span className="flex items-center gap-1 text-emerald-400">
+                <div className="flex items-center justify-between text-xs text-secondary font-mono">
+                  <span className="flex items-center gap-1 text-success">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
                     {analysis.excellentArea} m² Exc
                   </span>
-                  <span className="flex items-center gap-1 text-amber-400">
+                  <span className="flex items-center gap-1 text-accent">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" />
                     {analysis.goodArea} m² Good
                   </span>
-                  <span className="flex items-center gap-1 text-red-400">
+                  <span className="flex items-center gap-1 text-danger">
                     <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
                     {analysis.poorArea} m² Shaded
                   </span>
-                  <span className="flex items-center gap-1 text-slate-400">
+                  <span className="flex items-center gap-1 text-secondary">
                     <span className="w-1.5 h-1.5 rounded-full bg-slate-500 inline-block" />
                     {analysis.obstacleArea} m² Obs
                   </span>
@@ -276,137 +278,143 @@ export function SolarAnalysisCard() {
 
           {/* 12-Month Insolation Interactive Mini-Chart */}
           {annualAnalysisResult && (
-            <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-2">
+            <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-300 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                <span className="font-semibold text-secondary flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-accent" />
                   {t.solarAnalysis.monthlyInsolation}
                 </span>
-                <span className="text-[10px] text-amber-300 font-mono font-bold">
-                  {MONTH_NAMES_SHORT[selectedMonth]}: {annualAnalysisResult.monthlyAveragesKWhPerM2[selectedMonth]} kWh/m²
+                <span className="text-xs text-accent font-mono font-bold">
+                  {monthNames[selectedMonth]}: {annualAnalysisResult.monthlyAveragesKWhPerM2[selectedMonth]} kWh/m²
                 </span>
               </div>
 
-              {/* 12 Month Bar Graph */}
-              <div className="flex items-end justify-between gap-1 h-16 pt-2">
+              {/* 12 Month Bar Graph: each column has a definite height, so the % bars resolve */}
+              <div className="grid grid-cols-12 gap-1 h-24 pt-2">
                 {annualAnalysisResult.monthlyAveragesKWhPerM2.map((kwh, mIdx) => {
-                  const barHeight = Math.max(12, Math.round((kwh / maxMonthlyVal) * 100));
+                  const barPercent = maxMonthlyVal > 0 ? (kwh / maxMonthlyVal) * 100 : 0;
                   const isSelected = selectedMonth === mIdx;
+                  const barLabel = `${monthNames[mIdx]}: ${kwh} kWh/m². ${t.solarAnalysis.monthBarHint}`;
 
                   return (
                     <button
                       key={mIdx}
+                      type="button"
                       onClick={() => {
                         setSelectedMonth(mIdx);
                         setHeatmapMode('monthly');
                       }}
-                      title={`${MONTH_NAMES_SHORT[mIdx]}: ${kwh} kWh/m² (click to view monthly heatmap)`}
-                      className="flex-1 flex flex-col items-center gap-1 group transition-all"
+                      title={barLabel}
+                      aria-label={barLabel}
+                      aria-pressed={isSelected}
+                      className="h-full min-w-0 flex flex-col items-center gap-1 group"
                     >
-                      <div className="w-full bg-slate-800 rounded-t-sm h-full flex items-end overflow-hidden">
-                        <div
-                          style={{ height: `${barHeight}%` }}
-                          className={`w-full rounded-t-sm transition-all duration-300 ${isSelected
-                              ? 'bg-amber-400 shadow-md shadow-amber-400/30'
-                              : 'bg-sky-500/60 group-hover:bg-sky-400'
-                            }`}
-                        />
-                      </div>
-                      <span
-                        className={`text-[9px] font-mono transition-colors ${isSelected ? 'text-amber-300 font-bold' : 'text-slate-500 group-hover:text-slate-300'
+                      <span className="relative w-full flex-1 min-h-0 bg-surface-2 rounded-t-sm overflow-hidden">
+                        <span
+                          style={{ height: `${barPercent}%`, minHeight: kwh > 0 ? 2 : 0 }}
+                          className={`absolute inset-x-0 bottom-0 rounded-t-sm transition-colors ${
+                            isSelected ? 'bg-accent' : 'bg-info/70 group-hover:bg-info'
                           }`}
+                        />
+                      </span>
+                      {/* Every other month is labelled so Bangla names do not collide */}
+                      <span
+                        aria-hidden="true"
+                        className={`text-xs leading-4 whitespace-nowrap ${mIdx % 2 ? 'invisible' : ''} ${
+                          isSelected ? 'text-accent font-bold' : 'text-muted group-hover:text-secondary'
+                        }`}
                       >
-                        {MONTH_NAMES_SHORT[mIdx]}
+                        {monthNames[mIdx]}
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="text-[10px] text-slate-500 text-center font-sans">
+              <div className="text-xs text-muted text-center font-sans">
                 {t.solarAnalysis.clickBarInspect}
               </div>
             </div>
           )}
 
           {/* NASA POWER Real-World Climatology Comparison (Phase 5 & Priority 3) */}
-          <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 overflow-hidden">
+          <div className="rounded-xl border border-default/80 bg-bg/40 overflow-hidden">
             <button
               onClick={() => setShowNasaCard(!showNasaCard)}
-              className="w-full p-2.5 flex items-center justify-between text-xs font-semibold text-slate-300 hover:bg-slate-900/40 transition-colors"
+              className="w-full p-2.5 flex items-center justify-between text-xs font-semibold text-secondary hover:bg-surface-1/40 transition-colors"
             >
-              <div className="flex items-center gap-1.5 text-sky-400">
-                <CloudSun className="w-3.5 h-3.5 text-sky-400" />
+              <div className="flex items-center gap-1.5 text-info">
+                <CloudSun className="w-3.5 h-3.5 text-info" />
                 <span>{t.solarAnalysis.satelliteClimatology}</span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] text-slate-500">
+              <div className="flex items-center gap-1 text-xs text-muted">
                 <span>{showNasaCard ? t.solarAnalysis.hide : t.solarAnalysis.inspect}</span>
                 {showNasaCard ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
               </div>
             </button>
 
             {showNasaCard && (
-              <div className="p-3 border-t border-slate-800/60 space-y-2.5 text-xs">
+              <div className="p-3 border-t border-default/60 space-y-2.5 text-xs">
                 {loadingNasa ? (
-                  <div className="flex items-center justify-center gap-2 py-3 text-slate-400">
-                    <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+                  <div className="flex items-center justify-center gap-2 py-3 text-secondary">
+                    <Loader2 className="w-4 h-4 animate-spin text-info" />
                     <span>Querying NASA LaRC satellite irradiance database...</span>
                   </div>
                 ) : nasaData && nasaData.available ? (
                   <>
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
-                        <span className="text-[10px] text-slate-400 block font-mono">{t.solarAnalysis.allSkyInsolation}</span>
-                        <div className="text-sm font-bold text-amber-300 mt-0.5">
-                          {nasaData.annualAverageAllSkyKWhM2Day} <span className="text-[10px] text-slate-400 font-normal">kWh/m²/day</span>
+                      <div className="p-2.5 rounded-lg bg-surface-1/60 border border-default">
+                        <span className="text-xs text-secondary block font-mono">{t.solarAnalysis.allSkyInsolation}</span>
+                        <div className="text-sm font-bold text-accent mt-0.5">
+                          {nasaData.annualAverageAllSkyKWhM2Day} <span className="text-xs text-secondary font-normal">kWh/m²/day</span>
                         </div>
-                        <span className="text-[9px] text-slate-500">Multi-year satellite observation</span>
+                        <span className="text-xs text-muted">Multi-year satellite observation</span>
                       </div>
 
-                      <div className="p-2.5 rounded-lg bg-slate-900/60 border border-slate-800">
-                        <span className="text-[10px] text-slate-400 block font-mono">{t.solarAnalysis.cloudAttenuation}</span>
-                        <div className="text-sm font-bold text-sky-300 mt-0.5">
-                          -{nasaData.averageCloudPenaltyPercent}% <span className="text-[10px] text-slate-400 font-normal">vs clear-sky</span>
+                      <div className="p-2.5 rounded-lg bg-surface-1/60 border border-default">
+                        <span className="text-xs text-secondary block font-mono">{t.solarAnalysis.cloudAttenuation}</span>
+                        <div className="text-sm font-bold text-info mt-0.5">
+                          -{nasaData.averageCloudPenaltyPercent}% <span className="text-xs text-secondary font-normal">vs clear-sky</span>
                         </div>
-                        <span className="text-[9px] text-slate-500">Historical cloud derating factor</span>
+                        <span className="text-xs text-muted">Historical cloud derating factor</span>
                       </div>
                     </div>
 
                     {annualAnalysisResult && weatherAdjustedRoofKWhPerM2 !== null && (
                       <div className="p-2.5 rounded-lg bg-sky-950/30 border border-sky-800/50 space-y-1 text-xs">
-                        <div className="flex justify-between items-center text-slate-200">
-                          <span className="font-semibold text-sky-300">{t.solarAnalysis.weatherInformedYield}</span>
-                          <span className="font-mono font-bold text-amber-300">
+                        <div className="flex justify-between items-center text-primary">
+                          <span className="font-semibold text-info">{t.solarAnalysis.weatherInformedYield}</span>
+                          <span className="font-mono font-bold text-accent">
                             {weatherAdjustedRoofKWhPerM2} kWh/m²/yr
                           </span>
                         </div>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-xs text-secondary">
                           {t.solarAnalysis.weatherAdjustedMethodNote} ({annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr clear-sky)
                         </p>
                       </div>
                     )}
 
-                    <div className="p-2 rounded-lg bg-slate-900/80 border border-slate-800/80 space-y-1 text-[10px] text-slate-400 font-sans">
-                      <div className="flex items-center gap-1 font-semibold text-slate-300">
-                        <Database className="w-3 h-3 text-sky-400" />
+                    <div className="p-2 rounded-lg bg-surface-1/80 border border-default/80 space-y-1 text-xs text-secondary font-sans">
+                      <div className="flex items-center gap-1 font-semibold text-secondary">
+                        <Database className="w-3 h-3 text-info" />
                         <span>{t.solarAnalysis.sourceDistinctionNotice}</span>
                       </div>
-                      <p className="text-slate-400">
+                      <p className="text-secondary">
                         Raycast geometric shading (NOAA) & 30-yr satellite climatology ({nasaData.source}).
                       </p>
-                      <p className="text-amber-400/90 font-medium flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3 shrink-0 text-amber-400" />
+                      <p className="text-accent/90 font-medium flex items-center gap-1">
+                        <AlertTriangle className="w-3 h-3 shrink-0 text-accent" />
                         <span>Estimates for planning and feasibility screening.</span>
                       </p>
                     </div>
                   </>
                 ) : (
-                  <div className="p-2.5 rounded-lg bg-slate-900/40 border border-slate-800 text-[10px] text-slate-400 space-y-0.5">
-                    <div className="text-amber-300 font-semibold flex items-center gap-1.5 text-xs">
+                  <div className="p-2.5 rounded-lg bg-surface-1/40 border border-default text-xs text-secondary space-y-0.5">
+                    <div className="text-accent font-semibold flex items-center gap-1.5 text-xs">
                       <Database className="w-3.5 h-3.5" />
                       <span>Satellite Climatology Offline</span>
                     </div>
-                    <p className="text-slate-400">
+                    <p className="text-secondary">
                       Operating in astronomical clear-sky raycasting mode.
                     </p>
                   </div>
@@ -457,9 +465,9 @@ export function SolarAnalysisCard() {
             <div className="p-3 rounded-xl bg-sky-950/20 border border-sky-800/40 text-xs text-sky-200">
               <div className="font-semibold flex items-center justify-between">
                 <span>{t.solarAnalysis.bestContiguousZone}</span>
-                <span className="font-mono text-sky-400">{analysis.recommendedZone.area} m²</span>
+                <span className="font-mono text-info">{analysis.recommendedZone.area} m²</span>
               </div>
-              <p className="text-[11px] text-sky-300/80 mt-1">
+              <p className="text-xs text-info/80 mt-1">
                 Identified rectangular zone ({analysis.recommendedZone.width}m × {analysis.recommendedZone.length}m) with average {(analysis.recommendedZone.avgExposure * 100).toFixed(0)}% solar exposure unblocked by obstacles.
               </p>
             </div>

@@ -23,7 +23,7 @@ export function Header() {
 
   return (
     <>
-      <header className="h-14 w-full glass-panel border-b border-slate-800 bg-[#080c15]/95 px-4 sm:px-5 flex items-center justify-between z-20 shrink-0">
+      <header className="h-header w-full glass-panel border-b border-default bg-bg/95 px-4 sm:px-5 flex items-center justify-between z-20 shrink-0">
         {/* Brand & Building Selection */}
         <div className="flex items-center gap-3 sm:gap-4">
           <div
@@ -38,14 +38,14 @@ export function Header() {
           </div>
 
           {/* Building Selector Dropdown */}
-          <div data-tour="building-selector" className="hidden lg:flex items-center ml-2 pl-3 border-l border-slate-800">
-            <div className="flex items-center gap-2 text-xs text-slate-300">
-              <Building2 className="w-3.5 h-3.5 text-amber-400" />
-              <span className="text-slate-400 text-[11px]">{t.nav.activeBuilding}</span>
+          <div data-tour="building-selector" className="hidden lg:flex items-center ml-2 pl-3 border-l border-default">
+            <div className="flex items-center gap-2 text-xs text-secondary">
+              <Building2 className="w-3.5 h-3.5 text-accent" />
+              <span className="text-secondary text-xs">{t.nav.activeBuilding}</span>
               <select
                 value={selectedBuilding?.id || ''}
                 onChange={(e) => selectBuilding(e.target.value || null)}
-                className="bg-slate-900 border border-slate-700/80 rounded-md px-2.5 py-1 text-xs text-slate-200 focus:outline-none focus:border-amber-400 font-medium cursor-pointer"
+                className="bg-surface-1 border border-control rounded-md px-2.5 py-1 text-xs text-primary focus:outline-none focus:border-amber-400 font-medium cursor-pointer"
               >
                 {buildings.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -62,17 +62,17 @@ export function Header() {
           {/* Back to Home Button */}
           <button
             onClick={() => navigate('/')}
-            className="p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium transition-all"
+            className="hidden sm:block p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-medium transition-all"
             title={t.nav.home || 'Home'}
             aria-label={t.nav.home || 'Home'}
           >
-            <Home className="w-4 h-4 text-slate-300" />
+            <Home className="w-4 h-4 text-secondary" />
           </button>
 
           {/* Language Switcher */}
           <button
             onClick={toggleLanguage}
-            className="px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold transition-all"
+            className="px-2.5 py-1.5 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-semibold transition-all"
             title="Switch Language (English / বাংলা)"
             aria-label="Switch Language"
           >
@@ -82,32 +82,32 @@ export function Header() {
           {/* Export Report Button */}
           <button
             onClick={() => setIsReportOpen(true)}
-            className="p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-200 text-xs font-medium transition-all"
+            className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-primary text-xs font-medium transition-all"
             title={t.nav.exportReport || 'Report'}
             aria-label={t.nav.exportReport || 'Report'}
           >
-            <FileText className="w-4 h-4 text-sky-400" />
+            <FileText className="w-4 h-4 text-info" />
           </button>
 
           {/* Documentation Button */}
           <button
             onClick={() => navigate('/docs')}
-            className="p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium transition-all"
+            className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-medium transition-all"
             title={t.nav.docs || 'Documentation'}
             aria-label={t.nav.docs || 'Documentation'}
           >
-            <BookOpen className="w-4 h-4 text-slate-300" />
+            <BookOpen className="w-4 h-4 text-secondary" />
           </button>
 
           {/* Reset Camera Button */}
           <button
             data-tour="reset-camera"
             onClick={resetToDefaultView}
-            className="p-2 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium transition-all"
+            className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-medium transition-all"
             title={t.nav.resetCamera || 'Reset Camera'}
             aria-label={t.nav.resetCamera || 'Reset Camera'}
           >
-            <RotateCcw className="w-4 h-4 text-slate-300" />
+            <RotateCcw className="w-4 h-4 text-secondary" />
           </button>
 
           {/* Guide & Help Button */}
@@ -115,11 +115,11 @@ export function Header() {
             id="tour-guide-help"
             data-tour="guide-help"
             onClick={openHelpModal}
-            className="p-2 rounded-lg border border-slate-700/80 bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white text-xs font-semibold transition-all shadow-sm"
+            className="p-2 rounded-lg border border-strong/80 bg-surface-1/90 hover:bg-slate-800 text-primary hover:text-white text-xs font-semibold transition-all shadow-sm"
             title={t.nav.guideHelp || 'Guide & Help'}
             aria-label={t.nav.guideHelp || 'Guide & Help'}
           >
-            <HelpCircle className="w-4 h-4 text-amber-400" />
+            <HelpCircle className="w-4 h-4 text-accent" />
           </button>
 
           {/* Run Demo Button (Primary Hackathon CTA) */}
@@ -129,7 +129,7 @@ export function Header() {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-all ${
               isDemoPlaying
                 ? 'bg-amber-600/50 text-amber-200 cursor-not-allowed'
-                : 'bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold active:scale-95'
+                : 'bg-accent hover:bg-amber-300 text-slate-950 font-bold active:scale-95'
             }`}
             title={t.nav.runDemo || 'Run Demo'}
           >

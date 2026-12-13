@@ -336,6 +336,7 @@ export interface TranslationSchema {
     viable: string;
     monthlyInsolation: string;
     clickBarInspect: string;
+    monthBarHint: string;
     satelliteClimatology: string;
     allSkyInsolation: string;
     cloudAttenuation: string;
@@ -775,6 +776,20 @@ export interface TranslationSchema {
     step5: string;
     step6: string;
     step: string;
+  };
+  panelYield: {
+    title: string;
+    on: string;
+    off: string;
+    ofBest: string;
+    bestPanel: string;
+    hint: string;
+    cardTitle: string;
+    energy: string;
+    shadingLoss: string;
+    savingsShare: string;
+    dayOfYear: string;
+    dateSweepHint: string;
   };
   heatmapLegend: {
     livePass: string;
@@ -1226,6 +1241,7 @@ export const translations: Record<Language, TranslationSchema> = {
       viable: 'Viable',
       monthlyInsolation: 'Monthly Solar Irradiance (kWh/m²)',
       clickBarInspect: 'Click any monthly bar to inspect the 3D rooftop heatmap for that period.',
+      monthBarHint: 'Show this month on the 3D heatmap',
       satelliteClimatology: 'Satellite Climatology Resource (NASA POWER)',
       allSkyInsolation: 'All-Sky Solar Irradiance',
       cloudAttenuation: 'Cloud Cover Attenuation',
@@ -1665,6 +1681,20 @@ export const translations: Record<Language, TranslationSchema> = {
       step5: 'Synthesizing optimal layout under Demand Matching mode.',
       step6: 'Demo complete! Solar plan generated with deterministic financials & explainability.',
       step: 'Step',
+    },
+    panelYield: {
+      title: 'Panel yield colours',
+      on: 'ON',
+      off: 'OFF',
+      ofBest: '≤{pct}% of best',
+      bestPanel: 'best panel',
+      hint: 'Hover a panel for kWh, shading loss and savings.',
+      cardTitle: 'Panel yield',
+      energy: 'Energy',
+      shadingLoss: 'Shading loss',
+      savingsShare: 'Savings share',
+      dayOfYear: 'Day of year',
+      dateSweepHint: 'Drag to sweep the date and watch the sun path and roof shadows change',
     },
     heatmapLegend: {
       livePass: 'Live Shading Pass',
@@ -2114,6 +2144,7 @@ export const translations: Record<Language, TranslationSchema> = {
       viable: 'কার্যোপযোগী',
       monthlyInsolation: 'মাসিক সৌর বিকিরণ (kWh/m²)',
       clickBarInspect: '৩ডি ছাদের হিটম্যাপে সেই মাসটি পরীক্ষা করতে যেকোনো বারে ক্লিক করুন।',
+      monthBarHint: '৩ডি হিটম্যাপে এই মাসটি দেখুন',
       satelliteClimatology: 'স্যাটেলাইট জলবায়ু সম্পদ (নাসা পাওয়ার)',
       allSkyInsolation: 'অল-স্কাই সৌর বিকিরণ',
       cloudAttenuation: 'মেঘের বাধা (হ্রাস)',
@@ -2553,6 +2584,20 @@ export const translations: Record<Language, TranslationSchema> = {
       step5: 'চাহিদা মাফিক সর্বোত্তম প্যানেল বিন্যাস তৈরি হচ্ছে।',
       step6: 'ডেমো সম্পন্ন! সঠিক হিসাব ও যুক্তিযুক্ত সৌর পরিকল্পনা প্রস্তুত।',
       step: 'ধাপ',
+    },
+    panelYield: {
+      title: 'প্যানেল উৎপাদনের রঙ',
+      on: 'চালু',
+      off: 'বন্ধ',
+      ofBest: 'সেরার ≤{pct}%',
+      bestPanel: 'সেরা প্যানেল',
+      hint: 'kWh, ছায়াজনিত ক্ষতি ও সাশ্রয় দেখতে প্যানেলের ওপর কার্সর রাখুন।',
+      cardTitle: 'প্যানেল উৎপাদন',
+      energy: 'শক্তি',
+      shadingLoss: 'ছায়াজনিত ক্ষতি',
+      savingsShare: 'সাশ্রয়ের অংশ',
+      dayOfYear: 'বছরের দিন',
+      dateSweepHint: 'তারিখ পরিবর্তন করে সূর্যের পথ ও ছাদের ছায়া দেখতে টানুন',
     },
     heatmapLegend: {
       livePass: 'লাইভ ছায়া বিশ্লেষণ',

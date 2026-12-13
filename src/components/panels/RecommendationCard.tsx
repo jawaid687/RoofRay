@@ -50,20 +50,20 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
   // Empty state when no solar plan has been generated yet
   if (!hasPanels) {
     return (
-      <div data-tour="why-placement" className="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 text-center space-y-4">
+      <div data-tour="why-placement" className="p-6 rounded-2xl bg-surface-1/60 border border-default text-center space-y-4">
         <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-          <HelpCircle className="w-6 h-6 text-emerald-400" />
+          <HelpCircle className="w-6 h-6 text-success" />
         </div>
         <div className="space-y-1.5">
           <h4 className="text-sm font-bold text-white">{t.recommendation.noPlanTitle}</h4>
-          <p className="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
+          <p className="text-xs text-secondary max-w-xs mx-auto leading-relaxed">
             {t.recommendation.noPlanDesc}
           </p>
         </div>
         {onNavigateToPlanner && (
           <button
             onClick={onNavigateToPlanner}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 transition-all shadow-md shadow-emerald-500/20 active:scale-95"
+            className="px-4 py-2 rounded-xl bg-accent hover:bg-amber-300 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 transition-all shadow-md active:scale-95"
           >
             <Building2 className="w-3.5 h-3.5" />
             <span>{t.recommendation.goToPlanner}</span>
@@ -78,15 +78,15 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
       {/* Outdated Notice if settings changed */}
       {isOutdated && (
         <div className="p-2.5 rounded-lg bg-amber-950/40 border border-amber-800/60 text-xs text-amber-200 flex items-center gap-2">
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-          <span className="text-[11px] font-medium">{t.recommendation.outdatedDesc || 'Settings modified — re-optimization suggested.'}</span>
+          <AlertTriangle className="w-3.5 h-3.5 text-accent shrink-0" />
+          <span className="text-xs font-medium">{t.recommendation.outdatedDesc || 'Settings modified — re-optimization suggested.'}</span>
         </div>
       )}
 
       <div data-tour="why-placement" className="p-4 rounded-xl bg-gradient-to-b from-sky-950/40 to-slate-900/60 border border-sky-800/40 space-y-3">
         {/* Title */}
         <div className="flex items-center gap-2">
-          <Lightbulb className="w-4 h-4 text-amber-400 shrink-0" />
+          <Lightbulb className="w-4 h-4 text-accent shrink-0" />
           <h3 className="text-xs font-bold text-sky-200 uppercase tracking-wider font-mono">
             {t.recommendation.systemRecommendation}
           </h3>
@@ -98,20 +98,20 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
         </div>
 
         {/* Narrative */}
-        <p className="text-xs text-slate-300 leading-relaxed font-sans">
+        <p className="text-xs text-secondary leading-relaxed font-sans">
           {recommendation.narrative}
         </p>
 
         {/* Why this recommendation section */}
-        <div data-tour="why-shading" className="pt-2 border-t border-slate-800/80 space-y-2">
-          <div className="text-[11px] font-semibold text-slate-200 flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+        <div data-tour="why-shading" className="pt-2 border-t border-default/80 space-y-2">
+          <div className="text-xs font-semibold text-primary flex items-center gap-1.5">
+            <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
             <span>{t.recommendation.keyFactors}</span>
           </div>
           <ul className="space-y-1.5 pl-1">
             {recommendation.keyPoints.map((point, i) => (
-              <li key={i} className="text-[11px] text-slate-300 flex items-start gap-2">
-                <span className="text-emerald-400 text-xs leading-none">•</span>
+              <li key={i} className="text-xs text-secondary flex items-start gap-2">
+                <span className="text-success text-xs leading-none">•</span>
                 <span>{point}</span>
               </li>
             ))}
@@ -120,15 +120,15 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
 
         {/* Spatial Exclusions (Shade & Obstacle explainability) */}
         {recommendation.exclusions.length > 0 && (
-          <div data-tour="why-obstacles" className="pt-2 border-t border-slate-800/80 space-y-2">
-            <div className="text-[11px] font-semibold text-slate-200 flex items-center gap-1.5">
-              <AlertOctagon className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <div data-tour="why-obstacles" className="pt-2 border-t border-default/80 space-y-2">
+            <div className="text-xs font-semibold text-primary flex items-center gap-1.5">
+              <AlertOctagon className="w-3.5 h-3.5 text-accent shrink-0" />
               <span>{t.recommendation.spatialExclusions}</span>
             </div>
             <ul className="space-y-1.5 pl-1">
               {recommendation.exclusions.map((exclusion, i) => (
-                <li key={i} className="text-[11px] text-slate-300/90 flex items-start gap-2">
-                  <span className="text-amber-400 text-xs leading-none">•</span>
+                <li key={i} className="text-xs text-secondary/90 flex items-start gap-2">
+                  <span className="text-accent text-xs leading-none">•</span>
                   <span>{exclusion}</span>
                 </li>
               ))}
@@ -137,15 +137,15 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
         )}
 
         {/* Technical Highlights */}
-        <div data-tour="why-advantages" className="pt-2 border-t border-slate-800/80 space-y-2">
-          <div className="text-[11px] font-semibold text-slate-200 flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+        <div data-tour="why-advantages" className="pt-2 border-t border-default/80 space-y-2">
+          <div className="text-xs font-semibold text-primary flex items-center gap-1.5">
+            <Cpu className="w-3.5 h-3.5 text-info shrink-0" />
             <span>{t.recommendation.technicalCompliance}</span>
           </div>
           <ul className="space-y-1.5 pl-1">
             {recommendation.technicalHighlights.map((tech, i) => (
-              <li key={i} className="text-[11px] text-slate-400 flex items-start gap-2">
-                <span className="text-sky-400 text-xs leading-none">•</span>
+              <li key={i} className="text-xs text-secondary flex items-start gap-2">
+                <span className="text-info text-xs leading-none">•</span>
                 <span>{tech}</span>
               </li>
             ))}

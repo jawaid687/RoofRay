@@ -144,14 +144,14 @@ export function App() {
   ]);
 
   return (
-    <div className="fixed inset-0 w-screen h-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans">
+    <div className="fixed inset-0 w-screen h-screen flex flex-col bg-bg text-primary overflow-hidden font-sans">
       {/* Top Application Navigation Bar */}
       <Header />
 
       {/* Main Workspace Body */}
-      <main className="flex-1 flex w-full h-[calc(100vh-4rem)] relative overflow-hidden">
+      <main className="flex-1 flex w-full h-[calc(100vh-var(--header-height))] relative overflow-hidden">
         {/* Left 3D Interactive Viewport */}
-        <div className="flex-1 h-full relative overflow-hidden bg-slate-950">
+        <div className="flex-1 h-full relative overflow-hidden bg-bg">
           {/* Three.js R3F 3D Canvas */}
           <Scene />
 
@@ -167,7 +167,7 @@ export function App() {
           {/* Subtle Viewport Watermark & Controls Tooltip */}
           <div
             data-tour="camera-controls"
-            className="absolute top-4 right-4 z-10 pointer-events-none hidden md:flex items-center gap-2 text-[10px] font-mono text-slate-500 bg-slate-950/70 px-2.5 py-1 rounded-md border border-slate-800/60"
+            className="absolute top-4 right-4 z-10 pointer-events-none hidden md:flex items-center gap-2 text-xs font-mono text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
           >
             <span>Left-Click: Rotate / Select</span>
             <span>•</span>

@@ -19,6 +19,7 @@ import {
   getPanelShadingLossPct,
   placeHoverCard,
 } from './panelYieldView';
+import { useLanguage } from '../i18n/useLanguage';
 
 type CalculatePosition = NonNullable<React.ComponentProps<typeof Html>['calculatePosition']>;
 import { formatCurrency } from '../utils/currency';
@@ -51,6 +52,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
 
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState<[number, number] | null>(null);
+  const { t } = useLanguage();
   const dragStartPos = useRef<[number, number]>([panel.localX, panel.localZ]);
 
   // Hover card is positioned in screen space and kept fully inside the 3D viewport.
@@ -194,14 +196,14 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
           style={{ pointerEvents: 'none' }}
           zIndexRange={[40, 30]}
         >
-          <div ref={hoverCardRef} className="min-w-[180px] whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-2 text-[11px] text-slate-200 shadow-xl backdrop-blur-md font-sans">
-            <div className="mb-1 font-semibold text-slate-100">Panel yield</div>
+          <div ref={hoverCardRef} className="min-w-[180px] whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-2 text-xs text-primary shadow-xl backdrop-blur-md font-sans">
+            <div className="mb-1 font-semibold text-primary">{t.panelYield.cardTitle}</div>
             <div className="flex justify-between gap-3">
-              <span className="text-slate-400">Energy</span>
+              <span className="text-secondary">{t.panelYield.energy}</span>
               <span className="font-mono">{panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} kWh/yr` : '—'}</span>
             </div>
             <div className="flex justify-between gap-3">
-              <span className="text-slate-400">Shading loss</span>
+              <span className="text-secondary">{t.panelYield.shadingLoss}</span>
               <span className="font-mono">
                 {(() => {
                   const loss = getPanelShadingLossPct(panel);
@@ -210,7 +212,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
               </span>
             </div>
             <div className="flex justify-between gap-3">
-              <span className="text-slate-400">Savings share</span>
+              <span className="text-secondary">{t.panelYield.savingsShare}</span>
               <span className="font-mono">
                 {panel.annualKWh !== undefined && systemKWh > 0
                   ? `${formatCurrency((systemSavings * panel.annualKWh) / systemKWh, currency)}/yr`

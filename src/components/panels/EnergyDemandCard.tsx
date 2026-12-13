@@ -18,13 +18,13 @@ export function EnergyDemandCard() {
 
   return (
     <div className="space-y-3.5">
-      <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3">
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
+      <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-3">
+        <div className="flex items-center justify-between text-xs font-semibold text-secondary">
           <span className="flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-amber-400" />
+            <Zap className="w-3.5 h-3.5 text-accent" />
             {t.energyDemand.monthlyConsumption}
           </span>
-          <span className="text-[10px] font-mono text-slate-400">{t.energyDemand.annualConsumption}</span>
+          <span className="text-xs font-mono text-secondary">{t.energyDemand.annualConsumption}</span>
         </div>
 
         {/* Input & Unit */}
@@ -37,37 +37,37 @@ export function EnergyDemandCard() {
               step={50}
               value={monthlyConsumptionKWh}
               onChange={(e) => setMonthlyConsumption(parseInt(e.target.value) || 100)}
-              className="w-full bg-slate-950 border border-slate-700/80 rounded-lg px-3 py-2 text-base font-bold font-mono text-white focus:outline-none focus:border-amber-400 pr-14"
+              className="w-full bg-bg border border-control rounded-lg px-3 py-2 text-base font-bold font-mono text-white focus:outline-none focus:border-amber-400 pr-14"
             />
-            <span className="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">
+            <span className="absolute right-3 top-2.5 text-xs text-secondary font-mono">
               kWh/mo
             </span>
           </div>
 
           <div className="text-right">
-            <div className="text-[10px] text-slate-400">{t.energyDemand.annualConsumption}</div>
-            <div className="text-xs font-bold font-mono text-amber-300">
+            <div className="text-xs text-secondary">{t.energyDemand.annualConsumption}</div>
+            <div className="text-xs font-bold font-mono text-accent">
               {annualConsumptionKWh.toLocaleString()} kWh/yr
             </div>
           </div>
         </div>
 
         {/* Quick Presets */}
-        <div className="pt-2 border-t border-slate-800/80">
-          <div className="text-[11px] text-slate-400 mb-1.5">{t.energyDemand.monthlyConsumption} {t.energyDemand.presetsLabel}</div>
-          <div className="grid grid-cols-4 gap-1.5">
+        <div className="pt-2 border-t border-default/80">
+          <div className="text-xs text-secondary mb-1.5">{t.energyDemand.monthlyConsumption} {t.energyDemand.presetsLabel}</div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5">
             {presets.map((preset) => (
               <button
                 key={preset.label}
                 onClick={() => setMonthlyConsumption(preset.kwh)}
                 className={`p-2 rounded-lg text-center transition-all border ${
                   monthlyConsumptionKWh === preset.kwh
-                    ? 'border-amber-500 bg-amber-500/10 text-amber-300'
-                    : 'border-slate-800 bg-slate-950 hover:bg-slate-800/60 text-slate-400'
+                    ? 'border-amber-500 bg-amber-500/10 text-accent'
+                    : 'border-default bg-bg hover:bg-slate-800/60 text-secondary'
                 }`}
               >
                 <div className="text-xs font-bold font-mono">{preset.kwh}</div>
-                <div className="text-[9px] text-slate-400 truncate">{preset.label}</div>
+                <div className="text-xs text-secondary truncate">{preset.label}</div>
               </button>
             ))}
           </div>

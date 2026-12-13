@@ -229,3 +229,23 @@ This document records architectural, environmental, and implementation mistakes 
 
 ### Prevention Rule for Future Sessions
 > **Rule 10.1:** There is exactly one function that turns irradiance into panel kWh (`estimatePanelYield`). Never compute panel or system energy anywhere else, and never add a fallback that fills in kWh from a fixed sun-hours or efficiency figure.
+
+---
+
+## Mistake 11: Invisible Monthly Bars and a Header Height Mismatch
+
+### Symptoms & Failure Mode
+* The 12-month irradiance chart showed only month names: every bar had a height of zero.
+* The header was 3.5rem tall while the main layout subtracted 4rem.
+
+### Root Cause
+1. Bars used percentage heights inside buttons that had no explicit height, so the bar track resolved to 0px.
+2. The header height was written separately in three files (`h-14`, `calc(100vh-4rem)`, `calc(100vh-3.5rem)`).
+
+### Resolution & Fix
+* The chart is a fixed-height grid whose columns are `h-full`, with a `flex-1 min-h-0` track and absolutely positioned bars.
+* One CSS variable, `--header-height`, drives the header, main area and sidebar.
+
+### Prevention Rule for Future Sessions
+> **Rule 11.1:** A percentage height needs a parent with a definite height; verify bar charts by measuring rendered pixel heights, not by reading the markup.
+> **Rule 11.2:** A shared layout dimension is defined once as a token and referenced everywhere.

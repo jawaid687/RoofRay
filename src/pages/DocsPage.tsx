@@ -260,11 +260,11 @@ export function DocsPage() {
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
                 <span className="text-base font-bold tracking-tight text-white font-sans">RoofRay</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wide uppercase bg-amber-400/10 text-amber-400 border border-amber-400/30">
+                <span className="hidden sm:inline px-2 py-0.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-amber-400/10 text-amber-400 border border-amber-400/30">
                   Docs
                 </span>
               </div>
-              <span className="text-[11px] text-slate-400 hidden sm:inline">
+              <span className="text-xs text-slate-400 hidden sm:inline">
                 {isBn ? 'প্রকৌশল ডকুমেন্টেশন ও সিস্টেম আর্কিটেকচার' : 'Live Engineering Documentation & Architecture'}
               </span>
             </div>
@@ -278,7 +278,7 @@ export function DocsPage() {
               placeholder={isBn ? 'ডকুমেন্টেশন খুঁজুন...' : 'Search architecture & guides...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-slate-900/90 border border-slate-700/80 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+              className="w-full bg-slate-900/90 border border-slate-700/80 rounded-lg pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder:text-muted focus:outline-none focus:border-amber-400 transition-colors"
             />
             {searchQuery && (
               <button
@@ -302,15 +302,15 @@ export function DocsPage() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
               </span>
-              <span className="text-[11px] font-medium text-slate-300">
+              <span className="text-xs font-medium text-slate-300">
                 {isHealthLoading
                   ? isBn ? 'যাচাই হচ্ছে...' : 'Probing...'
                   : healthData?.status === 'ok'
                   ? isBn ? 'সিস্টেম সক্রিয়' : 'System Online'
                   : isBn ? 'সক্রিয়' : 'Active'}
               </span>
-              <span className="text-slate-600 text-[10px]">|</span>
-              <span className="text-[10px] font-mono text-amber-400/90">v3.4.0</span>
+              <span className="text-muted text-xs">|</span>
+              <span className="text-xs font-mono text-amber-400/90">v3.4.0</span>
             </div>
 
             {/* Language Switcher */}
@@ -389,7 +389,7 @@ export function DocsPage() {
                       <Icon className="w-4 h-4 text-slate-400" />
                       <span>{isBn ? sec.titleBn : sec.titleEn}</span>
                     </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+                    <ChevronRight className="w-3.5 h-3.5 text-muted" />
                   </button>
                 );
               })}
@@ -410,7 +410,7 @@ export function DocsPage() {
                 <BookOpen className="w-3.5 h-3.5 text-amber-400" />
                 {isBn ? 'সূচিপত্র' : 'Table of Contents'}
               </span>
-              <span className="text-[10px] text-slate-600 font-mono">9 sections</span>
+              <span className="text-xs text-muted font-mono">9 sections</span>
             </div>
 
             <nav className="space-y-1">
@@ -430,7 +430,7 @@ export function DocsPage() {
                     <div className="flex items-center gap-2.5 truncate">
                       <Icon
                         className={`w-3.5 h-3.5 shrink-0 transition-colors ${
-                          isActive ? 'text-amber-400' : 'text-slate-500 group-hover:text-slate-300'
+                          isActive ? 'text-amber-400' : 'text-muted group-hover:text-slate-300'
                         }`}
                       />
                       <span className="truncate">{isBn ? sec.titleBn : sec.titleEn}</span>
@@ -443,7 +443,7 @@ export function DocsPage() {
 
             {/* Quick Links Card in Sidebar */}
             <div className="p-3.5 rounded-xl bg-slate-900/50 border border-slate-800/80 space-y-2 text-xs">
-              <span className="text-[11px] font-semibold text-slate-400 block uppercase tracking-wider">
+              <span className="text-xs font-semibold text-slate-400 block uppercase tracking-wider">
                 {isBn ? 'প্রয়োজনীয় লিংক' : 'Quick Resources'}
               </span>
               <div className="space-y-1.5">
@@ -455,7 +455,7 @@ export function DocsPage() {
                     <Sun className="w-3.5 h-3.5 text-amber-400" />
                     {isBn ? '৬-ধাপের গাইডেড ডেমো ট্যুর' : '6-Step Guided Demo'}
                   </span>
-                  <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
+                  <ChevronRight className="w-3 h-3 text-muted group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all" />
                 </button>
                 <a
                   href="https://github.com/jawaid687/RoofRay"
@@ -467,7 +467,7 @@ export function DocsPage() {
                     <Code2 className="w-3.5 h-3.5 text-sky-400" />
                     GitHub Repository
                   </span>
-                  <ExternalLink className="w-3 h-3 text-slate-600 group-hover:text-amber-400" />
+                  <ExternalLink className="w-3 h-3 text-muted group-hover:text-amber-400" />
                 </a>
               </div>
             </div>
@@ -551,14 +551,14 @@ export function DocsPage() {
             {/* Metric Status Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                <div className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">
                   {content.liveSystem.serviceStatus}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
                   <span className="text-base font-bold text-white">{content.liveSystem.operational}</span>
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1 font-mono">
+                <div className="text-xs text-muted mt-1 font-mono">
                   {healthData?.uptimeSeconds !== undefined
                     ? `${content.liveSystem.uptime}: ${healthData.uptimeSeconds}s`
                     : content.liveSystem.statelessEdge}
@@ -566,31 +566,31 @@ export function DocsPage() {
               </div>
 
               <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                <div className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">
                   {content.liveSystem.aiModel}
                 </div>
                 <div className="text-base font-bold text-amber-400 truncate">
                   {healthData?.modelConfigured || 'gemini-3.5-flash-lite'}
                 </div>
-                <div className="text-[11px] text-slate-500 mt-1">
+                <div className="text-xs text-muted mt-1">
                   API Key: {healthData?.keyConfigured ? content.liveSystem.apiKeySecured : content.liveSystem.apiKeySupported}
                 </div>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                <div className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">
                   {content.liveSystem.testIntegrity}
                 </div>
                 <div className="text-base font-bold text-emerald-400">{content.liveSystem.passingTests}</div>
-                <div className="text-[11px] text-slate-500 mt-1">{content.liveSystem.subSuitesVerified}</div>
+                <div className="text-xs text-muted mt-1">{content.liveSystem.subSuitesVerified}</div>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800">
-                <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1">
+                <div className="text-xs font-mono text-slate-400 uppercase tracking-wider mb-1">
                   {content.liveSystem.serverLimits}
                 </div>
                 <div className="text-base font-bold text-sky-400">{content.liveSystem.rateLimit}</div>
-                <div className="text-[11px] text-slate-500 mt-1">{content.liveSystem.dailyQuota}</div>
+                <div className="text-xs text-muted mt-1">{content.liveSystem.dailyQuota}</div>
               </div>
             </div>
 
@@ -601,26 +601,26 @@ export function DocsPage() {
                   <Terminal className="w-3.5 h-3.5 text-amber-400" />
                   {content.liveSystem.snapshotTitle}
                 </span>
-                <span className="text-slate-500 text-[10px]">{content.liveSystem.hostLabel}: {window.location.host}</span>
+                <span className="text-muted text-xs">{content.liveSystem.hostLabel}: {window.location.host}</span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-slate-300">
                 <div>
-                  <span className="text-slate-500">{content.liveSystem.platformBuildLabel}</span> {content.liveSystem.platformBuildVal}
+                  <span className="text-muted">{content.liveSystem.platformBuildLabel}</span> {content.liveSystem.platformBuildVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">{content.liveSystem.sim3dLabel}</span> {content.liveSystem.sim3dVal}
+                  <span className="text-muted">{content.liveSystem.sim3dLabel}</span> {content.liveSystem.sim3dVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">{content.liveSystem.astroMathLabel}</span> {content.liveSystem.astroMathVal}
+                  <span className="text-muted">{content.liveSystem.astroMathLabel}</span> {content.liveSystem.astroMathVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">{content.liveSystem.raycastGridLabel}</span> {content.liveSystem.raycastGridVal}
+                  <span className="text-muted">{content.liveSystem.raycastGridLabel}</span> {content.liveSystem.raycastGridVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">{content.liveSystem.ragEngineLabel}</span> {content.liveSystem.ragEngineVal}
+                  <span className="text-muted">{content.liveSystem.ragEngineLabel}</span> {content.liveSystem.ragEngineVal}
                 </div>
                 <div>
-                  <span className="text-slate-500">{content.liveSystem.edgeDeployLabel}</span> {content.liveSystem.edgeDeployVal}
+                  <span className="text-muted">{content.liveSystem.edgeDeployLabel}</span> {content.liveSystem.edgeDeployVal}
                 </div>
               </div>
             </div>
@@ -757,7 +757,7 @@ export function DocsPage() {
                         <td className="p-3 font-semibold text-white">{row.dim}</td>
                         <td className="p-3 text-slate-400">{row.trad2d}</td>
                         <td className="p-3 text-slate-300">{row.heavyCad}</td>
-                        <td className="p-3 text-slate-500">{row.genericAi}</td>
+                        <td className="p-3 text-muted">{row.genericAi}</td>
                         <td className="p-3 font-semibold text-emerald-400 bg-amber-400/5">{row.roofray}</td>
                       </tr>
                     ))}
@@ -817,7 +817,7 @@ export function DocsPage() {
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-white text-xs">{stream.title}</span>
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono ${
+                        className={`px-2 py-0.5 rounded text-xs font-mono ${
                           idx === 0
                             ? 'bg-amber-400/10 text-amber-400'
                             : idx === 1
@@ -842,7 +842,7 @@ export function DocsPage() {
                 <Info className="w-4 h-4 text-sky-400" />
                 <span>{content.sectionB.financialTitle}</span>
               </div>
-              <div className="p-3 rounded-lg bg-amber-400/5 border border-amber-400/20 text-[11px] text-amber-200/90 leading-relaxed">
+              <div className="p-3 rounded-lg bg-amber-400/5 border border-amber-400/20 text-xs text-amber-200/90 leading-relaxed">
                 <strong>{content.sectionB.disclosureTitle}</strong> {content.sectionB.disclosureText}
               </div>
               <div className="overflow-x-auto">
@@ -906,7 +906,7 @@ export function DocsPage() {
                   <Code2 className="w-4 h-4 text-amber-400" />
                   {content.sectionC.topologyTitle}
                 </span>
-                <span className="font-mono text-slate-500 text-[11px]">{content.sectionC.topologySub}</span>
+                <span className="font-mono text-muted text-xs">{content.sectionC.topologySub}</span>
               </div>
 
               {/* Graphical Visual Diagram */}
@@ -915,9 +915,9 @@ export function DocsPage() {
                 <div className="p-3.5 rounded-lg bg-slate-900/90 border border-sky-900/50 space-y-2">
                   <div className="flex items-center justify-between text-sky-400 font-bold">
                     <span>{content.sectionC.clientLayerTitle}</span>
-                    <span className="text-[10px] text-slate-400 font-normal">{content.sectionC.clientLayerSub}</span>
+                    <span className="text-xs text-slate-400 font-normal">{content.sectionC.clientLayerSub}</span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-300">
                     {content.sectionC.clientBlocks.map((blk, idx) => (
                       <div key={idx} className="p-2 rounded bg-slate-950 border border-slate-800">
                         <strong className="text-white block">{blk.title}</strong>
@@ -928,7 +928,7 @@ export function DocsPage() {
                 </div>
 
                 {/* Arrow */}
-                <div className="flex justify-center items-center gap-2 text-slate-500 text-[11px]">
+                <div className="flex justify-center items-center gap-2 text-muted text-xs">
                   <span>{content.sectionC.httpArrow}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
                 </div>
@@ -937,9 +937,9 @@ export function DocsPage() {
                 <div className="p-3.5 rounded-lg bg-slate-900/90 border border-amber-900/50 space-y-2">
                   <div className="flex items-center justify-between text-amber-400 font-bold">
                     <span>{content.sectionC.edgeLayerTitle}</span>
-                    <span className="text-[10px] text-slate-400 font-normal">{content.sectionC.edgeLayerSub}</span>
+                    <span className="text-xs text-slate-400 font-normal">{content.sectionC.edgeLayerSub}</span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-300">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300">
                     {content.sectionC.edgeBlocks.map((blk, idx) => (
                       <div key={idx} className="p-2 rounded bg-slate-950 border border-slate-800">
                         <strong className="text-white block">{blk.title}</strong>
@@ -950,7 +950,7 @@ export function DocsPage() {
                 </div>
 
                 {/* Arrow */}
-                <div className="flex justify-center items-center gap-2 text-slate-500 text-[11px]">
+                <div className="flex justify-center items-center gap-2 text-muted text-xs">
                   <span>{content.sectionC.apiArrow}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
                 </div>
@@ -959,9 +959,9 @@ export function DocsPage() {
                 <div className="p-3.5 rounded-lg bg-slate-900/90 border border-purple-900/50 space-y-2">
                   <div className="flex items-center justify-between text-purple-400 font-bold">
                     <span>{content.sectionC.serverLayerTitle}</span>
-                    <span className="text-[10px] text-slate-400 font-normal">{content.sectionC.serverLayerSub}</span>
+                    <span className="text-xs text-slate-400 font-normal">{content.sectionC.serverLayerSub}</span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] text-slate-300">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-slate-300">
                     {content.sectionC.serverBlocks.map((blk, idx) => (
                       <div key={idx} className="p-2 rounded bg-slate-950 border border-slate-800">
                         <strong className="text-white block">{blk.title}</strong>
@@ -986,7 +986,7 @@ export function DocsPage() {
                     <strong className={`font-mono ${idx === 0 ? 'text-amber-400' : 'text-sky-400'}`}>
                       {card.title}
                     </strong>
-                    <p className="text-slate-400 text-[11px]">{card.desc}</p>
+                    <p className="text-slate-400 text-xs">{card.desc}</p>
                   </div>
                 ))}
               </div>
@@ -1009,7 +1009,7 @@ export function DocsPage() {
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/80 bg-slate-950 text-slate-300 font-mono text-[11px]">
+                  <tbody className="divide-y divide-slate-800/80 bg-slate-950 text-slate-300 font-mono text-xs">
                     {content.sectionC.endpointsRows.map((ep, idx) => (
                       <tr key={idx}>
                         <td
@@ -1047,7 +1047,7 @@ export function DocsPage() {
                 {content.sectionC.techStackItems.map((item, idx) => (
                   <div key={idx} className="p-3 rounded-lg bg-slate-900 border border-slate-800">
                     <strong className="text-white block font-mono">{item.name}</strong>
-                    <span className="text-slate-400 text-[11px]">{item.desc}</span>
+                    <span className="text-slate-400 text-xs">{item.desc}</span>
                   </div>
                 ))}
               </div>
@@ -1134,7 +1134,7 @@ export function DocsPage() {
                 <Terminal className="w-4 h-4 text-emerald-400" />
                 <span>{content.sectionD.schemaTitle}</span>
               </h3>
-              <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-[11px] font-mono text-slate-300 leading-relaxed">
+              <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 overflow-x-auto text-xs font-mono text-slate-300 leading-relaxed">
 {`{
   "summary": "string (executive feasibility synthesis)",
   "recommendations": ["array of concrete engineering recommendations"],
@@ -1201,7 +1201,7 @@ export function DocsPage() {
                   </strong>
                   <p className="leading-relaxed">{sub.desc}</p>
                   {sub.detail && (
-                    <div className="p-2.5 rounded bg-slate-950 border border-slate-800/80 font-mono text-[11px] text-slate-400">
+                    <div className="p-2.5 rounded bg-slate-950 border border-slate-800/80 font-mono text-xs text-slate-400">
                       {sub.detail}
                     </div>
                   )}
@@ -1223,7 +1223,7 @@ export function DocsPage() {
                 {content.sectionE.decarbTitle}
               </strong>
               <p className="leading-relaxed">{content.sectionE.decarbIntro}</p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 font-mono text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 font-mono text-xs">
                 <div className="p-2.5 rounded bg-slate-950 border border-slate-800">
                   <strong className="text-white block">{content.sectionE.decarbBdTitle}</strong>
                   {content.sectionE.decarbBdVal}
@@ -1412,7 +1412,7 @@ export function DocsPage() {
                       {phase.phase}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                      className={`px-2 py-0.5 rounded text-xs font-mono font-bold ${
                         phase.statusType === 'completed'
                           ? 'bg-emerald-500/20 text-emerald-300'
                           : phase.statusType === 'inProgress'
@@ -1457,14 +1457,14 @@ export function DocsPage() {
       {/* ========================================================================= */}
       {/* 4. FOOTER */}
       {/* ========================================================================= */}
-      <footer className="border-t border-slate-800/80 bg-[#060911] text-xs text-slate-500 py-10 relative z-10">
+      <footer className="border-t border-slate-800/80 bg-[#060911] text-xs text-muted py-10 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <RoofRayLogo size={24} />
               <span className="text-sm font-bold text-white font-sans">RoofRay</span>
-              <span className="text-slate-600">|</span>
-              <span className="text-slate-400 text-[11px]">{content.footer.badge}</span>
+              <span className="text-muted">|</span>
+              <span className="text-slate-400 text-xs">{content.footer.badge}</span>
             </div>
             <div className="flex items-center gap-4 text-xs text-slate-400">
               <button onClick={() => navigate('/')} className="hover:text-amber-400 transition-colors">
@@ -1479,11 +1479,11 @@ export function DocsPage() {
                 rel="noopener noreferrer"
                 className="hover:text-amber-400 transition-colors flex items-center gap-1"
               >
-                GitHub <ExternalLink className="w-3 h-3 text-slate-500" />
+                GitHub <ExternalLink className="w-3 h-3 text-muted" />
               </a>
             </div>
           </div>
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-800/80 pt-4 text-[11px] text-slate-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-800/80 pt-4 text-xs text-muted">
             <span>{content.footer.copyright}</span>
             <span>{content.footer.tagline}</span>
           </div>

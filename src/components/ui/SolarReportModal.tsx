@@ -152,7 +152,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               <h2 className="text-sm font-bold text-white tracking-wide">
                 {t.solarReportModal.title}
               </h2>
-              <p className="text-[11px] text-slate-400 font-mono mt-0.5">
+              <p className="text-xs text-slate-400 font-mono mt-0.5">
                 {t.solarReportModal.dateLabel} {reportDate} • Ref: {reportId}
               </p>
             </div>
@@ -175,7 +175,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               aria-label="Print or Save PDF"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>{t.solarReportModal.downloadPdf}</span>
+              <span className="hidden sm:inline">{t.solarReportModal.downloadPdf}</span>
             </button>
             <button
               onClick={onClose}
@@ -194,7 +194,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           {/* Document Masthead (Prints crisp on paper & looks executive on screen) */}
           <div className="pb-5 border-b border-slate-800 report-border flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="text-[10px] font-mono tracking-widest uppercase text-amber-400 font-semibold block mb-1">
+              <span className="text-xs font-mono tracking-widest uppercase text-amber-400 font-semibold block mb-1">
                 RoofRay Feasibility & Technical Study
               </span>
               <h1 className="text-xl md:text-2xl font-bold text-white print:text-slate-900">
@@ -205,7 +205,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               </p>
             </div>
 
-            <div className="text-right font-mono text-[11px] text-slate-400 report-text-muted bg-slate-950/60 report-card px-3.5 py-2 rounded-xl border border-slate-800 report-border">
+            <div className="text-right font-mono text-xs text-slate-400 report-text-muted bg-slate-950/60 report-card px-3.5 py-2 rounded-xl border border-slate-800 report-border">
               <div><span className="text-slate-500">Document ID:</span> <span className="text-slate-200 report-text-dark font-semibold">{reportId}</span></div>
               <div><span className="text-slate-500">Methodology:</span> <span className="text-slate-200 report-text-dark">NOAA + Clear Sky + 3D Raycasting</span></div>
               <div><span className="text-slate-500">Status:</span> <span className="text-emerald-400 font-semibold">VALIDATED DIGITAL TWIN</span></div>
@@ -223,14 +223,14 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               {/* Metric 1: System Size */}
               <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
-                  <span className="text-[11px] font-medium text-slate-400 report-text-muted block">
+                  <span className="text-xs font-medium text-slate-400 report-text-muted block">
                     {t.solarReportModal.systemSizeLabel}
                   </span>
                   <div className="text-2xl font-bold text-amber-400 print:text-amber-700 mt-1">
                     {energy.installedCapacityKW} <span className="text-xs font-normal text-slate-400 report-text-muted">kWp</span>
                   </div>
                 </div>
-                <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-[11px] text-slate-400 report-text-muted">
+                <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
                   <div className="font-semibold text-slate-200 report-text-dark">{energy.panelCount} modules</div>
                   <div>~{estimatedInverterKW} kWac Inverter</div>
                 </div>
@@ -239,14 +239,14 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               {/* Metric 2: Annual Generation */}
               <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
-                  <span className="text-[11px] font-medium text-slate-400 report-text-muted block">
+                  <span className="text-xs font-medium text-slate-400 report-text-muted block">
                     {t.solarReportModal.annualYieldLabel}
                   </span>
                   <div className="text-2xl font-bold text-sky-400 print:text-sky-700 mt-1">
                     {energy.annualGenerationKWh.toLocaleString()} <span className="text-xs font-normal text-slate-400 report-text-muted">kWh/yr</span>
                   </div>
                 </div>
-                <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-[11px] text-slate-400 report-text-muted">
+                <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
                   <div className="font-semibold text-slate-200 report-text-dark">{specificYield} kWh/kWp/yr</div>
                   <div>{energy.solarCoveragePercent}% demand offset</div>
                 </div>
@@ -255,14 +255,14 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               {/* Metric 3: Turnkey CapEx */}
               <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
-                  <span className="text-[11px] font-medium text-slate-400 report-text-muted block">
+                  <span className="text-xs font-medium text-slate-400 report-text-muted block">
                     {t.solarReportModal.turnkeyCapexLabel}
                   </span>
                   <div className="text-2xl font-bold text-white print:text-slate-900 mt-1">
                     {formatCurrency(financial.totalSystemCost, currency)}
                   </div>
                 </div>
-                <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-[11px] text-slate-400 report-text-muted">
+                <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
                   <div className="font-semibold text-slate-200 report-text-dark">
                     Payback: {financial.paybackYears ? `${financial.paybackYears} yrs` : '—'}
                   </div>
@@ -273,14 +273,14 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               {/* Metric 4: 20-Year Net Benefit */}
               <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
-                  <span className="text-[11px] font-medium text-slate-400 report-text-muted block">
+                  <span className="text-xs font-medium text-slate-400 report-text-muted block">
                     20-Year Net Value
                   </span>
                   <div className="text-2xl font-bold text-emerald-400 print:text-emerald-700 mt-1">
                     {formatCurrency(twentyYearSavingsValue, currency)}
                   </div>
                 </div>
-                <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-[11px] text-slate-400 report-text-muted">
+                <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
                   <div className="font-semibold text-slate-200 report-text-dark">+{financial.roiPercent}% ROI</div>
                   <div>{formatCurrency(annualSavingsValue, currency)}/yr savings</div>
                 </div>
@@ -469,7 +469,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                 {recommendation.keyPoints.map((point, idx) => (
                   <div key={idx} className="flex items-start gap-2 text-slate-300 report-text-dark">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 print:text-emerald-600 shrink-0 mt-0.5" />
-                    <span className="text-[11px] leading-tight">{point}</span>
+                    <span className="text-xs leading-tight">{point}</span>
                   </div>
                 ))}
               </div>
@@ -477,7 +477,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           )}
 
           {/* Statutory Disclaimers & Methodology Citations */}
-          <div className="p-4 rounded-2xl bg-[#070b14] report-card border border-slate-800/80 report-border text-[11px] text-slate-400 report-text-muted space-y-2 leading-relaxed">
+          <div className="p-4 rounded-2xl bg-[#070b14] report-card border border-slate-800/80 report-border text-xs text-slate-400 report-text-muted space-y-2 leading-relaxed">
             <div className="flex items-center gap-1.5 font-semibold text-slate-300 report-text-dark text-xs">
               <FileCheck className="w-3.5 h-3.5 text-sky-400" />
               <span>{t.solarReportModal.statutoryDisclaimersTitle || 'Statutory Compliance & Engineering Methodology'}</span>
@@ -498,7 +498,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           </div>
 
           {/* Document Footer Verification */}
-          <div className="pt-2 pb-1 border-t border-slate-800 report-border flex flex-wrap items-center justify-between text-[10px] text-slate-500 report-text-muted font-mono">
+          <div className="pt-2 pb-1 border-t border-slate-800 report-border flex flex-wrap items-center justify-between text-xs text-slate-500 report-text-muted font-mono">
             <span>Generated with RoofRay Solar Intelligence Engine</span>
             <span>Audit Ref: {reportId} • All Values Deterministic SI</span>
           </div>

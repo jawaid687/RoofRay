@@ -94,14 +94,14 @@ export function BestSpotsOverlay({ building }: BestSpotsOverlayProps) {
               className="pointer-events-none select-none z-30"
             >
               <div
-                className={`px-2 py-0.5 rounded-full text-[10px] font-bold font-mono shadow-lg flex items-center gap-1 backdrop-blur-md border ${
+                className={`px-2 py-0.5 rounded-full text-xs font-bold font-mono shadow-lg flex items-center gap-1 backdrop-blur-md border ${
                   isTop3
                     ? 'bg-amber-950/80 text-amber-300 border-amber-500/60'
                     : 'bg-sky-950/80 text-sky-300 border-sky-500/60'
                 }`}
               >
                 <span>#{rank}</span>
-                <span className="text-[9px] font-normal text-slate-300">
+                <span className="text-xs font-normal text-slate-300">
                   {spot.annualKWh ?? '—'} kWh
                 </span>
               </div>
