@@ -617,6 +617,74 @@ export interface TranslationSchema {
     selectAllAction: string;
     moveSlotAction: string;
   };
+  economics: {
+    annualSavings: string;
+    perMonth: string;
+    estimateNote: string;
+    installationCost: string;
+    paybackShort: string;
+    yearsValue: string;
+    netBenefit: string;
+    investmentTitle: string;
+    capacityCost: string;
+    fixedFee: string;
+    systemFacts: string;
+    paybackTitle: string;
+    paybackFormula: string;
+    paybackBeyond: string;
+    paybackUnavailable: string;
+    paybackCaveat: string;
+    savedSoFar: string;
+    yearTick: string;
+    yearLabel: string;
+    paybackReadoutToGo: string;
+    paybackReadoutAhead: string;
+    lifetimeTitle: string;
+    grossSavings: string;
+    lessInstallation: string;
+    lessUpkeep: string;
+    netLoss: string;
+    lifetimeAssumptions: string;
+    lifetimeUnavailable: string;
+    energyTitle: string;
+    yearlySolar: string;
+    yearlyUse: string;
+    yearlySurplus: string;
+    yearlyShortfall: string;
+    solarGeneration: string;
+    yourUse: string;
+    chartScale: string;
+    monthHint: string;
+    monthSurplus: string;
+    monthShortfall: string;
+    monthGenerationOnly: string;
+    monthsSummary: string;
+    useNote: string;
+    useUnavailable: string;
+    monthlyUnavailable: string;
+    showTable: string;
+    month: string;
+    solarColumn: string;
+    useColumn: string;
+    differenceColumn: string;
+    carbon: string;
+    explainTitle: string;
+    explainInvestment: string;
+    explainSavings: string;
+    explainPayback: string;
+    explainNet: string;
+    explainEnergy: string;
+    noEscalation: string;
+    resetHint: string;
+    costSourceBD: string;
+    costSourceGlobal: string;
+    exportSourceBD: string;
+    exportSourceGlobal: string;
+    gridSourceBD: string;
+    gridSourceGlobal: string;
+    months: string[];
+    monthsShort: string[];
+  };
   financialSummary: {
     title: string;
     currency: string;
@@ -1663,6 +1731,74 @@ export const translations: Record<Language, TranslationSchema> = {
       redoAction: 'Redo',
       selectAllAction: 'Select All',
       moveSlotAction: 'Move Slot',
+    },
+    economics: {
+      annualSavings: 'Estimated annual savings',
+      perMonth: 'About {amount} a month on average',
+      estimateNote: 'An estimate, not a bill: electricity savings plus export credit at {tariff} per kWh.',
+      installationCost: 'Installation cost',
+      paybackShort: 'Payback',
+      yearsValue: '{years} years',
+      netBenefit: '20-year net benefit',
+      investmentTitle: 'Your investment',
+      capacityCost: '{capacity} kW at {rate} per kW',
+      fixedFee: 'Fixed permit and metering fee',
+      systemFacts: '{capacity} kW system, {panels} panels, {generation} kWh a year (capacity factor {factor}%).',
+      paybackTitle: 'Payback period',
+      paybackFormula: '{cost} installation ÷ {savings} a year = {years} years.',
+      paybackBeyond: 'At {savings} a year, {cost} takes {years} years to recover, longer than the 20-year view.',
+      paybackUnavailable: 'There is no payback period: the yearly savings are too small to recover the cost at these settings.',
+      paybackCaveat: 'Simple payback repeats the first year’s savings. It leaves out panel ageing, upkeep, price changes and financing.',
+      savedSoFar: 'Savings added up',
+      yearTick: 'Year {year}',
+      yearLabel: 'Year {year}: {saved} saved',
+      paybackReadoutToGo: 'Year {year}: {saved} saved, {amount} still to recover.',
+      paybackReadoutAhead: 'Year {year}: {saved} saved, {amount} beyond the installation cost.',
+      lifetimeTitle: 'Over {years} years',
+      grossSavings: 'Total bill savings',
+      lessInstallation: 'Installation',
+      lessUpkeep: 'Maintenance and inverter replacement',
+      netLoss: 'At these settings the system does not earn back its cost within 20 years.',
+      lifetimeAssumptions: 'Includes {degradation}% a year panel ageing, {om} a year maintenance and {inverter} for a new inverter in year 10. No price rises or financing.',
+      lifetimeUnavailable: '20-year figures need an electricity tariff and an installation cost above zero.',
+      energyTitle: 'Solar generation and your use',
+      yearlySolar: 'Solar per year',
+      yearlyUse: 'Your use per year',
+      yearlySurplus: 'Yearly surplus',
+      yearlyShortfall: 'Yearly shortfall',
+      solarGeneration: 'Solar generation',
+      yourUse: 'Your electricity use',
+      chartScale: 'Top of chart: {max} kWh in a month.',
+      monthHint: 'Point at or tap a month to see its figures.',
+      monthSurplus: '{month}: {generation} kWh solar, {use} kWh used, {difference} kWh surplus.',
+      monthShortfall: '{month}: {generation} kWh solar, {use} kWh used, {difference} kWh short.',
+      monthGenerationOnly: '{month}: {generation} kWh solar.',
+      monthsSummary: 'Solar is higher than your use in {ahead} months and not higher in {behind}.',
+      useNote: 'Your use is the {use} kWh a month you entered, repeated for every month. Real use changes with the seasons.',
+      useUnavailable: 'No monthly electricity use is entered, so only generation is shown.',
+      monthlyUnavailable: 'Monthly generation is not available for every panel. Run the solar analysis and regenerate the layout.',
+      showTable: 'Show monthly figures',
+      month: 'Month',
+      solarColumn: 'Solar',
+      useColumn: 'Use',
+      differenceColumn: 'Difference',
+      carbon: 'Avoids about {tonnes} t of CO₂ a year, like planting {trees} trees.',
+      explainTitle: 'What these figures mean',
+      explainInvestment: 'The one-off price of the system: a fixed fee plus a rate for each kW installed.',
+      explainSavings: 'What your electricity costs could fall by in the first year. Generation up to your yearly use is valued at the full tariff, and anything above it earns {ratio}% of the tariff.',
+      explainPayback: 'How many years of first-year savings add up to the installation cost.',
+      explainNet: 'Total savings over 20 years minus installation, maintenance and one inverter replacement. This is what you keep, not the total savings.',
+      explainEnergy: 'Surplus is solar you do not use at the time; shortfall comes from the grid. Money is worked out from yearly totals, so sunny months offset lean ones. Hour-by-hour use is not modelled.',
+      noEscalation: 'Electricity price rises and inflation are not included.',
+      resetHint: 'Restore the default figures for this currency',
+      costSourceBD: 'SREDA accredited vendor average',
+      costSourceGlobal: 'NREL PV cost benchmark',
+      exportSourceBD: 'SREDA net metering policy',
+      exportSourceGlobal: 'Utility buyback rate',
+      gridSourceBD: 'DoE / SREDA 2023 grid factor (Bangladesh)',
+      gridSourceGlobal: 'IEA global baseline 2022',
+      months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+      monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     },
     financialSummary: {
       title: 'Financial Projections & Economics',
@@ -2726,6 +2862,74 @@ export const translations: Record<Language, TranslationSchema> = {
       redoAction: 'পুনরাবৃত্তি',
       selectAllAction: 'সব নির্বাচন',
       moveSlotAction: 'স্থানান্তর',
+    },
+    economics: {
+      annualSavings: 'আনুমানিক বার্ষিক সাশ্রয়',
+      perMonth: 'গড়ে মাসে প্রায় {amount}',
+      estimateNote: 'এটি অনুমান, বিল নয়: প্রতি কিলোওয়াট-ঘণ্টা {tariff} হারে বিদ্যুৎ সাশ্রয় ও রপ্তানি ক্রেডিট।',
+      installationCost: 'স্থাপন ব্যয়',
+      paybackShort: 'ব্যয় ফেরত',
+      yearsValue: '{years} বছর',
+      netBenefit: '২০ বছরের নিট লাভ',
+      investmentTitle: 'আপনার বিনিয়োগ',
+      capacityCost: '{capacity} কিলোওয়াট, প্রতি কিলোওয়াট {rate}',
+      fixedFee: 'নির্দিষ্ট অনুমোদন ও মিটার ফি',
+      systemFacts: '{capacity} কিলোওয়াট সিস্টেম, {panels}টি প্যানেল, বছরে {generation} কিলোওয়াট-ঘণ্টা (ক্যাপাসিটি ফ্যাক্টর {factor}%)।',
+      paybackTitle: 'বিনিয়োগ ফেরতের সময়',
+      paybackFormula: '{cost} স্থাপন ব্যয় ÷ বছরে {savings} = {years} বছর।',
+      paybackBeyond: 'বছরে {savings} সাশ্রয়ে {cost} ফেরত আসতে {years} বছর লাগে, যা ২০ বছরের হিসাবের বাইরে।',
+      paybackUnavailable: 'ব্যয় ফেরতের সময় হিসাব করা যাচ্ছে না: এই মানগুলোতে বার্ষিক সাশ্রয় ব্যয় তুলে আনার জন্য খুবই কম।',
+      paybackCaveat: 'সরল হিসাবে প্রথম বছরের সাশ্রয়ই প্রতি বছর ধরা হয়। প্যানেলের ক্ষয়, রক্ষণাবেক্ষণ, দামের পরিবর্তন ও ঋণের খরচ এতে নেই।',
+      savedSoFar: 'জমা হওয়া সাশ্রয়',
+      yearTick: 'বছর {year}',
+      yearLabel: 'বছর {year}: সাশ্রয় {saved}',
+      paybackReadoutToGo: 'বছর {year}: সাশ্রয় {saved}, আরও {amount} ফেরত আসা বাকি।',
+      paybackReadoutAhead: 'বছর {year}: সাশ্রয় {saved}, স্থাপন ব্যয়ের চেয়ে {amount} বেশি।',
+      lifetimeTitle: '{years} বছরের হিসাব',
+      grossSavings: 'মোট বিল সাশ্রয়',
+      lessInstallation: 'স্থাপন ব্যয়',
+      lessUpkeep: 'রক্ষণাবেক্ষণ ও ইনভার্টার প্রতিস্থাপন',
+      netLoss: 'এই মানগুলোতে সিস্টেমটি ২০ বছরে নিজের খরচ তুলে আনতে পারে না।',
+      lifetimeAssumptions: 'ধরা হয়েছে: বছরে {degradation}% প্যানেল ক্ষয়, বছরে {om} রক্ষণাবেক্ষণ এবং দশম বছরে নতুন ইনভার্টারের জন্য {inverter}। দাম বৃদ্ধি বা ঋণের খরচ ধরা হয়নি।',
+      lifetimeUnavailable: '২০ বছরের হিসাবের জন্য শূন্যের বেশি বিদ্যুৎ ট্যারিফ ও স্থাপন ব্যয় দরকার।',
+      energyTitle: 'সোলার উৎপাদন ও আপনার ব্যবহার',
+      yearlySolar: 'বছরে সোলার',
+      yearlyUse: 'বছরে ব্যবহার',
+      yearlySurplus: 'বার্ষিক উদ্বৃত্ত',
+      yearlyShortfall: 'বার্ষিক ঘাটতি',
+      solarGeneration: 'সোলার উৎপাদন',
+      yourUse: 'আপনার বিদ্যুৎ ব্যবহার',
+      chartScale: 'চার্টের সর্বোচ্চ: মাসে {max} কিলোওয়াট-ঘণ্টা।',
+      monthHint: 'কোনো মাসের হিসাব দেখতে তার ওপর কার্সর রাখুন বা ট্যাপ করুন।',
+      monthSurplus: '{month}: সোলার {generation}, ব্যবহার {use}, উদ্বৃত্ত {difference} কিলোওয়াট-ঘণ্টা।',
+      monthShortfall: '{month}: সোলার {generation}, ব্যবহার {use}, ঘাটতি {difference} কিলোওয়াট-ঘণ্টা।',
+      monthGenerationOnly: '{month}: সোলার {generation} কিলোওয়াট-ঘণ্টা।',
+      monthsSummary: '{ahead} মাসে সোলার উৎপাদন আপনার ব্যবহারের চেয়ে বেশি, {behind} মাসে বেশি নয়।',
+      useNote: 'আপনার দেওয়া মাসিক {use} কিলোওয়াট-ঘণ্টাই প্রতি মাসে ধরা হয়েছে। বাস্তবে ঋতুভেদে ব্যবহার বদলায়।',
+      useUnavailable: 'মাসিক বিদ্যুৎ ব্যবহার দেওয়া হয়নি, তাই শুধু উৎপাদন দেখানো হচ্ছে।',
+      monthlyUnavailable: 'সব প্যানেলের মাসিক উৎপাদন পাওয়া যায়নি। সোলার বিশ্লেষণ চালিয়ে বিন্যাসটি আবার তৈরি করুন।',
+      showTable: 'মাসভিত্তিক হিসাব দেখুন',
+      month: 'মাস',
+      solarColumn: 'সোলার',
+      useColumn: 'ব্যবহার',
+      differenceColumn: 'পার্থক্য',
+      carbon: 'বছরে প্রায় {tonnes} টন CO₂ কমায়, যা {trees}টি গাছ লাগানোর সমান।',
+      explainTitle: 'এই সংখ্যাগুলোর মানে',
+      explainInvestment: 'সিস্টেমের এককালীন দাম: একটি নির্দিষ্ট ফি, সাথে প্রতি কিলোওয়াটের দাম।',
+      explainSavings: 'প্রথম বছরে আপনার বিদ্যুৎ খরচ যতটা কমতে পারে। বছরের ব্যবহার পর্যন্ত উৎপাদন পুরো ট্যারিফে ধরা হয়, তার বেশি অংশ ট্যারিফের {ratio}% পায়।',
+      explainPayback: 'প্রথম বছরের সাশ্রয় কত বছর ধরে জমলে স্থাপন ব্যয়ের সমান হয়।',
+      explainNet: '২০ বছরের মোট সাশ্রয় থেকে স্থাপন ব্যয়, রক্ষণাবেক্ষণ ও একবার ইনভার্টার বদলের খরচ বাদ। এটিই আপনার হাতে থাকে, মোট সাশ্রয় নয়।',
+      explainEnergy: 'উদ্বৃত্ত হলো সেই সোলার বিদ্যুৎ যা আপনি তখনই ব্যবহার করেন না; ঘাটতি আসে গ্রিড থেকে। টাকার হিসাব বার্ষিক মোট থেকে করা হয়, তাই বেশি রোদের মাস কম রোদের মাস পুষিয়ে দেয়। ঘণ্টাভিত্তিক ব্যবহার ধরা হয়নি।',
+      noEscalation: 'বিদ্যুতের দাম বৃদ্ধি ও মুদ্রাস্ফীতি ধরা হয়নি।',
+      resetHint: 'এই মুদ্রার ডিফল্ট মানে ফিরে যান',
+      costSourceBD: 'SREDA অনুমোদিত বিক্রেতাদের গড়',
+      costSourceGlobal: 'NREL সোলার ব্যয় বেঞ্চমার্ক',
+      exportSourceBD: 'SREDA নেট মিটারিং নীতি',
+      exportSourceGlobal: 'ইউটিলিটির ক্রয় হার',
+      gridSourceBD: 'DoE / SREDA ২০২৩ গ্রিড ফ্যাক্টর (বাংলাদেশ)',
+      gridSourceGlobal: 'IEA বৈশ্বিক ভিত্তিমান ২০২২',
+      months: ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'],
+      monthsShort: ['জানু', 'ফেব', 'মার্চ', 'এপ্রি', 'মে', 'জুন', 'জুল', 'আগ', 'সেপ্ট', 'অক্টো', 'নভে', 'ডিসে'],
     },
     financialSummary: {
       title: 'আর্থিক ফলাফল ও অর্থনীতি',

@@ -1,11 +1,21 @@
 import { useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
-import { MetricCard } from '../ui/MetricCard';
+import { PaybackChart } from '../economics/PaybackChart';
+import { MonthlyEnergyChart } from '../economics/MonthlyEnergyChart';
 import { SegmentedControl } from '../ui/SegmentedControl';
-import { Zap, BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, ChevronDown, ChevronUp, Info } from 'lucide-react';
-import { formatCurrency, getDefaultFinancialParams, getCurrencySymbol } from '../../utils/currency';
+import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, ChevronDown, ChevronUp, Info } from 'lucide-react';
+import { getDefaultFinancialParams, getCurrencySymbol } from '../../utils/currency';
 import { CurrencyCode } from '../../types';
+import {
+  fillText,
+  formatMoney,
+  investmentBreakdown,
+  LIFETIME_YEARS,
+  lifetimeBreakdown,
+  monthlyEnergy,
+  paybackTimeline,
+} from '../../utils/economicsView';
 
 interface FinancialSummaryProps {
   onNavigateToPlanner?: () => void;
@@ -46,6 +56,26 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
     (location.latitude >= 20.5 && location.latitude <= 26.7 && location.longitude >= 88.0 && location.longitude <= 92.7);
 
   const currencySymbol = getCurrencySymbol(currency);
+  const copy = t.economics;
+  const money = (amount: number | null | undefined) => formatMoney(amount, currency);
+  const investment = investmentBreakdown(financial);
+  const timeline = paybackTimeline(financial);
+  const lifetime = lifetimeBreakdown(financial);
+  const months = monthlyEnergy(energy.monthlyGenerationKWh, energy.monthlyConsumptionKWh);
+  const monthsAhead = months?.filter((m) => m.difference !== null && m.difference > 0).length ?? 0;
+  const years = financial.paybackYears !== null ? fillText(copy.yearsValue, { years: financial.paybackYears }) : '—';
+  const lifetimeRows = lifetime && [
+    { label: copy.grossSavings, amount: lifetime.gross, bar: 'bg-success', sign: '' },
+    { label: copy.lessInstallation, amount: lifetime.installation, bar: 'bg-slate-500', sign: '−' },
+    { label: copy.lessUpkeep, amount: lifetime.upkeep, bar: 'bg-slate-500', sign: '−' },
+  ];
+  const explanations = [
+    [copy.investmentTitle, copy.explainInvestment],
+    [copy.annualSavings, fillText(copy.explainSavings, { ratio: Math.round(activeExportCreditRatio * 100) })],
+    [copy.paybackTitle, copy.explainPayback],
+    [copy.netBenefit, copy.explainNet],
+    [copy.energyTitle, copy.explainEnergy],
+  ];
   const analysis = selectedBuildingId ? analysisResults[selectedBuildingId] : undefined;
   const hasPanels = placedPanels.length > 0 && !!analysis && analysisStatus === 'analyzed';
   const isOutdated = layoutStatus === 'outdated';
@@ -83,7 +113,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   };
 
   return (
-    <div className="space-y-3.5">
+    <div className="space-y-3">
       {/* Outdated Notice Banner if settings or geometry changed */}
       {isOutdated && (
         <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-800/60 text-xs text-amber-200 flex items-start gap-2.5">
@@ -97,101 +127,195 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
         </div>
       )}
 
-      {/* Top Header & Currency Toggle */}
-      <div className="flex items-center justify-between">
-        <h3 className="text-xs font-semibold text-secondary flex items-center gap-1.5">
-          <Zap className="w-3.5 h-3.5 text-accent" />
-          {t.financialSummary.title}
+      {/* Annual savings lead the page */}
+      <section data-tour="econ-savings" aria-labelledby="econ-savings-title" className="rounded-2xl border border-accent/50 bg-surface-1 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="econ-savings-title" className="text-sm font-semibold text-primary">
+            {copy.annualSavings}
+          </h3>
+          <SegmentedControl
+            label={t.financialSummary.currency}
+            value={currency}
+            onChange={handleCurrencySwitch}
+            options={[
+              { value: 'USD', label: 'USD ($)' },
+              { value: 'BDT', label: 'BDT (৳)' },
+            ]}
+          />
+        </div>
+        <div>
+          <p data-testid="annual-savings" className="text-display font-bold text-accent tabular-nums break-words">
+            {money(financial.annualSavings)}
+          </p>
+          <p className="text-sm text-primary">{fillText(copy.perMonth, { amount: money(financial.annualSavings / 12) })}</p>
+          <p className="text-xs text-muted mt-1">
+            {fillText(copy.estimateNote, { tariff: `${currencySymbol}${activeTariff}` })}
+          </p>
+        </div>
+        <dl className="grid grid-cols-3 gap-2 border-t border-default pt-3">
+          {[
+            [copy.installationCost, money(financial.totalSystemCost)],
+            [copy.paybackShort, years],
+            [copy.netBenefit, money(financial.twentyYearNetSavings)],
+          ].map(([label, value]) => (
+            <div key={label} className="min-w-0 flex flex-col justify-between gap-0.5">
+              <dt className="text-xs text-secondary">{label}</dt>
+              <dd className="text-sm font-bold text-primary tabular-nums break-words">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Investment */}
+      <section data-tour="econ-capex" aria-labelledby="econ-capex-title" className="rounded-xl border border-default bg-surface-1 p-4 space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 id="econ-capex-title" className="text-sm font-semibold text-primary">{copy.investmentTitle}</h3>
+          <p data-testid="installation-cost" className="text-xl font-bold text-primary tabular-nums">{money(financial.totalSystemCost)}</p>
+        </div>
+        {investment && (
+          <div className="space-y-1.5">
+            <div className="flex h-2 gap-0.5" aria-hidden="true">
+              <span className="rounded-l-full bg-info" style={{ width: `${(investment.capacity / investment.total) * 100}%` }} />
+              <span className="flex-1 rounded-r-full bg-slate-500" />
+            </div>
+            <dl className="text-xs space-y-1">
+              <div className="flex justify-between gap-3">
+                <dt className="text-secondary flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-sm bg-info shrink-0" aria-hidden="true" />
+                  {fillText(copy.capacityCost, { capacity: energy.installedCapacityKW, rate: money(activeCostPerKW) })}
+                </dt>
+                <dd className="text-primary tabular-nums">{money(investment.capacity)}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-secondary flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-sm bg-slate-500 shrink-0" aria-hidden="true" />
+                  {copy.fixedFee}
+                </dt>
+                <dd className="text-primary tabular-nums">{money(investment.base)}</dd>
+              </div>
+            </dl>
+          </div>
+        )}
+        <p data-tour="econ-capacity" className="text-xs text-secondary border-t border-default pt-2">
+          {fillText(copy.systemFacts, {
+            capacity: energy.installedCapacityKW,
+            panels: energy.panelCount,
+            generation: energy.annualGenerationKWh.toLocaleString(),
+            factor: energy.averageCapacityFactorPercent,
+          })}
+        </p>
+      </section>
+
+      {/* Simple payback */}
+      <section aria-labelledby="econ-payback-title" className="rounded-xl border border-default bg-surface-1 p-4 space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 id="econ-payback-title" className="text-sm font-semibold text-primary">{copy.paybackTitle}</h3>
+          <p data-testid="payback-years" className="text-xl font-bold text-primary tabular-nums">{years}</p>
+        </div>
+        {timeline.status === 'unavailable' ? (
+          <p className="text-xs text-secondary">{copy.paybackUnavailable}</p>
+        ) : (
+          <>
+            <p className="text-xs text-secondary">
+              {fillText(timeline.status === 'within' ? copy.paybackFormula : copy.paybackBeyond, {
+                cost: money(financial.totalSystemCost),
+                savings: money(financial.annualSavings),
+                years: financial.paybackYears ?? '',
+              })}
+            </p>
+            <PaybackChart timeline={timeline} cost={financial.totalSystemCost} currency={currency} />
+            <p className="text-xs text-muted">{copy.paybackCaveat}</p>
+          </>
+        )}
+      </section>
+
+      {/* 20-year view: the engine's own totals */}
+      <section data-tour="econ-lifecycle" aria-labelledby="econ-lifetime-title" className="rounded-xl border border-default bg-surface-1 p-4 space-y-3">
+        <h3 id="econ-lifetime-title" className="text-sm font-semibold text-primary">
+          {fillText(copy.lifetimeTitle, { years: LIFETIME_YEARS })}
         </h3>
+        {lifetime && lifetimeRows ? (
+          <>
+            <dl className="space-y-2 text-xs">
+              {lifetimeRows.map((row) => (
+                <div key={row.label}>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-secondary">{row.label}</dt>
+                    <dd className="text-primary tabular-nums">{row.sign}{money(row.amount)}</dd>
+                  </div>
+                  <div
+                    className={`h-1.5 mt-1 rounded-full ${row.bar}`}
+                    style={{ width: `${Math.min(100, (row.amount / Math.max(lifetime.gross, lifetime.installation)) * 100)}%` }}
+                    aria-hidden="true"
+                  />
+                </div>
+              ))}
+              <div className="flex justify-between gap-3 border-t border-strong pt-2 text-sm font-bold">
+                <dt className="text-primary">{copy.netBenefit}</dt>
+                <dd data-testid="net-benefit" className={`tabular-nums ${lifetime.net < 0 ? 'text-danger' : 'text-success'}`}>
+                  {money(lifetime.net)}
+                </dd>
+              </div>
+            </dl>
+            {lifetime.net < 0 && <p className="text-xs text-danger">{copy.netLoss}</p>}
+            <p className="text-xs text-muted">
+              {fillText(copy.lifetimeAssumptions, {
+                degradation: financial.degradationRatePercent ?? '—',
+                om: money(financial.annualOMCost),
+                inverter: money(financial.inverterReplacementCost),
+              })}
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-secondary">{copy.lifetimeUnavailable}</p>
+        )}
+      </section>
 
-        <SegmentedControl
-          label={t.financialSummary.currency}
-          value={currency}
-          onChange={handleCurrencySwitch}
-          options={[
-            { value: 'USD', label: 'USD ($)' },
-            { value: 'BDT', label: 'BDT (৳)' },
-          ]}
-        />
-      </div>
-
-      {/* Primary KPI Grid */}
-      <div className="grid grid-cols-2 gap-2">
-        <div data-tour="econ-capacity">
-          <MetricCard
-            label={t.energyDemand.installedCapacity}
-            value={energy.installedCapacityKW}
-            unit="kW"
-            subtext={`${energy.panelCount} ${t.financialSummary.activeModulesSubtext}`}
-            variant="highlight"
-          />
+      {/* Monthly generation against use */}
+      <section data-tour="econ-demand" aria-labelledby="econ-energy-title" className="rounded-xl border border-default bg-surface-1 p-4 space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+          <h3 id="econ-energy-title" className="text-sm font-semibold text-primary">{copy.energyTitle}</h3>
+          <p className="text-xs text-secondary">
+            {t.financialSummary.demandCoverage} <span className="font-bold text-primary">{energy.solarCoveragePercent}%</span>
+          </p>
         </div>
-        <div data-tour="econ-demand">
-          <MetricCard
-            label={t.energyDemand.annualGeneration}
-            value={energy.annualGenerationKWh.toLocaleString()}
-            unit="kWh/yr"
-            subtext={`${t.financialSummary.capacityFactorSubtext} ${energy.averageCapacityFactorPercent}%`}
-            variant="default"
-          />
-        </div>
-        <div data-tour="econ-capex">
-          <MetricCard
-            label={t.financialSummary.capex}
-            value={formatCurrency(financial.totalSystemCost, currency)}
-            subtext={`${t.financialSummary.turnkeyInstallSubtext} (${currency})`}
-            variant="default"
-          />
-        </div>
-        <div data-tour="econ-savings">
-          <MetricCard
-            label={t.financialSummary.annualSavings}
-            value={formatCurrency(financial.annualSavings ?? financial.annualSavingsUSD, currency)}
-            unit="/yr"
-            subtext={`${t.financialSummary.atTariffSubtext} ${currencySymbol}${activeTariff}/kWh`}
-            variant="success"
-          />
-        </div>
-        <div data-tour="econ-lifecycle">
-          <MetricCard
-            label={t.financialSummary.payback}
-            value={financial.paybackYears !== null ? `${financial.paybackYears}` : '—'}
-            unit={financial.paybackYears !== null ? (t.financialSummary.years || 'years') : ''}
-            subtext={`${t.financialSummary.twentyYearNetSubtext}: ${formatCurrency(financial.twentyYearNetSavings ?? financial.twentyYearNetSavingsUSD, currency)}`}
-            variant="warning"
-          />
-        </div>
-        <MetricCard
-          label={t.financialSummary.carbonAbated}
-          value={environmental.annualCO2ReductionTonnes}
-          unit="t CO₂/yr"
-          subtext={`~${environmental.equivalentTreesPlanted} ${t.financialSummary.treesPlantedSubtext}`}
-          variant="success"
-        />
-      </div>
-
-      {/* Net Metering & Grid Offset Bar */}
-      <div className="p-3 rounded-xl bg-surface-1/60 border border-default text-xs space-y-2">
-        <div className="flex justify-between items-center text-secondary">
-          <span>{t.financialSummary.demandCoverage}</span>
-          <span className="font-mono font-bold text-accent">
-            {energy.solarCoveragePercent}%
-          </span>
-        </div>
-        <div className="w-full h-2 rounded-full bg-surface-2 overflow-hidden">
-          <div
-            className="h-full bg-success rounded-full transition-all duration-500"
-            style={{ width: `${Math.min(100, energy.solarCoveragePercent)}%` }}
-          />
-        </div>
-        <div className="flex justify-between text-xs text-secondary font-mono">
-          <span>{t.financialSummary.generationLabel} {energy.annualGenerationKWh.toLocaleString()} kWh</span>
-          <span>{t.financialSummary.demandLabel} {energy.annualConsumptionKWh.toLocaleString()} kWh</span>
-        </div>
+        <dl className="grid grid-cols-3 gap-2">
+          {[
+            { label: copy.yearlySolar, value: energy.annualGenerationKWh },
+            { label: copy.yearlyUse, value: energy.annualConsumptionKWh },
+            energy.surplusKWh > 0
+              ? { label: copy.yearlySurplus, value: energy.surplusKWh }
+              : { label: copy.yearlyShortfall, value: energy.deficitKWh },
+          ].map(({ label, value }) => (
+            <div key={label} className="min-w-0 flex flex-col justify-between gap-0.5">
+              <dt className="text-xs text-secondary">{label}</dt>
+              <dd className="text-sm font-bold text-primary tabular-nums break-words">
+                {value.toLocaleString()} <span className="text-xs font-normal text-muted">kWh</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {months ? (
+          <>
+            <MonthlyEnergyChart months={months} />
+            {months[0].consumption !== null && (
+              <p className="text-xs text-secondary">
+                {fillText(copy.monthsSummary, { ahead: monthsAhead, behind: 12 - monthsAhead })}
+              </p>
+            )}
+            <p className="text-xs text-muted">
+              {months[0].consumption !== null
+                ? fillText(copy.useNote, { use: energy.monthlyConsumptionKWh.toLocaleString() })
+                : copy.useUnavailable}
+            </p>
+          </>
+        ) : (
+          <p className="text-xs text-secondary">{copy.monthlyUnavailable}</p>
+        )}
         {energy.panelCount > 0 && (
           <div
             data-testid="yield-basis"
-            className={`text-xs font-mono ${energy.yieldBasis === 'nasa_power_weather_adjusted' ? 'text-success/90' : 'text-accent/90'}`}
+            className={`text-xs ${energy.yieldBasis === 'nasa_power_weather_adjusted' ? 'text-success' : 'text-accent'}`}
           >
             {energy.yieldBasis === 'nasa_power_weather_adjusted'
               ? t.financialSummary.yieldBasisWeatherAdjusted
@@ -202,15 +326,26 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   : t.financialSummary.yieldBasisUnavailable}
           </div>
         )}
-        {energy.surplusKWh > 0 && (
-          <div className="text-xs text-info font-mono pt-1 border-t border-default flex justify-between items-center">
-            <span>+ {energy.surplusKWh.toLocaleString()} {t.financialSummary.gridExportLabel}</span>
-            <span className="text-xs text-muted">
-              {t.financialSummary.netMeteringCreditLabel} ({Math.round(activeExportCreditRatio * 100)}% {t.financialSummary.wholesaleRateLabel})
-            </span>
-          </div>
-        )}
-      </div>
+      </section>
+
+      <p className="text-xs text-secondary px-1">
+        {fillText(copy.carbon, {
+          tonnes: environmental.annualCO2ReductionTonnes,
+          trees: environmental.equivalentTreesPlanted,
+        })}
+      </p>
+
+      <details className="rounded-xl border border-default bg-surface-1 text-xs">
+        <summary className="p-3 cursor-pointer select-none font-semibold text-primary">{copy.explainTitle}</summary>
+        <dl className="px-3 pb-3 space-y-2">
+          {explanations.map(([term, text]) => (
+            <div key={term}>
+              <dt className="font-semibold text-primary">{term}</dt>
+              <dd className="text-secondary leading-relaxed">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
 
       {/* Configurable Financial & Emission Assumptions Toggle */}
       <div className="rounded-xl border border-default/80 bg-bg/40 overflow-hidden">
@@ -243,7 +378,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
-                  {currency === 'BDT' ? 'Flat Tariff Model (Configurable, e.g. ৳10.50/kWh)' : 'Flat Tariff Model (Configurable, e.g. $0.16/kWh)'}
+                  {t.financialSummary.flatTariffDesc}
                 </span>
               </div>
 
@@ -259,7 +394,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
-                  {currency === 'BDT' ? 'SREDA Accredited Benchmark' : 'NREL PV Cost Benchmark'}
+                  {currency === 'BDT' ? copy.costSourceBD : copy.costSourceGlobal}
                 </span>
               </div>
 
@@ -275,7 +410,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
-                  Fixed interconnection expense
+                  {t.financialSummary.interconnectionFeeDesc}
                 </span>
               </div>
 
@@ -293,7 +428,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
-                  {isBangladeshGrid ? 'SREDA Net Metering Rollover Policy' : 'Utility Wholesale Buyback Rate'}
+                  {isBangladeshGrid ? copy.exportSourceBD : copy.exportSourceGlobal}
                 </span>
               </div>
 
@@ -309,7 +444,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-emerald-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
-                  {isBangladeshGrid ? 'DoE / SREDA 2023 Grid Factor (Bangladesh Grid)' : 'IEA Global Baseline 2022'}
+                  {isBangladeshGrid ? copy.gridSourceBD : copy.gridSourceGlobal}
                 </span>
               </div>
             </div>
@@ -321,22 +456,22 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                 <span className="text-muted group-open:rotate-180 transition-transform">▾</span>
               </summary>
               <div className="p-2.5 pt-0 space-y-1 border-t border-default/40 text-secondary">
-                <p>• <strong>Tariff & Net Metering:</strong> Single-rate flat tariff with statutory export credit.</p>
-                <p>• <strong>Payback:</strong> Initial system cost ÷ Year-1 net savings.</p>
-                <p className="text-accent/90">• <strong>Estimate:</strong> Feasibility screening model, not metered billing.</p>
+                <p>{t.financialSummary.flatTariffDisclosure}</p>
+                <p>{copy.noEscalation}</p>
+                <p className="text-accent">{t.financialSummary.simulationEstimateDisclosure}</p>
               </div>
             </details>
 
             <div className="pt-2 border-t border-default/60 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs text-secondary">
                 <Info className="w-3 h-3 text-info" />
-                <span>Source: {environmental.gridEmissionFactorSource}</span>
+                <span>{t.financialSummary.sourcePrefix} {environmental.gridEmissionFactorSource}</span>
               </div>
 
               <button
                 onClick={resetFinancialDefaults}
                 className="px-2.5 py-1 rounded-md text-xs font-medium bg-surface-1 hover:bg-slate-800 text-secondary border border-strong flex items-center gap-1 transition-all"
-                title="Reset to default regional benchmarks"
+                title={copy.resetHint}
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>{t.financialSummary.resetDefaults}</span>
