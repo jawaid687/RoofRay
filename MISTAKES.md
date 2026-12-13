@@ -249,3 +249,20 @@ This document records architectural, environmental, and implementation mistakes 
 ### Prevention Rule for Future Sessions
 > **Rule 11.1:** A percentage height needs a parent with a definite height; verify bar charts by measuring rendered pixel heights, not by reading the markup.
 > **Rule 11.2:** A shared layout dimension is defined once as a token and referenced everywhere.
+
+---
+
+## Mistake 12: Orbiting the Camera Cleared the Generated Layout
+
+### Symptoms & Failure Mode
+* Dragging to orbit, starting on a building, removed every panel and moved the camera. Starting on a neighbouring building also switched the selected building.
+
+### Root Cause
+1. React Three Fiber fires `onClick` after a drag that ends on the same object, and the building handlers did not check `e.delta`.
+2. Clicking the already selected building's walls called `selectBuilding`, which resets the layout.
+
+### Resolution & Fix
+* Building click handlers ignore pointer travel above 4px, and the walls of the selected building no longer re-select it.
+
+### Prevention Rule for Future Sessions
+> **Rule 12.1:** Any `onClick` in a scene with orbit controls must ignore drags (`e.delta`), especially when the handler discards user work.

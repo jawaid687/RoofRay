@@ -178,7 +178,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
       ))}
 
       {/* Yield colour wash over the glass: green = best panel on this roof, red = 20%+ below it */}
-      {yieldViewEnabled && (
+      {yieldViewEnabled && panel.annualKWh !== undefined && bestKWh > 0 && (
         <mesh
           position={[0, frameHeight / 2 + 0.016, 0]}
           material={getYieldOverlayMaterial(getRelativeYield(panel.annualKWh, bestKWh))}

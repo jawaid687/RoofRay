@@ -58,6 +58,11 @@ import {
   getSolarResourceKey,
   SolarResourceData,
 } from '../services/solarResourceService';
+import { usePanelYieldView } from '../three/panelYieldView';
+
+let roofFocusSequence = 0;
+/** True while the roof heatmap is hidden only because generating a layout hid it. */
+let heatmapHiddenForYield = false;
 
 // Cache generated roof grids to avoid re-allocating grid structures on every frame
 const roofGridCache = new Map<string, ReturnType<typeof generateRoofGrid>>();
@@ -206,6 +211,9 @@ export interface SolarStoreState {
   cameraFocusTarget: [number, number, number] | null;
   cameraPositionTarget: [number, number, number] | null;
   cameraResetTrigger: number;
+  /** One-shot request to frame a freshly generated layout; the 3D camera consumes it. */
+  roofFocusRequest: { buildingId: string; requestId: number } | null;
+  clearRoofFocusRequest: () => void;
 
   // Guided Demo Flow
   isDemoPlaying: boolean;
@@ -577,6 +585,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     cameraFocusTarget: [0, 8, 5],
     cameraPositionTarget: [-54, 48, 62],
     cameraResetTrigger: 0,
+    roofFocusRequest: null,
+    clearRoofFocusRequest: () => set({ roofFocusRequest: null }),
 
     isDemoPlaying: false,
     demoStep: 0,
@@ -625,6 +635,11 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const bldg = state.buildings.find((b) => b.id === id);
       if (!bldg) return;
 
+      // Leaving a generated layout: drop its panel colours and bring back the heatmap we hid.
+      usePanelYieldView.getState().setEnabled(false);
+      const restoreHeatmap = heatmapHiddenForYield;
+      heatmapHiddenForYield = false;
+
       const targetPos: [number, number, number] = [bldg.position[0], bldg.height, bldg.position[2]];
       const camPos: [number, number, number] = [
         bldg.position[0] - Math.max(18, bldg.width * 1.3),
@@ -662,6 +677,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       set({
         selectedBuildingId: bldg.id,
         monthlyConsumptionKWh: bldg.defaultMonthlyKWh,
+        roofFocusRequest: null,
+        ...(restoreHeatmap ? { showHeatmap: true } : {}),
         cameraFocusTarget: targetPos,
         cameraPositionTarget: camPos,
         liveShading,
@@ -1027,7 +1044,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     setHeatmapMode: (mode: HeatmapMode) => {
-      set({ heatmapMode: mode });
+      // Asking for a heatmap view while panel colours cover the roof brings the heatmap back.
+      set({ heatmapMode: mode, ...(usePanelYieldView.getState().enabled ? { showHeatmap: true } : {}) });
       const state = get();
       if ((mode === 'annual' || mode === 'monthly') && !state.annualAnalysisResult && state.analysisStatus !== 'analyzing') {
         get().runAnalysisForSelectedBuilding();
@@ -1526,7 +1544,17 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
           opt.maxPossiblePanels
         );
 
+        // Show the panels' own yield colours (the roof heatmap shares that palette, so it is
+        // hidden) and ask the camera to frame the roof. Nothing to show means neither happens.
+        const hasYield = opt.placedPanels.some((p) => (p.annualKWh ?? 0) > 0);
+        if (hasYield && get().showHeatmap) heatmapHiddenForYield = true;
+        usePanelYieldView.getState().setEnabled(hasYield);
+        const restoreHeatmap = !hasYield && heatmapHiddenForYield;
+        if (restoreHeatmap) heatmapHiddenForYield = false;
+
         set({
+          ...(hasYield ? { showHeatmap: false } : restoreHeatmap ? { showHeatmap: true } : {}),
+          roofFocusRequest: panelCount > 0 ? { buildingId: currentBldg.id, requestId: ++roofFocusSequence } : null,
           placedPanels: opt.placedPanels,
           maxPossiblePanels: opt.maxPossiblePanels,
           layoutStatus: 'generated',
@@ -2131,6 +2159,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     resetToDefaultView: () => {
       set((state) => ({
         selectedBuildingId: null,
+        roofFocusRequest: null,
         cameraFocusTarget: [0, 8, 5],
         cameraPositionTarget: [-54, 48, 62],
         cameraResetTrigger: state.cameraResetTrigger + 1,
@@ -2321,4 +2350,12 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
     getSolarRecommendation: () => get().solarRecommendation,
   };
+});
+
+// The roof heatmap and the panel yield colours share one palette, so only one shows at a time.
+useSolarStore.subscribe((state, previous) => {
+  if (state.showHeatmap && !previous.showHeatmap) {
+    heatmapHiddenForYield = false;
+    usePanelYieldView.getState().setEnabled(false);
+  }
 });

@@ -32,6 +32,7 @@ import { runNasaResourceTests } from '../../tests/nasaResource.test';
 import { runCrossPlatformBrowserTests } from '../../tests/crossPlatformBrowser.test';
 import { runSystemDesignTests } from '../../tests/systemDesignHoles.test';
 import { runUiCleanlinessAndIconsTests } from '../../tests/uiCleanlinessAndIcons.test';
+import { runCameraFocusTests } from '../../tests/cameraFocus.test';
 
 async function runUnitTests() {
   const sunResults = runSunPositionTests();
@@ -121,6 +122,11 @@ async function runUnitTests() {
 
   const parapetResults = runParapetShadingTests();
   if (parapetResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const cameraFocusResults = await runCameraFocusTests();
+  if (cameraFocusResults.failed > 0) {
     process.exit(1);
   }
 

@@ -38,6 +38,9 @@ interface BuildingMeshProps {
   building: Building;
 }
 
+/** Pointer travel above this is a camera drag, not a click. */
+const CLICK_SLOP_PX = 4;
+
 export function BuildingMesh({ building }: BuildingMeshProps) {
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
   const selectBuilding = useSolarStore((s) => s.selectBuilding);
@@ -123,6 +126,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
 
   const handleRoofClick = (e: any) => {
     e.stopPropagation();
+    if (e.delta > CLICK_SLOP_PX) return; // an orbit drag that ended here is not a click
     if (!isSelected) {
       selectBuilding(building.id);
       return;
@@ -166,7 +170,8 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
         receiveShadow
         onClick={(e) => {
           e.stopPropagation();
-          selectBuilding(building.id);
+          // Re-selecting clears the layout, so ignore orbit drags and clicks on the current building.
+          if (e.delta <= CLICK_SLOP_PX && !isSelected) selectBuilding(building.id);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
