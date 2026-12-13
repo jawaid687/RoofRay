@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { localizeCity } from '../../i18n/localize';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { CITY_PRESETS } from '../../config/assumptions';
 import { isValidTimezone } from '../../simulation/timezone';
@@ -13,19 +14,69 @@ import {
   Sunrise,
   Layers,
   MapPin,
-  ChevronDown,
-  ChevronUp,
   Play,
   Pause,
   RotateCw,
   Info,
 } from 'lucide-react';
 
-export function LocationTimeCard() {
+/** City choice: the only location input most people need. */
+export function LocationPicker() {
+  const { t } = useLanguage();
+  const location = useSolarStore((s) => s.location);
+  const setCityPreset = useSolarStore((s) => s.setCityPreset);
+  const presetId = CITY_PRESETS.find((c) => c.name === location.city)?.id;
+
+  return (
+    <div data-tour="location-time" className="space-y-1.5">
+      <label htmlFor="planner-location" className="text-xs font-semibold text-secondary flex items-center gap-1.5">
+        <Globe className="w-4 h-4 text-info" />
+        <span>{t.locationTime.title}</span>
+      </label>
+      <select
+        id="planner-location"
+        value={presetId ?? ''}
+        onChange={(e) => e.target.value && setCityPreset(e.target.value)}
+        className="w-full px-3 py-2.5 bg-surface-1 border border-control rounded-xl text-sm text-primary font-medium focus:outline-none focus:border-sky-500 cursor-pointer"
+      >
+        <optgroup label={t.locationTime.bdDivisionsLabel}>
+          {CITY_PRESETS.filter((c) => c.country === 'Bangladesh').map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} ({c.latitude > 0 ? `+${c.latitude}°N` : `${c.latitude}°S`}, {c.longitude > 0 ? `+${c.longitude}°E` : `${c.longitude}°W`})
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label={t.locationTime.globalSitesLabel}>
+          {CITY_PRESETS.filter((c) => c.country !== 'Bangladesh').map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} ({c.latitude > 0 ? `+${c.latitude}°N` : `${c.latitude}°S`}, {c.longitude > 0 ? `+${c.longitude}°E` : `${c.longitude}°W`})
+            </option>
+          ))}
+        </optgroup>
+        {!presetId && (
+          <option value="">{localizeCity(location.city, t)} ({t.locationTime.customLocation})</option>
+        )}
+      </select>
+      <div className="flex items-center justify-between gap-2 text-xs font-mono text-secondary">
+        <span className="flex items-center gap-1">
+          <MapPin className="w-3 h-3 text-info" />
+          {location.latitude.toFixed(4)}°, {location.longitude.toFixed(4)}°
+        </span>
+        <span>{location.timezone}</span>
+      </div>
+      <p className="text-xs text-muted flex items-start gap-1.5">
+        <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+        <span>{t.locationTime.simulatedArchetypeNotice}</span>
+      </p>
+    </div>
+  );
+}
+
+/** Expert location, sun, time and heatmap controls, shown under Advanced settings. */
+export function SunSettings() {
   const { t } = useLanguage();
   const location = useSolarStore((s) => s.location);
   const setLocation = useSolarStore((s) => s.setLocation);
-  const setCityPreset = useSolarStore((s) => s.setCityPreset);
 
   const dateTime = useSolarStore((s) => s.dateTime);
   const setDate = useSolarStore((s) => s.setDate);
@@ -47,11 +98,18 @@ export function LocationTimeCard() {
   const playSpeed = useSolarStore((s) => s.playSpeed);
   const setPlaySpeed = useSolarStore((s) => s.setPlaySpeed);
 
-  const [showAdvancedCoords, setShowAdvancedCoords] = useState(false);
   const [manualLat, setManualLat] = useState(location.latitude.toString());
   const [manualLon, setManualLon] = useState(location.longitude.toString());
   const [manualTz, setManualTz] = useState(location.timezone);
   const [coordError, setCoordError] = useState<string | null>(null);
+
+  // Follow the location when it is changed elsewhere (city list, demo)
+  useEffect(() => {
+    setManualLat(location.latitude.toString());
+    setManualLon(location.longitude.toString());
+    setManualTz(location.timezone);
+    setCoordError(null);
+  }, [location.latitude, location.longitude, location.timezone]);
 
   // Quick season preset handler
   const handleSeasonPreset = (month: number, day: number) => {
@@ -65,15 +123,15 @@ export function LocationTimeCard() {
     const lon = parseFloat(manualLon);
 
     if (Number.isNaN(lat) || lat < -90 || lat > 90) {
-      setCoordError('Latitude must be a valid number between -90° and +90°.');
+      setCoordError(t.planner.errors.latitude);
       return;
     }
     if (Number.isNaN(lon) || lon < -180 || lon > 180) {
-      setCoordError('Longitude must be a valid number between -180° and +180°.');
+      setCoordError(t.planner.errors.longitude);
       return;
     }
     if (!isValidTimezone(manualTz)) {
-      setCoordError(`Unrecognized IANA timezone "${manualTz}". Example: "America/Los_Angeles"`);
+      setCoordError(t.planner.errors.timezone.replace('{value}', manualTz));
       return;
     }
 
@@ -119,69 +177,11 @@ export function LocationTimeCard() {
   const formattedDateValue = `${dateTime.year}-${dateTime.month.toString().padStart(2, '0')}-${dateTime.day.toString().padStart(2, '0')}`;
 
   return (
-    <div data-tour="location-time" className="space-y-4">
-      {/* City Presets & Location Header */}
-      <div className="space-y-2 p-3.5 rounded-xl bg-surface-1/60 border border-default">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-secondary">
-            <Globe className="w-4 h-4 text-info" />
-            <span>{t.locationTime.title}</span>
-          </div>
-          <button
-            onClick={() => setShowAdvancedCoords(!showAdvancedCoords)}
-            className="text-xs font-mono text-info hover:text-info flex items-center gap-1"
-          >
-            <span>{showAdvancedCoords ? t.locationTime.simple : t.locationTime.customCoordinates}</span>
-            {showAdvancedCoords ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-          </button>
-        </div>
-
-        {/* City Presets Dropdown */}
-        <select
-          value={CITY_PRESETS.some((c) => c.name === location.city) ? CITY_PRESETS.find((c) => c.name === location.city)?.id : ''}
-          onChange={(e) => {
-            const id = e.target.value;
-            if (id) {
-              setCityPreset(id);
-              const preset = CITY_PRESETS.find((c) => c.id === id);
-              if (preset) {
-                setManualLat(preset.latitude.toString());
-                setManualLon(preset.longitude.toString());
-                setManualTz(preset.timezone);
-                setCoordError(null);
-              }
-            }
-          }}
-          className="w-full px-3 py-2 bg-bg border border-control rounded-xl text-xs text-primary font-medium focus:outline-none focus:border-sky-500 cursor-pointer"
-        >
-          <optgroup label={t.locationTime.bdDivisionsLabel}>
-            {CITY_PRESETS.filter((c) => c.country === 'Bangladesh').map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.latitude > 0 ? `+${c.latitude}°N` : `${c.latitude}°S`}, {c.longitude > 0 ? `+${c.longitude}°E` : `${c.longitude}°W`})
-              </option>
-            ))}
-          </optgroup>
-          <optgroup label={t.locationTime.globalSitesLabel}>
-            {CITY_PRESETS.filter((c) => c.country !== 'Bangladesh').map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.latitude > 0 ? `+${c.latitude}°N` : `${c.latitude}°S`}, {c.longitude > 0 ? `+${c.longitude}°E` : `${c.longitude}°W`})
-              </option>
-            ))}
-          </optgroup>
-          {!CITY_PRESETS.some((c) => c.name === location.city) && (
-            <option value="">{location.city} ({t.locationTime.customLocation})</option>
-          )}
-        </select>
-
-        {/* Illustrative Geometry Disclaimer */}
-        <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-accent/90 flex items-center gap-1.5">
-          <Info className="w-3.5 h-3.5 text-accent shrink-0" />
-          <span className="truncate">{t.locationTime.simulatedArchetypeNotice}</span>
-        </div>
-
-        {/* Advanced Coordinates Form */}
-        {showAdvancedCoords && (
-          <form onSubmit={handleApplyCoordinates} className="pt-2 border-t border-default/80 space-y-2">
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <div className="text-xs font-semibold text-secondary">{t.locationTime.customCoordinates}</div>
+        <p className="text-xs text-muted">{t.planner.customCoordinatesHelp}</p>
+          <form onSubmit={handleApplyCoordinates} className="space-y-2">
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
                 <label className="text-xs text-secondary font-mono">{t.locationTime.latLabel}</label>
@@ -209,13 +209,13 @@ export function LocationTimeCard() {
                 type="text"
                 value={manualTz}
                 onChange={(e) => setManualTz(e.target.value)}
-                placeholder="e.g. America/Los_Angeles, Europe/London"
+                placeholder={t.planner.expert.timezonePlaceholder}
                 className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-sky-500"
               />
             </div>
 
             {coordError && (
-              <div className="text-xs text-danger bg-red-950/40 p-2 rounded-lg border border-red-500/20">
+              <div role="alert" className="text-xs text-danger bg-red-950/40 p-2 rounded-lg border border-red-500/20">
                 {coordError}
               </div>
             )}
@@ -227,16 +227,9 @@ export function LocationTimeCard() {
               {t.locationTime.applyCoordinates}
             </button>
           </form>
-        )}
-
-        <div className="flex items-center justify-between text-xs font-mono text-secondary pt-1">
-          <span className="flex items-center gap-1">
-            <MapPin className="w-3 h-3 text-info" />
-            {location.latitude.toFixed(4)}°, {location.longitude.toFixed(4)}°
-          </span>
-          <span>{location.timezone}</span>
-        </div>
       </div>
+
+      <p className="text-xs text-muted">{t.planner.sunHelp}</p>
 
       {/* Date & Astronomical Seasons */}
       <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2.5">
@@ -245,7 +238,7 @@ export function LocationTimeCard() {
             <Calendar className="w-4 h-4 text-accent" />
             <span>{t.locationTime.dateTime}</span>
           </div>
-          <span className="text-xs font-mono text-secondary">NOAA Ephemeris</span>
+          <span className="text-xs font-mono text-secondary">{t.planner.expert.ephemeris}</span>
         </div>
 
         {/* Date Input */}
@@ -270,7 +263,7 @@ export function LocationTimeCard() {
                 ? 'bg-amber-500/20 text-accent border-amber-500/40'
                 : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
-            title="Spring Equinox"
+            title={t.locationTime.seasonPresets.springEquinox}
           >
             {t.locationTime.seasonPresets.mar20}
           </button>
@@ -281,7 +274,7 @@ export function LocationTimeCard() {
                 ? 'bg-amber-500/20 text-accent border-amber-500/40'
                 : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
-            title="Summer Solstice"
+            title={t.locationTime.seasonPresets.summerSolstice}
           >
             {t.locationTime.seasonPresets.jun21}
           </button>
@@ -292,7 +285,7 @@ export function LocationTimeCard() {
                 ? 'bg-amber-500/20 text-accent border-amber-500/40'
                 : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
-            title="Autumn Equinox"
+            title={t.locationTime.seasonPresets.autumnEquinox}
           >
             {t.locationTime.seasonPresets.sep22}
           </button>
@@ -303,7 +296,7 @@ export function LocationTimeCard() {
                 ? 'bg-amber-500/20 text-accent border-amber-500/40'
                 : 'bg-bg hover:bg-slate-800 text-secondary border-default'
             }`}
-            title="Winter Solstice"
+            title={t.locationTime.seasonPresets.winterSolstice}
           >
             {t.locationTime.seasonPresets.dec21}
           </button>
@@ -351,7 +344,7 @@ export function LocationTimeCard() {
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
                   : 'bg-bg hover:bg-slate-800 text-accent border border-amber-500/30'
               }`}
-              title="Play diurnal 24-hour sun cycle"
+              title={t.planner.expert.playDayHint}
             >
               {isPlayingDay ? <Pause className="w-3 h-3 fill-current" /> : <Play className="w-3 h-3 fill-current" />}
               <span>{isPlayingDay ? t.locationTime.pauseDay : t.locationTime.playDay}</span>
@@ -359,12 +352,12 @@ export function LocationTimeCard() {
             {/* Solar State Badge */}
             {sunState.isPolarDay && (
               <span className="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/20 text-info border border-sky-500/30">
-                Midnight Sun (Polar Day)
+                {t.locationTime.polarDayBadge}
               </span>
             )}
             {sunState.isPolarNight && (
               <span className="text-xs font-mono px-2 py-0.5 rounded bg-info/20 text-info border border-info/30">
-                Polar Night (0h Sun)
+                {t.locationTime.polarNightBadge}
               </span>
             )}
             {!sunState.isPolarDay && !sunState.isPolarNight && (
@@ -399,7 +392,7 @@ export function LocationTimeCard() {
               style={{ left: `${sunriseFraction}%` }}
             >
               <span className="text-xs font-mono text-accent font-bold">▲</span>
-              <span className="text-xs font-mono text-accent -mt-1">Rise</span>
+              <span className="text-xs font-mono text-accent -mt-1">{t.locationTime.riseMarker}</span>
             </div>
           )}
           {sunsetFraction !== null && (
@@ -408,7 +401,7 @@ export function LocationTimeCard() {
               style={{ left: `${sunsetFraction}%` }}
             >
               <span className="text-xs font-mono text-orange-400 font-bold">▲</span>
-              <span className="text-xs font-mono text-orange-400 -mt-1">Set</span>
+              <span className="text-xs font-mono text-orange-400 -mt-1">{t.locationTime.setMarker}</span>
             </div>
           )}
 
@@ -440,7 +433,7 @@ export function LocationTimeCard() {
             {t.locationTime.astronomicalReadout}
           </span>
           <span className="text-xs font-mono text-secondary">
-            UTC: {sunState.utcDate.toISOString().slice(11, 16)}
+            {t.locationTime.utcPrefix} {sunState.utcDate.toISOString().slice(11, 16)}
           </span>
         </div>
 
@@ -450,7 +443,7 @@ export function LocationTimeCard() {
             <div className="text-sm font-bold text-primary mt-0.5 flex items-baseline gap-1">
               <span>{sunState.elevationDeg}°</span>
               <span className="text-xs text-muted font-normal">
-                ({sunState.unrefractedElevationDeg}° geom)
+                ({sunState.unrefractedElevationDeg}° {t.locationTime.geomSuffix})
               </span>
             </div>
           </div>
@@ -472,9 +465,9 @@ export function LocationTimeCard() {
             </div>
             <div className="text-xs font-bold text-primary mt-1">
               {sunState.isPolarDay
-                ? 'Sun never sets (24h)'
+                ? t.locationTime.sunNeverSets
                 : sunState.isPolarNight
-                ? 'Sun never rises'
+                ? t.locationTime.sunNeverRises
                 : `${sunState.sunrise?.localTimeFormatted || '--'} / ${sunState.sunset?.localTimeFormatted || '--'}`}
             </div>
           </div>
@@ -485,11 +478,15 @@ export function LocationTimeCard() {
               <span>{t.locationTime.solarNoonDayLen}</span>
             </div>
             <div className="text-xs font-bold text-primary mt-1">
-              {sunState.solarNoon.localTimeFormatted} ({sunState.solarNoon.elevationDeg}°) • {Math.floor(sunState.dayLengthMinutes / 60)}h {sunState.dayLengthMinutes % 60}m
+              {sunState.solarNoon.localTimeFormatted} ({sunState.solarNoon.elevationDeg}°) • {t.planner.expert.dayLength
+                .replace('{h}', String(Math.floor(sunState.dayLengthMinutes / 60)))
+                .replace('{m}', String(sunState.dayLengthMinutes % 60))}
             </div>
           </div>
         </div>
       </div>
+
+      <p className="text-xs text-muted">{t.planner.heatmapHelp}</p>
 
       {/* Heatmap Mode & Shading Metric (FR-4.5, FR-5.3, FR-6.5) */}
       <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2.5">
@@ -500,7 +497,7 @@ export function LocationTimeCard() {
           </span>
           {heatmapMode === 'live' && liveShading && (
             <span className="text-xs font-mono text-success font-bold">
-              {Math.round(liveShading.litRatio * 100)}% Roof Lit Now
+              {Math.round(liveShading.litRatio * 100)}% {t.locationTime.roofLitNow}
             </span>
           )}
           {heatmapMode === 'annual' && annualAnalysisResult && (
@@ -584,9 +581,9 @@ export function LocationTimeCard() {
 
         {heatmapMode === 'live' && liveShading && (
           <div className="text-xs text-secondary flex items-center justify-between pt-1 font-mono">
-            <span>Lit: {liveShading.litCellsCount} cells</span>
-            <span>Shaded: {liveShading.shadedCellsCount} cells</span>
-            <span>Obstacles: {liveShading.obstacleCellsCount}</span>
+            <span>{t.locationTime.litCellsLabel} {liveShading.litCellsCount} {t.planner.expert.cells}</span>
+            <span>{t.locationTime.shadedCellsLabel} {liveShading.shadedCellsCount} {t.planner.expert.cells}</span>
+            <span>{t.locationTime.obstaclesCellsLabel} {liveShading.obstacleCellsCount}</span>
           </div>
         )}
       </div>

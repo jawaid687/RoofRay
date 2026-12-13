@@ -266,3 +266,23 @@ This document records architectural, environmental, and implementation mistakes 
 
 ### Prevention Rule for Future Sessions
 > **Rule 12.1:** Any `onClick` in a scene with orbit controls must ignore drags (`e.delta`), especially when the handler discards user work.
+
+---
+
+## Mistake 13: Form Controls That Fought the User
+
+### Symptoms & Failure Mode
+* Typing a monthly consumption was nearly impossible: the first digit was rewritten to 100.
+* Pressing Space on a focused button started the guided demo instead of pressing the button.
+
+### Root Cause
+1. The input wrote every keystroke to the store, which clamps to 100-25000.
+2. The global Space shortcut skipped inputs, selects and text areas but not buttons.
+
+### Resolution & Fix
+* The field keeps the typed text and saves only values in range, with an error beside it.
+* The Space shortcut ignores focused buttons.
+
+### Prevention Rule for Future Sessions
+> **Rule 13.1:** Never clamp a number field while it is being typed; validate and show the error.
+> **Rule 13.2:** Global keyboard shortcuts must not override the native key of a focused control.

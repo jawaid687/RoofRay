@@ -122,7 +122,8 @@ export function App() {
         resetToDefaultView();
       } else if (e.key === 'h' || e.key === 'H') {
         setShowHeatmap(!showHeatmap);
-      } else if (e.code === 'Space') {
+      } else if (e.code === 'Space' && (e.target as HTMLElement)?.tagName !== 'BUTTON') {
+        // Space on a focused button presses that button; it must not also start the demo
         e.preventDefault();
         startDemoTour();
       }

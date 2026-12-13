@@ -1,5 +1,10 @@
 export type Language = 'en' | 'bn';
 
+export interface PlannerStepText {
+  title: string;
+  description: string;
+}
+
 export interface TranslationSchema {
   // Navigation
   nav: {
@@ -444,6 +449,99 @@ export interface TranslationSchema {
     outdatedDesc: string;
     layoutGeneratedSuccess: string;
     needTargetExceedsRoof: string;
+  };
+  planner: {
+    stepOf: string;
+    completed: string;
+    steps: {
+      location: PlannerStepText;
+      energy: PlannerStepText;
+      review: PlannerStepText;
+    };
+    back: string;
+    continue: string;
+    advancedSettings: string;
+    advancedLocationHint: string;
+    customCoordinatesHelp: string;
+    sunHelp: string;
+    heatmapHelp: string;
+    roofDetails: string;
+    building: string;
+    chooseBuilding: string;
+    roofSummary: string;
+    obstacleCount: string;
+    analysisTitle: string;
+    analysisHelp: string;
+    analysisDetails: string;
+    analysisStaleNote: string;
+    analysisErrorTitle: string;
+    expert: {
+      timezonePlaceholder: string;
+      ephemeris: string;
+      playDayHint: string;
+      dayLength: string;
+      cells: string;
+      customCity: string;
+      world: string;
+      sqFt: string;
+      heightShort: string;
+      cancelHint: string;
+      successFallback: string;
+      excellentTip: string;
+      goodTip: string;
+      poorTip: string;
+      obstacleTip: string;
+      queryingNasa: string;
+      multiYear: string;
+      vsClearSky: string;
+      cloudFactor: string;
+      clearSky: string;
+      method: string;
+      screeningNote: string;
+      offlineTitle: string;
+      offlineDesc: string;
+      zoneDesc: string;
+    };
+    storeMessages: {
+      analysisDone: string;
+      analysisCached: string;
+      analysisActive: string;
+      workerFailed: string;
+      analysisFailed: string;
+    };
+    buildingTypes: Record<string, string>;
+    buildingDescriptions: Record<string, string>;
+    obstacleNames: Record<string, string>;
+    usageHelp: string;
+    quickPresets: string;
+    panelHelp: string;
+    goalHelp: string;
+    noPanels: string;
+    layoutSummary: string;
+    review: {
+      title: string;
+      location: string;
+      building: string;
+      usage: string;
+      usageValue: string;
+      panel: string;
+      goal: string;
+      analysis: string;
+      analysisReady: string;
+      analysisMissing: string;
+      analysisStale: string;
+      analysisRunning: string;
+      notSelected: string;
+      edit: string;
+      runAnalysis: string;
+    };
+    errors: {
+      building: string;
+      consumption: string;
+      latitude: string;
+      longitude: string;
+      timezone: string;
+    };
   };
   manualLayout: {
     title: string;
@@ -1215,6 +1313,8 @@ export const translations: Record<Language, TranslationSchema> = {
         water_tank: 'Water Tank',
         stairwell: 'Stairwell',
         parapet: 'Parapet',
+        utility_room: 'utility room',
+        skylight: 'skylight',
       },
     },
     solarAnalysis: {
@@ -1349,6 +1449,128 @@ export const translations: Record<Language, TranslationSchema> = {
       outdatedDesc: 'Settings changed. Re-run optimization to update layout.',
       layoutGeneratedSuccess: 'Optimized Layout Active',
       needTargetExceedsRoof: 'Demand not fully met: the whole usable roof produces {projected} of {target} kWh/yr ({pct}%).',
+    },
+    planner: {
+      stepOf: 'Step {current} of {total}',
+      completed: 'Completed',
+      steps: {
+        location: { title: 'Location & building', description: 'Choose where you are and which roof to plan.' },
+        energy: { title: 'Energy requirements', description: 'Tell us how much electricity you use.' },
+        review: { title: 'Solar setup & review', description: 'Pick panels and a goal, then generate your layout.' },
+      },
+      back: 'Back',
+      continue: 'Continue',
+      advancedSettings: 'Advanced settings',
+      advancedLocationHint: 'Exact coordinates, date and time, heatmap view and roof details. The defaults suit most people.',
+      customCoordinatesHelp: 'Use this if your city is not listed. Time zones use names such as Asia/Dhaka.',
+      sunHelp: 'Moves the sun in the 3D view. Annual estimates always cover the whole year.',
+      heatmapHelp: 'Chooses what the roof colours show in the 3D view.',
+      roofDetails: 'Roof details',
+      building: 'Building',
+      chooseBuilding: 'Choose a building',
+      roofSummary: '{width} m × {length} m roof, {area} m²',
+      obstacleCount: 'Rooftop obstacles: {count}',
+      analysisTitle: 'Rooftop sun analysis',
+      analysisHelp: 'Checks how much sun each part of the roof gets. A layout needs this first.',
+      analysisDetails: 'Analysis details',
+      analysisStaleNote: 'The location or settings changed. Run the analysis again to update shading.',
+      analysisErrorTitle: 'The analysis could not finish',
+      expert: {
+        timezonePlaceholder: 'e.g. America/Los_Angeles, Europe/London',
+        ephemeris: 'NOAA Ephemeris',
+        playDayHint: 'Play diurnal 24-hour sun cycle',
+        dayLength: '{h}h {m}m',
+        cells: 'cells',
+        customCity: 'Custom',
+        world: 'World',
+        sqFt: 'sq ft',
+        heightShort: 'h',
+        cancelHint: 'Cancel running analysis',
+        successFallback: 'Annual solar potential analyzed successfully.',
+        excellentTip: 'Excellent: {area} m²',
+        goodTip: 'Good: {area} m²',
+        poorTip: 'Poor/Shaded: {area} m²',
+        obstacleTip: 'Obstacle: {area} m²',
+        queryingNasa: 'Querying NASA LaRC satellite irradiance database...',
+        multiYear: 'Multi-year satellite observation',
+        vsClearSky: 'vs clear-sky',
+        cloudFactor: 'Historical cloud derating factor',
+        clearSky: 'clear-sky',
+        method: 'Raycast geometric shading (NOAA) & 30-yr satellite climatology ({source}).',
+        screeningNote: 'Estimates for planning and feasibility screening.',
+        offlineTitle: 'Satellite Climatology Offline',
+        offlineDesc: 'Operating in astronomical clear-sky raycasting mode.',
+        zoneDesc: 'Identified rectangular zone ({width}m × {length}m) with average {exposure}% solar exposure unblocked by obstacles.',
+      },
+      storeMessages: {
+        analysisDone: 'Analysis completed in {ms} ms — {pct}% viable ({kwh} kWh/m²/yr clear-sky).',
+        analysisCached: 'Cached annual analysis loaded ({ms} ms) — {pct}% viable.',
+        analysisActive: 'Analysis active ({ms} ms) — {pct}% viable.',
+        workerFailed: 'Annual solar analysis failed',
+        analysisFailed: 'Solar analysis failed.',
+      },
+      buildingTypes: {
+        residential: 'residential',
+        commercial: 'commercial',
+        mixed_use: 'mixed use',
+        industrial: 'industrial',
+      },
+      buildingDescriptions: {
+        'bldg-3': '3-story residential complex located northwest of Meridian Tower. Demonstrates partial shading along its southern boundary.',
+        'bldg-2': '8-story commercial glass tower located in Rajshahi, Bangladesh (24.3636°N, 88.6241°E), casting prominent dynamic shadows across neighboring low-rise roofs.',
+        'bldg-1': 'Corporate office with a broad rectangular roof and minimal obstruction, ideal for high solar yield demonstration.',
+        'bldg-4': 'R&D facility with large unobstructed southern exposure ideal for commercial solar optimization modes.',
+        'bldg-5': 'Municipal public archive with high sun clearance throughout midday.',
+        'bldg-6': 'Multi-family residential building with rooftop water containment systems.',
+        'bldg-7': 'Medical health clinic with flat unobstructed rooftop quadrants.',
+        'bldg-8': 'Low-rise suburban residential cluster with low power footprint.',
+      },
+      obstacleNames: {
+        'obs-3-1': 'Roof Penthouse & Stairwell',
+        'obs-3-2': 'Central HVAC Chiller',
+        'obs-3-3': 'Emergency Water Tank',
+        'obs-2-1': 'Elevator Machine Room',
+        'obs-2-2': 'Commercial Air Handling Unit',
+        'obs-1-1': 'Dual AC Compressor',
+        'obs-1-2': 'Utility Penthouse',
+        'obs-4-1': 'Lab Exhaust & HVAC Unit',
+        'obs-4-2': 'Stairwell Access Hatch',
+        'obs-5-1': 'Archive Climate Unit',
+        'obs-6-1': 'Elevator Shaft',
+        'obs-6-2': 'Domestic Water Storage',
+        'obs-7-1': 'Sterile Air Filtration Unit',
+        'obs-8-1': 'Heat Pump Array',
+      },
+      usageHelp: 'Your average monthly use, as printed on your electricity bill.',
+      quickPresets: 'Not sure? Start from a typical home or business',
+      panelHelp: 'Higher wattage means more power from each panel.',
+      goalHelp: 'What the layout should aim for.',
+      noPanels: 'No panels fit this roof with these settings.',
+      layoutSummary: '{panels} panels, {kw} kW system',
+      review: {
+        title: 'Your plan',
+        location: 'Location',
+        building: 'Building',
+        usage: 'Electricity use',
+        usageValue: '{monthly} kWh a month ({annual} a year)',
+        panel: 'Solar panel',
+        goal: 'Goal',
+        analysis: 'Sun analysis',
+        analysisReady: 'Done',
+        analysisMissing: 'Not run yet',
+        analysisStale: 'Out of date',
+        analysisRunning: 'Running, {progress}%',
+        notSelected: 'Not selected',
+        edit: 'Edit',
+        runAnalysis: 'Run analysis',
+      },
+      errors: {
+        building: 'Choose a building to continue.',
+        consumption: 'Enter a monthly use between 100 and 25,000 kWh.',
+        latitude: 'Latitude must be a number between -90 and 90.',
+        longitude: 'Longitude must be a number between -180 and 180.',
+        timezone: 'Unknown time zone "{value}". Example: Asia/Dhaka.',
+      },
     },
     manualLayout: {
       title: 'Manual Studio',
@@ -2118,6 +2340,8 @@ export const translations: Record<Language, TranslationSchema> = {
         water_tank: 'পানির ট্যাংক',
         stairwell: 'সিঁড়িঘর',
         parapet: 'প্যারাফেট',
+        utility_room: 'ইউটিলিটি রুম',
+        skylight: 'স্কাইলাইট',
       },
     },
     solarAnalysis: {
@@ -2252,6 +2476,128 @@ export const translations: Record<Language, TranslationSchema> = {
       outdatedDesc: 'প্যারামিটার পরিবর্তিত হয়েছে। বিন্যাস আপডেট করতে পুনরায় অপ্টিমাইজ করুন।',
       layoutGeneratedSuccess: 'অপ্টিমাইজড বিন্যাস কার্যকর',
       needTargetExceedsRoof: 'চাহিদা পুরোপুরি মেটানো যায়নি: পুরো ব্যবহারযোগ্য ছাদ বছরে {target} কিলোওয়াট-ঘণ্টার মধ্যে {projected} কিলোওয়াট-ঘণ্টা ({pct}%) উৎপাদন করে।',
+    },
+    planner: {
+      stepOf: 'ধাপ {current} / {total}',
+      completed: 'সম্পন্ন',
+      steps: {
+        location: { title: 'অবস্থান ও ভবন', description: 'আপনার এলাকা এবং যে ছাদের পরিকল্পনা করবেন তা বেছে নিন।' },
+        energy: { title: 'বিদ্যুৎ চাহিদা', description: 'আপনি কতটা বিদ্যুৎ ব্যবহার করেন তা জানান।' },
+        review: { title: 'সোলার সেটআপ ও পর্যালোচনা', description: 'প্যানেল ও লক্ষ্য বেছে নিন, তারপর বিন্যাস তৈরি করুন।' },
+      },
+      back: 'পেছনে',
+      continue: 'পরবর্তী',
+      advancedSettings: 'উন্নত সেটিংস',
+      advancedLocationHint: 'সঠিক স্থানাঙ্ক, তারিখ ও সময়, হিটম্যাপ ভিউ এবং ছাদের বিবরণ। বেশিরভাগ ক্ষেত্রে ডিফল্ট মানই যথেষ্ট।',
+      customCoordinatesHelp: 'আপনার শহর তালিকায় না থাকলে এটি ব্যবহার করুন। টাইম জোন লিখুন Asia/Dhaka-এর মতো।',
+      sunHelp: '৩ডি দৃশ্যে সূর্যের অবস্থান বদলায়। বার্ষিক হিসাব সবসময় পুরো বছরের জন্য।',
+      heatmapHelp: '৩ডি দৃশ্যে ছাদের রং কী দেখাবে তা ঠিক করে।',
+      roofDetails: 'ছাদের বিবরণ',
+      building: 'ভবন',
+      chooseBuilding: 'একটি ভবন বেছে নিন',
+      roofSummary: '{width} মি × {length} মি ছাদ, {area} বর্গমিটার',
+      obstacleCount: 'ছাদের প্রতিবন্ধকতা: {count}টি',
+      analysisTitle: 'ছাদের সূর্যালোক বিশ্লেষণ',
+      analysisHelp: 'ছাদের কোন অংশে কতটা রোদ পড়ে তা যাচাই করে। বিন্যাস তৈরির আগে এটি প্রয়োজন।',
+      analysisDetails: 'বিশ্লেষণের বিস্তারিত',
+      analysisStaleNote: 'অবস্থান বা সেটিংস বদলেছে। ছায়ার হিসাব হালনাগাদ করতে আবার বিশ্লেষণ চালান।',
+      analysisErrorTitle: 'বিশ্লেষণ সম্পন্ন করা যায়নি',
+      expert: {
+        timezonePlaceholder: 'যেমন America/Los_Angeles, Europe/London',
+        ephemeris: 'নোয়া (NOAA) এফিমেরিস',
+        playDayHint: '২৪ ঘণ্টার সূর্যচক্র চালান',
+        dayLength: '{h} ঘণ্টা {m} মিনিট',
+        cells: 'সেল',
+        customCity: 'কাস্টম',
+        world: 'বিশ্ব স্থানাঙ্ক',
+        sqFt: 'বর্গফুট',
+        heightShort: 'উচ্চতা',
+        cancelHint: 'চলমান বিশ্লেষণ বাতিল করুন',
+        successFallback: 'বার্ষিক সৌর সম্ভাবনা সফলভাবে বিশ্লেষণ করা হয়েছে।',
+        excellentTip: 'চমৎকার: {area} m²',
+        goodTip: 'ভালো: {area} m²',
+        poorTip: 'দুর্বল/ছায়াযুক্ত: {area} m²',
+        obstacleTip: 'প্রতিবন্ধকতা: {area} m²',
+        queryingNasa: 'নাসা LaRC স্যাটেলাইট বিকিরণ তথ্য অনুসন্ধান করা হচ্ছে...',
+        multiYear: 'বহু বছরের স্যাটেলাইট পর্যবেক্ষণ',
+        vsClearSky: 'পরিষ্কার আকাশের তুলনায়',
+        cloudFactor: 'অতীতের মেঘজনিত হ্রাসের হার',
+        clearSky: 'পরিষ্কার আকাশে',
+        method: 'রে-কাস্ট জ্যামিতিক ছায়া (NOAA) ও ৩০ বছরের স্যাটেলাইট জলবায়ু তথ্য ({source})।',
+        screeningNote: 'পরিকল্পনা ও সম্ভাব্যতা যাচাইয়ের জন্য আনুমানিক হিসাব।',
+        offlineTitle: 'স্যাটেলাইট জলবায়ু তথ্য অফলাইন',
+        offlineDesc: 'জ্যোতির্বৈজ্ঞানিক পরিষ্কার আকাশ রে-কাস্টিং মোডে চলছে।',
+        zoneDesc: 'আয়তাকার অঞ্চল চিহ্নিত হয়েছে ({width}m × {length}m), যেখানে প্রতিবন্ধকতামুক্ত গড় সূর্যালোক {exposure}%।',
+      },
+      storeMessages: {
+        analysisDone: '{ms} ms-এ বিশ্লেষণ সম্পন্ন — {pct}% কার্যোপযোগী (পরিষ্কার আকাশে {kwh} kWh/m²/yr)।',
+        analysisCached: 'সংরক্ষিত বার্ষিক বিশ্লেষণ লোড হয়েছে ({ms} ms) — {pct}% কার্যোপযোগী।',
+        analysisActive: 'বিশ্লেষণ সক্রিয় ({ms} ms) — {pct}% কার্যোপযোগী।',
+        workerFailed: 'বার্ষিক সৌর বিশ্লেষণ ব্যর্থ হয়েছে',
+        analysisFailed: 'সৌর বিশ্লেষণ ব্যর্থ হয়েছে।',
+      },
+      buildingTypes: {
+        residential: 'আবাসিক',
+        commercial: 'বাণিজ্যিক',
+        mixed_use: 'মিশ্র ব্যবহার',
+        industrial: 'শিল্প',
+      },
+      buildingDescriptions: {
+        'bldg-3': 'মেরিডিয়ান টাওয়ারের উত্তর-পশ্চিমে ৩ তলা আবাসিক কমপ্লেক্স। দক্ষিণ প্রান্তে আংশিক ছায়া পড়ার উদাহরণ দেখায়।',
+        'bldg-2': 'বাংলাদেশের রাজশাহীতে (24.3636°N, 88.6241°E) ৮ তলা বাণিজ্যিক কাচের টাওয়ার, যা আশপাশের নিচু ছাদগুলোতে উল্লেখযোগ্য চলমান ছায়া ফেলে।',
+        'bldg-1': 'প্রশস্ত আয়তাকার ছাদ ও খুব কম প্রতিবন্ধকতাসহ কর্পোরেট অফিস, বেশি সৌর উৎপাদন দেখানোর জন্য আদর্শ।',
+        'bldg-4': 'দক্ষিণমুখী বড় খোলা ছাদসহ গবেষণা ও উন্নয়ন ভবন, বাণিজ্যিক সৌর অপ্টিমাইজেশন মোডের জন্য আদর্শ।',
+        'bldg-5': 'পৌরসভার সরকারি আর্কাইভ, দুপুরজুড়ে প্রচুর রোদ পায়।',
+        'bldg-6': 'ছাদে পানি সংরক্ষণ ব্যবস্থাসহ বহু পরিবারের আবাসিক ভবন।',
+        'bldg-7': 'সমতল ও প্রতিবন্ধকতামুক্ত ছাদ অংশসহ স্বাস্থ্য ক্লিনিক।',
+        'bldg-8': 'কম বিদ্যুৎ ব্যবহারের নিচু শহরতলি আবাসিক গুচ্ছ।',
+      },
+      obstacleNames: {
+        'obs-3-1': 'ছাদের পেন্টহাউস ও সিঁড়িঘর',
+        'obs-3-2': 'কেন্দ্রীয় এইচভিএসি চিলার',
+        'obs-3-3': 'জরুরি পানির ট্যাংক',
+        'obs-2-1': 'লিফটের মেশিন রুম',
+        'obs-2-2': 'বাণিজ্যিক এয়ার হ্যান্ডলিং ইউনিট',
+        'obs-1-1': 'ডুয়াল এসি কম্প্রেসর',
+        'obs-1-2': 'ইউটিলিটি পেন্টহাউস',
+        'obs-4-1': 'ল্যাব এক্সহস্ট ও এইচভিএসি ইউনিট',
+        'obs-4-2': 'সিঁড়িঘরের প্রবেশ হ্যাচ',
+        'obs-5-1': 'আর্কাইভ জলবায়ু নিয়ন্ত্রণ ইউনিট',
+        'obs-6-1': 'লিফট শ্যাফট',
+        'obs-6-2': 'গৃহস্থালি পানির মজুদ',
+        'obs-7-1': 'জীবাণুমুক্ত বায়ু পরিশোধন ইউনিট',
+        'obs-8-1': 'হিট পাম্প অ্যারে',
+      },
+      usageHelp: 'আপনার গড় মাসিক ব্যবহার, যা বিদ্যুৎ বিলে লেখা থাকে।',
+      quickPresets: 'নিশ্চিত নন? একটি সাধারণ বাড়ি বা প্রতিষ্ঠান থেকে শুরু করুন',
+      panelHelp: 'ওয়াট বেশি হলে প্রতিটি প্যানেল থেকে বেশি বিদ্যুৎ পাওয়া যায়।',
+      goalHelp: 'বিন্যাসটি কোন লক্ষ্যে সাজানো হবে।',
+      noPanels: 'এই সেটিংসে এই ছাদে কোনো প্যানেল বসানো যাচ্ছে না।',
+      layoutSummary: '{panels}টি প্যানেল, {kw} কিলোওয়াট সিস্টেম',
+      review: {
+        title: 'আপনার পরিকল্পনা',
+        location: 'অবস্থান',
+        building: 'ভবন',
+        usage: 'বিদ্যুৎ ব্যবহার',
+        usageValue: 'মাসে {monthly} কিলোওয়াট-ঘণ্টা (বছরে {annual})',
+        panel: 'সোলার প্যানেল',
+        goal: 'লক্ষ্য',
+        analysis: 'সূর্যালোক বিশ্লেষণ',
+        analysisReady: 'সম্পন্ন',
+        analysisMissing: 'এখনও চালানো হয়নি',
+        analysisStale: 'পুরনো হয়ে গেছে',
+        analysisRunning: 'চলছে, {progress}%',
+        notSelected: 'বাছাই করা হয়নি',
+        edit: 'বদলান',
+        runAnalysis: 'বিশ্লেষণ চালান',
+      },
+      errors: {
+        building: 'এগিয়ে যেতে একটি ভবন বেছে নিন।',
+        consumption: '১০০ থেকে ২৫,০০০ কিলোওয়াট-ঘণ্টার মধ্যে মাসিক ব্যবহার লিখুন।',
+        latitude: 'অক্ষাংশ -90 থেকে 90-এর মধ্যে একটি সংখ্যা হতে হবে।',
+        longitude: 'দ্রাঘিমাংশ -180 থেকে 180-এর মধ্যে একটি সংখ্যা হতে হবে।',
+        timezone: '"{value}" টাইম জোনটি চেনা যায়নি। উদাহরণ: Asia/Dhaka।',
+      },
     },
     manualLayout: {
       title: 'ম্যানুয়াল স্টুডিও',

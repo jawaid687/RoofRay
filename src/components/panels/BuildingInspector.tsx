@@ -3,64 +3,89 @@ import { useLanguage } from '../../i18n/useLanguage';
 import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { Building2, Box, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
-export function BuildingInspector() {
+const roofArea = (width: number, length: number) => Math.round(width * length * 10) / 10;
+
+/** Building choice with a one-line roof summary. Works when nothing is selected yet. */
+export function BuildingPicker({ error }: { error: string | null }) {
   const { t } = useLanguage();
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
   const buildings = useSolarStore((s) => s.buildings);
   const selectBuilding = useSolarStore((s) => s.selectBuilding);
   const building = buildings.find((b) => b.id === selectedBuildingId);
 
-  if (!building) {
-    return (
-      <div className="p-6 text-center text-muted">
-        <Building2 className="w-10 h-10 mx-auto mb-2 opacity-40" />
-        <p className="text-sm">Select a building in the 3D neighborhood to inspect roof geometry.</p>
-      </div>
-    );
-  }
+  return (
+    <div data-tour="building-inspector" className="space-y-1.5">
+      <label htmlFor="planner-building" className="text-xs font-semibold text-secondary flex items-center justify-between gap-2">
+        <span className="flex items-center gap-1.5">
+          <Building2 className="w-4 h-4 text-info" />
+          {t.planner.building}
+        </span>
+        <span className="flex items-center gap-1 text-xs text-success font-mono">
+          <ShieldCheck className="w-3 h-3" />
+          {t.buildingInspector.fixedGeometry}
+        </span>
+      </label>
+      <select
+        id="planner-building"
+        value={building?.id ?? ''}
+        onChange={(e) => e.target.value && selectBuilding(e.target.value)}
+        aria-invalid={!!error}
+        aria-describedby={error ? 'planner-building-error' : undefined}
+        className={`w-full px-3 py-2.5 bg-surface-1 border rounded-xl text-sm text-primary font-medium focus:outline-none focus:border-sky-500 cursor-pointer ${
+          error ? 'border-red-500' : 'border-control'
+        }`}
+      >
+        {!building && <option value="">{t.planner.chooseBuilding}</option>}
+        {buildings.map((b) => (
+          <option key={b.id} value={b.id}>
+            {b.name} ({b.width}m × {b.length}m • {t.planner.buildingTypes[b.type] ?? b.type})
+          </option>
+        ))}
+      </select>
+      {error && (
+        <p id="planner-building-error" role="alert" className="text-xs text-danger">{error}</p>
+      )}
+      {building && (
+        <p className="text-xs text-secondary">
+          {t.planner.roofSummary
+            .replace('{width}', String(building.width))
+            .replace('{length}', String(building.length))
+            .replace('{area}', String(roofArea(building.width, building.length)))}
+          <br />
+          {t.planner.obstacleCount.replace('{count}', String(building.roofObstacles.length))}
+        </p>
+      )}
+    </div>
+  );
+}
 
-  const roofAreaM2 = Math.round(building.width * building.length * 10) / 10;
+/** Full roof geometry and obstacle list, shown under Advanced settings. */
+export function BuildingDetails() {
+  const { t } = useLanguage();
+  const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
+  const buildings = useSolarStore((s) => s.buildings);
+  const building = buildings.find((b) => b.id === selectedBuildingId);
+
+  if (!building) return null;
+
+  const roofAreaM2 = roofArea(building.width, building.length);
   const roofAreaSqFt = Math.round(roofAreaM2 * SIMULATION_ASSUMPTIONS.sqMetersToSqFeet);
 
   return (
-    <div data-tour="building-inspector" className="space-y-4">
-      {/* Building Selector Dropdown */}
-      <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-secondary flex items-center justify-between">
-          <span>{t.buildingInspector.targetBuilding}</span>
-          <span className="flex items-center gap-1 text-xs text-success font-mono">
-            <ShieldCheck className="w-3 h-3" />
-            {t.buildingInspector.fixedGeometry}
-          </span>
-        </label>
-        <select
-          value={building.id}
-          onChange={(e) => selectBuilding(e.target.value)}
-          className="w-full px-3 py-2 bg-surface-1 border border-control rounded-xl text-xs text-primary font-medium focus:outline-none focus:border-sky-500 transition-colors cursor-pointer"
-        >
-          {buildings.map((b) => (
-            <option key={b.id} value={b.id}>
-              {b.name} ({b.width}m × {b.length}m • {b.type})
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Building Header & Description */}
-      <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span
-              className="w-3 h-3 rounded-full shrink-0 border border-white/20"
-              style={{ backgroundColor: building.color || '#55667b' }}
-            />
-            <h2 className="text-sm font-bold text-white tracking-tight">{building.name}</h2>
-          </div>
-          <span className="text-xs font-mono uppercase px-2 py-0.5 rounded bg-sky-500/10 text-info border border-sky-500/20">
-            {building.type}
+    <div className="space-y-4">
+      <div className="text-xs font-semibold text-secondary">{t.planner.roofDetails}</div>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2">
+          <span
+            className="w-3 h-3 rounded-full shrink-0 border border-white/20"
+            style={{ backgroundColor: building.color || '#55667b' }}
+          />
+          <h3 className="text-sm font-bold text-white tracking-tight">{building.name}</h3>
+          <span className="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/10 text-info border border-sky-500/20">
+            {t.planner.buildingTypes[building.type] ?? building.type}
           </span>
         </div>
-        <p className="text-xs text-secondary leading-relaxed">{building.description}</p>
+        <p className="text-xs text-secondary leading-relaxed">{t.planner.buildingDescriptions[building.id] ?? building.description}</p>
       </div>
 
       {/* Read-Only Geometry Constants */}
@@ -97,12 +122,12 @@ export function BuildingInspector() {
             <div className="text-sm font-bold text-primary font-mono">
               {roofAreaM2} m²
               <span className="text-xs text-secondary font-normal ml-1">
-                ({roofAreaSqFt.toLocaleString()} sq ft)
+                ({roofAreaSqFt.toLocaleString()} {t.planner.expert.sqFt})
               </span>
             </div>
           </div>
           <div className="text-xs text-secondary font-mono text-right">
-            World: [{building.position[0]}, {building.position[1]}, {building.position[2]}]
+            {t.planner.expert.world}: [{building.position[0]}, {building.position[1]}, {building.position[2]}]
           </div>
         </div>
       </div>
@@ -132,10 +157,10 @@ export function BuildingInspector() {
                 <div>
                   <div className="font-medium text-primary flex items-center gap-1.5">
                     <CheckCircle2 className="w-3 h-3 text-success shrink-0" />
-                    <span>{obs.name}</span>
+                    <span>{t.planner.obstacleNames[obs.id] ?? obs.name}</span>
                   </div>
                   <div className="text-xs text-secondary font-mono mt-0.5 ml-4.5">
-                    {obs.width}m × {obs.length}m • h: {obs.height}m
+                    {obs.width}m × {obs.length}m • {t.planner.expert.heightShort}: {obs.height}m
                   </div>
                 </div>
                 <span className="text-xs uppercase font-mono px-1.5 py-0.5 rounded bg-surface-2 text-secondary">

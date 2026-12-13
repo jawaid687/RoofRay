@@ -1,8 +1,11 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
-import { Sparkles, Loader2, AlertTriangle, CheckCircle2, Info, XCircle, Calendar, CloudSun, ChevronDown, ChevronUp, Database, Zap } from 'lucide-react';
+import { localizeStoreMessage } from '../../i18n/localize';
+import { Sparkles, Loader2, AlertTriangle, CheckCircle2, XCircle, Calendar, CloudSun, ChevronDown, ChevronUp, Database, Zap } from 'lucide-react';
 import { MetricCard } from '../ui/MetricCard';
+import { Disclosure } from '../ui/Disclosure';
+import { usePlannerStore } from '../../store/usePlannerStore';
 import { getSolarResourceKey } from '../../services/solarResourceService';
 import { buildWeatherCorrection } from '../../calculations/yieldModel';
 
@@ -35,6 +38,8 @@ export function SolarAnalysisCard() {
   const nasaData = solarResources[getSolarResourceKey(location.latitude, location.longitude)] ?? null;
   const [loadingNasa, setLoadingNasa] = useState(false);
   const [showNasaCard, setShowNasaCard] = useState(true);
+  const detailsOpen = usePlannerStore((s) => s.open.analysis);
+  const toggle = usePlannerStore((s) => s.toggle);
 
   // Fetch NASA POWER climatology into the store whenever coordinates change. The same data
   // feeds the canonical yield model, so the card and the energy totals always agree.
@@ -123,7 +128,7 @@ export function SolarAnalysisCard() {
         {isBusy && (
           <button
             onClick={() => cancelAnalysis()}
-            title="Cancel running analysis"
+            title={t.planner.expert.cancelHint}
             className="py-2.5 px-3 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-danger border border-red-500/40 text-xs font-semibold flex items-center gap-1 transition-all"
           >
             <XCircle className="w-4 h-4" />
@@ -166,7 +171,7 @@ export function SolarAnalysisCard() {
               {analysisStaleMessage || t.solarAnalysis.staleAnalysisTitle}
             </div>
             <p className="text-xs text-accent/80 leading-relaxed">
-              Location or settings changed. Run re-analysis to calculate updated shadow vectors.
+              {t.planner.analysisStaleNote}
             </p>
           </div>
         </div>
@@ -178,7 +183,9 @@ export function SolarAnalysisCard() {
           <div className="flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
             <span className="font-medium text-xs">
-              {analysisSuccessMessage || 'Annual solar potential analyzed successfully.'}
+              {analysisSuccessMessage
+                ? localizeStoreMessage(analysisSuccessMessage, t)
+                : t.planner.expert.successFallback}
             </span>
           </div>
           {analysisExecutionTimeMs !== null && (
@@ -195,18 +202,8 @@ export function SolarAnalysisCard() {
         <div className="p-3 rounded-xl bg-red-950/40 border border-red-800 text-xs text-red-200 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
           <div>
-            <div className="font-bold">Solar Analysis Error</div>
-            <p className="text-xs text-danger mt-0.5">{analysisErrorMessage}</p>
-          </div>
-        </div>
-      )}
-
-      {/* Not Analyzed Empty Prompt */}
-      {!isAnalyzed && !isBusy && !isStale && (
-        <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default text-center space-y-1.5">
-          <Info className="w-4 h-4 text-info/80 mx-auto" />
-          <div className="text-xs font-semibold text-secondary">
-            Click above to raycast solar exposure.
+            <div className="font-bold">{t.planner.analysisErrorTitle}</div>
+            <p className="text-xs text-danger mt-0.5">{localizeStoreMessage(analysisErrorMessage, t)}</p>
           </div>
         </div>
       )}
@@ -235,47 +232,54 @@ export function SolarAnalysisCard() {
                   <div
                     style={{ width: `${(analysis.excellentArea / analysis.totalRoofArea) * 100}%` }}
                     className="bg-emerald-500 h-full"
-                    title={`Excellent: ${analysis.excellentArea} m²`}
+                    title={t.planner.expert.excellentTip.replace('{area}', String(analysis.excellentArea))}
                   />
                   <div
                     style={{ width: `${(analysis.goodArea / analysis.totalRoofArea) * 100}%` }}
                     className="bg-amber-500 h-full"
-                    title={`Good: ${analysis.goodArea} m²`}
+                    title={t.planner.expert.goodTip.replace('{area}', String(analysis.goodArea))}
                   />
                   <div
                     style={{ width: `${(analysis.poorArea / analysis.totalRoofArea) * 100}%` }}
                     className="bg-red-500 h-full"
-                    title={`Poor/Shaded: ${analysis.poorArea} m²`}
+                    title={t.planner.expert.poorTip.replace('{area}', String(analysis.poorArea))}
                   />
                   <div
                     style={{ width: `${(analysis.obstacleArea / analysis.totalRoofArea) * 100}%` }}
                     className="bg-slate-600 h-full"
-                    title={`Obstacle: ${analysis.obstacleArea} m²`}
+                    title={t.planner.expert.obstacleTip.replace('{area}', String(analysis.obstacleArea))}
                   />
                 </div>
 
                 <div className="flex items-center justify-between text-xs text-secondary font-mono">
                   <span className="flex items-center gap-1 text-success">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                    {analysis.excellentArea} m² Exc
+                    {analysis.excellentArea} m² {t.solarAnalysis.excShort}
                   </span>
                   <span className="flex items-center gap-1 text-accent">
                     <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" />
-                    {analysis.goodArea} m² Good
+                    {analysis.goodArea} m² {t.solarAnalysis.goodShort}
                   </span>
                   <span className="flex items-center gap-1 text-danger">
                     <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
-                    {analysis.poorArea} m² Shaded
+                    {analysis.poorArea} m² {t.solarAnalysis.shadedShort}
                   </span>
                   <span className="flex items-center gap-1 text-secondary">
                     <span className="w-1.5 h-1.5 rounded-full bg-slate-500 inline-block" />
-                    {analysis.obstacleArea} m² Obs
+                    {analysis.obstacleArea} m² {t.solarAnalysis.obsShort}
                   </span>
                 </div>
               </>
             )}
           </div>
 
+          <Disclosure
+            title={t.planner.analysisDetails}
+            open={detailsOpen}
+            onToggle={() => toggle('analysis')}
+            keepMounted
+          >
+            <div className="space-y-3.5 pt-3">
           {/* 12-Month Insolation Interactive Mini-Chart */}
           {annualAnalysisResult && (
             <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-2">
@@ -358,7 +362,7 @@ export function SolarAnalysisCard() {
                 {loadingNasa ? (
                   <div className="flex items-center justify-center gap-2 py-3 text-secondary">
                     <Loader2 className="w-4 h-4 animate-spin text-info" />
-                    <span>Querying NASA LaRC satellite irradiance database...</span>
+                    <span>{t.planner.expert.queryingNasa}</span>
                   </div>
                 ) : nasaData && nasaData.available ? (
                   <>
@@ -368,15 +372,15 @@ export function SolarAnalysisCard() {
                         <div className="text-sm font-bold text-accent mt-0.5">
                           {nasaData.annualAverageAllSkyKWhM2Day} <span className="text-xs text-secondary font-normal">kWh/m²/day</span>
                         </div>
-                        <span className="text-xs text-muted">Multi-year satellite observation</span>
+                        <span className="text-xs text-muted">{t.planner.expert.multiYear}</span>
                       </div>
 
                       <div className="p-2.5 rounded-lg bg-surface-1/60 border border-default">
                         <span className="text-xs text-secondary block font-mono">{t.solarAnalysis.cloudAttenuation}</span>
                         <div className="text-sm font-bold text-info mt-0.5">
-                          -{nasaData.averageCloudPenaltyPercent}% <span className="text-xs text-secondary font-normal">vs clear-sky</span>
+                          -{nasaData.averageCloudPenaltyPercent}% <span className="text-xs text-secondary font-normal">{t.planner.expert.vsClearSky}</span>
                         </div>
-                        <span className="text-xs text-muted">Historical cloud derating factor</span>
+                        <span className="text-xs text-muted">{t.planner.expert.cloudFactor}</span>
                       </div>
                     </div>
 
@@ -389,7 +393,7 @@ export function SolarAnalysisCard() {
                           </span>
                         </div>
                         <p className="text-xs text-secondary">
-                          {t.solarAnalysis.weatherAdjustedMethodNote} ({annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr clear-sky)
+                          {t.solarAnalysis.weatherAdjustedMethodNote} ({annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr {t.planner.expert.clearSky})
                         </p>
                       </div>
                     )}
@@ -400,11 +404,11 @@ export function SolarAnalysisCard() {
                         <span>{t.solarAnalysis.sourceDistinctionNotice}</span>
                       </div>
                       <p className="text-secondary">
-                        Raycast geometric shading (NOAA) & 30-yr satellite climatology ({nasaData.source}).
+                        {t.planner.expert.method.replace('{source}', nasaData.source)}
                       </p>
                       <p className="text-accent/90 font-medium flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3 shrink-0 text-accent" />
-                        <span>Estimates for planning and feasibility screening.</span>
+                        <span>{t.planner.expert.screeningNote}</span>
                       </p>
                     </div>
                   </>
@@ -412,10 +416,10 @@ export function SolarAnalysisCard() {
                   <div className="p-2.5 rounded-lg bg-surface-1/40 border border-default text-xs text-secondary space-y-0.5">
                     <div className="text-accent font-semibold flex items-center gap-1.5 text-xs">
                       <Database className="w-3.5 h-3.5" />
-                      <span>Satellite Climatology Offline</span>
+                      <span>{t.planner.expert.offlineTitle}</span>
                     </div>
                     <p className="text-secondary">
-                      Operating in astronomical clear-sky raycasting mode.
+                      {t.planner.expert.offlineDesc}
                     </p>
                   </div>
                 )}
@@ -468,10 +472,15 @@ export function SolarAnalysisCard() {
                 <span className="font-mono text-info">{analysis.recommendedZone.area} m²</span>
               </div>
               <p className="text-xs text-info/80 mt-1">
-                Identified rectangular zone ({analysis.recommendedZone.width}m × {analysis.recommendedZone.length}m) with average {(analysis.recommendedZone.avgExposure * 100).toFixed(0)}% solar exposure unblocked by obstacles.
+                {t.planner.expert.zoneDesc
+                  .replace('{width}', String(analysis.recommendedZone.width))
+                  .replace('{length}', String(analysis.recommendedZone.length))
+                  .replace('{exposure}', (analysis.recommendedZone.avgExposure * 100).toFixed(0))}
               </p>
             </div>
           )}
+            </div>
+          </Disclosure>
         </div>
       )}
     </div>

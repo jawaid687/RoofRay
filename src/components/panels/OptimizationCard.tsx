@@ -1,26 +1,12 @@
 import { useSolarStore } from '../../store/useSolarStore';
+import { usePlannerStore } from '../../store/usePlannerStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { TranslationSchema } from '../../i18n/translations';
+import { PANEL_TYPES } from '../../data/panelTypes';
 import { OptimizationMode } from '../../types';
 import { Target, Zap, DollarSign, Scale, Sparkles, Loader2, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 
-export function OptimizationCard() {
-  const { t } = useLanguage();
-  const optimizationMode = useSolarStore((s) => s.optimizationMode);
-  const setOptimizationMode = useSolarStore((s) => s.setOptimizationMode);
-  const generateSolarLayout = useSolarStore((s) => s.generateSolarLayout);
-  const layoutStatus = useSolarStore((s) => s.layoutStatus);
-  const layoutFeedback = useSolarStore((s) => s.layoutFeedback);
-  const needTargetShortfall = useSolarStore((s) => s.needTargetShortfall);
-  const projectedAnnualKWh = useSolarStore((s) => s.energyProfile.annualGenerationKWh);
-  const layoutErrorMessage = useSolarStore((s) => s.layoutErrorMessage);
-  const analysisStatus = useSolarStore((s) => s.analysisStatus);
-  const placedPanels = useSolarStore((s) => s.placedPanels);
-
-  const isAnalysisReady = analysisStatus === 'analyzed';
-  const isGenerating = layoutStatus === 'generating';
-  const isGenerated = layoutStatus === 'generated' && placedPanels.length > 0;
-  const isOutdated = layoutStatus === 'outdated';
-
+export function getOptimizationModes(t: TranslationSchema) {
   const modes: {
     id: OptimizationMode;
     title: string;
@@ -58,127 +44,113 @@ export function OptimizationCard() {
     },
   ];
 
+  return modes;
+}
+
+export function OptimizationCard() {
+  const { t } = useLanguage();
+  const optimizationMode = useSolarStore((s) => s.optimizationMode);
+  const setOptimizationMode = useSolarStore((s) => s.setOptimizationMode);
+
   return (
-    <div className="space-y-3.5">
-      <div className="space-y-2">
-        <label className="text-xs font-semibold text-secondary flex items-center justify-between">
-          <span>{t.optimization.mode}</span>
-          <span className="text-xs text-accent font-mono">Strategy</span>
-        </label>
-
-        <div className="space-y-2">
-          {modes.map((mode) => {
-            const Icon = mode.icon;
-            const isSelected = optimizationMode === mode.id;
-
-            return (
-              <div
-                key={mode.id}
-                onClick={() => setOptimizationMode(mode.id)}
-                className={`p-3 rounded-xl border cursor-pointer transition-all ${
-                  isSelected
-                    ? 'border-sky-400 bg-sky-950/40 shadow-md'
-                    : 'border-default bg-surface-1/60 hover:bg-slate-800/80 hover:border-strong'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-2">
-                    <Icon
-                      className={`w-4 h-4 ${
-                        isSelected ? 'text-info' : 'text-secondary'
-                      }`}
-                    />
-                    <span className="text-xs font-bold text-white">{mode.title}</span>
-                  </div>
-                  <span
-                    className={`text-xs font-mono px-2 py-0.5 rounded-full ${
-                      isSelected
-                        ? 'bg-sky-500/20 text-info border border-sky-500/40'
-                        : 'bg-surface-2 text-secondary'
-                    }`}
-                  >
-                    {mode.badge}
-                  </span>
-                </div>
-                <p className="text-xs text-secondary pl-6">{mode.description}</p>
-              </div>
-            );
-          })}
-        </div>
+    <div className="space-y-2">
+      <div className="text-xs font-semibold text-secondary flex items-center gap-1.5">
+        <Target className="w-4 h-4 text-success" />
+        {t.planner.review.goal}
       </div>
+      <p className="text-xs text-muted">{t.planner.goalHelp}</p>
 
-      {/* Prerequisite Check Banner if Analysis Not Done */}
+      <div className="space-y-2">
+        {getOptimizationModes(t).map((mode) => {
+          const Icon = mode.icon;
+          const isSelected = optimizationMode === mode.id;
+
+          return (
+            <button
+              key={mode.id}
+              type="button"
+              onClick={() => setOptimizationMode(mode.id)}
+              aria-pressed={isSelected}
+              className={`w-full text-left p-3 rounded-xl border transition-colors ${
+                isSelected ? 'border-sky-400 bg-sky-950/40' : 'border-default bg-surface-1 hover:bg-surface-2'
+              }`}
+            >
+              <span className="flex items-center justify-between gap-2 mb-1">
+                <span className="flex items-center gap-2">
+                  <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-info' : 'text-secondary'}`} />
+                  <span className="text-xs font-bold text-white">{mode.title}</span>
+                </span>
+                {mode.id === 'balanced' && (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-info">{mode.badge}</span>
+                )}
+              </span>
+              <span className="block text-xs text-secondary pl-6">{mode.description}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/** Outcome of the last generation, shown beside the Generate button. */
+export function LayoutFeedback() {
+  const { t } = useLanguage();
+  const optimizationMode = useSolarStore((s) => s.optimizationMode);
+  const layoutStatus = useSolarStore((s) => s.layoutStatus);
+  const needTargetShortfall = useSolarStore((s) => s.needTargetShortfall);
+  const projectedAnnualKWh = useSolarStore((s) => s.energyProfile.annualGenerationKWh);
+  const layoutErrorMessage = useSolarStore((s) => s.layoutErrorMessage);
+  const analysisStatus = useSolarStore((s) => s.analysisStatus);
+  const placedPanels = useSolarStore((s) => s.placedPanels);
+  const selectedPanelTypeId = useSolarStore((s) => s.selectedPanelTypeId);
+
+  const isAnalysisReady = analysisStatus === 'analyzed';
+  const isGenerated = layoutStatus === 'generated' && placedPanels.length > 0;
+  const isEmpty = layoutStatus === 'generated' && placedPanels.length === 0;
+  const isOutdated = layoutStatus === 'outdated';
+  const wattage = (PANEL_TYPES.find((p) => p.id === selectedPanelTypeId) || PANEL_TYPES[0]).wattage;
+
+  return (
+    <div aria-live="polite" className="space-y-2 empty:hidden">
       {!isAnalysisReady && (
-        <div className="p-2.5 rounded-lg bg-amber-950/30 border border-amber-800/50 text-xs text-accent flex items-center gap-2">
-          <Info className="w-3.5 h-3.5 text-accent shrink-0" />
-          <span className="text-xs font-medium">{t.optimization.prerequisiteDesc || 'Run solar analysis first to evaluate exposure.'}</span>
-        </div>
+        <p className="text-xs text-accent flex items-start gap-2">
+          <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+          <span>{t.optimization.prerequisiteTitle}</span>
+        </p>
       )}
 
-      {/* Outdated Layout Warning */}
       {isOutdated && isAnalysisReady && (
-        <div className="p-2.5 rounded-lg bg-amber-950/40 border border-amber-800/60 text-xs text-amber-200 flex items-center gap-2">
-          <AlertTriangle className="w-3.5 h-3.5 text-accent shrink-0" />
-          <span className="text-xs font-medium">{t.optimization.outdatedDesc || 'Settings updated — re-optimization suggested.'}</span>
-        </div>
+        <p className="text-xs text-accent flex items-start gap-2">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+          <span>{t.optimization.outdatedDesc}</span>
+        </p>
       )}
 
-      {/* Error Message */}
       {layoutErrorMessage && (
-        <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-800/60 text-xs text-danger flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-danger shrink-0 mt-0.5" />
+        <p role="alert" className="text-xs text-danger flex items-start gap-2">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>{layoutErrorMessage}</span>
-        </div>
+        </p>
       )}
 
-      {/* Primary Generation Action Button */}
-      <button
-        onClick={() => generateSolarLayout()}
-        disabled={!isAnalysisReady || isGenerating}
-        className={`w-full py-3 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all ${
-          !isAnalysisReady
-            ? 'bg-surface-2 text-muted cursor-not-allowed border border-strong/50'
-            : isGenerating
-            ? 'bg-surface-2 text-secondary cursor-wait'
-            : isOutdated
-            ? 'bg-warning hover:bg-amber-400 text-slate-950 active:scale-[0.99]'
-            : 'bg-accent hover:bg-amber-300 text-slate-950 active:scale-[0.99]'
-        }`}
-      >
-        {isGenerating ? (
-          <>
-            <Loader2 className="w-4 h-4 animate-spin text-info" />
-            <span>{t.optimization.optimizing}</span>
-          </>
-        ) : (
-          <>
-            <Sparkles className="w-4 h-4 text-slate-950" />
-            <span>
-              {isGenerated
-                ? isOutdated
-                  ? t.optimization.regenerateLayout
-                  : t.optimization.reoptimizeLayout
-                : t.optimization.runOptimization}
-            </span>
-          </>
-        )}
-      </button>
+      {isEmpty && <p className="text-xs text-accent">{t.planner.noPanels}</p>}
 
-      {/* Success Feedback Summary */}
-      {isGenerated && !isGenerating && (
-        <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-800/50 text-xs text-success space-y-1">
-          <div className="flex items-center gap-1.5 font-bold text-success">
-            <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-            <span>{t.optimization.layoutGeneratedSuccess}</span>
-          </div>
-          {layoutFeedback && (
-            <p className="text-xs text-success/80 leading-relaxed pl-5.5">
-              {layoutFeedback}
-            </p>
-          )}
+      {isGenerated && (
+        <div className="text-xs space-y-1">
+          <p className="flex items-start gap-2 text-success">
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <span>
+              <span className="font-bold">{t.optimization.layoutGeneratedSuccess}</span>
+              <br />
+              {t.planner.layoutSummary
+                .replace('{panels}', String(placedPanels.length))
+                .replace('{kw}', String(Math.round((placedPanels.length * wattage) / 10) / 100))}
+            </span>
+          </p>
           {needTargetShortfall && optimizationMode === 'need' && (
-            <p className="flex items-start gap-1.5 text-xs text-accent leading-relaxed" data-testid="need-target-shortfall">
-              <AlertTriangle className="w-3.5 h-3.5 text-accent shrink-0 mt-0.5" />
+            <p className="flex items-start gap-2 text-accent leading-relaxed" data-testid="need-target-shortfall">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
                 {t.optimization.needTargetExceedsRoof
                   .replace('{projected}', Math.round(projectedAnnualKWh).toLocaleString())
@@ -190,5 +162,52 @@ export function OptimizationCard() {
         </div>
       )}
     </div>
+  );
+}
+
+export function GenerateButton() {
+  const { t } = useLanguage();
+  const generate = usePlannerStore((s) => s.generate);
+  const layoutStatus = useSolarStore((s) => s.layoutStatus);
+  const analysisStatus = useSolarStore((s) => s.analysisStatus);
+  const placedPanels = useSolarStore((s) => s.placedPanels);
+
+  const isAnalysisReady = analysisStatus === 'analyzed';
+  const isGenerating = layoutStatus === 'generating';
+  const isGenerated = layoutStatus === 'generated' && placedPanels.length > 0;
+  const isOutdated = layoutStatus === 'outdated';
+
+  return (
+    <button
+      type="button"
+      data-testid="generate-layout"
+      onClick={() => generate()}
+      disabled={!isAnalysisReady || isGenerating}
+      className={`flex-1 min-w-0 py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors ${
+        !isAnalysisReady
+          ? 'bg-surface-2 text-muted cursor-not-allowed'
+          : isGenerating
+          ? 'bg-surface-2 text-secondary cursor-wait'
+          : 'bg-accent hover:bg-amber-300 text-slate-950'
+      }`}
+    >
+      {isGenerating ? (
+        <>
+          <Loader2 className="w-4 h-4 animate-spin text-info" />
+          <span>{t.optimization.optimizing}</span>
+        </>
+      ) : (
+        <>
+          <Sparkles className="w-4 h-4 shrink-0" />
+          <span>
+            {isGenerated
+              ? t.optimization.reoptimizeLayout
+              : isOutdated
+              ? t.optimization.regenerateLayout
+              : t.optimization.runOptimization}
+          </span>
+        </>
+      )}
+    </button>
   );
 }

@@ -1,31 +1,19 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
-import { LocationTimeCard } from './LocationTimeCard';
-import { BuildingInspector } from './BuildingInspector';
-import { SolarAnalysisCard } from './SolarAnalysisCard';
-import { PanelConfigCard } from './PanelConfigCard';
-import { EnergyDemandCard } from './EnergyDemandCard';
-import { OptimizationCard } from './OptimizationCard';
+import { SolarPlanner } from '../planner/SolarPlanner';
 import { FinancialSummary } from './FinancialSummary';
 import { RecommendationCard } from './RecommendationCard';
 import { ManualLayoutPanel } from './ManualLayoutPanel';
 import { AiAdvisorPanel } from './AiAdvisorPanel';
 import { SolarReportModal } from '../ui/SolarReportModal';
-import { Disclosure } from '../ui/Disclosure';
 import {
-  Globe,
   Building2,
   Sparkles,
-  Cpu,
-  Zap,
-  Target,
   BarChart3,
   HelpCircle,
   MousePointer,
 } from 'lucide-react';
-
-type SectionKey = 'location' | 'building' | 'analysis' | 'panels' | 'demand' | 'optimization' | 'financials' | 'recommendation';
 
 export function ControlPanel() {
   const { t } = useLanguage();
@@ -48,21 +36,6 @@ export function ControlPanel() {
   useEffect(() => {
     notifyTabChange('planner');
   }, [notifyTabChange]);
-
-  const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
-    location: true,
-    building: true,
-    analysis: true,
-    panels: true,
-    demand: true,
-    optimization: true,
-    financials: true,
-    recommendation: true,
-  });
-
-  const toggleSection = (key: SectionKey) => {
-    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
 
   // Reset scroll container to top whenever active tab changes
   useEffect(() => {
@@ -148,74 +121,12 @@ export function ControlPanel() {
       <div
         ref={scrollContainerRef}
         className={`flex-1 ${
-          activeTab === 'advisor'
-            ? 'overflow-hidden flex flex-col p-0'
+          activeTab === 'advisor' || activeTab === 'planner'
+            ? 'min-h-0 overflow-hidden flex flex-col p-0'
             : 'overflow-y-auto p-3.5 space-y-3'
         }`}
       >
-        {activeTab === 'planner' && (
-          <>
-            {/* Section 1: Astronomical Location & Time */}
-            <Disclosure
-              title={t.controlPanel.section1}
-              icon={<Globe className="w-3.5 h-3.5 text-accent" />}
-              open={openSections.location}
-              onToggle={() => toggleSection('location')}
-            >
-              <LocationTimeCard />
-            </Disclosure>
-
-            {/* Section 2: Building Inspector */}
-            <Disclosure
-              title={t.controlPanel.section2}
-              icon={<Building2 className="w-3.5 h-3.5 text-info" />}
-              open={openSections.building}
-              onToggle={() => toggleSection('building')}
-            >
-              <BuildingInspector />
-            </Disclosure>
-
-            {/* Section 3: Solar Potential Analysis */}
-            <Disclosure
-              title={t.controlPanel.section3}
-              icon={<Sparkles className="w-3.5 h-3.5 text-accent" />}
-              open={openSections.analysis}
-              onToggle={() => toggleSection('analysis')}
-            >
-              <SolarAnalysisCard />
-            </Disclosure>
-
-            {/* Section 4: Solar Module Specification */}
-            <Disclosure
-              title={t.controlPanel.section4}
-              icon={<Cpu className="w-3.5 h-3.5 text-info" />}
-              open={openSections.panels}
-              onToggle={() => toggleSection('panels')}
-            >
-              <PanelConfigCard />
-            </Disclosure>
-
-            {/* Section 5: Target Electricity Demand */}
-            <Disclosure
-              title={t.controlPanel.section5}
-              icon={<Zap className="w-3.5 h-3.5 text-accent" />}
-              open={openSections.demand}
-              onToggle={() => toggleSection('demand')}
-            >
-              <EnergyDemandCard />
-            </Disclosure>
-
-            {/* Section 6: Optimization Objective */}
-            <Disclosure
-              title={t.controlPanel.section6}
-              icon={<Target className="w-3.5 h-3.5 text-success" />}
-              open={openSections.optimization}
-              onToggle={() => toggleSection('optimization')}
-            >
-              <OptimizationCard />
-            </Disclosure>
-          </>
-        )}
+        {activeTab === 'planner' && <SolarPlanner />}
 
         {activeTab === 'manual' && (
           <div className="space-y-4">

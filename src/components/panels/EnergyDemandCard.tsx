@@ -1,13 +1,20 @@
 import { useSolarStore } from '../../store/useSolarStore';
+import { getConsumptionText, getStepError, PLANNER_STEPS, usePlannerStore } from '../../store/usePlannerStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { Zap, Home, Building2 } from 'lucide-react';
 
 export function EnergyDemandCard() {
   const { t } = useLanguage();
   const monthlyConsumptionKWh = useSolarStore((s) => s.monthlyConsumptionKWh);
-  const setMonthlyConsumption = useSolarStore((s) => s.setMonthlyConsumption);
+  const draft = usePlannerStore((s) => s.consumptionDraft);
+  const attempted = usePlannerStore((s) => s.attemptedStep === PLANNER_STEPS.energy);
+  const typeConsumption = usePlannerStore((s) => s.typeConsumption);
+  const blurConsumption = usePlannerStore((s) => s.blurConsumption);
+  const choosePreset = usePlannerStore((s) => s.choosePreset);
 
-  const annualConsumptionKWh = monthlyConsumptionKWh * 12;
+  const text = getConsumptionText(draft, monthlyConsumptionKWh);
+  const invalid = getStepError(PLANNER_STEPS.energy, true, text) !== null;
+  const showError = invalid && (attempted || !!draft?.touched);
 
   const presets = [
     { label: t.energyDemand.presets.apartment, kwh: 450, icon: Home },
@@ -17,60 +24,71 @@ export function EnergyDemandCard() {
   ];
 
   return (
-    <div className="space-y-3.5">
-      <div className="p-3.5 rounded-xl bg-surface-1/60 border border-default space-y-3">
-        <div className="flex items-center justify-between text-xs font-semibold text-secondary">
-          <span className="flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-accent" />
-            {t.energyDemand.monthlyConsumption}
+    <div className="space-y-5">
+      <div className="space-y-1.5">
+        <label htmlFor="planner-consumption" className="text-xs font-semibold text-secondary flex items-center gap-1.5">
+          <Zap className="w-4 h-4 text-accent" />
+          {t.energyDemand.monthlyConsumption}
+        </label>
+        <p className="text-xs text-muted">{t.planner.usageHelp}</p>
+        <div className="relative">
+          <input
+            id="planner-consumption"
+            type="number"
+            inputMode="numeric"
+            min={100}
+            max={25000}
+            step={50}
+            value={text}
+            onChange={(e) => typeConsumption(e.target.value)}
+            onBlur={blurConsumption}
+            aria-invalid={showError}
+            aria-describedby={showError ? 'planner-consumption-error' : undefined}
+            className={`w-full bg-surface-1 border rounded-xl px-3 py-2.5 pr-20 text-xl font-bold font-mono text-white focus:outline-none focus:border-amber-400 ${
+              showError ? 'border-red-500' : 'border-control'
+            }`}
+          />
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-secondary font-mono pointer-events-none">
+            kWh/mo
           </span>
-          <span className="text-xs font-mono text-secondary">{t.energyDemand.annualConsumption}</span>
         </div>
-
-        {/* Input & Unit */}
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1">
-            <input
-              type="number"
-              min={100}
-              max={25000}
-              step={50}
-              value={monthlyConsumptionKWh}
-              onChange={(e) => setMonthlyConsumption(parseInt(e.target.value) || 100)}
-              className="w-full bg-bg border border-control rounded-lg px-3 py-2 text-base font-bold font-mono text-white focus:outline-none focus:border-amber-400 pr-14"
-            />
-            <span className="absolute right-3 top-2.5 text-xs text-secondary font-mono">
-              kWh/mo
-            </span>
-          </div>
-
-          <div className="text-right">
-            <div className="text-xs text-secondary">{t.energyDemand.annualConsumption}</div>
-            <div className="text-xs font-bold font-mono text-accent">
-              {annualConsumptionKWh.toLocaleString()} kWh/yr
-            </div>
-          </div>
+        {showError && (
+          <p id="planner-consumption-error" role="alert" className="text-xs text-danger">
+            {t.planner.errors.consumption}
+          </p>
+        )}
+        <div className="flex items-center justify-between text-xs text-secondary">
+          <span>{t.energyDemand.annualConsumption}</span>
+          <span className="font-bold font-mono text-accent">
+            {(monthlyConsumptionKWh * 12).toLocaleString()} kWh/yr
+          </span>
         </div>
+      </div>
 
-        {/* Quick Presets */}
-        <div className="pt-2 border-t border-default/80">
-          <div className="text-xs text-secondary mb-1.5">{t.energyDemand.monthlyConsumption} {t.energyDemand.presetsLabel}</div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-1.5">
-            {presets.map((preset) => (
+      <div className="space-y-2">
+        <div className="text-xs text-secondary">{t.planner.quickPresets}</div>
+        <div className="grid grid-cols-2 gap-2">
+          {presets.map((preset) => {
+            const Icon = preset.icon;
+            const selected = !invalid && monthlyConsumptionKWh === preset.kwh;
+            return (
               <button
                 key={preset.label}
-                onClick={() => setMonthlyConsumption(preset.kwh)}
-                className={`p-2 rounded-lg text-center transition-all border ${
-                  monthlyConsumptionKWh === preset.kwh
-                    ? 'border-amber-500 bg-amber-500/10 text-accent'
-                    : 'border-default bg-bg hover:bg-slate-800/60 text-secondary'
+                type="button"
+                onClick={() => choosePreset(preset.kwh)}
+                aria-pressed={selected}
+                className={`p-3 rounded-xl text-left transition-colors border flex items-center gap-2.5 ${
+                  selected ? 'border-amber-500 bg-amber-500/10' : 'border-default bg-surface-1 hover:bg-surface-2'
                 }`}
               >
-                <div className="text-xs font-bold font-mono">{preset.kwh}</div>
-                <div className="text-xs text-secondary truncate">{preset.label}</div>
+                <Icon className={`w-4 h-4 shrink-0 ${selected ? 'text-accent' : 'text-secondary'}`} />
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold text-primary">{preset.label}</span>
+                  <span className="block text-xs font-mono text-secondary">{preset.kwh} kWh</span>
+                </span>
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </div>
     </div>

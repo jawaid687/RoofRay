@@ -33,6 +33,7 @@ import { runCrossPlatformBrowserTests } from '../../tests/crossPlatformBrowser.t
 import { runSystemDesignTests } from '../../tests/systemDesignHoles.test';
 import { runUiCleanlinessAndIconsTests } from '../../tests/uiCleanlinessAndIcons.test';
 import { runCameraFocusTests } from '../../tests/cameraFocus.test';
+import { runPlannerTests } from '../../tests/planner.test';
 
 async function runUnitTests() {
   const sunResults = runSunPositionTests();
@@ -127,6 +128,11 @@ async function runUnitTests() {
 
   const cameraFocusResults = await runCameraFocusTests();
   if (cameraFocusResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const plannerResults = await runPlannerTests();
+  if (plannerResults.failed > 0) {
     process.exit(1);
   }
 

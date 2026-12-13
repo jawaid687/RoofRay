@@ -24,7 +24,7 @@ export const TUTORIAL_STEPS_EN: Record<TutorialSectionKey, TutorialStep[]> = {
       targetSelector: '[data-tour="location-time"]',
       badge: 'Planner Guide',
       title: '2. Location, Time & Sun Ephemeris',
-      content: 'Configure geographic coordinates (San Francisco, Dhaka, Tokyo, Sydney) and set date & time. Sun elevation and azimuth recalculate in real-time using NOAA astronomical algorithms.',
+      content: 'Configure geographic coordinates (San Francisco, Dhaka, Tokyo, Sydney) and, under Advanced settings, exact coordinates, date and time. Sun elevation and azimuth recalculate in real-time using NOAA astronomical algorithms.',
       position: 'left',
     },
     {
@@ -245,7 +245,7 @@ export const TUTORIAL_STEPS_BN: Record<TutorialSectionKey, TutorialStep[]> = {
       targetSelector: '[data-tour="location-time"]',
       badge: 'প্ল্যানার গাইড',
       title: '২. অবস্থান, সময় ও সৌর গণনা',
-      content: 'ভৌগোলিক স্থানাঙ্ক (সান ফ্রান্সিসকো, ঢাকা, টোকিও, সিডনি) এবং তারিখ ও সময় নির্ধারণ করুন। নোয়া (NOAA) জ্যোতির্বিদ্যা অ্যালগরিদমের সাহায্যে রিয়েল-টাইমে সূর্যের উচ্চতা ও দিক নির্ধারিত হয়।',
+      content: 'ভৌগোলিক স্থানাঙ্ক (সান ফ্রান্সিসকো, ঢাকা, টোকিও, সিডনি) এবং উন্নত সেটিংস থেকে তারিখ ও সময় নির্ধারণ করুন। নোয়া (NOAA) জ্যোতির্বিদ্যা অ্যালগরিদমের সাহায্যে রিয়েল-টাইমে সূর্যের উচ্চতা ও দিক নির্ধারিত হয়।',
       position: 'left',
     },
     {
