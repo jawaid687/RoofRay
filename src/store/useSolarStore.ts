@@ -59,6 +59,12 @@ import {
   SolarResourceData,
 } from '../services/solarResourceService';
 import { usePanelYieldView } from '../three/panelYieldView';
+import {
+  buildProjectDocument,
+  getProjectPersistence,
+  parseProjectDocument,
+  RestoredProject,
+} from './projectPersistence';
 
 let roofFocusSequence = 0;
 /** True while the roof heatmap is hidden only because generating a layout hid it. */
@@ -303,10 +309,14 @@ export interface SolarStoreState {
   stopDemoTour: () => void;
 
   // Project Persistence & Sharing (DDIA Durability)
+  /** The current project as a versioned JSON document (see projectPersistence.ts). */
   exportProjectState: () => string;
+  /** Validates a project document and applies it; returns false and changes nothing when it is refused. */
   importProjectState: (jsonStr: string) => boolean;
   saveActiveProjectToStorage: () => void;
   restoreActiveProjectFromStorage: () => boolean;
+  /** Applies an already validated project in one pass; panel estimates are recalculated, never read. */
+  applyRestoredProject: (project: RestoredProject) => void;
 
   // Internal Accessor Helpers
   getSelectedBuilding: () => Building | undefined;
@@ -466,6 +476,8 @@ function getAnalysisWorker(): Worker | null {
 
 // Ephemeral sub-day accumulator for smooth annual 365-day animation across frames
 let annualDayAccumulator: number | null = null;
+// True while a saved project is being applied (see applyRestoredProject).
+let applyingSavedProject = false;
 
 export const useSolarStore = create<SolarStoreState>((set, get) => {
   const initialBuildings = INITIAL_BUILDINGS;
@@ -857,7 +869,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         ...derived,
       });
 
-      if (effectiveLocationChanged) {
+      // A restored project loads its weather data once the workspace opens, not on the landing page.
+      if (effectiveLocationChanged && !applyingSavedProject) {
         void get().loadSolarResource(updatedLocation.latitude, updatedLocation.longitude);
       }
       if (startRecalculation) {
@@ -2174,6 +2187,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     startDemoTour: () => {
+      // Save the user's latest edit before the demo changes the project (it is backed up next).
+      getProjectPersistence()?.flush();
       const state = get();
       const targetBldg = state.getSelectedBuilding() || state.buildings[0];
       if (state.selectedBuildingId !== targetBldg.id) {
@@ -2233,102 +2248,64 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     // Project Persistence & Sharing (DDIA Durability)
-    exportProjectState: () => {
-      const state = get();
-      const currentBldg = state.getSelectedBuilding();
-      const currentPanel = state.getCurrentPanelType();
-      const projectData = {
-        name: currentBldg ? `${currentBldg.name} Solar Plan` : 'RoofRay Solar Project',
-        buildingId: state.selectedBuildingId || 'building-1',
-        location: {
-          city: state.location.city,
-          country: state.location.country,
-          latitude: state.location.latitude,
-          longitude: state.location.longitude,
-          timezone: state.location.timezone,
-          northOffsetDeg: state.location.northOffsetDeg,
-        },
-        panelConfig: {
-          panelId: currentPanel.id,
-          panelName: currentPanel.name,
-          wattage: currentPanel.wattage,
-          tiltDegrees: state.placedPanels[0]?.tiltDegrees ?? SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
-          orientation: state.panelOrientation,
-        },
-        placedPanels: state.placedPanels,
-        financialParams: {
-          currency: state.currency,
-          tariffPerKWh: state.customElectricityTariff ?? 0.15,
-          exportCreditRatio: state.customExportCreditRatio ?? 0.5,
-        },
-        simulationSummary: {
-          installedCapacityKW: state.energyProfile.installedCapacityKW,
-          panelCount: state.energyProfile.panelCount,
-          annualGenerationKWh: state.energyProfile.annualGenerationKWh,
-          annualConsumptionKWh: state.energyProfile.annualConsumptionKWh,
-          solarCoveragePercent: state.energyProfile.solarCoveragePercent,
-          surplusKWh: state.energyProfile.surplusKWh,
-          totalSystemCost: state.financialResult.totalSystemCost,
-          annualSavings: state.financialResult.annualSavingsUSD,
-          paybackYears: state.financialResult.paybackYears,
-          twentyYearNetSavings: state.financialResult.twentyYearNetSavingsUSD,
-          roiPercent: state.financialResult.roiPercent,
-          annualCO2ReductionTonnes: state.environmentalResult.annualCO2ReductionTonnes,
-          equivalentTreesPlanted: state.environmentalResult.equivalentTreesPlanted,
-        },
-      };
-      return JSON.stringify(projectData, null, 2);
-    },
+    exportProjectState: () =>
+      JSON.stringify(
+        buildProjectDocument(get(), new Date(), get().selectedBuildingId ?? getProjectPersistence()?.projectBuildingId() ?? null),
+        null,
+        2
+      ),
 
     importProjectState: (jsonStr: string) => {
-      try {
-        const data = JSON.parse(jsonStr);
-        if (!data || typeof data !== 'object') return false;
-        
-        if (data.buildingId) {
-          get().selectBuilding(data.buildingId);
-        }
-        if (data.location) {
-          get().setLocation(data.location);
-        }
-        if (data.panelConfig?.panelId) {
-          get().setSelectedPanelType(data.panelConfig.panelId);
-        }
-        if (data.financialParams?.currency) {
-          get().setCurrency(data.financialParams.currency);
-        }
-        if (data.financialParams?.tariffPerKWh !== undefined) {
-          get().setCustomFinancials({ tariff: data.financialParams.tariffPerKWh });
-        }
-        if (Array.isArray(data.placedPanels)) {
-          get().setPlacedPanelsWithHistory(data.placedPanels);
-        }
-        return true;
-      } catch {
-        return false;
-      }
+      const parsed = parseProjectDocument(jsonStr, { buildings: get().buildings, panelTypes: PANEL_TYPES });
+      if (!parsed.ok) return false;
+      get().applyRestoredProject(parsed.project);
+      return true;
     },
 
+    applyRestoredProject: (project: RestoredProject) => {
+      // Order matters: selecting the building resets panels and demand, and a location change can
+      // switch the currency, so the saved values are applied after both.
+      get().selectBuilding(project.buildingId);
+      applyingSavedProject = true;
+      try {
+        get().setLocation(project.location);
+      } finally {
+        applyingSavedProject = false;
+      }
+      if (project.panelTypeId) get().setSelectedPanelType(project.panelTypeId);
+      if (project.monthlyConsumptionKWh !== null) get().setMonthlyConsumption(project.monthlyConsumptionKWh);
+      if (project.optimizationMode) get().setOptimizationMode(project.optimizationMode);
+      if (project.financial.currency) get().setCurrency(project.financial.currency);
+      get().setCustomFinancials({
+        tariff: project.financial.tariffPerKWh,
+        costPerKW: project.financial.costPerKW,
+        baseCost: project.financial.baseCost,
+        emissionFactor: project.financial.emissionFactor,
+        exportCreditRatio: project.financial.exportCreditRatio,
+      });
+      set({
+        maxPossiblePanels: project.maxPossiblePanels,
+        panelOrientation: project.panelOrientation,
+        selectedPanelIds: [],
+        ghostPanel: null,
+      });
+      get().setPlacedPanelsWithHistory(project.placedPanels);
+      set({
+        // Undo after a restore must not take the user back to an empty roof.
+        history: { past: [], future: [] },
+        layoutStatus: project.layoutStatus,
+        layoutFeedback: null,
+        needTargetShortfall: null,
+        layoutErrorMessage: null,
+      });
+    },
+
+    // Both go through the app's persistence session, so they keep its backups and bookkeeping.
     saveActiveProjectToStorage: () => {
-      if (typeof window === 'undefined' || !window.localStorage) return;
-      try {
-        const exported = get().exportProjectState();
-        localStorage.setItem('roof_ray_active_project_v1', exported);
-      } catch {
-        // Ignore localStorage write failures
-      }
+      getProjectPersistence()?.saveNow();
     },
 
-    restoreActiveProjectFromStorage: () => {
-      if (typeof window === 'undefined' || !window.localStorage) return false;
-      try {
-        const saved = localStorage.getItem('roof_ray_active_project_v1');
-        if (!saved) return false;
-        return get().importProjectState(saved);
-      } catch {
-        return false;
-      }
-    },
+    restoreActiveProjectFromStorage: () => getProjectPersistence()?.restoreNow() ?? false,
 
     // Internal Accessors
     getSelectedBuilding: () => {

@@ -10,6 +10,7 @@ import { StartCard } from './components/ui/StartCard';
 import { SpotlightTutorial } from './components/ui/SpotlightTutorial';
 import { GuideHelpModal } from './components/ui/GuideHelpModal';
 import { useSolarStore } from './store/useSolarStore';
+import { getProjectPersistence, shouldApplyUrlBuilding } from './store/projectPersistence';
 
 export function App() {
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
@@ -36,6 +37,14 @@ export function App() {
       const month = params.get('month');
       const tour = params.get('tour');
 
+      // A link that changes a restored project keeps that project as a backup first.
+      const persistence = getProjectPersistence();
+      const restored = persistence?.report.status === 'restored' || persistence?.report.status === 'restored_with_warnings';
+      const restoredBuildingId = useSolarStore.getState().selectedBuildingId;
+      if (persistence && restored && (city || (bldg && bldg !== restoredBuildingId))) {
+        persistence.protectCurrent('opened_link');
+      }
+
       if (city) {
         setCityPreset(city);
       }
@@ -48,7 +57,8 @@ export function App() {
       if (time !== null && !Number.isNaN(parseFloat(time))) {
         setTimeOfDay(parseFloat(time));
       }
-      if (bldg) {
+      // Re-selecting the building a restored project is on would reset its panels and demand.
+      if (bldg && shouldApplyUrlBuilding(bldg, useSolarStore.getState().selectedBuildingId, persistence?.report)) {
         selectBuilding(bldg);
       }
       if (mode === 'live' || mode === 'annual' || mode === 'monthly') {
@@ -57,6 +67,7 @@ export function App() {
       if (month !== null && !Number.isNaN(parseInt(month, 10))) {
         setSelectedMonth(parseInt(month, 10));
       }
+      persistence?.endProtectedChange();
       if (tour === 'true') {
         setTimeout(() => {
           startDemoTour();
@@ -66,6 +77,11 @@ export function App() {
       console.warn('Failed to parse URL search params:', err);
     }
   }, [setCityPreset, setDate, setTimeOfDay, selectBuilding, setHeatmapMode, setSelectedMonth]);
+
+  // A restored project's panels get their estimates once the workspace is open (runs once).
+  useEffect(() => {
+    void getProjectPersistence()?.resumeAnalysis();
+  }, []);
 
   const togglePanelOrientation = useSolarStore((s) => s.togglePanelOrientation);
   const deleteSelectedPanels = useSolarStore((s) => s.deleteSelectedPanels);

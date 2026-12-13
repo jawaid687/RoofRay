@@ -39,6 +39,7 @@ import { runEconomicsTests } from '../../tests/economics.test';
 import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
+import { runProjectPersistenceTests } from '../../tests/projectPersistence.test';
 
 async function runUnitTests() {
   const sunResults = runSunPositionTests();
@@ -158,6 +159,11 @@ async function runUnitTests() {
 
   const auditResults = await runYieldAccuracyAuditTests();
   if (auditResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const persistenceResults = await runProjectPersistenceTests();
+  if (persistenceResults.failed > 0) {
     process.exit(1);
   }
 
