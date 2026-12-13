@@ -23,7 +23,7 @@ export function Header() {
 
   return (
     <>
-      <header className="h-header w-full glass-panel border-b border-default bg-bg/95 px-4 sm:px-5 flex items-center justify-between z-20 shrink-0">
+      <header className="h-header w-full glass-panel border-b border-default bg-bg/95 px-4 max-[399px]:px-2 sm:px-5 flex items-center justify-between z-20 shrink-0">
         {/* Brand & Building Selection */}
         <div className="flex items-center gap-3 sm:gap-4">
           <div
@@ -32,7 +32,7 @@ export function Header() {
             title="Return to Public Landing Page"
           >
             <RoofRayLogo size={28} />
-            <span className="text-base font-bold tracking-tight text-white font-sans">
+            <span className="text-base font-bold tracking-tight text-white font-sans max-[399px]:sr-only">
               RoofRay
             </span>
           </div>
@@ -58,7 +58,7 @@ export function Header() {
         </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 max-[399px]:gap-1 sm:gap-2">
           {/* Back to Home Button */}
           <button
             onClick={() => navigate('/')}

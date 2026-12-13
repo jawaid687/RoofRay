@@ -5,6 +5,7 @@ import { useGuidanceStore, START_CARD_STEP_COUNT } from '../../store/useGuidance
 import { showPlannerStep, usePlannerStore } from '../../store/usePlannerStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { useWideScreen } from './useWideScreen';
 
 // Each page of the introduction belongs to one Planner step, in the same order.
 const PAGES = [
@@ -18,25 +19,10 @@ const SECONDARY =
 const PRIMARY =
   'px-3.5 py-2 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1 transition-colors';
 
-// The same breakpoint at which the workspace shows the 3D view beside the panel (Tailwind `lg`).
-const WIDE_QUERY = '(min-width: 1024px)';
-
-function useWideScreen() {
-  const [isWide, setIsWide] = useState(() => window.matchMedia(WIDE_QUERY).matches);
-  useEffect(() => {
-    const query = window.matchMedia(WIDE_QUERY);
-    const update = () => setIsWide(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return isWide;
-}
-
 /**
  * The one first-run introduction. It is not a dialog: nothing behind it is covered by a backdrop
- * and nothing has to be answered. On wide screens it sits in the top corner of the 3D view; on
- * narrow ones, where that view has no room, it takes a short strip under the header and the
- * explanations open on request.
+ * and nothing has to be answered. It floats over the 3D view, so it takes no height from the view or
+ * the Planner. On narrow screens it is a two-row strip and the explanations open on request.
  */
 export function StartCard({ viewport }: { viewport: HTMLElement | null }) {
   const isWide = useWideScreen();
@@ -84,90 +70,7 @@ export function StartCard({ viewport }: { viewport: HTMLElement | null }) {
     </button>
   );
 
-  const card = (
-    <section
-      id="start-card"
-      aria-labelledby="start-card-title"
-      tabIndex={-1}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') close('dismissed');
-      }}
-      className="start-card-enter shrink-0 flex flex-col max-h-[60vh] bg-surface-1 border-b border-strong lg:absolute lg:right-4 lg:top-14 lg:z-20 lg:w-[min(380px,calc(100%-18.5rem))] lg:max-h-[calc(100%-4.5rem)] lg:rounded-2xl lg:border lg:shadow-2xl"
-    >
-      <div className="flex items-start justify-between gap-3 px-4 pt-3 lg:px-5 lg:pt-4">
-        <div>
-          <h2 id="start-card-title" className="text-base font-bold text-white">
-            {copy.title}
-          </h2>
-          <p className="text-xs text-muted mt-0.5">{showPage ? stepOf : copy.welcome}</p>
-        </div>
-        <button
-          type="button"
-          onClick={() => close('dismissed')}
-          className="-mr-1 p-2 rounded-lg text-secondary hover:text-white hover:bg-surface-2 transition-colors"
-          aria-label={copy.close}
-          title={copy.close}
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-
-      <ol className="grid grid-cols-3 gap-2 px-4 pt-2 lg:px-5">
-        {PAGES.map((p, i) => (
-          <li key={p.key}>
-            <button
-              type="button"
-              onClick={() => {
-                setIndex(i);
-                setIsExpanded(true);
-              }}
-              aria-current={i === index ? 'step' : undefined}
-              className={`w-full text-left text-xs py-1 ${
-                i === index ? 'text-white font-semibold' : 'text-secondary hover:text-primary'
-              }`}
-            >
-              <span className={`block h-1 rounded-full mb-1.5 ${i <= index ? 'bg-accent' : 'bg-surface-2'}`} />
-              {i + 1}. {copy.steps[p.key].short}
-            </button>
-          </li>
-        ))}
-      </ol>
-
-      {showPage && (
-      <div id="start-card-page" className="min-h-0 overflow-y-auto px-4 py-3 lg:px-5 space-y-2.5" aria-live="polite">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-primary">
-          <Icon className="w-4 h-4 text-accent shrink-0" />
-          {page.title}
-        </h3>
-        <ul className="space-y-1.5 text-sm leading-relaxed text-secondary">
-          {[page.choose, page.understand, page.result].map((line) => (
-            <li key={line} className="flex gap-2">
-              <span aria-hidden="true" className="mt-2 w-1 h-1 rounded-full bg-accent shrink-0" />
-              <span>{fill(line)}</span>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          id="start-card-show-step"
-          onClick={() => {
-            showPlannerStep(index);
-            // On a narrow screen, fold away so the step just opened can be seen.
-            setIsExpanded(false);
-          }}
-          aria-disabled={onStep}
-          className={`w-full px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 ${
-            onStep ? 'rounded-lg border border-default text-success cursor-default' : SECONDARY
-          }`}
-        >
-          {onStep && <Check className="w-3.5 h-3.5 shrink-0" />}
-          <span>{onStep ? copy.onStep : copy.openStep.replace('{step}', t.planner.steps[plannerKey].title)}</span>
-        </button>
-      </div>
-      )}
-
-      <div className="shrink-0 border-t border-default px-4 py-2.5 lg:px-5 space-y-2">
-        {showPage && (
+  const pager = (
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
@@ -203,7 +106,104 @@ export function StartCard({ viewport }: { viewport: HTMLElement | null }) {
               {isWide && isLast && startButton}
             </div>
           </div>
-        )}
+  );
+
+  const reopenHint = <p className="text-xs text-muted">{copy.reopenHint}</p>;
+
+  const card = (
+    <section
+      id="start-card"
+      aria-labelledby="start-card-title"
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') close('dismissed');
+      }}
+      className="start-card-enter absolute flex flex-col bg-surface-1 border-strong max-lg:top-2 max-lg:left-2 max-lg:right-2 max-lg:z-20 max-lg:max-w-md max-lg:max-h-[calc(100%-4rem)] max-lg:rounded-xl max-lg:border max-lg:shadow-2xl lg:right-4 lg:top-14 lg:z-20 lg:w-[min(380px,calc(100%-18.5rem))] lg:max-h-[calc(100%-4.5rem)] lg:rounded-2xl lg:border lg:shadow-2xl"
+    >
+      <div className="shrink-0 flex items-start justify-between gap-3 px-4 pt-3 max-lg:items-center max-lg:px-3 max-lg:pt-1 lg:px-5 lg:pt-4">
+        <div>
+          <h2 id="start-card-title" className="text-base max-lg:text-sm font-bold text-white">
+            {copy.title}
+          </h2>
+          <p className="text-xs text-muted mt-0.5 max-lg:hidden">{showPage ? stepOf : copy.welcome}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => close('dismissed')}
+          className="-mr-1 p-2 rounded-lg text-secondary hover:text-white hover:bg-surface-2 transition-colors"
+          aria-label={copy.close}
+          title={copy.close}
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Narrow screens scroll the explanations inside the bounded card; wide ones keep the old flow */}
+      {showPage && (
+      <div id="start-card-body" className="min-h-0 overflow-y-auto lg:contents">
+      <ol className="grid grid-cols-3 gap-2 px-4 pt-2 max-lg:px-3 lg:px-5 max-[359px]:hidden">
+        {PAGES.map((p, i) => (
+          <li key={p.key}>
+            <button
+              type="button"
+              onClick={() => {
+                setIndex(i);
+                setIsExpanded(true);
+              }}
+              aria-current={i === index ? 'step' : undefined}
+              className={`w-full text-left text-xs py-1 ${
+                i === index ? 'text-white font-semibold' : 'text-secondary hover:text-primary'
+              }`}
+            >
+              <span className={`block h-1 rounded-full mb-1.5 ${i <= index ? 'bg-accent' : 'bg-surface-2'}`} />
+              {i + 1}. {copy.steps[p.key].short}
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <div id="start-card-page" className="min-h-0 overflow-y-auto px-4 py-3 max-lg:px-3 max-lg:py-2 lg:px-5 space-y-2.5" aria-live="polite">
+        <h3 className="flex items-center gap-2 text-sm font-bold text-primary">
+          <Icon className="w-4 h-4 text-accent shrink-0" />
+          {page.title}
+        </h3>
+        <ul className="space-y-1.5 text-sm leading-relaxed text-secondary">
+          {[page.choose, page.understand, page.result].map((line) => (
+            <li key={line} className="flex gap-2">
+              <span aria-hidden="true" className="mt-2 w-1 h-1 rounded-full bg-accent shrink-0" />
+              <span>{fill(line)}</span>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          id="start-card-show-step"
+          onClick={() => {
+            showPlannerStep(index);
+            // On a narrow screen, fold away so the step just opened can be seen.
+            setIsExpanded(false);
+          }}
+          aria-disabled={onStep}
+          className={`w-full px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 ${
+            onStep ? 'rounded-lg border border-default text-success cursor-default' : SECONDARY
+          }`}
+        >
+          {onStep && <Check className="w-3.5 h-3.5 shrink-0" />}
+          <span>{onStep ? copy.onStep : copy.openStep.replace('{step}', t.planner.steps[plannerKey].title)}</span>
+        </button>
+      </div>
+
+      {!isWide && (
+        <div className="px-3 pb-2 space-y-2">
+          {pager}
+          {reopenHint}
+        </div>
+      )}
+      </div>
+      )}
+
+      <div className="shrink-0 border-t border-default px-4 py-2.5 max-lg:px-3 max-lg:py-1.5 lg:px-5 space-y-2">
+        {isWide && showPage && pager}
         {!isWide && (
           <div className="flex items-center justify-between gap-2">
             <button
@@ -220,10 +220,10 @@ export function StartCard({ viewport }: { viewport: HTMLElement | null }) {
             {startButton}
           </div>
         )}
-        {showPage && <p className="text-xs text-muted">{copy.reopenHint}</p>}
+        {isWide && showPage && reopenHint}
       </div>
     </section>
   );
 
-  return isWide && viewport ? createPortal(card, viewport) : card;
+  return viewport ? createPortal(card, viewport) : null;
 }

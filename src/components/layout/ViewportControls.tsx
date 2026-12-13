@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import {
+  ChevronDown,
+  ChevronUp,
   Sun,
   Eye,
   EyeOff,
@@ -16,6 +18,7 @@ import {
 } from 'lucide-react';
 
 export function ViewportControls() {
+  const [isExpanded, setIsExpanded] = useState(false);
   const { t, language } = useLanguage();
   const dateTime = useSolarStore((s) => s.dateTime);
   const timeDecimal = useSolarStore((s) => s.dateTime.timeDecimal);
@@ -64,8 +67,17 @@ export function ViewportControls() {
   };
 
   return (
-    <div className="absolute bottom-5 left-5 right-5 lg:right-auto lg:left-5 z-10 pointer-events-auto">
-      <div className="glass-panel bg-surface-1/95 rounded-xl p-3 shadow-xl border border-default/90 max-w-xl">
+    <div
+      className={`absolute bottom-2 left-2 right-2 lg:bottom-5 lg:right-auto lg:left-5 pointer-events-none flex flex-col items-start justify-end gap-1 ${
+        isExpanded ? 'max-lg:top-2 z-30 lg:z-10' : 'z-10'
+      }`}
+    >
+      <div
+        id="sun-controls"
+        className={`glass-panel bg-surface-1/95 rounded-xl p-3 shadow-xl border border-default/90 max-w-xl w-full min-h-0 overflow-y-auto pointer-events-auto lg:block ${
+          isExpanded ? 'block' : 'hidden'
+        }`}
+      >
         <div className="flex flex-col gap-2.5">
           {/* Header Row: Sun Time, Playback Controls & Coordinates */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -266,6 +278,21 @@ export function ViewportControls() {
           </div>
         </div>
       </div>
+
+      {/* Narrow screens: one button, so the controls never hide the roof unless asked for */}
+      <button
+        type="button"
+        id="sun-controls-toggle"
+        onClick={() => setIsExpanded(!isExpanded)}
+        aria-expanded={isExpanded}
+        aria-controls="sun-controls"
+        aria-label={t.viewportControls.noaaSunModel}
+        className="lg:hidden shrink-0 h-11 px-3 rounded-xl glass-panel bg-surface-1/95 border border-default shadow-xl flex items-center gap-2 text-xs font-mono font-bold text-accent pointer-events-auto"
+      >
+        <Sun className="w-4 h-4" />
+        <span>{sunState.formattedTime}</span>
+        {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+      </button>
     </div>
   );
 }

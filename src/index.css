@@ -47,6 +47,7 @@ body {
 body.app-mode {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -217,5 +218,156 @@ body.app-mode {
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+
+/* Planner workspace. Below 1024px the 3D view sits on top of the control panel; side by side from
+   1024px up, and on short landscape screens where stacking would leave neither half usable. */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-viewport {
+  flex: 0 1 40%;
+  min-width: 0;
+  min-height: min(6rem, 25%);
+}
+
+.workspace-panel {
+  flex: 1 1 0%;
+  min-height: min(16rem, 75%);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (orientation: landscape) and (max-width: 1023px) and (max-height: 600px) {
+  .workspace {
+    flex-direction: row;
+  }
+
+  .workspace-viewport {
+    flex: 1 1 0%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .workspace-panel {
+    flex: 0 0 clamp(17rem, 46%, 24rem);
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Tighter first-run card where height is scarce. */
+  #start-card {
+    top: 0.25rem;
+    left: 0.25rem;
+  }
+
+  #start-card button {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+}
+
+/* While the first-run card floats over a small 3D view, the yield toggle moves beside the sun button
+   and the heatmap key (information only) waits until the card is closed. The demo banner does the same. */
+@media (max-width: 1023px) {
+  .workspace-viewport:has(> #start-card, > #demo-banner) [data-tour='heatmap-legend'] {
+    display: none;
+  }
+
+  .workspace-viewport:has(> #start-card, > #demo-banner) #yield-legend {
+    top: auto;
+    bottom: 0.5rem;
+    width: auto;
+    max-width: calc(100% - 8.5rem);
+  }
+
+  .workspace-viewport:has(> #start-card, > #demo-banner) #yield-legend > div {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .workspace {
+    flex-direction: row;
+  }
+
+  .workspace-viewport {
+    flex: 1 1 0%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  .workspace-panel {
+    flex: 0 0 auto;
+    height: 100%;
+    min-height: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* Short narrow screens: one-line step strip (the current title only), so the Planner body keeps its height. */
+@media (max-width: 1023px) and (max-height: 700px) {
+  .planner-nav {
+    padding: 0.25rem 0.75rem;
+  }
+
+  .planner-nav > p,
+  .planner-nav li:not(.is-current) .planner-step-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .planner-nav ol {
+    display: flex;
+  }
+
+  .planner-nav li {
+    flex: 0 0 2.75rem;
+  }
+
+  .planner-nav li.is-current {
+    flex: 1 1 0%;
+  }
+
+  .planner-nav button {
+    min-height: 2.75rem;
+    justify-content: center;
+  }
+}
+
+/* Wide screens: the first-run card ends above the sun controls, and drops below the yield toggle
+   when a layout exists. The demo banner moves where it cannot reach either legend. */
+@media (min-width: 1024px) {
+  .workspace-viewport > #start-card {
+    max-height: calc(100% - 17rem);
+  }
+
+  .workspace-viewport:has(> #yield-legend) > #start-card {
+    top: 7.25rem;
+    max-height: calc(100% - 20.75rem);
+  }
+
+  .workspace-viewport:has(> #start-card) > #yield-legend > div {
+    display: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .workspace-viewport > #demo-banner {
+    top: auto;
+    bottom: 14rem;
   }
 }

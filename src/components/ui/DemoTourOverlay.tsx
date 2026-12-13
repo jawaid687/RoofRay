@@ -12,9 +12,9 @@ export function DemoTourOverlay() {
   if (!isDemoPlaying && demoStep === 0) return null;
 
   return (
-    <div className="absolute top-20 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
-      <div className="glass-panel border-amber-500/40 rounded-2xl px-5 py-3 shadow-2xl flex items-center gap-4 text-sm animate-pulse-subtle">
-        <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-accent">
+    <div id="demo-banner" className="absolute top-2 lg:top-20 left-1/2 -translate-x-1/2 max-lg:w-[calc(100%-1rem)] xl:w-max xl:max-w-[calc(100%-36rem)] z-20 pointer-events-auto">
+      <div className="glass-panel border-amber-500/40 rounded-2xl px-5 py-3 max-lg:px-3 max-lg:py-1.5 shadow-2xl flex items-center gap-4 max-lg:gap-2 text-sm max-lg:text-xs animate-pulse-subtle">
+        <div className="max-lg:hidden w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-accent">
           {isDemoPlaying ? (
             <Play className="w-4 h-4 fill-amber-400" />
           ) : (
@@ -22,14 +22,14 @@ export function DemoTourOverlay() {
           )}
         </div>
 
-        <div>
+        <div className="max-lg:flex-1 max-lg:min-w-0">
           <div className="font-semibold text-primary flex items-center gap-2">
             <span>{t.demoTour.title}</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent font-mono">
               {t.demoTour.step} {demoStep}/6
             </span>
           </div>
-          <div className="text-xs text-secondary font-mono mt-0.5 max-w-md">
+          <div className="text-xs text-secondary font-mono mt-0.5 max-w-md max-lg:line-clamp-2">
             {demoStatusText}
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import {
@@ -26,7 +28,7 @@ function PanelYieldLegend() {
   const total = Math.round(placedPanels.reduce((sum, p) => sum + (p.annualKWh ?? 0), 0));
 
   return (
-    <div className="absolute top-16 right-4 z-10 glass-panel bg-surface-1/95 rounded-xl p-3 text-xs text-primary pointer-events-auto shadow-xl border border-default w-[220px]">
+    <div id="yield-legend" className="absolute top-2 right-2 lg:top-16 lg:right-4 z-10 glass-panel bg-surface-1/95 rounded-xl p-3 text-xs text-primary pointer-events-auto shadow-xl border border-default w-[220px] max-lg:max-w-[calc(100%-7.5rem)]">
       <button
         onClick={() => {
           // Panel colours and the roof heatmap share the same green/red language, so turning
@@ -52,11 +54,11 @@ function PanelYieldLegend() {
             <span>{t.panelYield.ofBest.replace('{pct}', String(Math.round(YIELD_SCALE_FLOOR * 100)))}</span>
             <span>{t.panelYield.bestPanel}</span>
           </div>
-          <div className="flex justify-between text-xs font-mono text-secondary pt-1 border-t border-default">
+          <div className="hidden lg:flex justify-between text-xs font-mono text-secondary pt-1 border-t border-default">
             <span>{worst}–{best} kWh/yr</span>
             <span className="text-accent">Σ {total.toLocaleString()}</span>
           </div>
-          <div className="text-xs text-secondary">{t.panelYield.hint}</div>
+          <div className="hidden lg:block text-xs text-secondary">{t.panelYield.hint}</div>
         </div>
       )}
     </div>
@@ -64,6 +66,7 @@ function PanelYieldLegend() {
 }
 
 export function HeatmapLegend() {
+  const [isOpen, setIsOpen] = useState(false);
   const { t } = useLanguage();
   const showHeatmap = useSolarStore((s) => s.showHeatmap);
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
@@ -79,7 +82,18 @@ export function HeatmapLegend() {
   return (
     <>
     <PanelYieldLegend />
-    <div data-tour="heatmap-legend" className="absolute top-16 left-4 z-10 glass-panel bg-surface-1/95 rounded-xl p-3 text-xs text-primary pointer-events-auto shadow-xl border border-default max-w-[260px]">
+    <div data-tour="heatmap-legend" className="max-lg:z-20 absolute top-14 left-2 lg:top-16 lg:left-4 max-h-[calc(100%-4rem)] overflow-y-auto lg:max-h-none lg:overflow-visible z-10 glass-panel bg-surface-1/95 rounded-xl p-3 text-xs text-primary pointer-events-auto shadow-xl border border-default max-w-[260px]">
+      {/* Narrow screens: the key opens on request so it does not cover the roof */}
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        className="lg:hidden w-full flex items-center justify-between gap-2 font-semibold"
+      >
+        <span>{t.viewportControls.heatmap}</span>
+        {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+      </button>
+      <div className={`${isOpen ? 'block mt-2' : 'hidden'} lg:block lg:mt-0`}>
       <div className="font-semibold text-primary mb-2 flex items-center justify-between gap-4">
         <span>
           {heatmapMode === 'live'
@@ -185,6 +199,7 @@ export function HeatmapLegend() {
           </div>
         </div>
       )}
+      </div>
     </div>
     </>
   );

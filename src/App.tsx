@@ -146,17 +146,17 @@ export function App() {
   ]);
 
   return (
-    <div className="fixed inset-0 w-screen h-screen flex flex-col bg-bg text-primary overflow-hidden font-sans">
+    <div className="app-shell fixed inset-0 w-screen flex flex-col bg-bg text-primary overflow-hidden font-sans">
       {/* Top Application Navigation Bar */}
       <Header />
 
-      {/* First-run introduction: non-blocking, over the 3D view on wide screens */}
+      {/* First-run introduction: non-blocking, floats over the 3D view */}
       <StartCard viewport={viewport} />
 
       {/* Main Workspace Body */}
-      <main className="flex-1 min-h-0 flex w-full relative overflow-hidden">
-        {/* Left 3D Interactive Viewport */}
-        <div ref={setViewport} className="flex-1 h-full relative overflow-hidden bg-bg">
+      <main className="workspace flex-1 min-h-0 w-full relative overflow-hidden">
+        {/* 3D Interactive Viewport: left on wide screens, on top on narrow ones (see index.css) */}
+        <div ref={setViewport} className="workspace-viewport relative overflow-hidden bg-bg">
           {/* Three.js R3F 3D Canvas */}
           <Scene />
 
@@ -172,7 +172,7 @@ export function App() {
           {/* Subtle Viewport Watermark & Controls Tooltip */}
           <div
             data-tour="camera-controls"
-            className="absolute top-4 right-4 z-10 pointer-events-none hidden md:flex items-center gap-2 text-xs font-mono text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
+            className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs font-mono text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
           >
             <span>Left-Click: Rotate / Select</span>
             <span>•</span>

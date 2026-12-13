@@ -10,6 +10,7 @@ import {
 } from '../../store/usePlannerStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { Disclosure } from '../ui/Disclosure';
+import { useWideScreen } from '../ui/useWideScreen';
 import { LocationPicker, SunSettings } from '../panels/LocationTimeCard';
 import { BuildingDetails, BuildingPicker } from '../panels/BuildingInspector';
 import { SolarAnalysisCard } from '../panels/SolarAnalysisCard';
@@ -32,6 +33,9 @@ export function SolarPlanner() {
   const draft = usePlannerStore((s) => s.consumptionDraft);
   const hasBuilding = useSolarStore((s) => s.buildings.some((b) => b.id === s.selectedBuildingId));
   const monthly = useSolarStore((s) => s.monthlyConsumptionKWh);
+  const layoutStatus = useSolarStore((s) => s.layoutStatus);
+  const layoutError = useSolarStore((s) => s.layoutErrorMessage);
+  const isWide = useWideScreen();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingRefs = useRef<(HTMLHeadingElement | null)[]>([]);
@@ -44,6 +48,11 @@ export function SolarPlanner() {
     scrollRef.current?.scrollTo({ top: 0 });
     headingRefs.current[step]?.focus({ preventScroll: true });
   }, [step]);
+
+  // On narrow screens the result sits at the top of the step, so bring it into view when it changes
+  useEffect(() => {
+    if (!isWide && (layoutStatus === 'generated' || layoutError)) scrollRef.current?.scrollTo({ top: 0 });
+  }, [layoutStatus, layoutError, isWide]);
 
   const steps = [t.planner.steps.location, t.planner.steps.energy, t.planner.steps.review];
   const consumptionText = getConsumptionText(draft, monthly);
@@ -87,7 +96,7 @@ export function SolarPlanner() {
 
   return (
     <div data-testid="solar-planner" className="flex-1 min-h-0 flex flex-col">
-      <nav aria-label={t.app.plannerTab} className="shrink-0 px-4 pt-3 pb-2 border-b border-default">
+      <nav aria-label={t.app.plannerTab} className="planner-nav shrink-0 px-4 pt-3 pb-2 border-b border-default">
         <p className="text-xs text-muted mb-2">
           {t.planner.stepOf.replace('{current}', String(step + 1)).replace('{total}', String(PLANNER_STEP_COUNT))}
         </p>
@@ -96,7 +105,7 @@ export function SolarPlanner() {
             const current = i === step;
             const completed = !current && i < furthestStep && !getStepError(i, hasBuilding, consumptionText);
             return (
-              <li key={i} className="min-w-0">
+              <li key={i} className={`min-w-0 ${current ? 'is-current' : ''}`}>
                 <button
                   type="button"
                   onClick={() => goTo(i)}
@@ -122,7 +131,7 @@ export function SolarPlanner() {
                     ) : (
                       <span className="font-mono">{i + 1}.</span>
                     )}
-                    <span className="min-w-0 break-words">{meta.title}</span>
+                    <span className="planner-step-title min-w-0 break-words">{meta.title}</span>
                   </span>
                 </button>
               </li>
@@ -132,6 +141,12 @@ export function SolarPlanner() {
       </nav>
 
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4">
+        {/* Narrow screens: the result scrolls with the step, so the pinned footer stays one row high */}
+        {!isWide && step === PLANNER_STEPS.review && (
+          <div className="[&>div]:mb-4">
+            <LayoutFeedback />
+          </div>
+        )}
         {steps.map((meta, i) => (
           <section key={i} hidden={i !== step} data-step={i} aria-labelledby={`planner-step-${i}`}>
             <h2
@@ -150,18 +165,18 @@ export function SolarPlanner() {
         ))}
       </div>
 
-      <div className="shrink-0 border-t border-default bg-bg p-3 space-y-2.5">
-        {step === PLANNER_STEPS.review && <LayoutFeedback />}
+      <div className="shrink-0 border-t border-default bg-bg p-3 max-lg:py-2 space-y-2.5">
+        {isWide && step === PLANNER_STEPS.review && <LayoutFeedback />}
         <div className="flex gap-2">
           {step > 0 && (
             <button
               type="button"
               data-testid="planner-back"
               onClick={back}
-              className="py-3 px-4 rounded-xl border border-control text-sm font-semibold text-secondary hover:text-primary hover:bg-surface-1 transition-colors flex items-center gap-1.5"
+              className="min-h-11 min-w-11 justify-center py-3 px-4 max-[359px]:px-3 rounded-xl border border-control text-sm font-semibold text-secondary hover:text-primary hover:bg-surface-1 transition-colors flex items-center gap-1.5"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              {t.planner.back}
+              <span className="max-[359px]:sr-only">{t.planner.back}</span>
             </button>
           )}
           {step < PLANNER_STEPS.review ? (

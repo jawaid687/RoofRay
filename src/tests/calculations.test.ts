@@ -36,6 +36,7 @@ import { runCameraFocusTests } from '../../tests/cameraFocus.test';
 import { runPlannerTests } from '../../tests/planner.test';
 import { runOnboardingTests } from '../../tests/onboarding.test';
 import { runEconomicsTests } from '../../tests/economics.test';
+import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
 
 async function runUnitTests() {
   const sunResults = runSunPositionTests();
@@ -145,6 +146,11 @@ async function runUnitTests() {
 
   const economicsResults = runEconomicsTests();
   if (economicsResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const mobileLayoutResults = runMobileLayoutTests();
+  if (mobileLayoutResults.failed > 0) {
     process.exit(1);
   }
 
