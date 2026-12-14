@@ -814,7 +814,6 @@ export interface TranslationSchema {
     assumptionsDisclosureTitle: string;
     flatTariffDisclosure: string;
     simplifiedPaybackDisclosure: string;
-    netMeteringDisclosure: string;
     simulationEstimateDisclosure: string;
     sourcePrefix: string;
     engineeringAssumptionsTitle: string;
@@ -1407,8 +1406,8 @@ export const translations: Record<Language, TranslationSchema> = {
       bdDesc: 'Supporting national renewable energy targets across Dhaka, Chattogram, and regional industrial rooftop corridors.',
       globalTitle: 'Universal Geographic Engine',
       globalDesc: 'NOAA ephemeris engine computes precise sun vectors for any latitude and longitude from the equator to polar zones.',
-      netMeteringTitle: 'SREDA Net-Metering Compliance',
-      netMeteringDesc: 'Pre-configured with SREDA 2025 guidelines: 100% sanctioned load cap, 80% transformer limit, and phase matching.',
+      netMeteringTitle: 'SREDA Net-Metering Reference',
+      netMeteringDesc: 'The AI advisor\'s reference library includes the SREDA 2025 guidelines. Savings estimates do not check load, transformer or phase limits.',
       co2Title: 'Verifiable Carbon Abatement',
       co2Desc: 'Calculated using official Department of Environment grid emission factors (0.62 kg CO2/kWh for Bangladesh).',
     },
@@ -2119,7 +2118,6 @@ export const translations: Record<Language, TranslationSchema> = {
       assumptionsDisclosureTitle: 'Financial Assumptions & Boundaries (Engineering Disclosure):',
       flatTariffDisclosure: 'Flat Tariff Model: Calculations utilize a flat single-rate utility tariff. Progressive multi-slab utility billing structures are not simulated.',
       simplifiedPaybackDisclosure: 'Simplified Payback: Metrics do not model financing interest, cost of capital discount rates, annual PV degradation (~0.5%/yr), or inverter replacement at Year 10–12.',
-      netMeteringDisclosure: 'Net-Metering Policy: Applied in accordance with statutory regional regulations (e.g. SREDA Net Metering Guidelines 2025 in Bangladesh).',
       simulationEstimateDisclosure: 'Simulation Estimate: Financial projections are indicative planning models and do not represent guaranteed cash flows.',
       sourcePrefix: 'Source:',
       engineeringAssumptionsTitle: 'Engineering Assumptions',
@@ -2261,7 +2259,7 @@ export const translations: Record<Language, TranslationSchema> = {
       timezoneLabel: 'Timezone:',
       documentId: 'Document ID:',
       statusLabel: 'Status:',
-      statusValue: 'VALIDATED DIGITAL TWIN',
+      statusValue: '3D Roof Model',
       moduleCount: '{n} modules',
       inverterSize: '~{kw} kWac Inverter',
       demandOffsetLine: '{pct}% demand offset',
@@ -2292,7 +2290,7 @@ export const translations: Record<Language, TranslationSchema> = {
       methodologyTitle: 'Methodology Standards:',
       methodologyText: 'Astronomical ephemeris computed using NOAA Solar Position algorithms (Jean Meeus). Shading geometry resolved via 3D AABB raycasting across 0.8m discretized rooftop cells.',
       regulatoryTitle: 'Regulatory Context:',
-      regulatoryText: 'Financial models conform to regional net metering standards (SREDA Bangladesh Net Metering Guidelines 2025 / IEEE 1547 Interconnection). Actual utility interconnection capacity is subject to distribution transformer ratings and local substation permits.',
+      regulatoryText: 'Actual utility interconnection capacity is subject to distribution transformer ratings and local substation permits.',
       generatedWith: 'Generated with RoofRay Solar Intelligence Engine',
       auditRef: 'Audit Ref: {id} • All Values Deterministic SI',
       methodologyLabel: 'Methodology:',
@@ -2728,8 +2726,8 @@ export const translations: Record<Language, TranslationSchema> = {
       bdDesc: 'ঢাকা, চট্টগ্রাম এবং দেশের অন্যান্য শিল্পাঞ্চলের ছাদগুলোকে কাজে লাগিয়ে জাতীয় গ্রিডের চাপ কমানো।',
       globalTitle: 'আন্তর্জাতিক উপযোগিতা',
       globalDesc: 'বিষুবরেখা থেকে শুরু করে মেরু অঞ্চল পর্যন্ত পৃথিবীর যেকোনো অক্ষাংশ ও দ্রাঘিমাংশে কার্যকর সৌর হিসাব।',
-      netMeteringTitle: 'শ্রেডা নেট-মিটারিং সুবিধা',
-      netMeteringDesc: 'স্রেডা নেট-মিটারিং নির্দেশিকা ২০২৫ (অনুমোদিত লোডের ১০০% পর্যন্ত ও ৮০% ট্রান্সফরমার সীমা) অনুযায়ী পরিকল্পনা প্রণয়ন।',
+      netMeteringTitle: 'শ্রেডা নেট-মিটারিং তথ্যসূত্র',
+      netMeteringDesc: 'এআই উপদেষ্টার তথ্যভাণ্ডারে স্রেডা ২০২৫ নির্দেশিকা আছে। সাশ্রয়ের হিসাবে লোড, ট্রান্সফরমার বা ফেজ সীমা যাচাই করা হয় না।',
       co2Title: 'কার্বন নিঃসরণ হ্রাস',
       co2Desc: 'পরিবেশ অধিদপ্তরের জাতীয় গ্রিড কম্বাইন্ড মার্জিন (০.৬২ কেজি CO₂/kWh, ২০২১–২০২৩ মেয়াদ) অনুযায়ী গাছ লাগানো ও যানবাহন চলাচলের সমতুল্য হিসাব।',
     },
@@ -3440,7 +3438,6 @@ export const translations: Record<Language, TranslationSchema> = {
       assumptionsDisclosureTitle: 'আর্থিক হিসাবের ভিত্তি ও সীমাবদ্ধতা (প্রকৌশল প্রকাশনা):',
       flatTariffDisclosure: 'ফ্ল্যাট ট্যারিফ মডেল: হিসাবগুলো একক-রেট ফ্ল্যাট ট্যারিফে করা হয়েছে। ধাপে ধাপে পরিবর্তিত স্ল্যাবভিত্তিক বিলিং সিমুলেট করা হয়নি।',
       simplifiedPaybackDisclosure: 'বিনিয়োগ ফেরতের সরল হিসাব: অর্থায়নের সুদ, বাৎসরিক প্যানেল অবক্ষয় (~০.৫%/বছর) বা ১০-১২ বছরে ইনভার্টার পরিবর্তনের খরচ এতে অন্তর্ভুক্ত নয়।',
-      netMeteringDisclosure: 'নেট মিটারিং নীতিমালা: সরকারি স্রেডা নেট মিটারিং নির্দেশিকা ২০২৫ অনুযায়ী প্রস্তুতকৃত।',
       simulationEstimateDisclosure: 'সিমুলেশন প্রাক্কলন: আর্থিক হিসাবগুলো আনুমানিক এবং নিশ্চিত আর্থিক রিটার্ন নির্দেশ করে না।',
       sourcePrefix: 'তথ্যসূত্র:',
       engineeringAssumptionsTitle: 'হিসাবের ভিত্তি ও প্রকৌশলীয় শর্তাবলী',
@@ -3582,7 +3579,7 @@ export const translations: Record<Language, TranslationSchema> = {
       timezoneLabel: 'সময় অঞ্চল:',
       documentId: 'নথি আইডি:',
       statusLabel: 'অবস্থা:',
-      statusValue: 'যাচাইকৃত ডিজিটাল টুইন',
+      statusValue: '৩ডি ছাদ মডেল',
       moduleCount: '{n}টি মডিউল',
       inverterSize: '~{kw} kWac ইনভার্টার',
       demandOffsetLine: 'চাহিদার {pct}% পূরণ',
@@ -3613,7 +3610,7 @@ export const translations: Record<Language, TranslationSchema> = {
       methodologyTitle: 'পদ্ধতি:',
       methodologyText: 'সূর্যের অবস্থান NOAA সোলার পজিশন অ্যালগরিদম (Jean Meeus) দিয়ে হিসাব করা হয়। ০.৮ মিটার ছাদ-কোষে ৩ডি AABB রেকাস্টিং দিয়ে ছায়া নির্ণয় করা হয়।',
       regulatoryTitle: 'নিয়ন্ত্রক প্রেক্ষাপট:',
-      regulatoryText: 'আর্থিক হিসাব আঞ্চলিক নেট মিটারিং মান (SREDA বাংলাদেশ নেট মিটারিং নির্দেশিকা ২০২৫ / IEEE 1547 ইন্টারকানেকশন) অনুসরণ করে। প্রকৃত গ্রিড সংযোগ ক্ষমতা বিতরণ ট্রান্সফরমার ও স্থানীয় সাবস্টেশনের অনুমতির ওপর নির্ভরশীল।',
+      regulatoryText: 'প্রকৃত গ্রিড সংযোগ ক্ষমতা বিতরণ ট্রান্সফরমার ও স্থানীয় সাবস্টেশনের অনুমতির ওপর নির্ভরশীল।',
       generatedWith: 'RoofRay সোলার ইন্টেলিজেন্স ইঞ্জিন দিয়ে তৈরি',
       auditRef: 'অডিট রেফ: {id} • সব মান নির্ধারক SI এককে',
       methodologyLabel: 'পদ্ধতি:',

@@ -259,7 +259,7 @@ export const DOCS_DATA_EN: DocsData = {
       {
         role: 'Urban Energy Planners & Regulators',
         pain: 'Assessing neighborhood grid export load and substation limits',
-        value: 'Batch rooftop archetype analysis and SREDA 80% transformer compliance checks',
+        value: 'Batch rooftop archetype analysis',
       },
     ],
     matrixTitle: 'Product Differentiation Matrix',
@@ -326,7 +326,7 @@ export const DOCS_DATA_EN: DocsData = {
       {
         title: 'Stream 2: Commercial & Industrial (C&I) Audits',
         badge: 'Audit Fee',
-        desc: 'Turnkey pre-feasibility modeling for factory owners (textile mills, garments, cold storage). In-depth SREDA 100% sanctioned load cap compliance verification and green financing loan documentation ($300–$800 per facility).',
+        desc: 'Turnkey pre-feasibility modeling for factory owners (textile mills, garments, cold storage). Green financing loan documentation ($300–$800 per facility).',
       },
       {
         title: 'Stream 3: Qualified Solar Lead Marketplace',
@@ -822,7 +822,7 @@ export const DOCS_DATA_BN: DocsData = {
       {
         role: 'নগর শক্তি পরিকল্পনাবিদ ও নিয়ন্ত্রক সংস্থা',
         pain: 'এলাকাভিত্তিক গ্রিড লোড ও ডিস্ট্রিবিউশন সাবস্টেশনের সীমা মূল্যায়ন',
-        value: 'একত্রে একাধিক ছাদের আর্কিটাইপ বিশ্লেষণ এবং স্রেডা ৮০% ট্রান্সফরমার ধারণক্ষমতা যাচাই',
+        value: 'একত্রে একাধিক ছাদের আর্কিটাইপ বিশ্লেষণ',
       },
     ],
     matrixTitle: 'প্রোডাক্ট পার্থক্যের তুলনামূলক ম্যাট্রিক্স',
@@ -889,7 +889,7 @@ export const DOCS_DATA_BN: DocsData = {
       {
         title: 'উৎস ২: বাণিজ্যিক ও শিল্পকারখানার অডিট ফি',
         badge: 'অডিট ফি',
-        desc: 'কারখানার মালিকদের (টেক্সটাইল মিল, তৈরি পোশাক, কোল্ড স্টোরেজ) জন্য টার্নকি প্রাক-সম্ভাব্যতা মডেলিং। স্রেডার শতভাগ অনুমোদিত লোড সীমা যাচাই এবং গ্রিন ব্যাংকিং ঋণের নথিপত্র প্রস্তুতকরণ (প্রতি কারখানায় $৩০০–$৮০০)।',
+        desc: 'কারখানার মালিকদের (টেক্সটাইল মিল, তৈরি পোশাক, কোল্ড স্টোরেজ) জন্য টার্নকি প্রাক-সম্ভাব্যতা মডেলিং। গ্রিন ব্যাংকিং ঋণের নথিপত্র প্রস্তুতকরণ (প্রতি কারখানায় $৩০০–$৮০০)।',
       },
       {
         title: 'উৎস ৩: যাচাইকৃত সোলার লিড মার্কেটপ্লেস',

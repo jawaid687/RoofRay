@@ -53,7 +53,7 @@ RoofRay transforms pre-engineering from a two-week headache into a **two-minute 
 
 Instead, we pipe the calculated physics into a server-side **Google Gemini AI Solar Advisor** grounded by an authentic **Lexical BM25 RAG engine**. Our system indexes official guidelines from SREDA, retail slab tariffs from BPDB, and PV degradation research from NREL. 
 
-The AI delivers an explainable strategic synthesis: warning the user about summer monsoon cloud penalties from NASA POWER satellite data, checking SREDA’s 70% sanctioned load net-metering limit, and providing verified citations."
+The AI delivers an explainable strategic synthesis: warning the user about summer monsoon cloud penalties from NASA POWER satellite data and providing verified citations."
 
 ---
 

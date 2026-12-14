@@ -887,7 +887,7 @@ export function LandingPage() {
 
             <div className="absolute bottom-4 right-4 z-20 hidden sm:flex items-center gap-2 bg-[#0d1628]/95 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-300 shadow-xl backdrop-blur-sm">
               <Scale className="w-3.5 h-3.5 text-amber-400" />
-              <span>SREDA & Net Metering Ready</span>
+              <span>Net Metering Estimate</span>
             </div>
           </div>
 
