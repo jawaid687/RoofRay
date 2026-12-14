@@ -107,4 +107,8 @@ STOPPED: Phase 2B (trees, background buildings) needs owner approval.
 - Cost: main bundle 1926 to 2002 kB (gzip 520 to 542, GLTFLoader); desktop draw calls 774 to 854 and
   triangles 17372 to 28616 over two frames; meshes 226 to 240, materials 233 to 205; 60 fps both.
 - Open low items: the app-uses-models test checks source text; bundle could lazy-load the loader.
-- Next (needs approval): Phase 2 asset library.
+- Phase 2B done (`0564632`, branch `feature/roofray-tree-instancing`): three tree shapes (`tree_street`,
+  `tree_tall`, `tree_small`), one `instancedMesh` per material, 17 trees; loader in `GltfModel.tsx`, loaded
+  on demand. Desktop 1440, two frames: draw calls 854 to 776, triangles 28616 to 35304, meshes 240 to
+  213; main bundle 2002 to 1933 kB plus 73 kB chunk. Energy results identical.
+- Next (needs approval): Phase 2C background buildings; measurements in the handoff, section E.
