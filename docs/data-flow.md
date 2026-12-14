@@ -82,5 +82,5 @@ sequenceDiagram
 - **No Persistent Database Required:** All geometric calculations are executed in-memory on the client.
 - **LocalStorage Usage:**
   - `roofray_language`: Stores selected language preference (`'en'` or `'bn'`).
-  - `nasa_power_{lat}_{lon}`: Caches NASA POWER API responses with a 7-day TTL.
+  - `nasa_power_v2_{lat}_{lon}`: Caches NASA POWER API responses with a 7-day TTL.
 - **Server Ephemeral Memory:** In-memory sliding window rate limiting table (stores hashed client IP and timestamps with 60-second TTL). No personal data or user credentials are ever stored.

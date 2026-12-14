@@ -59,7 +59,7 @@ To prevent denial-of-service (DoS) or quota exhaustion attacks against the Gemin
 - **Ephemeral Processing:** Calculations are executed client-side in RAM. The backend AI gateway acts as a stateless pass-through and retains no permanent logs of rooftop configurations.
 - **LocalStorage Data:** The browser only stores:
   - `roofray_language`: User language preference (`'en'` or `'bn'`).
-  - `nasa_power_{lat}_{lon}`: Cached public NASA satellite insolation data (TTL: 7 days).
+  - `nasa_power_v2_{lat}_{lon}`: Cached public NASA satellite insolation data (TTL: 7 days).
 
 ---
 

@@ -12,15 +12,15 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
    file name → push → update this file (commit + push it with the task).
 
 ## Baseline
-- 1044 tests pass (`npm test`), 57 worker tests, type check and build clean at fdd85c8.
+- 1067 tests pass (`npm test`), 57 worker tests, type check and build clean after E2.
 
 ## Status
 | Task | State | Commit | Notes |
 |---|---|---|---|
 | U1 (A1) persistence | DONE | d211bd3 | Open product decisions below |
 | E1 (A2) fixtures | DONE | fdd85c8 | `PHYSICS_REFERENCE_LOCATIONS` |
-| E2 NASA request + cache version | NEXT | | |
-| E3 D3 glass angle + temperature + 14% loss | TODO | | |
+| E2 NASA request + cache version | DONE | (this commit) | DIFF, T2M_RANGE, WS2M on `monthly[]`; cache `nasa_power_v2_` + schemaVersion 2 |
+| E3 D3 glass angle + temperature + 14% loss | NEXT | | Use T2M + T2M_RANGE, not T2M_MAX |
 | E4 D2 diffuse split + sky view | TODO | | |
 | E5 docs and advisor wording | TODO | | |
 | U2 quick fixes | TODO | | |

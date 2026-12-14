@@ -66,11 +66,17 @@ export const REFERENCE_LOCATIONS: Record<'dhaka' | 'phoenix' | 'london', Referen
 
 /** Wraps a reference location as a NASA POWER API payload for parseNasaPowerPayload. */
 export function toNasaPayload(loc: ReferenceLocation) {
+  const physics = PHYSICS_REFERENCE_LOCATIONS[loc.id as keyof typeof PHYSICS_REFERENCE_LOCATIONS]?.nasa;
   return {
     properties: {
       parameter: {
         ALLSKY_SFC_SW_DWN: { ...loc.nasaAllSky },
         CLRSKY_SFC_SW_DWN: { ...loc.nasaClearSky },
+        ...(physics && {
+          ALLSKY_SFC_SW_DIFF: { ...physics.diffuse },
+          T2M_RANGE: { ...physics.dailyTemperatureRangeC },
+          WS2M: { ...physics.windSpeed2mMS },
+        }),
       },
     },
   };
@@ -103,6 +109,10 @@ export function toNasaPayload(loc: ReferenceLocation) {
  *     close to the yearly monthly maxima averaged over the years (11.72, 28.99), while the mean of the
  *     daily T2M_MAX values is 6.89 and 22.66 °C. A typical daily maximum needs the daily API.
  *   - WS2M: wind speed at 2 m, monthly mean, m/s.
+ *   - T2M_RANGE (dailyTemperatureRangeC): mean daily temperature range (daily max minus daily min of
+ *     air temperature at 2 m), monthly mean, °C. Fetched separately from the same endpoint and points
+ *     (?parameters=T2M_RANGE&community=RE), retrieved 2026-12-14, API v2.10.2. Verified against the daily
+ *     API for London: JAN 5.33 vs 5.44 and JUL 10.02 vs 10.08 from the mean of the daily ranges.
  *   - annual: the response's ANN values. For the means these equal the day-weighted mean of the
  *     months to within 0.01; for T2M_MAX it is the highest month.
  *   - nasa.elevationM: geometry.coordinates[2] of the response. The API gives no unit for it; metres
@@ -133,7 +143,8 @@ export interface NasaClimateReference {
   airTemperatureC: NasaMonthlyRecord;    // T2M, °C (monthly mean)
   maxAirTemperatureC: NasaMonthlyRecord; // T2M_MAX, °C (extreme, see above)
   windSpeed2mMS: NasaMonthlyRecord;      // WS2M, m/s
-  annual: { ALLSKY_SFC_SW_DIFF: number; T2M: number; T2M_MAX: number; WS2M: number };
+  dailyTemperatureRangeC: NasaMonthlyRecord; // T2M_RANGE, °C (mean daily range)
+  annual: { ALLSKY_SFC_SW_DIFF: number; T2M: number; T2M_MAX: number; WS2M: number; T2M_RANGE: number };
 }
 
 export interface PvgisPlaneOfArrayReference {
@@ -166,7 +177,8 @@ export const PHYSICS_REFERENCE_LOCATIONS: Record<'dhaka' | 'phoenix' | 'london',
       airTemperatureC: { JAN: 17.65, FEB: 21.68, MAR: 26.74, APR: 29.55, MAY: 29.61, JUN: 28.77, JUL: 28.39, AUG: 28.24, SEP: 27.79, OCT: 26.14, NOV: 22.54, DEC: 18.87 },
       maxAirTemperatureC: { JAN: 30.24, FEB: 36.53, MAR: 41.2, APR: 42.54, MAY: 41.61, JUN: 39.14, JUL: 34.66, AUG: 34.55, SEP: 33.74, OCT: 33.26, NOV: 31.94, DEC: 30.4 },
       windSpeed2mMS: { JAN: 1.47, FEB: 1.58, MAR: 1.84, APR: 2.41, MAY: 2.39, JUN: 2.76, JUL: 2.92, AUG: 2.42, SEP: 1.83, OCT: 1.34, NOV: 1.19, DEC: 1.25 },
-      annual: { ALLSKY_SFC_SW_DIFF: 2.3369, T2M: 25.51, T2M_MAX: 42.54, WS2M: 1.95 },
+      dailyTemperatureRangeC: { JAN: 13.42, FEB: 14.37, MAR: 14.48, APR: 11.8, MAY: 8.44, JUN: 5.43, JUL: 5.07, AUG: 5.15, SEP: 5.21, OCT: 7.08, NOV: 10.09, DEC: 11.67 },
+      annual: { ALLSKY_SFC_SW_DIFF: 2.3369, T2M: 25.51, T2M_MAX: 42.54, WS2M: 1.95, T2M_RANGE: 9.33 },
     },
     pvgis: {
       radiationDb: 'PVGIS-ERA5',
@@ -189,7 +201,8 @@ export const PHYSICS_REFERENCE_LOCATIONS: Record<'dhaka' | 'phoenix' | 'london',
       airTemperatureC: { JAN: 11.41, FEB: 12.87, MAR: 16.84, APR: 20.61, MAY: 25.92, JUN: 31.96, JUL: 33.91, AUG: 32.96, SEP: 29.97, OCT: 23.42, NOV: 16.82, DEC: 10.98 },
       maxAirTemperatureC: { JAN: 30.03, FEB: 29.95, MAR: 36.99, APR: 39.92, MAY: 44.16, JUN: 48.57, JUL: 47.43, AUG: 46.58, SEP: 45.82, OCT: 40.99, NOV: 36.35, DEC: 28.39 },
       windSpeed2mMS: { JAN: 1.92, FEB: 1.87, MAR: 1.94, APR: 2.2, MAY: 2.2, JUN: 2.19, JUL: 2.02, AUG: 1.75, SEP: 1.91, OCT: 1.94, NOV: 1.95, DEC: 1.82 },
-      annual: { ALLSKY_SFC_SW_DIFF: 1.3279, T2M: 22.35, T2M_MAX: 48.57, WS2M: 1.97 },
+      dailyTemperatureRangeC: { JAN: 13.93, FEB: 14.33, MAR: 15.77, APR: 16.72, MAY: 17.03, JUN: 17.34, JUL: 13.77, AUG: 13.43, SEP: 14.5, OCT: 14.97, NOV: 14.19, DEC: 13.39 },
+      annual: { ALLSKY_SFC_SW_DIFF: 1.3279, T2M: 22.35, T2M_MAX: 48.57, WS2M: 1.97, T2M_RANGE: 14.95 },
     },
     pvgis: {
       radiationDb: 'PVGIS-ERA5',
@@ -212,7 +225,8 @@ export const PHYSICS_REFERENCE_LOCATIONS: Record<'dhaka' | 'phoenix' | 'london',
       airTemperatureC: { JAN: 4.14, FEB: 4.27, MAR: 6.09, APR: 9.02, MAY: 12.27, JUN: 15.48, JUL: 17.63, AUG: 17.31, SEP: 14.65, OCT: 11.29, NOV: 7.33, DEC: 4.79 },
       maxAirTemperatureC: { JAN: 12.99, FEB: 16.88, MAR: 19.38, APR: 25.19, MAY: 26.47, JUN: 28.96, JUL: 33.96, AUG: 32.79, SEP: 27.94, OCT: 27.07, NOV: 17.67, DEC: 13.94 },
       windSpeed2mMS: { JAN: 3.87, FEB: 3.88, MAR: 3.66, APR: 3.12, MAY: 3.17, JUN: 2.97, JUL: 2.99, AUG: 3.04, SEP: 3.12, OCT: 3.45, NOV: 3.43, DEC: 3.63 },
-      annual: { ALLSKY_SFC_SW_DIFF: 1.5931, T2M: 10.39, T2M_MAX: 33.96, WS2M: 3.36 },
+      dailyTemperatureRangeC: { JAN: 5.33, FEB: 6.32, MAR: 7.92, APR: 9.53, MAY: 9.7, JUN: 9.87, JUL: 10.02, AUG: 9.8, SEP: 9.62, OCT: 7.63, NOV: 6.01, DEC: 4.97 },
+      annual: { ALLSKY_SFC_SW_DIFF: 1.5931, T2M: 10.39, T2M_MAX: 33.96, WS2M: 3.36, T2M_RANGE: 8.07 },
     },
     pvgis: {
       radiationDb: 'PVGIS-SARAH3',

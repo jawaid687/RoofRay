@@ -83,7 +83,7 @@ async function runUnitTests() {
     process.exit(1);
   }
 
-  const nasaResults = runNasaResourceTests();
+  const nasaResults = await runNasaResourceTests();
   if (nasaResults.failed > 0) {
     process.exit(1);
   }

@@ -48,7 +48,7 @@ export function runSolarReferenceFixtureTests() {
     assert(loc.id === id && loc.latitude === base.latitude && loc.longitude === base.longitude, `${id}: same point as the existing fixtures`);
 
     // NASA POWER: complete, no fill values, units in plausible ranges.
-    const records = { diffuse: nasa.diffuse, airTemperatureC: nasa.airTemperatureC, maxAirTemperatureC: nasa.maxAirTemperatureC, windSpeed2mMS: nasa.windSpeed2mMS };
+    const records = { diffuse: nasa.diffuse, airTemperatureC: nasa.airTemperatureC, maxAirTemperatureC: nasa.maxAirTemperatureC, windSpeed2mMS: nasa.windSpeed2mMS, dailyTemperatureRangeC: nasa.dailyTemperatureRangeC };
     assert(Object.values(records).every(isComplete), `${id}: NASA records have all 12 months and no fill values`);
     assert(
       MONTHS.every((m) => nasa.diffuse[m] > 0 && nasa.diffuse[m] <= base.nasaAllSky[m]),
@@ -61,6 +61,8 @@ export function runSolarReferenceFixtureTests() {
       `${id}: T2M_MAX is above the monthly mean T2M by less than 30 °C`
     );
     assert(values(nasa.windSpeed2mMS).every((w) => w >= 0 && w < 12), `${id}: WS2M in a climatological m/s range (not km/h)`);
+    assert(values(nasa.dailyTemperatureRangeC).every((r) => r > 0 && r < 30), `${id}: T2M_RANGE is a positive daily range in °C below 30`);
+    assert(Math.abs(nasa.annual.T2M_RANGE - dayWeightedMean(nasa.dailyTemperatureRangeC)) <= 0.01, `${id}: T2M_RANGE ANN matches the day-weighted mean of the months`);
     assert(nasa.airTemperatureC.JUL > nasa.airTemperatureC.JAN, `${id}: northern-hemisphere seasons (July warmer than January)`);
 
     // NASA's ANN values: day-weighted means of the months; T2M_MAX is the highest month.
