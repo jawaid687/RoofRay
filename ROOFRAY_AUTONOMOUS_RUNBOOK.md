@@ -51,7 +51,8 @@ file name → push → checkpoint.
 
 ## Road layout (2026-12-14, branch `feature/roofray-road-layout`, from `0f0ba83`)
 - Streets now ring the buildings (`src/three/streetLayout.ts`, visual only). Not merged.
-- Follow-up, not done: Oakridge (bldg-1) and Civic Archive (bldg-5) footprints overlap by 1 x 3 units; 4 Civic roof cells sit inside Oakridge. Moving a building changes shading figures and needs owner approval.
+- Done in `b23db99`: the Oakridge / Civic Archive overlap is fixed and all buildings are at least 2 m apart. Browser
+  checks need a dev server started after the last edit.
 - Follow-up, not done: the annual analysis cache key ignores building geometry (matters only if buildings ever move at runtime).
 
 ## Open decisions for the user (do not guess)
