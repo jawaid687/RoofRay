@@ -9,10 +9,16 @@ import { DemoTourOverlay } from './components/ui/DemoTourOverlay';
 import { StartCard } from './components/ui/StartCard';
 import { SpotlightTutorial } from './components/ui/SpotlightTutorial';
 import { GuideHelpModal } from './components/ui/GuideHelpModal';
+import { SolarReportModal } from './components/ui/SolarReportModal';
+import { useReportStore } from './store/useReportStore';
+import { useLanguage } from './i18n/useLanguage';
+import { useGuidanceStore } from './store/useGuidanceStore';
+import { shouldHandleGlobalShortcut } from './hooks/dialogFocus';
 import { useSolarStore } from './store/useSolarStore';
 import { getProjectPersistence, shouldApplyUrlBuilding } from './store/projectPersistence';
 
 export function App() {
+  const { t } = useLanguage();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   const resetToDefaultView = useSolarStore((s) => s.resetToDefaultView);
   const showHeatmap = useSolarStore((s) => s.showHeatmap);
@@ -93,8 +99,9 @@ export function App() {
   // Global keyboard shortcuts for pro demoing and manual placement (PRD FR-7)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger if typing in an input
-      if (['INPUT', 'SELECT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) {
+      // Not while a dialog is open or while typing in a field
+      const hasOpenModal = useReportStore.getState().isReportOpen || useGuidanceStore.getState().isHelpModalOpen;
+      if (!shouldHandleGlobalShortcut(e.target as HTMLElement | null, hasOpenModal)) {
         return;
       }
 
@@ -194,11 +201,11 @@ export function App() {
             data-tour="camera-controls"
             className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs font-mono text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
           >
-            <span>Left-Click: Rotate / Select</span>
+            <span>{t.viewportControls.mouseRotate}</span>
             <span>•</span>
-            <span>Right-Click: Pan</span>
+            <span>{t.viewportControls.mousePan}</span>
             <span>•</span>
-            <span>Scroll: Zoom</span>
+            <span>{t.viewportControls.mouseZoom}</span>
           </div>
         </div>
 
@@ -211,8 +218,17 @@ export function App() {
 
       {/* Guide & Help Central Dialog */}
       <GuideHelpModal />
+
+      {/* The one report dialog; the header and the AI Advisor both open it */}
+      <ReportDialog />
     </div>
   );
+}
+
+function ReportDialog() {
+  const isReportOpen = useReportStore((s) => s.isReportOpen);
+  const closeReport = useReportStore((s) => s.closeReport);
+  return <SolarReportModal isOpen={isReportOpen} onClose={closeReport} />;
 }
 
 export default App;

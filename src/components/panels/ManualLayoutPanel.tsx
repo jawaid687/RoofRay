@@ -169,8 +169,8 @@ export function ManualLayoutPanel() {
         <button
           onClick={undo}
           disabled={history.past.length === 0}
-          title="Undo (Ctrl+Z)"
-          aria-label="Undo"
+          title={t.manualLayout.undo}
+          aria-label={t.manualLayout.undoAction}
           className="flex-1 py-1.5 px-2 rounded-lg font-medium text-xs bg-surface-1/80 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-primary border border-default flex items-center justify-center gap-1 transition-all"
         >
           <Undo2 className="w-3.5 h-3.5" />
@@ -180,8 +180,8 @@ export function ManualLayoutPanel() {
         <button
           onClick={redo}
           disabled={history.future.length === 0}
-          title="Redo (Ctrl+Y)"
-          aria-label="Redo"
+          title={t.manualLayout.redo}
+          aria-label={t.manualLayout.redoAction}
           className="flex-1 py-1.5 px-2 rounded-lg font-medium text-xs bg-surface-1/80 hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed text-primary border border-default flex items-center justify-center gap-1 transition-all"
         >
           <Redo2 className="w-3.5 h-3.5" />
@@ -191,8 +191,8 @@ export function ManualLayoutPanel() {
         {selectedPanelIds.length > 0 && (
           <button
             onClick={deleteSelectedPanels}
-            title="Delete Selected Panels (Del)"
-            aria-label="Delete"
+            title={t.manualLayout.delete}
+            aria-label={t.manualLayout.delButton}
             className="py-1.5 px-2.5 rounded-lg font-medium text-xs bg-red-500/20 hover:bg-red-500/30 text-danger border border-red-500/40 flex items-center justify-center gap-1 transition-all"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -203,8 +203,8 @@ export function ManualLayoutPanel() {
         {placedPanels.length > 0 && selectedPanelIds.length === 0 && (
           <button
             onClick={clearAllPanels}
-            title="Clear all panels"
-            aria-label="Clear all"
+            title={t.manualLayout.clearAll}
+            aria-label={t.manualLayout.clearAll}
             className="p-1.5 rounded-lg font-medium text-xs bg-surface-1/60 hover:bg-red-500/20 text-secondary hover:text-danger border border-default hover:border-red-500/30 flex items-center justify-center transition-all"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -272,9 +272,9 @@ export function ManualLayoutPanel() {
             <div>
               <span className="font-semibold">{t.manualLayout.stringMismatchTitle}:</span>{' '}
               {lowExposurePanels.length > 0 &&
-                (t.manualLayout.lowExposureWarning || '').replace('{count}', lowExposurePanels.length.toString())}
+                (t.manualLayout.lowExposureWarning).replace('{count}', lowExposurePanels.length.toString())}
               {mismatchedPanels.length > 0 &&
-                ` ${mismatchedPanels.length} ${t.manualLayout.mismatchWarning || 'panel(s) are >20% below string average. Consider micro-inverters or moving them.'}`}
+                ` ${mismatchedPanels.length} ${t.manualLayout.mismatchWarning}`}
             </div>
           </div>
         )}
@@ -325,7 +325,7 @@ export function ManualLayoutPanel() {
               <div className="flex justify-between text-secondary">
                 <span>{t.manualLayout.annualGeneration}:</span>
                 <span className="font-bold text-info">
-                  ~{singleSelectedPanel.annualKWh} kWh/yr
+                  ~{singleSelectedPanel.annualKWh} {t.common.kwhPerYear}
                 </span>
               </div>
             )}

@@ -16,6 +16,19 @@ export interface OnboardingStepText {
 export interface TranslationSchema {
   // Navigation
   nav: {
+    landingTitle: string;
+    switchLanguageTitle: string;
+    switchLanguageLabel: string;
+    landingLabel: string;
+    launchStudioTitle: string;
+    launchStudioLabel: string;
+    toggleDocsMenu: string;
+    toggleDocsNav: string;
+    toggleMenu: string;
+    clearSearch: string;
+    copyAnchor: string;
+    githubRepo: string;
+    sunScrubber: string;
     home: string;
     features: string;
     howItWorks: string;
@@ -780,6 +793,11 @@ export interface TranslationSchema {
     technicalCompliance: string;
   };
   aiAdvisor: {
+    openReportTitle: string;
+    copyResponse: string;
+    retryInquiry: string;
+    copySourceLink: string;
+    sendTitle: string;
     title: string;
     subtitle: string;
     promptPlaceholder: string;
@@ -870,6 +888,20 @@ export interface TranslationSchema {
     projectRoi: string;
   };
   solarReportModal: {
+    methodologyLabel: string;
+    methodologyWeather: string;
+    methodologyClearSky: string;
+    obstacleUnits: string;
+    setbackNote: string;
+    serviceRadius: string;
+    gridCells: string;
+    refLabel: string;
+    copyJsonTitle: string;
+    copyJsonLabel: string;
+    printTitle: string;
+    printLabel: string;
+    closeLabel: string;
+    fullOffset: string;
     title: string;
     downloadPdf: string;
     copyJson: string;
@@ -941,6 +973,10 @@ export interface TranslationSchema {
     disclaimerText: string;
   };
   demoTour: {
+    closeBanner: string;
+    status1: string;
+    status2: string;
+    status4: string;
     title: string;
     next: string;
     previous: string;
@@ -999,6 +1035,25 @@ export interface TranslationSchema {
     recommendedZone: string;
   };
   viewportControls: {
+    mouseRotate: string;
+    mousePan: string;
+    mouseZoom: string;
+    simulationDate: string;
+    toggleHeatmapMode: string;
+    toggleHeatmap: string;
+    hideHeatmapTitle: string;
+    showHeatmapTitle: string;
+    toggleShadows: string;
+    hideShadowsTitle: string;
+    showShadowsTitle: string;
+    toggleSunPath: string;
+    hideSunPathTitle: string;
+    showSunPathTitle: string;
+    toggleCompass: string;
+    hideCompassTitle: string;
+    showCompassTitle: string;
+    elevationTitle: string;
+    azimuthTitle: string;
     noaaSunModel: string;
     elevLabel: string;
     azLabel: string;
@@ -1086,6 +1141,7 @@ export interface TranslationSchema {
     stepOf: string;
   };
   common: {
+    kwhPerYear: string;
     loading: string;
     error: string;
     success: string;
@@ -1102,6 +1158,19 @@ export interface TranslationSchema {
 export const translations: Record<Language, TranslationSchema> = {
   en: {
     nav: {
+      landingTitle: 'Return to Public Landing Page',
+      switchLanguageTitle: 'Switch Language (English / বাংলা)',
+      switchLanguageLabel: 'Switch Language',
+      landingLabel: 'Public Landing Page',
+      launchStudioTitle: 'Launch Interactive 3D Solar Studio',
+      launchStudioLabel: 'Launch 3D Studio',
+      toggleDocsMenu: 'Toggle Documentation Menu',
+      toggleDocsNav: 'Toggle Documentation Navigation',
+      toggleMenu: 'Toggle Navigation Menu',
+      clearSearch: 'Clear Search',
+      copyAnchor: 'Copy Section Anchor',
+      githubRepo: 'GitHub Repository',
+      sunScrubber: 'Simulated Sun Time Scrubber',
       home: 'Home',
       features: 'Features',
       howItWorks: 'How It Works',
@@ -1899,6 +1968,11 @@ export const translations: Record<Language, TranslationSchema> = {
       technicalCompliance: 'Technical Compliance & Performance Highlights',
     },
     aiAdvisor: {
+      openReportTitle: 'Open full printable engineering report',
+      copyResponse: 'Copy Response',
+      retryInquiry: 'Retry Inquiry',
+      copySourceLink: 'Copy source link',
+      sendTitle: 'Send to AI Solar Advisor (Enter)',
       title: 'AI Solar Engineering Advisor',
       subtitle: 'Physics-grounded 3D raycast interpretation with SREDA, IEEE, and IEC regulatory grounding.',
       promptPlaceholder: 'Ask specific engineering questions (e.g., net-metering limits, payback period, shading mitigation)...',
@@ -1989,6 +2063,20 @@ export const translations: Record<Language, TranslationSchema> = {
       projectRoi: 'Project ROI',
     },
     solarReportModal: {
+      methodologyLabel: 'Methodology:',
+      methodologyWeather: 'NOAA sun position + NASA POWER weather + 3D raycast shading and sky view',
+      methodologyClearSky: 'NOAA sun position + clear-sky model + 3D raycast shading',
+      obstacleUnits: '{count} units (HVAC/Vents)',
+      setbackNote: '{m}m (Fire & Wind Buffer)',
+      serviceRadius: '{m}m Service Radius',
+      gridCells: '{m}m discrete analysis cells',
+      refLabel: 'Ref:',
+      copyJsonTitle: 'Copy structured JSON audit data',
+      copyJsonLabel: 'Copy Audit JSON',
+      printTitle: 'Print or save as PDF',
+      printLabel: 'Print or Save PDF',
+      closeLabel: 'Close report',
+      fullOffset: '0 kWh (100% On-Site Offset)',
       title: 'RoofRay Solar Feasibility & Engineering Report',
       downloadPdf: 'Print / Save PDF',
       copyJson: 'Copy Audit JSON',
@@ -2060,6 +2148,10 @@ export const translations: Record<Language, TranslationSchema> = {
       disclaimerText: 'Calculations represent deterministic 3D raycast modeling and annualized flat-tariff projections. They do not constitute guaranteed commercial power delivery or binding EPC proposals.',
     },
     demoTour: {
+      closeBanner: 'Close Tour Banner',
+      status1: 'Target building active: {building}...',
+      status2: 'Simulating diurnal sun path & shadow casting for {building}...',
+      status4: 'Calibrating {kwh} kWh monthly demand & 450W bifacial modules...',
       title: 'RoofRay Guided Studio Tour',
       next: 'Next Step',
       previous: 'Previous Step',
@@ -2118,6 +2210,25 @@ export const translations: Record<Language, TranslationSchema> = {
       recommendedZone: 'Recommended Zone',
     },
     viewportControls: {
+      mouseRotate: 'Left-Click: Rotate / Select',
+      mousePan: 'Right-Click: Pan',
+      mouseZoom: 'Scroll: Zoom',
+      simulationDate: 'Active Simulation Date',
+      toggleHeatmapMode: 'Toggle Heatmap Mode',
+      toggleHeatmap: 'Toggle Heatmap',
+      hideHeatmapTitle: 'Hide Rooftop Solar Heatmap',
+      showHeatmapTitle: 'Show Rooftop Solar Heatmap',
+      toggleShadows: 'Toggle Shadows',
+      hideShadowsTitle: 'Hide Shadows',
+      showShadowsTitle: 'Show Shadows',
+      toggleSunPath: 'Toggle Sun Path',
+      hideSunPathTitle: 'Hide 3D Sun Path',
+      showSunPathTitle: 'Show 3D Sun Path',
+      toggleCompass: 'Toggle Compass',
+      hideCompassTitle: 'Hide Compass',
+      showCompassTitle: 'Show Compass',
+      elevationTitle: 'Solar elevation angle above horizon',
+      azimuthTitle: 'Solar azimuth relative to North',
       noaaSunModel: 'NOAA Sun Model',
       elevLabel: 'Elev:',
       azLabel: 'Az:',
@@ -2223,6 +2334,7 @@ export const translations: Record<Language, TranslationSchema> = {
       stepOf: 'Step',
     },
     common: {
+      kwhPerYear: 'kWh/yr',
       loading: 'Loading...',
       error: 'Error',
       success: 'Success',
@@ -2237,6 +2349,19 @@ export const translations: Record<Language, TranslationSchema> = {
   },
   bn: {
     nav: {
+      landingTitle: 'পাবলিক ল্যান্ডিং পেজে ফিরুন',
+      switchLanguageTitle: 'ভাষা পরিবর্তন করুন (English / বাংলা)',
+      switchLanguageLabel: 'ভাষা পরিবর্তন করুন',
+      landingLabel: 'পাবলিক ল্যান্ডিং পেজ',
+      launchStudioTitle: 'ইন্টারঅ্যাক্টিভ থ্রি-ডি সোলার স্টুডিও চালু করুন',
+      launchStudioLabel: 'থ্রি-ডি স্টুডিও চালু করুন',
+      toggleDocsMenu: 'ডকুমেন্টেশন মেনু খুলুন বা বন্ধ করুন',
+      toggleDocsNav: 'ডকুমেন্টেশন সূচিপত্র খুলুন বা বন্ধ করুন',
+      toggleMenu: 'নেভিগেশন মেনু খুলুন বা বন্ধ করুন',
+      clearSearch: 'অনুসন্ধান মুছুন',
+      copyAnchor: 'অংশের লিংক কপি করুন',
+      githubRepo: 'গিটহাব রিপজিটরি',
+      sunScrubber: 'সিমুলেটেড সূর্যের সময় স্লাইডার',
       home: 'হোম',
       features: 'বৈশিষ্ট্যসমূহ',
       howItWorks: 'কীভাবে কাজ করে',
@@ -3034,6 +3159,11 @@ export const translations: Record<Language, TranslationSchema> = {
       technicalCompliance: 'কারিগরি মান ও পারফরম্যান্স হাইলাইটস',
     },
     aiAdvisor: {
+      openReportTitle: 'সম্পূর্ণ প্রিন্টযোগ্য ইঞ্জিনিয়ারিং রিপোর্ট খুলুন',
+      copyResponse: 'উত্তর কপি করুন',
+      retryInquiry: 'প্রশ্নটি আবার পাঠান',
+      copySourceLink: 'সূত্রের লিংক কপি করুন',
+      sendTitle: 'এআই সোলার অ্যাডভাইজারকে পাঠান (Enter)',
       title: 'এআই সোলার ইঞ্জিনিয়ারিং উপদেষ্টা',
       subtitle: 'পদার্থবিজ্ঞান-ভিত্তিক থ্রি-ডি রে-কাস্টিং এবং স্রেডা/বিপিডিবি নির্দেশিকা আশ্রিত।',
       promptPlaceholder: 'নির্দিষ্ট প্রশ্ন করুন (যেমন: নেট-মিটারিং সীমা, ঢাকার পেব্যাক সময়কাল, ছায়া হ্রাস)...',
@@ -3124,6 +3254,20 @@ export const translations: Record<Language, TranslationSchema> = {
       projectRoi: 'প্রকল্পের আরওআই (ROI)',
     },
     solarReportModal: {
+      methodologyLabel: 'পদ্ধতি:',
+      methodologyWeather: 'নোয়া সূর্যের অবস্থান + নাসা পাওয়ার আবহাওয়া + থ্রি-ডি রে-কাস্ট ছায়া ও আকাশ দৃশ্যমানতা',
+      methodologyClearSky: 'নোয়া সূর্যের অবস্থান + মেঘমুক্ত আকাশের মডেল + থ্রি-ডি রে-কাস্ট ছায়া',
+      obstacleUnits: '{count}টি (এইচভিএসি/ভেন্ট)',
+      setbackNote: '{m} মিটার (অগ্নিনিরাপত্তা ও বাতাসের বাফার)',
+      serviceRadius: '{m} মিটার সার্ভিস ব্যাসার্ধ',
+      gridCells: '{m} মিটারের বিশ্লেষণ সেল',
+      refLabel: 'রেফ:',
+      copyJsonTitle: 'কাঠামোবদ্ধ জেসন অডিট ডেটা কপি করুন',
+      copyJsonLabel: 'অডিট জেসন কপি করুন',
+      printTitle: 'প্রিন্ট করুন বা পিডিএফ হিসেবে সংরক্ষণ করুন',
+      printLabel: 'প্রিন্ট বা পিডিএফ সংরক্ষণ',
+      closeLabel: 'রিপোর্ট বন্ধ করুন',
+      fullOffset: '০ কিলোওয়াট-ঘণ্টা (১০০% সাইটেই ব্যবহৃত)',
       title: 'রূফরে সৌর সম্ভাব্যতা ও প্রকৌশল রিপোর্ট',
       downloadPdf: 'প্রিন্ট / পিডিএফ সংরক্ষণ',
       copyJson: 'অডিট JSON কপি',
@@ -3195,6 +3339,10 @@ export const translations: Record<Language, TranslationSchema> = {
       disclaimerText: 'এই হিসাবগুলো গাণিতিক ৩ডি রে-কাস্ট মডেলিং ও ফ্ল্যাট ট্যারিফের ভিত্তিতে তৈরি। এগুলো বাণিজ্যিক গ্যারান্টি বা বাধ্যতামূলক ঠিকাদারি চুক্তি নয়।',
     },
     demoTour: {
+      closeBanner: 'ট্যুর ব্যানার বন্ধ করুন',
+      status1: 'লক্ষ্য ভবন সক্রিয়: {building}...',
+      status2: '{building}-এর জন্য সূর্যের দৈনিক গতিপথ ও ছায়া সিমুলেশন চলছে...',
+      status4: 'মাসিক {kwh} কিলোওয়াট-ঘণ্টা চাহিদা ও ৪৫০ ওয়াটের বাইফেসিয়াল প্যানেল নির্ধারণ করা হচ্ছে...',
       title: 'রূফরে গাইডেড স্টুডিও ট্যুর',
       next: 'পরবর্তী ধাপ',
       previous: 'পূর্ববর্তী ধাপ',
@@ -3253,6 +3401,25 @@ export const translations: Record<Language, TranslationSchema> = {
       recommendedZone: 'সুপারিশকৃত এলাকা',
     },
     viewportControls: {
+      mouseRotate: 'বাম ক্লিক: ঘোরান / নির্বাচন',
+      mousePan: 'ডান ক্লিক: সরান',
+      mouseZoom: 'স্ক্রল: জুম',
+      simulationDate: 'সক্রিয় সিমুলেশনের তারিখ',
+      toggleHeatmapMode: 'হিটম্যাপ মোড পাল্টান',
+      toggleHeatmap: 'হিটম্যাপ চালু বা বন্ধ করুন',
+      hideHeatmapTitle: 'ছাদের সৌর হিটম্যাপ লুকান',
+      showHeatmapTitle: 'ছাদের সৌর হিটম্যাপ দেখান',
+      toggleShadows: 'ছায়া চালু বা বন্ধ করুন',
+      hideShadowsTitle: 'ছায়া লুকান',
+      showShadowsTitle: 'ছায়া দেখান',
+      toggleSunPath: 'সূর্যের পথ চালু বা বন্ধ করুন',
+      hideSunPathTitle: 'থ্রি-ডি সূর্যের পথ লুকান',
+      showSunPathTitle: 'থ্রি-ডি সূর্যের পথ দেখান',
+      toggleCompass: 'কম্পাস চালু বা বন্ধ করুন',
+      hideCompassTitle: 'কম্পাস লুকান',
+      showCompassTitle: 'কম্পাস দেখান',
+      elevationTitle: 'দিগন্তের উপরে সূর্যের উন্নতি কোণ',
+      azimuthTitle: 'উত্তর দিক থেকে সূর্যের অ্যাজিমুথ কোণ',
       noaaSunModel: 'নোয়া (NOAA) সৌর মডেল',
       elevLabel: 'উন্নতি:',
       azLabel: 'অ্যাজিমুথ:',
@@ -3358,6 +3525,7 @@ export const translations: Record<Language, TranslationSchema> = {
       stepOf: 'ধাপ',
     },
     common: {
+      kwhPerYear: 'কিলোওয়াট-ঘণ্টা/বছর',
       loading: 'লোড হচ্ছে...',
       error: 'ত্রুটি',
       success: 'সফল',

@@ -6,6 +6,8 @@ import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { formatCurrency } from '../../utils/currency';
 import { getYieldBasisNote } from '../../calculations/yieldModel';
 import { RoofRayLogo } from './RoofRayLogo';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { isBackdropClick } from '../../hooks/dialogFocus';
 import {
   Printer,
   Copy,
@@ -45,16 +47,13 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
 
   const [copied, setCopied] = useState(false);
 
-  // Close on Escape key press
+  // Focus moves in on open, Tab stays inside, Escape closes, focus returns to the opener.
+  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen && !!building, onClose);
+
+  // If the building disappears while the report is open, close it so it cannot reopen by itself.
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    if (isOpen && !building) onClose();
+  }, [isOpen, building, onClose]);
 
   if (!isOpen || !building) return null;
 
@@ -150,21 +149,27 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
     <div 
       className="report-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (isBackdropClick(e.target, e.currentTarget)) onClose();
       }}
     >
-      <div className="report-modal-container relative w-full max-w-4xl bg-[#0d1424] border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-auto text-slate-100 max-h-[92vh] flex flex-col print:bg-white print:text-slate-900 print:border-none print:shadow-none print:max-h-none print:overflow-visible">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="report-modal-title"
+        tabIndex={-1}
+        className="report-modal-container relative w-full max-w-4xl bg-[#0d1424] border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-auto text-slate-100 max-h-[92vh] flex flex-col print:bg-white print:text-slate-900 print:border-none print:shadow-none print:max-h-none print:overflow-visible">
         
         {/* Sticky Header / Action Toolbar */}
         <div className="px-6 py-4 bg-[#0a0f1d] border-b border-slate-800 flex items-center justify-between gap-4 shrink-0 print:hidden">
           <div className="flex items-center gap-3">
             <RoofRayLogo size={32} />
             <div>
-              <h2 className="text-sm font-bold text-white tracking-wide">
+              <h2 id="report-modal-title" className="text-sm font-bold text-white tracking-wide">
                 {t.solarReportModal.title}
               </h2>
               <p className="text-xs text-slate-400 font-mono mt-0.5">
-                {t.solarReportModal.dateLabel} {reportDate} • Ref: {reportId}
+                {t.solarReportModal.dateLabel} {reportDate} • {t.solarReportModal.refLabel} {reportId}
               </p>
             </div>
           </div>
@@ -173,17 +178,17 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             <button
               onClick={handleCopyJSON}
               className="px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium flex items-center gap-1.5 transition-colors shadow-sm"
-              title="Copy structured JSON audit data"
-              aria-label="Copy Audit JSON"
+              title={t.solarReportModal.copyJsonTitle}
+              aria-label={t.solarReportModal.copyJsonLabel}
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-slate-400" />}
-              <span className="hidden sm:inline">{copied ? (t.solarReportModal.copiedLabel || 'Copied!') : (t.solarReportModal.copyJson || 'Copy JSON')}</span>
+              <span className="hidden sm:inline">{copied ? (t.solarReportModal.copiedLabel) : (t.solarReportModal.copyJson)}</span>
             </button>
             <button
               onClick={handlePrint}
               className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-md shadow-amber-500/20"
-              title="Print or save as PDF"
-              aria-label="Print or Save PDF"
+              title={t.solarReportModal.printTitle}
+              aria-label={t.solarReportModal.printLabel}
             >
               <Printer className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t.solarReportModal.downloadPdf}</span>
@@ -191,8 +196,8 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             <button
               onClick={onClose}
               className="p-1.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/80 transition-colors ml-1"
-              aria-label="Close report modal"
-              title="Close"
+              aria-label={t.solarReportModal.closeLabel}
+              title={t.solarReportModal.closeLabel}
             >
               <X className="w-5 h-5" />
             </button>
@@ -218,7 +223,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
 
             <div className="text-right font-mono text-xs text-slate-400 report-text-muted bg-slate-950/60 report-card px-3.5 py-2 rounded-xl border border-slate-800 report-border">
               <div><span className="text-slate-500">Document ID:</span> <span className="text-slate-200 report-text-dark font-semibold">{reportId}</span></div>
-              <div><span className="text-slate-500">Methodology:</span> <span className="text-slate-200 report-text-dark">NOAA + Clear Sky + 3D Raycasting</span></div>
+              <div><span className="text-slate-500">{t.solarReportModal.methodologyLabel}</span> <span className="text-slate-200 report-text-dark">{getYieldBasisNote(energy.yieldBasis, fallbackReason) === 'weatherAdjusted' ? t.solarReportModal.methodologyWeather : t.solarReportModal.methodologyClearSky}</span></div>
               <div><span className="text-slate-500">Status:</span> <span className="text-emerald-400 font-semibold">VALIDATED DIGITAL TWIN</span></div>
             </div>
           </div>
@@ -227,7 +232,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           <div>
             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-amber-400" />
-              <span>{t.solarReportModal.executiveSummary || 'Executive Summary'}</span>
+              <span>{t.solarReportModal.executiveSummary}</span>
             </h3>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -254,7 +259,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                     {t.solarReportModal.annualYieldLabel}
                   </span>
                   <div className="text-2xl font-bold text-sky-400 print:text-sky-700 mt-1">
-                    {energy.annualGenerationKWh.toLocaleString()} <span className="text-xs font-normal text-slate-400 report-text-muted">kWh/yr</span>
+                    {energy.annualGenerationKWh.toLocaleString()} <span className="text-xs font-normal text-slate-400 report-text-muted">{t.common.kwhPerYear}</span>
                   </div>
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
@@ -307,33 +312,33 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border">
               <div className="flex items-center gap-2 font-semibold text-slate-200 report-text-dark text-xs mb-3">
                 <Building2 className="w-4 h-4 text-sky-400" />
-                <span>{t.solarReportModal.rooftopLocationProfileTitle || 'Rooftop Geometry & Spatial Constraints'}</span>
+                <span>{t.solarReportModal.rooftopLocationProfileTitle}</span>
               </div>
 
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.targetBuildingLabel || 'Building Archetype:'}</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.targetBuildingLabel}</span>
                   <span className="font-medium text-white report-text-dark">{building.name}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.totalRoofDimensionsLabel || 'Gross Rooftop Footprint:'}</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.totalRoofDimensionsLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">{building.width}m × {building.length}m ({grossRoofArea} m²)</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
                   <span className="text-slate-400 report-text-muted">Identified Roof Obstacles:</span>
-                  <span className="font-mono text-slate-300 report-text-dark">{building.roofObstacles.length} units (HVAC/Vents)</span>
+                  <span className="font-mono text-slate-300 report-text-dark">{t.solarReportModal.obstacleUnits.replace('{count}', String(building.roofObstacles.length))}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.perimeterSetbackLabel || 'Perimeter Safety Setback:'}</span>
-                  <span className="font-mono text-slate-300 report-text-dark">{SIMULATION_ASSUMPTIONS.roofEdgeMargin}m (Fire & Wind Buffer)</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.perimeterSetbackLabel}</span>
+                  <span className="font-mono text-slate-300 report-text-dark">{t.solarReportModal.setbackNote.replace('{m}', String(SIMULATION_ASSUMPTIONS.roofEdgeMargin))}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.obstacleBufferLabel || 'Obstacle Clearance Buffer:'}</span>
-                  <span className="font-mono text-slate-300 report-text-dark">{SIMULATION_ASSUMPTIONS.obstacleBufferMargin}m Service Radius</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.obstacleBufferLabel}</span>
+                  <span className="font-mono text-slate-300 report-text-dark">{t.solarReportModal.serviceRadius.replace('{m}', String(SIMULATION_ASSUMPTIONS.obstacleBufferMargin))}</span>
                 </div>
                 <div className="flex justify-between py-1">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.gridResolutionLabel || 'Raycast Grid Resolution:'}</span>
-                  <span className="font-mono text-slate-300 report-text-dark">{SIMULATION_ASSUMPTIONS.roofGridResolution}m discrete analysis cells</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.gridResolutionLabel}</span>
+                  <span className="font-mono text-slate-300 report-text-dark">{t.solarReportModal.gridCells.replace('{m}', String(SIMULATION_ASSUMPTIONS.roofGridResolution))}</span>
                 </div>
               </div>
             </div>
@@ -342,12 +347,12 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border">
               <div className="flex items-center gap-2 font-semibold text-slate-200 report-text-dark text-xs mb-3">
                 <SunMedium className="w-4 h-4 text-amber-400" />
-                <span>{t.solarReportModal.solarPVTechLayoutTitle || 'PV Hardware & Generation Profile'}</span>
+                <span>{t.solarReportModal.solarPVTechLayoutTitle}</span>
               </div>
 
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.selectedPanelTypeLabel || 'Module Model:'}</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.selectedPanelTypeLabel}</span>
                   <span className="font-medium text-white report-text-dark">{panelType.name}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
@@ -360,12 +365,12 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
                   <span className="text-slate-400 report-text-muted">Estimated Annual Facility Demand:</span>
-                  <span className="font-mono text-slate-300 report-text-dark">{energy.annualConsumptionKWh.toLocaleString()} kWh/yr</span>
+                  <span className="font-mono text-slate-300 report-text-dark">{energy.annualConsumptionKWh.toLocaleString()} {t.common.kwhPerYear}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
                   <span className="text-slate-400 report-text-muted">Grid Net Surplus Export:</span>
                   <span className="font-mono text-emerald-400 print:text-emerald-700 font-semibold">
-                    {energy.surplusKWh > 0 ? `${energy.surplusKWh.toLocaleString()} kWh/yr` : '0 kWh (100% On-Site Offset)'}
+                    {energy.surplusKWh > 0 ? `${energy.surplusKWh.toLocaleString()} ${t.common.kwhPerYear}` : t.solarReportModal.fullOffset}
                   </span>
                 </div>
                 <div className="flex justify-between py-1">
@@ -383,7 +388,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border">
               <div className="flex items-center gap-2 font-semibold text-slate-200 report-text-dark text-xs mb-3">
                 <TrendingUp className="w-4 h-4 text-emerald-400" />
-                <span>{t.solarReportModal.financialProjection || 'Financial Performance & Cash Flow'}</span>
+                <span>{t.solarReportModal.financialProjection}</span>
               </div>
 
               <div className="space-y-2 text-xs">
@@ -428,14 +433,14 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border">
               <div className="flex items-center gap-2 font-semibold text-slate-200 report-text-dark text-xs mb-3">
                 <Leaf className="w-4 h-4 text-emerald-400" />
-                <span>{t.solarReportModal.environmentalImpact || 'Environmental Sustainability & Carbon Audit'}</span>
+                <span>{t.solarReportModal.environmentalImpact}</span>
               </div>
 
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.co2AbatementLabel || 'Annual CO₂ Abatement:'}</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.co2AbatementLabel}</span>
                   <span className="font-mono font-bold text-emerald-400 print:text-emerald-700">
-                    {environmental.annualCO2ReductionTonnes} {t.solarReportModal.tonnesPerYear || 'Tonnes/yr'}
+                    {environmental.annualCO2ReductionTonnes} {t.solarReportModal.tonnesPerYear}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
@@ -445,7 +450,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.treeEquivalenceLabel || 'Urban Forestry Equivalence:'}</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.treeEquivalenceLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">
                     ~{environmental.equivalentTreesPlanted.toLocaleString()} tree seedlings (10-yr growth)
                   </span>
@@ -457,7 +462,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                   </span>
                 </div>
                 <div className="flex justify-between py-1">
-                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.verifiedEmissionFactorLabel || 'Grid Emission Factor:'}</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.verifiedEmissionFactorLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">
                     {environmental.gridEmissionFactorKgPerKWh || (currency === 'BDT' ? 0.62 : 0.42)} kg CO₂/kWh
                   </span>
@@ -492,7 +497,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           <div className="p-4 rounded-2xl bg-[#070b14] report-card border border-slate-800/80 report-border text-xs text-slate-400 report-text-muted space-y-2 leading-relaxed">
             <div className="flex items-center gap-1.5 font-semibold text-slate-300 report-text-dark text-xs">
               <FileCheck className="w-3.5 h-3.5 text-sky-400" />
-              <span>{t.solarReportModal.statutoryDisclaimersTitle || 'Statutory Compliance & Engineering Methodology'}</span>
+              <span>{t.solarReportModal.statutoryDisclaimersTitle}</span>
             </div>
             
             <p>
@@ -507,7 +512,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             <p className="text-amber-400/90 print:text-amber-800 flex items-start gap-1.5 pt-1">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
               <span>
-                {t.solarReportModal.disclaimerFullText || 'This document presents a deterministic engineering feasibility assessment. Physical structural inspection, roof load-bearing analysis, and electrical interconnection filings must be verified by a licensed professional solar contractor before commercial installation.'}
+                {t.solarReportModal.disclaimerFullText}
               </span>
             </p>
           </div>

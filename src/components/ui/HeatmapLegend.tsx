@@ -55,7 +55,7 @@ function PanelYieldLegend() {
             <span>{t.panelYield.bestPanel}</span>
           </div>
           <div className="hidden lg:flex justify-between text-xs font-mono text-secondary pt-1 border-t border-default">
-            <span>{worst}–{best} kWh/yr</span>
+            <span>{worst}–{best} {t.common.kwhPerYear}</span>
             <span className="text-accent">Σ {total.toLocaleString()}</span>
           </div>
           <div className="hidden lg:block text-xs text-secondary">{t.panelYield.hint}</div>
@@ -113,7 +113,7 @@ export function HeatmapLegend() {
             <span className="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>
             <span className="text-secondary font-sans">{t.heatmapLegend.litBySun}</span>
             <span className="text-success ml-auto font-mono text-xs">
-              {liveShading ? `${liveShading.litCellsCount} cells` : 'Unobstructed'}
+              {liveShading ? `${liveShading.litCellsCount} ${t.planner.expert.cells}` : t.heatmapLegend.unobstructed}
             </span>
           </div>
 
@@ -121,7 +121,7 @@ export function HeatmapLegend() {
             <span className="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>
             <span className="text-secondary font-sans">{t.heatmapLegend.inShadow}</span>
             <span className="text-danger ml-auto font-mono text-xs">
-              {liveShading ? `${liveShading.shadedCellsCount} cells` : 'Occluded'}
+              {liveShading ? `${liveShading.shadedCellsCount} ${t.planner.expert.cells}` : t.heatmapLegend.occluded}
             </span>
           </div>
 

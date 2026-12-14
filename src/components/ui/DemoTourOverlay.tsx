@@ -6,10 +6,23 @@ export function DemoTourOverlay() {
   const { t } = useLanguage();
   const isDemoPlaying = useSolarStore((s) => s.isDemoPlaying);
   const demoStep = useSolarStore((s) => s.demoStep);
-  const demoStatusText = useSolarStore((s) => s.demoStatusText);
+  const building = useSolarStore((s) => s.getSelectedBuilding());
   const stopDemoTour = useSolarStore((s) => s.stopDemoTour);
 
   if (!isDemoPlaying && demoStep === 0) return null;
+
+  // Status lines come from the translations, so the banner follows the language switch mid-demo.
+  const d = t.demoTour;
+  const name = building?.name ?? '';
+  const demoStatusText = [
+    '',
+    d.status1.replace('{building}', name),
+    d.status2.replace('{building}', name),
+    d.step3,
+    d.status4.replace('{kwh}', String(building?.defaultMonthlyKWh ?? '')),
+    d.step5,
+    d.step6,
+  ][demoStep] ?? '';
 
   return (
     <div id="demo-banner" className="absolute top-2 lg:top-20 left-1/2 -translate-x-1/2 max-lg:w-[calc(100%-1rem)] xl:w-max xl:max-w-[calc(100%-36rem)] z-20 pointer-events-auto">
@@ -37,7 +50,8 @@ export function DemoTourOverlay() {
         <button
           onClick={stopDemoTour}
           className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-slate-800 transition-colors"
-          title="Close Tour Banner"
+          title={t.demoTour.closeBanner}
+          aria-label={t.demoTour.closeBanner}
         >
           <X className="w-4 h-4" />
         </button>

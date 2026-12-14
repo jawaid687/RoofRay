@@ -98,37 +98,37 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
       return [
         {
           id: 'viability',
-          text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
+          text: t.aiAdvisor.suggestedViability,
           icon: Zap,
           color: 'text-accent',
         },
         {
           id: 'placement',
-          text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
+          text: t.aiAdvisor.suggestedPlacement,
           icon: Layers,
           color: 'text-info',
         },
         {
           id: 'shading',
-          text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & obstacle impact.',
+          text: t.aiAdvisor.suggestedShading,
           icon: Sun,
           color: 'text-accent',
         },
         {
           id: 'payback',
-          text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback in BDT.',
+          text: t.aiAdvisor.suggestedPayback,
           icon: TrendingUp,
           color: 'text-success',
         },
         {
           id: 'bd-netmetering',
-          text: t.aiAdvisor.suggestedBdNetMetering || 'Check Bangladesh SREDA 2025 Net Metering Guideline eligibility & capacity limits.',
+          text: t.aiAdvisor.suggestedBdNetMetering,
           icon: ShieldCheck,
           color: 'text-info',
         },
         {
           id: 'bd-bpdb',
-          text: t.aiAdvisor.suggestedBdBPDB || 'What are BPDB grid interconnection & tariff rules?',
+          text: t.aiAdvisor.suggestedBdBPDB,
           icon: MapPin,
           color: 'text-cyan-400',
         },
@@ -139,37 +139,37 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
       return [
         {
           id: 'viability',
-          text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
+          text: t.aiAdvisor.suggestedViability,
           icon: Zap,
           color: 'text-accent',
         },
         {
           id: 'placement',
-          text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
+          text: t.aiAdvisor.suggestedPlacement,
           icon: Layers,
           color: 'text-info',
         },
         {
           id: 'shading',
-          text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & obstacle impact.',
+          text: t.aiAdvisor.suggestedShading,
           icon: Sun,
           color: 'text-accent',
         },
         {
           id: 'payback',
-          text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback & energy coverage.',
+          text: t.aiAdvisor.suggestedPayback,
           icon: TrendingUp,
           color: 'text-success',
         },
         {
           id: 'us-regs',
-          text: t.aiAdvisor.suggestedUsRegs || 'Check California solar regulations & NEM 3.0 rules.',
+          text: t.aiAdvisor.suggestedUsRegs,
           icon: ShieldCheck,
           color: 'text-info',
         },
         {
           id: 'us-interconnect',
-          text: t.aiAdvisor.suggestedUsInterconnect || 'What are US utility interconnection requirements?',
+          text: t.aiAdvisor.suggestedUsInterconnect,
           icon: MapPin,
           color: 'text-cyan-400',
         },
@@ -180,31 +180,31 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
       return [
         {
           id: 'viability',
-          text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
+          text: t.aiAdvisor.suggestedViability,
           icon: Zap,
           color: 'text-accent',
         },
         {
           id: 'placement',
-          text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
+          text: t.aiAdvisor.suggestedPlacement,
           icon: Layers,
           color: 'text-info',
         },
         {
           id: 'shading',
-          text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & obstacle impact.',
+          text: t.aiAdvisor.suggestedShading,
           icon: Sun,
           color: 'text-accent',
         },
         {
           id: 'payback',
-          text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback & feed-in tariffs.',
+          text: t.aiAdvisor.suggestedPayback,
           icon: TrendingUp,
           color: 'text-success',
         },
         {
           id: 'au-regs',
-          text: t.aiAdvisor.suggestedAuRegs || 'Check Clean Energy Council guidelines & STC incentives.',
+          text: t.aiAdvisor.suggestedAuRegs,
           icon: ShieldCheck,
           color: 'text-info',
         },
@@ -221,37 +221,37 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
       return [
         {
           id: 'viability',
-          text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
+          text: t.aiAdvisor.suggestedViability,
           icon: Zap,
           color: 'text-accent',
         },
         {
           id: 'placement',
-          text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
+          text: t.aiAdvisor.suggestedPlacement,
           icon: Layers,
           color: 'text-info',
         },
         {
           id: 'shading',
-          text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & seasonal variation.',
+          text: t.aiAdvisor.suggestedShading,
           icon: Sun,
           color: 'text-accent',
         },
         {
           id: 'payback',
-          text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback & energy coverage.',
+          text: t.aiAdvisor.suggestedPayback,
           icon: TrendingUp,
           color: 'text-success',
         },
         {
           id: 'uk-regs',
-          text: t.aiAdvisor.suggestedUkRegs || 'Check UK Smart Export Guarantee (SEG) & G98/G99 rules.',
+          text: t.aiAdvisor.suggestedUkRegs,
           icon: ShieldCheck,
           color: 'text-info',
         },
         {
           id: 'orientation',
-          text: t.aiAdvisor.suggestedOrientation || 'Recommend optimal south-facing tilt for UK latitude.',
+          text: t.aiAdvisor.suggestedOrientation,
           icon: MapPin,
           color: 'text-cyan-400',
         },
@@ -262,37 +262,37 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
     return [
       {
         id: 'viability',
-        text: t.aiAdvisor.suggestedViability || 'Analyze my rooftop solar viability & payback.',
+        text: t.aiAdvisor.suggestedViability,
         icon: Zap,
         color: 'text-accent',
       },
       {
         id: 'placement',
-        text: t.aiAdvisor.suggestedPlacement || 'Optimize solar panel placement on this roof.',
+        text: t.aiAdvisor.suggestedPlacement,
         icon: Layers,
         color: 'text-info',
       },
       {
         id: 'shading',
-        text: t.aiAdvisor.suggestedShading || 'Explain current shading conditions & obstacle impact.',
+        text: t.aiAdvisor.suggestedShading,
         icon: Sun,
         color: 'text-accent',
       },
       {
         id: 'payback',
-        text: t.aiAdvisor.suggestedPayback || 'Calculate solar investment payback & energy coverage.',
+        text: t.aiAdvisor.suggestedPayback,
         icon: TrendingUp,
         color: 'text-success',
       },
       {
         id: 'netmetering',
-        text: t.aiAdvisor.suggestedNetMetering || 'Check local net-metering regulations & utility caps.',
+        text: t.aiAdvisor.suggestedNetMetering,
         icon: ShieldCheck,
         color: 'text-info',
       },
       {
         id: 'orientation',
-        text: t.aiAdvisor.suggestedOrientation || 'Recommend optimal panel orientation & tilt angle.',
+        text: t.aiAdvisor.suggestedOrientation,
         icon: MapPin,
         color: 'text-cyan-400',
       },
@@ -624,13 +624,13 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                 <span>{energy.installedCapacityKW} kW</span>
               </span>
               <span>•</span>
-              <span>{energy.panelCount} {t.aiAdvisor.panels || 'panels'}</span>
+              <span>{energy.panelCount} {t.aiAdvisor.panels}</span>
               <span>•</span>
-              <span className="text-accent">{exposureScore !== null ? `${exposureScore}% ${t.aiAdvisor.sun || 'sun'}` : (t.aiAdvisor.notAnalyzed || 'Not Analyzed')}</span>
+              <span className="text-accent">{exposureScore !== null ? `${exposureScore}% ${t.aiAdvisor.sun}` : (t.aiAdvisor.notAnalyzed)}</span>
               <span>•</span>
               <span className="text-info font-mono">{formattedCapex}</span>
               <span>•</span>
-              <span className="text-secondary">{energy.solarCoveragePercent}% {t.aiAdvisor.annualCoverage || 'annual coverage'}</span>
+              <span className="text-secondary">{energy.solarCoveragePercent}% {t.aiAdvisor.annualCoverage}</span>
             </div>
           </div>
         </div>
@@ -642,7 +642,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
               data-tour="advisor-report"
               onClick={onOpenReportModal}
               className="px-2 py-1.5 rounded-lg bg-surface-1/80 hover:bg-slate-800 border border-strong/80 text-secondary hover:text-white text-xs font-semibold flex items-center gap-1 transition-all"
-              title="Open full printable engineering report"
+              title={t.aiAdvisor.openReportTitle}
             >
               <FileText className="w-3.5 h-3.5 text-info" />
               <span className="hidden sm:inline">{t.aiAdvisor.fullReport}</span>
@@ -652,7 +652,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           <button
             onClick={() => handleClearConversation()}
             className="p-1.5 rounded-lg bg-surface-1/80 hover:bg-slate-800 border border-strong/80 text-secondary hover:text-white transition-all"
-            title={t.aiAdvisor.startNewChat || 'Start New Chat'}
+            title={t.aiAdvisor.startNewChat}
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -661,7 +661,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             <button
               onClick={() => setShowClearConfirm(true)}
               className="p-1.5 rounded-lg bg-surface-1/80 hover:bg-red-950/50 border border-strong/80 hover:border-red-800/60 text-secondary hover:text-danger transition-all"
-              title={t.aiAdvisor.clearConversation || 'Clear Conversation'}
+              title={t.aiAdvisor.clearConversation}
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -671,11 +671,11 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             <button
               onClick={onToggleWide}
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-1/80 hover:bg-slate-800 border border-strong/80 text-secondary hover:text-white text-xs font-semibold transition-all shadow-sm"
-              title={isWide ? (t.aiAdvisor.collapseChat || 'Collapse Chat') : (t.aiAdvisor.expandChat || 'Expand Chat')}
+              title={isWide ? (t.aiAdvisor.collapseChat) : (t.aiAdvisor.expandChat)}
               aria-label={isWide ? 'Collapse chat view' : 'Expand chat view'}
             >
               {isWide ? <Minimize2 className="w-3.5 h-3.5 text-accent" /> : <Maximize2 className="w-3.5 h-3.5 text-accent" />}
-              <span className="hidden sm:inline">{isWide ? (t.aiAdvisor.collapseChat || 'Collapse') : (t.aiAdvisor.expandChat || 'Expand')}</span>
+              <span className="hidden sm:inline">{isWide ? (t.aiAdvisor.collapseChat) : (t.aiAdvisor.expandChat)}</span>
             </button>
           )}
         </div>
@@ -701,8 +701,8 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
       {/* Clear Confirmation Modal Popover */}
       {showClearConfirm && (
-        <div className="absolute top-14 right-3 z-30 p-3 bg-surface-1 border border-red-800/60 rounded-xl shadow-xl space-y-2 max-w-xs animate-in fade-in zoom-in-95">
-          <p className="text-xs text-primary">{t.aiAdvisor.clearConfirm || 'Clear all messages in this conversation?'}</p>
+        <div className="absolute top-14 right-3 z-30 p-3 bg-surface-1 border border-red-800/60 rounded-xl shadow-xl space-y-2 max-w-xs animate-fade-in">
+          <p className="text-xs text-primary">{t.aiAdvisor.clearConfirm}</p>
           <div className="flex justify-end gap-2 pt-1">
             <button
               onClick={() => setShowClearConfirm(false)}
@@ -728,7 +728,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
       >
         {/* WELCOME SCREEN (When no messages exist) */}
         {messages.length === 0 && (
-          <div className="py-4 space-y-5 animate-in fade-in duration-300 max-w-2xl mx-auto">
+          <div className="py-4 space-y-5 animate-fade-in max-w-2xl mx-auto">
             {/* Assistant Welcome Banner */}
             <div data-tour="advisor-recommendations" className="p-4 sm:p-5 rounded-xl bg-surface-1 border border-default space-y-3 shadow-md">
               <div className="flex items-center gap-3">
@@ -737,10 +737,10 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                 </div>
                 <div>
                   <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                    <span>{t.aiAdvisor.welcomeTitle || 'Your AI Solar Engineering Assistant'}</span>
+                    <span>{t.aiAdvisor.welcomeTitle}</span>
                   </h3>
                   <p className="text-xs text-secondary mt-0.5">
-                    {t.aiAdvisor.welcomeDesc || 'Ask questions about rooftop solar potential, panel optimization, shading, energy generation and financial performance.'}
+                    {t.aiAdvisor.welcomeDesc}
                   </p>
                 </div>
               </div>
@@ -750,11 +750,11 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 text-success" />
                   <span className="text-secondary">
-                    {t.aiAdvisor.groundedNotice || 'Grounded in RoofRay 3D Raycasting & verified engineering knowledge'}
+                    {t.aiAdvisor.groundedNotice}
                   </span>
                 </div>
                 <span className="text-xs font-mono text-accent bg-amber-500/10 px-2 py-0.5 rounded">
-                  {t.aiAdvisor.singleSourceOfTruth || 'Single Source of Truth'}
+                  {t.aiAdvisor.singleSourceOfTruth}
                 </span>
               </div>
             </div>
@@ -763,7 +763,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             <div className="space-y-2.5">
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-secondary">
-                  {(t.aiAdvisor.locationQuestions || 'Location-Specific Questions ({city})').replace('{city}', location.city)}
+                  {(t.aiAdvisor.locationQuestions).replace('{city}', location.city)}
                 </span>
                 <span className="text-xs text-accent font-mono">
                   {location.country}
@@ -847,7 +847,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                       <button
                         onClick={() => handleCopyMessage(msg.id, msg.text)}
                         className="p-1.5 rounded-lg hover:bg-slate-800 hover:text-white transition-colors"
-                        title="Copy Response"
+                        title={t.aiAdvisor.copyResponse}
                       >
                         {copiedId === msg.id ? (
                           <Check className="w-3.5 h-3.5 text-success" />
@@ -859,7 +859,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                         <button
                           onClick={() => handleRetryLast(msg.userPromptOriginal)}
                           className="p-1.5 rounded-lg hover:bg-slate-800 hover:text-info transition-colors"
-                          title="Retry Inquiry"
+                          title={t.aiAdvisor.retryInquiry}
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                         </button>
@@ -902,7 +902,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                           >
                             <div className="flex items-center gap-2">
                               <CheckCircle2 className="w-4 h-4 text-accent" />
-                              <span>{t.aiAdvisor.engineeringRecommendations || 'Engineering Recommendations'}</span>
+                              <span>{t.aiAdvisor.engineeringRecommendations}</span>
                               <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent font-mono">
                                 {data.recommendations.length}
                               </span>
@@ -931,7 +931,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                           >
                             <div className="flex items-center gap-2">
                               <ShieldCheck className="w-4 h-4 text-success" />
-                              <span>{t.aiAdvisor.advantagesRisksTitle || 'Key Advantages & Risk Analysis'}</span>
+                              <span>{t.aiAdvisor.advantagesRisksTitle}</span>
                             </div>
                             {advOpen ? <ChevronUp className="w-4 h-4 text-secondary" /> : <ChevronDown className="w-4 h-4 text-secondary" />}
                           </button>
@@ -940,7 +940,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                               {/* Advantages */}
                               <div className="p-3 rounded-lg bg-emerald-950/20 border border-emerald-800/30 space-y-1.5">
                                 <span className="text-xs font-bold text-success flex items-center gap-1 uppercase tracking-wider">
-                                  <span>{t.aiAdvisor.advantagesTitle || 'Advantages'}</span>
+                                  <span>{t.aiAdvisor.advantagesTitle}</span>
                                 </span>
                                 <div className="space-y-1.5">
                                   {data.advantages?.map((adv, i) => (
@@ -956,7 +956,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                               <div className="p-3 rounded-lg bg-amber-950/20 border border-amber-800/30 space-y-1.5">
                                 <span className="text-xs font-bold text-accent flex items-center gap-1 uppercase tracking-wider">
                                   <AlertTriangle className="w-3.5 h-3.5 text-accent" />
-                                  <span>{t.aiAdvisor.risksTitle || 'Risks & Limitations'}</span>
+                                  <span>{t.aiAdvisor.risksTitle}</span>
                                 </span>
                                 <div className="space-y-1.5">
                                   {data.risks?.map((risk, i) => (
@@ -980,7 +980,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                         >
                           <div className="flex items-center gap-2">
                             <TrendingUp className="w-4 h-4 text-info" />
-                            <span>{t.aiAdvisor.financialPerformanceTitle || 'Financial Performance & Economic Transparency'}</span>
+                            <span>{t.aiAdvisor.financialPerformanceTitle}</span>
                           </div>
                           {finOpen ? <ChevronUp className="w-4 h-4 text-secondary" /> : <ChevronDown className="w-4 h-4 text-secondary" />}
                         </button>
@@ -988,27 +988,27 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                           <div className="p-3.5 pt-0 border-t border-default/50 space-y-3">
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                               <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
-                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.totalCapitalCost || 'Total Capital Cost'}</span>
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.totalCapitalCost}</span>
                                 <span className="text-sm font-mono font-bold text-white mt-0.5 block">{currencySymbol}{financial.totalSystemCost.toLocaleString()}</span>
                               </div>
                               <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
-                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.annualBillSavings || 'Annual Bill Savings'}</span>
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.annualBillSavings}</span>
                                 <span className="text-sm font-mono font-bold text-success mt-0.5 block">{currencySymbol}{(financial.annualSavings ?? financial.annualSavingsUSD ?? 0).toLocaleString()}/yr</span>
                               </div>
                               <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
-                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.estimatedPayback || 'Estimated Payback'}</span>
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.estimatedPayback}</span>
                                 <span className="text-sm font-mono font-bold text-accent mt-0.5 block">{financial.paybackYears !== null ? `${financial.paybackYears} years` : 'N/A'}</span>
                               </div>
                               <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
-                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.twentyYearNetBenefit || '20-Year Net Benefit'}</span>
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.twentyYearNetBenefit}</span>
                                 <span className="text-sm font-mono font-bold text-info mt-0.5 block">{currencySymbol}{(financial.twentyYearNetSavings ?? financial.twentyYearNetSavingsUSD ?? 0).toLocaleString()}</span>
                               </div>
                               <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
-                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.projectRoi || 'Project ROI'}</span>
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.projectRoi}</span>
                                 <span className="text-sm font-mono font-bold text-info mt-0.5 block">{financial.roiPercent}%</span>
                               </div>
                               <div className="p-2.5 rounded-lg bg-surface-1/70 border border-default">
-                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.annualEnergyCoverage || 'Annual Energy Coverage'}</span>
+                                <span className="text-xs text-secondary block font-medium">{t.aiAdvisor.annualEnergyCoverage}</span>
                                 <span className="text-sm font-mono font-bold text-primary mt-0.5 block">{energy.solarCoveragePercent}%</span>
                               </div>
                             </div>
@@ -1016,10 +1016,10 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                             {/* Financial Disclosure & Transparency Note */}
                             <div className="p-2.5 rounded-lg bg-bg/80 border border-default/80 text-xs text-secondary leading-relaxed space-y-1">
                               <span className="font-bold text-secondary block text-xs uppercase tracking-wider">
-                                {t.aiAdvisor.financialDisclosure || 'Financial Transparency & Simulation Disclosure'}:
+                                {t.aiAdvisor.financialDisclosure}:
                               </span>
                               <p>
-                                {t.aiAdvisor.financialDisclosureText || 'Annual bill savings and payback reflect annualized net-metering offset under the applied flat tariff. Actual bill savings depend on utility rate structures, time-of-use tariffs, and interval load profiles.'} Applied Tariff: <strong className="text-primary font-mono">{currencySymbol}{financial.tariffPerKWh ?? 'N/A'}/kWh</strong>.
+                                {t.aiAdvisor.financialDisclosureText} Applied Tariff: <strong className="text-primary font-mono">{currencySymbol}{financial.tariffPerKWh ?? 'N/A'}/kWh</strong>.
                               </p>
                               <p className="text-xs text-muted">
                                 Note: This simulation models annualized geometric energy offset (annual generation / consumption). Real-world sub-hourly self-consumption requires interval smart-meter load monitoring.
@@ -1080,7 +1080,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                           >
                             <div className="flex items-center gap-2">
                               <Info className="w-4 h-4 text-info" />
-                              <span>{t.aiAdvisor.citationsGrounding || 'Technical Citations Grounding'}</span>
+                              <span>{t.aiAdvisor.citationsGrounding}</span>
                               <span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-info font-mono">
                                 {data.sources.length} sources
                               </span>
@@ -1108,7 +1108,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                                         <button
                                           onClick={() => handleCopyCitation(src.url!)}
                                           className="p-1 rounded text-secondary hover:text-white"
-                                          title="Copy source link"
+                                          title={t.aiAdvisor.copySourceLink}
                                         >
                                           {copiedUrl === src.url ? (
                                             <Check className="w-3 h-3 text-success" />
@@ -1165,14 +1165,14 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
         {/* 3. THINKING / LOADING INDICATOR */}
         {loading && (
-          <div className="flex justify-start items-start gap-2.5 animate-in fade-in duration-200">
+          <div className="flex justify-start items-start gap-2.5 animate-fade-in">
             <div className="w-7 h-7 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-accent shrink-0">
               <Bot className="w-3.5 h-3.5 animate-spin" />
             </div>
             <div className="p-3.5 rounded-xl rounded-tl-sm bg-surface-1 border border-strong/80 text-primary shadow-sm space-y-1 max-w-sm">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-accent">
-                  {t.aiAdvisor.analyzing || 'Analyzing your solar data...'}
+                  {t.aiAdvisor.analyzing}
                 </span>
                 <div className="flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: '0ms' }}></span>
@@ -1198,7 +1198,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           className="absolute right-4 bottom-20 z-20 px-3 py-1.5 rounded-full bg-surface-2 hover:bg-slate-700 border border-slate-600 text-white text-xs font-semibold shadow-lg flex items-center gap-1.5 transition-all"
         >
           <span>↓</span>
-          <span>{t.aiAdvisor.scrollToBottom || 'New message'}</span>
+          <span>{t.aiAdvisor.scrollToBottom}</span>
         </button>
       )}
 
@@ -1243,7 +1243,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder={t.aiAdvisor.chatInputPlaceholder || 'Ask anything about your solar project (Enter to send, Shift+Enter for newline)...'}
+            placeholder={t.aiAdvisor.chatInputPlaceholder}
             className="flex-1 bg-transparent p-1.5 text-xs sm:text-sm text-primary placeholder-slate-500 focus:outline-none resize-none font-sans max-h-24 leading-relaxed"
             disabled={loading}
           />
@@ -1251,7 +1251,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             onClick={() => handleSendMessage()}
             disabled={!input.trim() || loading}
             className="p-2 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
-            title="Send to AI Solar Advisor (Enter)"
+            title={t.aiAdvisor.sendTitle}
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin text-slate-950" />

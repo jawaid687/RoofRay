@@ -79,7 +79,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
       {isOutdated && (
         <div className="p-2.5 rounded-lg bg-amber-950/40 border border-amber-800/60 text-xs text-amber-200 flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5 text-accent shrink-0" />
-          <span className="text-xs font-medium">{t.recommendation.outdatedDesc || 'Settings modified — re-optimization suggested.'}</span>
+          <span className="text-xs font-medium">{t.recommendation.outdatedDesc}</span>
         </div>
       )}
 

@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { SegmentedControl } from '../ui/SegmentedControl';
+import { nextQuickHeatmapMode, rememberStaticMode } from './heatmapToggle';
 import {
   ChevronDown,
   ChevronUp,
@@ -34,6 +35,15 @@ export function ViewportControls() {
   const setShowCompass = useSolarStore((s) => s.setShowCompass);
   const heatmapMode = useSolarStore((s) => s.heatmapMode);
   const setHeatmapMode = useSolarStore((s) => s.setHeatmapMode);
+  // Last static view (Annual or Monthly), so the quick toggle returns to it instead of dropping Monthly.
+  const lastStaticMode = useRef<'annual' | 'monthly'>('annual');
+  lastStaticMode.current = rememberStaticMode(heatmapMode, lastStaticMode.current);
+  const heatmapModeLabel = {
+    live: t.locationTime.liveMode,
+    annual: t.locationTime.annualMode,
+    monthly: t.locationTime.monthlyMode,
+  }[heatmapMode];
+  const vc = t.viewportControls;
 
   // Playback state (FR-2.4)
   const isPlayingDay = useSolarStore((s) => s.isPlayingDay);
@@ -90,7 +100,7 @@ export function ViewportControls() {
                     ? 'bg-sky-500/20 text-info border-sky-400/40 shadow-sm'
                     : 'bg-surface-1/80 text-secondary border-strong/80'
                 }`}
-                title={`Active Simulation Date: ${formattedDate}`}
+                title={`${vc.simulationDate}: ${formattedDate}`}
               >
                 {formattedDate}
               </span>
@@ -137,8 +147,8 @@ export function ViewportControls() {
             </div>
 
             <div className="flex items-center gap-2.5 text-xs text-secondary font-mono">
-              <span title="Solar elevation angle above horizon">{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
-              <span title="Solar azimuth relative to North">{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
+              <span title={vc.elevationTitle}>{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
+              <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
             </div>
           </div>
 
@@ -168,8 +178,8 @@ export function ViewportControls() {
                 <button
                   onClick={handleJumpSunrise}
                   className="px-2 py-1 rounded-md bg-surface-1/60 hover:bg-slate-800 text-secondary flex items-center gap-1 border border-default text-xs"
-                  title={`Jump to Sunrise (${sunState.sunrise.localTimeFormatted})`}
-                  aria-label="Jump to Sunrise"
+                  title={`${vc.jumpSunrise} (${sunState.sunrise.localTimeFormatted})`}
+                  aria-label={vc.jumpSunrise}
                 >
                   <Sunrise className="w-3 h-3 text-accent" />
                   <span>{sunState.sunrise.localTimeFormatted}</span>
@@ -182,8 +192,8 @@ export function ViewportControls() {
                   setTimeOfDay(parts[0] + parts[1] / 60);
                 }}
                 className="px-2 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-accent flex items-center gap-1 border border-amber-500/30 font-semibold text-xs"
-                title={`Jump to Solar Noon (${sunState.solarNoon.localTimeFormatted})`}
-                aria-label="Jump to Solar Noon"
+                title={`${vc.jumpNoon} (${sunState.solarNoon.localTimeFormatted})`}
+                aria-label={vc.jumpNoon}
               >
                 <Sun className="w-3 h-3 text-accent" />
                 <span>{sunState.solarNoon.localTimeFormatted}</span>
@@ -193,8 +203,8 @@ export function ViewportControls() {
                 <button
                   onClick={handleJumpSunset}
                   className="px-2 py-1 rounded-md bg-surface-1/60 hover:bg-slate-800 text-secondary flex items-center gap-1 border border-default text-xs"
-                  title={`Jump to Sunset (${sunState.sunset.localTimeFormatted})`}
-                  aria-label="Jump to Sunset"
+                  title={`${vc.jumpSunset} (${sunState.sunset.localTimeFormatted})`}
+                  aria-label={vc.jumpSunset}
                 >
                   <Sunset className="w-3 h-3 text-accent" />
                   <span>{sunState.sunset.localTimeFormatted}</span>
@@ -206,17 +216,17 @@ export function ViewportControls() {
             <div data-tour="viz-controls" className="flex items-center gap-1">
               {/* Heatmap Mode Quick Toggle */}
               <button
-                onClick={() => setHeatmapMode(heatmapMode === 'live' ? 'annual' : 'live')}
+                onClick={() => setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode.current))}
                 className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
                   heatmapMode === 'live'
                     ? 'bg-surface-2 text-success border border-emerald-500/40'
                     : 'bg-surface-2 text-accent border border-amber-500/40'
                 }`}
-                title={`Mode: ${heatmapMode === 'live' ? 'Live Raycast' : 'Annual Exposure'}`}
-                aria-label="Toggle Heatmap Mode"
+                title={`${t.locationTime.heatmapModeTitle}: ${heatmapModeLabel}`}
+                aria-label={vc.toggleHeatmapMode}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${heatmapMode === 'live' ? 'bg-emerald-400' : 'bg-accent'}`} />
-                <span className="text-xs font-mono">{heatmapMode === 'live' ? 'Live' : 'Annual'}</span>
+                <span className="text-xs font-mono">{heatmapModeLabel}</span>
               </button>
 
               {/* Heatmap Visibility Toggle */}
@@ -227,8 +237,8 @@ export function ViewportControls() {
                     ? 'bg-surface-2 text-info border border-sky-500/40'
                     : 'bg-surface-1/60 text-muted border border-default'
                 }`}
-                title={showHeatmap ? 'Hide Rooftop Solar Heatmap' : 'Show Rooftop Solar Heatmap'}
-                aria-label="Toggle Heatmap"
+                title={showHeatmap ? vc.hideHeatmapTitle : vc.showHeatmapTitle}
+                aria-label={vc.toggleHeatmap}
               >
                 <Layers className="w-3.5 h-3.5" />
               </button>
@@ -241,8 +251,8 @@ export function ViewportControls() {
                     ? 'bg-surface-2 text-accent border border-amber-500/40'
                     : 'bg-surface-1/60 text-muted border border-default'
                 }`}
-                title={showShadows ? 'Hide Shadows' : 'Show Shadows'}
-                aria-label="Toggle Shadows"
+                title={showShadows ? vc.hideShadowsTitle : vc.showShadowsTitle}
+                aria-label={vc.toggleShadows}
               >
                 {showShadows ? <Eye className="w-3.5 h-3.5 text-accent" /> : <EyeOff className="w-3.5 h-3.5 text-muted" />}
               </button>
@@ -255,8 +265,8 @@ export function ViewportControls() {
                     ? 'bg-surface-2 text-accent border border-amber-500/40'
                     : 'bg-surface-1/60 text-muted border border-default'
                 }`}
-                title={showSunPath ? 'Hide 3D Sun Path' : 'Show 3D Sun Path'}
-                aria-label="Toggle Sun Path"
+                title={showSunPath ? vc.hideSunPathTitle : vc.showSunPathTitle}
+                aria-label={vc.toggleSunPath}
               >
                 <Sun className="w-3.5 h-3.5 text-accent" />
               </button>
@@ -269,8 +279,8 @@ export function ViewportControls() {
                     ? 'bg-surface-2 text-primary border border-slate-600'
                     : 'bg-surface-1/60 text-muted border border-default'
                 }`}
-                title={showCompass ? 'Hide Compass' : 'Show Compass'}
-                aria-label="Toggle Compass"
+                title={showCompass ? vc.hideCompassTitle : vc.showCompassTitle}
+                aria-label={vc.toggleCompass}
               >
                 <CompassIcon className="w-3.5 h-3.5 text-danger" />
               </button>

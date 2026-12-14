@@ -225,7 +225,6 @@ export interface SolarStoreState {
   // Guided Demo Flow
   isDemoPlaying: boolean;
   demoStep: number;
-  demoStatusText: string;
 
   // Financial & Currency Configuration (Phase 2 & Priority 2)
   currency: CurrencyCode;
@@ -608,7 +607,6 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
     isDemoPlaying: false,
     demoStep: 0,
-    demoStatusText: '',
 
     // Financial & Currency state
     currency: 'USD',
@@ -2201,11 +2199,10 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       set({
         isDemoPlaying: true,
         demoStep: 1,
-        demoStatusText: `1/6 Target building active: ${targetBldg.name}...`,
       });
 
       setTimeout(() => {
-        set({ demoStep: 2, demoStatusText: `2/6 Simulating diurnal sun path & shadow casting for ${targetBldg.name}...` });
+        set({ demoStep: 2 });
         let currentHour = 8;
         const interval = setInterval(() => {
           currentHour += 0.5;
@@ -2218,7 +2215,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       }, 1500);
 
       setTimeout(async () => {
-        set({ demoStep: 3, demoStatusText: '3/6 Raytracing rooftop grid & detecting shade exposure...' });
+        set({ demoStep: 3 });
         get().setShowHeatmap(true);
         await get().runAnalysisForSelectedBuilding();
       }, 4200);
@@ -2226,14 +2223,13 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       setTimeout(() => {
         set({
           demoStep: 4,
-          demoStatusText: `4/6 Calibrating ${targetBldg.defaultMonthlyKWh} kWh monthly demand & 450W bifacial modules...`,
         });
         get().setSelectedPanelType('panel-450w');
         get().setMonthlyConsumption(targetBldg.defaultMonthlyKWh);
       }, 6200);
 
       setTimeout(async () => {
-        set({ demoStep: 5, demoStatusText: '5/6 Synthesizing optimal layout under "Demand Matching" mode...' });
+        set({ demoStep: 5 });
         get().setOptimizationMode('need');
         await get().generateSolarLayout();
       }, 7800);
@@ -2241,14 +2237,13 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       setTimeout(() => {
         set({
           demoStep: 6,
-          demoStatusText: '6/6 Demo complete! Solar plan generated with deterministic financials & explainability.',
           isDemoPlaying: false,
         });
       }, 9800);
     },
 
     stopDemoTour: () => {
-      set({ isDemoPlaying: false, demoStep: 0, demoStatusText: '' });
+      set({ isDemoPlaying: false, demoStep: 0 });
     },
 
     // Project Persistence & Sharing (DDIA Durability)

@@ -56,7 +56,7 @@ interface SystemHealthData {
 
 export function DocsPage() {
   const { navigate } = useRouter();
-  const { language, toggleLanguage } = useLanguage();
+  const { language, toggleLanguage, t } = useLanguage();
   const [activeSection, setActiveSection] = useState<string>('product-overview');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
@@ -284,7 +284,7 @@ export function DocsPage() {
               <button
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs"
-                title="Clear Search"
+                title={t.nav.clearSearch}
               >
                 {isBn ? 'মুছুন' : 'Clear'}
               </button>
@@ -317,8 +317,8 @@ export function DocsPage() {
             <button
               onClick={toggleLanguage}
               className="px-2.5 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-semibold transition-all"
-              title="Toggle Language (English / বাংলা)"
-              aria-label="Switch Language"
+              title={t.nav.switchLanguageTitle}
+              aria-label={t.nav.switchLanguageLabel}
             >
               {isBn ? 'English' : 'বাংলা'}
             </button>
@@ -327,8 +327,8 @@ export function DocsPage() {
             <button
               onClick={() => navigate('/')}
               className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium transition-all"
-              title="Return to Public Landing Page"
-              aria-label="Public Landing Page"
+              title={t.nav.landingTitle}
+              aria-label={t.nav.landingLabel}
             >
               <Home className="w-3.5 h-3.5 text-slate-400" />
               <span>{isBn ? 'হোম' : 'Home'}</span>
@@ -338,8 +338,8 @@ export function DocsPage() {
             <button
               onClick={() => navigate('/app')}
               className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-all shadow-sm active:scale-95"
-              title="Launch Interactive 3D Solar Studio"
-              aria-label="Launch 3D Studio"
+              title={t.nav.launchStudioTitle}
+              aria-label={t.nav.launchStudioLabel}
             >
               <Sun className="w-3.5 h-3.5 fill-current" />
               <span>{isBn ? 'সোলার স্টুডিও' : 'Launch Studio'}</span>
@@ -350,8 +350,8 @@ export function DocsPage() {
             <button
               onClick={() => setMobileNavOpen(!mobileNavOpen)}
               className="p-1.5 rounded-lg border border-slate-800 bg-slate-900 md:hidden text-slate-300"
-              title="Toggle Documentation Menu"
-              aria-label="Toggle Documentation Navigation"
+              title={t.nav.toggleDocsMenu}
+              aria-label={t.nav.toggleDocsNav}
             >
               <ChevronDown className={`w-4 h-4 transition-transform ${mobileNavOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -537,8 +537,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('live-system-status')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'live-system-status' ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -643,8 +643,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('product-overview')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'product-overview' ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -784,8 +784,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('investor-pitch')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'investor-pitch' ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -888,8 +888,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('technical-architecture')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'technical-architecture' ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -1071,8 +1071,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('ai-architecture')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'ai-architecture' ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -1172,8 +1172,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('solar-engineering')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'solar-engineering' ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -1253,8 +1253,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('data-sources')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'data-sources' ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -1316,8 +1316,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('privacy-and-security')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'privacy-and-security' ? (
                   <Check className="w-4 h-4 text-emerald-400" />
@@ -1366,8 +1366,8 @@ export function DocsPage() {
               <button
                 onClick={() => copyAnchor('scalability-roadmap')}
                 className="p-1.5 rounded-md hover:bg-slate-800 text-slate-400 hover:text-slate-200 text-xs"
-                title="Copy Section Anchor"
-                aria-label="Copy section anchor"
+                title={t.nav.copyAnchor}
+                aria-label={t.nav.copyAnchor}
               >
                 {copiedAnchor === 'scalability-roadmap' ? (
                   <Check className="w-4 h-4 text-emerald-400" />

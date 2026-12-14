@@ -34,6 +34,7 @@ import { runSystemDesignTests } from '../../tests/systemDesignHoles.test';
 import { runUiCleanlinessAndIconsTests } from '../../tests/uiCleanlinessAndIcons.test';
 import { runCameraFocusTests } from '../../tests/cameraFocus.test';
 import { runPlannerTests } from '../../tests/planner.test';
+import { runDialogA11yTests } from '../../tests/dialogA11y.test';
 import { runOnboardingTests } from '../../tests/onboarding.test';
 import { runEconomicsTests } from '../../tests/economics.test';
 import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
@@ -105,6 +106,11 @@ async function runUnitTests() {
 
   const uiCleanlinessResults = runUiCleanlinessAndIconsTests();
   if (uiCleanlinessResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const dialogA11yResults = runDialogA11yTests();
+  if (dialogA11yResults.failed > 0) {
     process.exit(1);
   }
 

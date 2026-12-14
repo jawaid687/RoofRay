@@ -6,7 +6,7 @@ import { FinancialSummary } from './FinancialSummary';
 import { RecommendationCard } from './RecommendationCard';
 import { ManualLayoutPanel } from './ManualLayoutPanel';
 import { AiAdvisorPanel } from './AiAdvisorPanel';
-import { SolarReportModal } from '../ui/SolarReportModal';
+import { useReportStore } from '../../store/useReportStore';
 import {
   Building2,
   Sparkles,
@@ -18,7 +18,7 @@ import {
 export function ControlPanel() {
   const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<'planner' | 'manual' | 'analytics' | 'advisor' | 'rationale'>('planner');
-  const [isReportOpen, setIsReportOpen] = useState(false);
+  const openReport = useReportStore((s) => s.openReport);
   const [isWide, setIsWide] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
@@ -146,7 +146,7 @@ export function ControlPanel() {
 
         {activeTab === 'advisor' && (
           <AiAdvisorPanel
-            onOpenReportModal={() => setIsReportOpen(true)}
+            onOpenReportModal={openReport}
             isWide={isWide}
             onToggleWide={() => setIsWide((prev) => !prev)}
           />
@@ -158,12 +158,6 @@ export function ControlPanel() {
           </div>
         )}
       </div>
-
-      {/* Exportable Solar Recommendation Report Modal */}
-      <SolarReportModal
-        isOpen={isReportOpen}
-        onClose={() => setIsReportOpen(false)}
-      />
     </aside>
   );
 }

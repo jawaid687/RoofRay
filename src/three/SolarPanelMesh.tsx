@@ -215,7 +215,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
             <div className="mb-1 font-semibold text-primary">{t.panelYield.cardTitle}</div>
             <div className="flex justify-between gap-3">
               <span className="text-secondary">{t.panelYield.energy}</span>
-              <span className="font-mono">{panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} kWh/yr` : '—'}</span>
+              <span className="font-mono">{panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} ${t.common.kwhPerYear}` : '—'}</span>
             </div>
             <div className="flex justify-between gap-3">
               <span className="text-secondary">{t.panelYield.shadingLoss}</span>

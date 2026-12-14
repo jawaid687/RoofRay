@@ -53,6 +53,14 @@ export default {
       spacing: {
         header: 'var(--header-height)',
       },
+      keyframes: {
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'pulse-subtle': { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.82' } },
+      },
+      animation: {
+        'fade-in': 'fade-in 180ms ease-out both',
+        'pulse-subtle': 'pulse-subtle 2.4s ease-in-out infinite',
+      },
       fontFamily: {
         sans: ['Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],

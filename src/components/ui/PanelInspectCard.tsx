@@ -36,7 +36,7 @@ export function PanelInspectCard() {
 
   const loss = getPanelShadingLossPct(panel);
   const rows = [
-    [t.panelYield.energy, panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} kWh/yr` : '—'],
+    [t.panelYield.energy, panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} ${t.common.kwhPerYear}` : '—'],
     [t.panelYield.shadingLoss, formatShadingLossPct(loss)],
     [
       t.panelYield.savingsShare,

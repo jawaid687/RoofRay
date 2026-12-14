@@ -16,6 +16,8 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { TutorialSectionKey } from '../../config/tutorialContent';
+import { useDialogA11y } from '../../hooks/useDialogA11y';
+import { isBackdropClick } from '../../hooks/dialogFocus';
 
 interface GuideItem {
   id: 'start' | 'camera' | TutorialSectionKey;
@@ -33,6 +35,7 @@ export function GuideHelpModal() {
   const isSectionCompleted = useGuidanceStore((s) => s.isSectionCompleted);
 
   const { t } = useLanguage();
+  const dialogRef = useDialogA11y<HTMLDivElement>(isHelpModalOpen, closeHelpModal);
 
   if (!isHelpModalOpen) return null;
 
@@ -46,38 +49,38 @@ export function GuideHelpModal() {
     {
       id: 'camera',
       icon: <Compass className="w-4 h-4 text-accent" />,
-      titleKey: t.guideHelp?.cameraGuide || 'Camera & 3D Navigation Guide',
-      descKey: t.guideHelp?.cameraDesc || 'Explore orbit rotation, panning, zoom, and full neighborhood framing.',
+      titleKey: t.guideHelp.cameraGuide,
+      descKey: t.guideHelp.cameraDesc,
     },
     {
       id: 'planner',
       icon: <Building2 className="w-4 h-4 text-accent" />,
-      titleKey: t.guideHelp?.plannerGuide || 'Planner Guide',
-      descKey: t.guideHelp?.plannerDesc || 'Learn building selection, ephemeris sun paths, and 3D raycasting.',
+      titleKey: t.guideHelp.plannerGuide,
+      descKey: t.guideHelp.plannerDesc,
     },
     {
       id: 'manual',
       icon: <MousePointer className="w-4 h-4 text-accent" />,
-      titleKey: t.guideHelp?.manualGuide || 'Manual Studio Guide',
-      descKey: t.guideHelp?.manualDesc || 'Master panel placement, rotation, setbacks, and heuristic layout.',
+      titleKey: t.guideHelp.manualGuide,
+      descKey: t.guideHelp.manualDesc,
     },
     {
       id: 'analytics',
       icon: <BarChart3 className="w-4 h-4 text-info" />,
-      titleKey: t.guideHelp?.economicsGuide || 'Economics Guide',
-      descKey: t.guideHelp?.economicsDesc || 'Understand CapEx, payback, tariffs, net metering, and 20-year ROI.',
+      titleKey: t.guideHelp.economicsGuide,
+      descKey: t.guideHelp.economicsDesc,
     },
     {
       id: 'advisor',
       icon: <Sparkles className="w-4 h-4 text-accent" />,
-      titleKey: t.guideHelp?.advisorGuide || 'AI Advisor Guide',
-      descKey: t.guideHelp?.advisorDesc || 'Consult the conversational AI engineer grounded in regional regulations.',
+      titleKey: t.guideHelp.advisorGuide,
+      descKey: t.guideHelp.advisorDesc,
     },
     {
       id: 'rationale',
       icon: <HelpCircle className="w-4 h-4 text-success" />,
-      titleKey: t.guideHelp?.whyPlanGuide || 'Why Plan Guide',
-      descKey: t.guideHelp?.whyPlanDesc || 'Review engineering rationale, obstacle setbacks, and shade avoidance.',
+      titleKey: t.guideHelp.whyPlanGuide,
+      descKey: t.guideHelp.whyPlanDesc,
     },
   ];
 
@@ -95,10 +98,20 @@ export function GuideHelpModal() {
   };
 
   return (
-    <div id="guide-help-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg/80 animate-fade-in">
+    <div
+      id="guide-help-modal"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg/80 animate-fade-in"
+      onClick={(e) => {
+        if (isBackdropClick(e.target, e.currentTarget)) closeHelpModal();
+      }}
+    >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guide-help-title"
+        tabIndex={-1}
         className="w-full max-w-xl glass-panel bg-surface-1 border border-strong/80 rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-default flex items-center justify-between">
@@ -107,11 +120,11 @@ export function GuideHelpModal() {
               <HelpCircle className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white tracking-tight">
-                {t.guideHelp?.title || 'Guide & Help'}
+              <h3 id="guide-help-title" className="text-sm font-bold text-white tracking-tight">
+                {t.guideHelp.title}
               </h3>
               <p className="text-xs text-secondary">
-                {t.guideHelp?.subtitle || 'Interactive step-by-step guidance for RoofRay modules'}
+                {t.guideHelp.subtitle}
               </p>
             </div>
           </div>
@@ -154,7 +167,7 @@ export function GuideHelpModal() {
                       {completed && (
                         <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-success border border-emerald-500/20">
                           <CheckCircle2 className="w-2.5 h-2.5" />
-                          <span>{t.guideHelp?.completed || 'Completed'}</span>
+                          <span>{t.guideHelp.completed}</span>
                         </span>
                       )}
                     </div>
@@ -201,7 +214,7 @@ export function GuideHelpModal() {
             onClick={closeHelpModal}
             className="px-3 py-1 rounded-lg bg-surface-2 hover:bg-slate-700 text-secondary hover:text-white transition-colors"
           >
-            {t.guideHelp?.close || 'Close'}
+            {t.guideHelp.close}
           </button>
         </div>
       </div>

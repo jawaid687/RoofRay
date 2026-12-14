@@ -642,3 +642,11 @@ body.app-mode {
     display: none;
   }
 }
+
+/* Motion utilities defined in tailwind.config.js (animate-fade-in, animate-pulse-subtle). */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-pulse-subtle {
+    animation: none;
+  }
+}

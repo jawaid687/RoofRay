@@ -1,10 +1,9 @@
-import { useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { useRouter } from '../../router/Router';
 import { useLanguage } from '../../i18n/useLanguage';
 import { Play, RotateCcw, Building2, Home, FileText, HelpCircle, BookOpen } from 'lucide-react';
-import { SolarReportModal } from '../ui/SolarReportModal';
+import { useReportStore } from '../../store/useReportStore';
 import { RoofRayLogo } from '../ui/RoofRayLogo';
 
 export function Header() {
@@ -19,7 +18,7 @@ export function Header() {
 
   const { navigate } = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
-  const [isReportOpen, setIsReportOpen] = useState(false);
+  const openReport = useReportStore((s) => s.openReport);
 
   return (
     <>
@@ -29,7 +28,7 @@ export function Header() {
           <div
             className="flex items-center gap-2.5 cursor-pointer group"
             onClick={() => navigate('/')}
-            title="Return to Public Landing Page"
+            title={t.nav.landingTitle}
           >
             <RoofRayLogo size={28} />
             <span className="text-base font-bold tracking-tight text-white font-sans max-[399px]:sr-only">
@@ -63,8 +62,8 @@ export function Header() {
           <button
             onClick={() => navigate('/')}
             className="hidden sm:block p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-medium transition-all"
-            title={t.nav.home || 'Home'}
-            aria-label={t.nav.home || 'Home'}
+            title={t.nav.home}
+            aria-label={t.nav.home}
           >
             <Home className="w-4 h-4 text-secondary" />
           </button>
@@ -73,18 +72,18 @@ export function Header() {
           <button
             onClick={toggleLanguage}
             className="px-2.5 py-1.5 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-semibold transition-all"
-            title="Switch Language (English / বাংলা)"
-            aria-label="Switch Language"
+            title={t.nav.switchLanguageTitle}
+            aria-label={t.nav.switchLanguageLabel}
           >
             <span>{language === 'en' ? 'বাংলা' : 'EN'}</span>
           </button>
 
           {/* Export Report Button */}
           <button
-            onClick={() => setIsReportOpen(true)}
+            onClick={openReport}
             className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-primary text-xs font-medium transition-all"
-            title={t.nav.exportReport || 'Report'}
-            aria-label={t.nav.exportReport || 'Report'}
+            title={t.nav.exportReport}
+            aria-label={t.nav.exportReport}
           >
             <FileText className="w-4 h-4 text-info" />
           </button>
@@ -93,8 +92,8 @@ export function Header() {
           <button
             onClick={() => navigate('/docs')}
             className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-medium transition-all"
-            title={t.nav.docs || 'Documentation'}
-            aria-label={t.nav.docs || 'Documentation'}
+            title={t.nav.docs}
+            aria-label={t.nav.docs}
           >
             <BookOpen className="w-4 h-4 text-secondary" />
           </button>
@@ -104,8 +103,8 @@ export function Header() {
             data-tour="reset-camera"
             onClick={resetToDefaultView}
             className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-medium transition-all"
-            title={t.nav.resetCamera || 'Reset Camera'}
-            aria-label={t.nav.resetCamera || 'Reset Camera'}
+            title={t.nav.resetCamera}
+            aria-label={t.nav.resetCamera}
           >
             <RotateCcw className="w-4 h-4 text-secondary" />
           </button>
@@ -116,8 +115,8 @@ export function Header() {
             data-tour="guide-help"
             onClick={openHelpModal}
             className="p-2 rounded-lg border border-strong/80 bg-surface-1/90 hover:bg-slate-800 text-primary hover:text-white text-xs font-semibold transition-all shadow-sm"
-            title={t.nav.guideHelp || 'Guide & Help'}
-            aria-label={t.nav.guideHelp || 'Guide & Help'}
+            title={t.nav.guideHelp}
+            aria-label={t.nav.guideHelp}
           >
             <HelpCircle className="w-4 h-4 text-accent" />
           </button>
@@ -131,19 +130,14 @@ export function Header() {
                 ? 'bg-amber-600/50 text-amber-200 cursor-not-allowed'
                 : 'bg-accent hover:bg-amber-300 text-slate-950 font-bold active:scale-95'
             }`}
-            title={t.nav.runDemo || 'Run Demo'}
+            title={t.nav.runDemo}
+            aria-label={t.nav.runDemo}
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span className="hidden sm:inline">{t.nav.runDemo}</span>
           </button>
         </div>
       </header>
-
-      {/* Global Report Modal */}
-      <SolarReportModal
-        isOpen={isReportOpen}
-        onClose={() => setIsReportOpen(false)}
-      />
     </>
   );
 }

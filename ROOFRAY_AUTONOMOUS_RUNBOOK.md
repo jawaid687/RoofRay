@@ -3,9 +3,10 @@
 Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_ROADMAP.md`.
 
 ## Resume procedure
-1. `git branch --show-current` must be `feature/roofray-pre-docs-cleanup`; `git status --short` clean
-   (or only the files of the task marked IN PROGRESS below); `git fetch origin feature/roofray-pre-docs-cleanup`
-   and confirm local == remote.
+1. Engineering branch `feature/roofray-pre-docs-cleanup` is frozen at 22f8ab5 (E1–E5 done).
+   UI work continues on `feature/roofray-dual-mode-ux` (created from 22f8ab5); this file is maintained there.
+   `git status --short` clean (or only the files of the task marked IN PROGRESS below);
+   `git fetch origin feature/roofray-dual-mode-ux` and confirm local == remote.
 2. Find the first task below that is not DONE. If IN PROGRESS, read its notes, run `npm test`, continue.
 3. Per task: failing test first → implement → targeted tests → one independent review → fix verified
    findings → `npm test`, `npx tsc --noEmit -p .`, `npm run build`, `git diff --check` → commit by
@@ -18,7 +19,7 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1172 tests pass (`npm test`), 57 worker tests, type check and build clean after E5.
+- 1207 tests pass (`npm test`), 57 worker tests, type check and build clean after U2.
 
 ## Status
 | Task | State | Commit | Notes |
@@ -28,9 +29,9 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 | E2 NASA request + cache version | DONE | d34ce34 | DIFF, T2M_RANGE, WS2M on `monthly[]`; cache `nasa_power_v2_` + schemaVersion 2 |
 | E3 D3 glass angle + temperature + 14% loss | DONE | f9b1f5f | Validation: Dhaka +2.3% annual, Phoenix +2.5% (nRMSE 3.1%), London +9.6% PENDING E4; loss chain within ±5% everywhere; IAM within 0.4 pt of PVGIS l_aoi |
 | E4 D2 diffuse split + sky view | DONE | 8d2d394 | vs PVGIS annual: Dhaka −0.8%, Phoenix +1.1% (nRMSE 2.9%), London +2.7% (nRMSE 3.6%) — all bands pass. SVF 24×16 rays, analytic error ≤0.014; bldg-1 analysis 189→242 ms. Dhaka demo shading losses rise (bldg-3 14.3→18.7%, beside 26 m bldg-2) |
-| E5 docs and advisor wording | DONE | see git log | EN/BN docs, docsData, report disclosure + basis, advisor basis wording, analysis card uses model POA. Per-panel basis/temperature flags not shown in UI yet (U8) |
-| U2 quick fixes | NEXT | | On branch feature/roofray-dual-mode-ux |
-| U3 shared UI parts | TODO | | |
+| E5 docs and advisor wording | DONE | 22f8ab5 | EN/BN docs, docsData, report disclosure + basis, advisor basis wording, analysis card uses model POA. Per-panel basis/temperature flags not shown in UI yet (U8) |
+| U2 quick fixes | DONE | see git log | Single report mount (useReportStore); heatmap quick toggle labels live/annual/monthly; useDialogA11y (focus trap, Escape, focus return) on report + Guide; global shortcuts ignored while a modal or input has focus; fade/pulse keyframes with reduced motion; ~48 new EN/BN keys, 128 English fallbacks removed; report methodology follows yield basis. Browser-checked: Escape/focus return, Backspace in report keeps panels, BN labels |
+| U3 shared UI parts | NEXT | | |
 | U4 mobile layout | TODO | | |
 | U5 preferences + mode switch | TODO | | |
 | U6 Simple Mode | TODO | | |
@@ -50,6 +51,8 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - E3: WS2M (2 m) used with PVGIS free-standing U0/U1; their reference wind height is unverified.
 
 - E4: Report A's uniform 0.85 sky-view demo bound was a placeholder; replaced by geometry-derived bounds [full sky, layout minimum SVF]. bldg-3's mean SVF is 0.80.
+- U2: report header label "VALIDATED DIGITAL TWIN" left unchanged (wording is a product decision; it may overstate).
+- U2: still English in Bangla mode: PanelGhost hover card, AI advisor "Applied Tariff"/"N/A", generated text in recommendation.ts/optimizationEngine.ts.
 - E4: if NASA diffuse is missing, zero or above GHI for a month, that month uses the clear-sky model's diffuse share (labelled); monthly Erbs not implemented (coefficients unverified).
 
 ## Known facts

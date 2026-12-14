@@ -435,14 +435,14 @@ export function SolarAnalysisCard() {
               label={t.solarAnalysis.recommendedArea}
               value={annualAnalysisResult ? annualAnalysisResult.recommendedArea : (analysis?.recommendedInstallationArea ?? 0)}
               unit="m²"
-              subtext={t.solarAnalysis.contiguousZoneSubtext || 'Contiguous unshaded zone'}
+              subtext={t.solarAnalysis.contiguousZoneSubtext}
               variant="success"
             />
             <MetricCard
               label={t.solarAnalysis.annualInsolation}
               value={annualAnalysisResult ? annualAnalysisResult.averageAnnualKWhPerM2 : '--'}
               unit={annualAnalysisResult ? 'kWh/m²' : ''}
-              subtext={t.solarAnalysis.clearSkySubtext || 'Clear-sky estimate'}
+              subtext={t.solarAnalysis.clearSkySubtext}
               variant="highlight"
             />
             <MetricCard
@@ -454,14 +454,14 @@ export function SolarAnalysisCard() {
                     ? `${Math.round(analysis.averageExposureScore * 100)}%`
                     : '--'
               }
-              subtext={t.solarAnalysis.daylightFactorSubtext || '12-month daylight factor'}
+              subtext={t.solarAnalysis.daylightFactorSubtext}
               variant="highlight"
             />
             <MetricCard
               label={t.solarAnalysis.obstacleFootprint}
               value={annualAnalysisResult ? annualAnalysisResult.obstacleArea : (analysis?.obstacleArea ?? 0)}
               unit="m²"
-              subtext={t.solarAnalysis.obstacleSubtext || 'Physical HVAC & tanks'}
+              subtext={t.solarAnalysis.obstacleSubtext}
               variant="default"
             />
           </div>

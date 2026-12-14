@@ -240,7 +240,7 @@ export function SpotlightTutorial() {
             {getSectionIcon()}
             <span id="spotlight-step-badge">{currentStep.badge}</span>
             <span id="spotlight-step-counter" className="text-xs font-mono text-info px-2 py-0.5 rounded-full bg-info/20 border border-info/30 ml-1">
-              {t.tourUI?.stepOf || 'Step'} {tutorialStepIndex + 1}/{totalSteps}
+              {t.tourUI.stepOf} {tutorialStepIndex + 1}/{totalSteps}
             </span>
           </div>
 
@@ -248,7 +248,7 @@ export function SpotlightTutorial() {
             id="spotlight-close-btn"
             onClick={skipTutorial}
             className="p-1 rounded-md text-secondary hover:text-primary hover:bg-slate-800 transition-colors"
-            title={t.tourUI?.skip || 'Skip Tour'}
+            title={t.tourUI.skip}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -271,7 +271,7 @@ export function SpotlightTutorial() {
             onClick={skipTutorial}
             className="text-xs text-secondary hover:text-primary transition-colors px-1.5 py-1"
           >
-            {t.tourUI?.skip || 'Skip'}
+            {t.tourUI.skip}
           </button>
 
           <div className="flex items-center gap-1.5">
@@ -282,7 +282,7 @@ export function SpotlightTutorial() {
               className="px-2.5 py-1.5 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed text-secondary hover:text-white flex items-center gap-1 transition-all"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
-              <span>{t.tourUI?.back || 'Back'}</span>
+              <span>{t.tourUI.back}</span>
             </button>
 
             {isLastStep ? (
@@ -292,7 +292,7 @@ export function SpotlightTutorial() {
                 className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{t.tourUI?.finish || 'Finish'}</span>
+                <span>{t.tourUI.finish}</span>
               </button>
             ) : (
               <button
@@ -300,7 +300,7 @@ export function SpotlightTutorial() {
                 onClick={() => nextTutorialStep(totalSteps)}
                 className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
-                <span>{t.tourUI?.next || 'Next'}</span>
+                <span>{t.tourUI.next}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             )}
