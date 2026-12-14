@@ -1,36 +1,38 @@
 # RoofRay competition readiness (2026-12-14)
 
-**Verdict: CONDITIONALLY READY.** No known critical or high defect in the app. Before the competition,
-decide the two report claims below and try the demo once on a real phone.
+**Verdict: CONDITIONAL.** It stays conditional until the app has been tried on a real phone. No known
+critical or high defect in the app itself.
 
 ## Commits
 | Branch | Head | Pushed |
 |---|---|---|
-| `feature/roofray-dual-mode-ux` (app design) | `297cc5f` (code), then this report | yes, local = GitHub |
+| `feature/roofray-dual-mode-ux` (app design) | latest code `e211a6c`; the branch head is the later commit that holds this report | yes |
 | `feature/roofray-pre-docs-cleanup` (engine) | `22f8ab5` | yes, local = GitHub |
 | `main` | `54ef52b`, untouched | |
 
 Engine: E3 `f9b1f5f`, E4 `8d2d394`, E5 `22f8ab5`. Design: U2 `b1eb296`, U3 `9d3987f`, U4 `29706c0`,
-U5 `938d990`, U6 `c23b734`, review fixes `ae58fd4` `73c6f30`, U8 `5b71607` `0de7348` `297cc5f`.
+U5 `938d990`, U6 `c23b734`, review fixes `ae58fd4` `73c6f30`, U8 `5b71607` `0de7348` `297cc5f`,
+claim corrections `e211a6c`.
 **U7 (light theme): DEFERRED, not done.** Existing theme tokens are untouched. Nothing merged or deployed.
 
-## Test results (at `297cc5f`)
-- `npm test`: 1357 passed, 0 failed. Worker tests: 57 passed. Type check, production build, diff check: clean.
+## Test results (at `e211a6c`)
+- `npm test`: 1366 passed, 0 failed. Worker tests: 57 passed. Type check, production build, diff check: clean.
 - Not run: integration, Wrangler, browser and Gemini test scripts (they can spend Gemini credits).
 
-## Scientific validation
-1 kWp, unshaded, 10° tilt, 14% system loss, recorded NASA POWER data against recorded PVGIS 5.3 results.
-This compares two models; it is not a comparison with measured output.
+## PVGIS comparison (model-to-model annual, not real-world validation)
+1 kWp, unshaded, 10° south, recorded NASA POWER inputs against recorded PVGIS 5.3 results. Both are
+models. Nothing has been compared with a metered system.
 
-| City | RoofRay kWh/kWp/yr | PVGIS | Annual gap | Monthly nRMSE | Worst month |
-|---|---|---|---|---|---|
-| Dhaka | 1315 | 1325 | -0.8% | 10.4% | January -18.7% |
-| Phoenix | 1726 | 1708 | +1.1% | 2.9% | June +4.1% |
-| London | 945 | 920 | +2.7% | 3.6% | January +9.2% |
+| City | RoofRay kWh/kWp/yr | PVGIS | Annual difference |
+|---|---|---|---|
+| Dhaka | 1315 | 1325 | -0.8% |
+| Phoenix | 1726 | 1708 | +1.1% |
+| London | 945 | 920 | +2.7% |
 
-Say "annual estimate within 3% of PVGIS for three cities". Do not claim monthly accuracy for Dhaka.
+Safe wording: "annual model estimates within 3% of PVGIS for three cities". Monthly agreement is not
+claimed: Dhaka's months differ by up to about 19%.
 
-## Browser results (installed Chrome, headless; AI endpoints blocked)
+## Browser results (before the claim corrections; installed Chrome, headless; AI endpoints blocked)
 - Simple ↔ Advanced: saved project identical before and after. Reload: project and view preference kept.
 - Detail tables (desktop 1440×900, phone 360×740): 12 months, one row per panel, 5 roof areas, 20 years;
   no sideways overflow, no console errors.
@@ -40,23 +42,38 @@ Say "annual estimate within 3% of PVGIS for three cities". Do not claim monthly 
 - Found and fixed in these runs: the new detail tab redrawing endlessly, the Bangla report mostly English,
   and the phone panel card's close button off screen.
 
-## Decide before presenting
-1. The report says **"VALIDATED DIGITAL TWIN"**. Nothing is validated against a real roof. Suggest "3D roof model".
-2. The report says its financial model **conforms to SREDA 2025 and IEEE 1547** rules. I have not verified
-   this. Suggest removing the claim.
+## Claims corrected
+- "VALIDATED DIGITAL TWIN" is now "3D Roof Model" (English and Bangla).
+- Removed: the financial model "conforms to" SREDA 2025 and IEEE 1547; public pages saying the app applies
+  or checks SREDA load and transformer limits.
 
-## Remaining issues
-Medium
-- Default tariffs, costs and emission factors were not re-checked against their sources in this run.
-- At 360×740 in Bangla, the Advanced planner's scrolling area is very short until the panel is dragged up.
+## Remaining risks
+Unverified financial assumptions (none re-checked against a source; payback and savings depend on them)
+- Bangladesh: tariff ৳10.50/kWh, installed cost ৳85,000/kW, fixed fee ৳25,000, 120 BDT per USD.
+- Elsewhere: tariff $0.165/kWh, installed cost $1,850/kW plus $2,400.
+- Exported power credited at 50%, panel ageing 0.5% a year, upkeep 1% of cost a year, over 20 years.
+  No tariff rise, inflation or loan interest.
+- Grid emission factors 0.62 (Bangladesh) and 0.42 (elsewhere) kg CO₂/kWh.
+- The code labels some of these as SREDA, BPDB or NREL figures; those labels are unverified too.
+
+Presentation material that may contradict the app (not edited)
+- The pitch script and some documents say 0.637 kg CO₂/kWh; the app uses 0.62.
+- The pitch quotes "222 passing tests" (now 1366) and demo figures (22 panels, 8.8 kW, 6.6-year payback)
+  that were not re-checked.
+- Some documents still give the superseded 70% sanctioned-load limit.
+- The in-app tutorial says advisor citations are "verified" and include IEEE; not checked.
+
+Software
 - `npm audit`: one critical advisory (`cross-spawn`, pulled in by `@react-three/drei` through `cross-env`;
   a command-line helper, not used by the running web app) and two moderate (`vite`, `postcss-selector-parser`).
-  Fixing means updating packages, which I did not do.
+  Fixing means updating packages, which was not done.
+
+Medium
+- At 360×740 in Bangla, the Advanced planner's scrolling area is very short until the panel is dragged up.
 
 Low
 - Some Advanced and advisor text, panel category and place names are still English in Bangla.
 - On a phone a guide card can cover part of the control it points at.
 - If two tabs save at the same instant, both can pause saving; "Load latest" recovers.
-- The last small fix (`297cc5f`) was tested but not independently reviewed again.
 
 Not tested: a physical phone, Safari or Firefox, and the AI advisor.

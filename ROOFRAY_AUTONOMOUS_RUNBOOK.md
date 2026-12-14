@@ -23,7 +23,7 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1357 tests pass (`npm test`), 57 worker tests, type check and build clean after U8 and final QA.
+- 1366 tests pass (`npm test`), 57 worker tests, type check and build clean after the claim corrections (e211a6c).
 
 ## Status
 | Task | State | Commit | Notes |
@@ -55,7 +55,7 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - E3: WS2M (2 m) used with PVGIS free-standing U0/U1; their reference wind height is unverified.
 
 - E4: Report A's uniform 0.85 sky-view demo bound was a placeholder; replaced by geometry-derived bounds [full sky, layout minimum SVF]. bldg-3's mean SVF is 0.80.
-- U2: report header label "VALIDATED DIGITAL TWIN" left unchanged (wording is a product decision; it may overstate).
+- U2: report header label replaced with "3D Roof Model" (owner approved 2026-12-14, e211a6c).
 - U2: still English in Bangla mode: PanelGhost hover card, AI advisor "Applied Tariff"/"N/A", generated text in recommendation.ts/optimizationEngine.ts.
 - E4: if NASA diffuse is missing, zero or above GHI for a month, that month uses the clear-sky model's diffuse share (labelled); monthly Erbs not implemented (coefficients unverified).
 - S1: save status (ok/blocked/paused_demo/paused_other_tab) on the persistence session; `SaveStatusNotice` (role=status) shows only for blocked/other tab. It offers no backup restore (blocked cannot write the safety copy; other-tab would overwrite that tab's project); `restoreLatestBackup()` exists (keeps current as `before_restore`, refused while paused) for a later recovery UI. `before_restore` copies are evicted first after tab copies. Wording provisional.
