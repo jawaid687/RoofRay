@@ -81,16 +81,20 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - PVGIS l_aoi/l_tg are annual only.
 
 ## Blender asset pipeline (branch `feature/roofray-blender-assets-poc`, from `7b8a2e5`)
-State 2026-12-14: Phase 0 (read-only audit) done. Phase 1 BLOCKED: Blender is not installed on the
-owner's PC. No assets, GLB files or app code exist yet.
-- Resume: owner installs Blender; verify with `blender --version` (default folder
-  `C:\Program Files\Blender Foundation\`). Script it headless (`blender --background --python`); the
-  MCP add-on is optional.
-- Conventions: 1 unit = 1 m; scene Y up, East +X, North -Z (`sunPosition.ts`); export glTF with +Y up.
-- Analysis geometry stays the boxes built from building data (`shadowRaycaster.ts`, box-only engine).
-  Visual models must fit inside those boxes. Trees stay visual only.
-- Loading: `useGLTF(url, false)` (no CDN Draco); wrap in an error boundary with the procedural mesh as
-  fallback, because a missing file returns `index.html` on the single-page-app host.
-- `server/server.ts` has no `.glb` content type.
-- Baseline (7b8a2e5, headless Chrome, two frames measured): 228 meshes, 235 materials, 194 geometries;
-  draw calls 782 (1440x900) / 628 (390x844); triangles 26884 / 24160.
+State 2026-12-14: Phase 0 audit and Phase 1 prototype done. STOPPED: Phase 2 needs owner approval.
+- Blender 5.3.1 (winget), `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`. MCP add-on unused.
+- Rebuild: `blender --background --factory-startup --python-exit-code 1 --python assets/blender/build_assets.py`
+  (writes `public/models/*.glb` and `assets/blender/roofray_assets.blend`; fails if a model is over 2% off size).
+- Assets v1 (original work): `bldg_context_midrise` 948 tris, `tree_street` 260, `roof_hvac` 300,
+  `roof_water_tank` 408; 17 to 55 KB each; no textures, Draco or Meshopt.
+- Code: `src/three/assets/manifest.ts` (sizes, licence, `placeOnRoof`), `AssetModel.tsx` (fallback,
+  shared materials). Conventions: metres, Y up, East +X, North -Z, origin at base centre.
+- Integration: test scene only, `/asset-lab.html` on the dev server (`?broken`, `?proxies=0`). The main
+  app does not load the models yet; the GLB files are copied into `dist/`.
+- Analysis geometry stays the boxes from building data (`shadowRaycaster.ts`). Trees are visual only.
+- Verified: 1418 app tests, 57 worker tests, tsc, build; lab in headless Chrome at 1200 and 390 wide;
+  main app mesh, draw-call and triangle counts equal the baseline (228 meshes, 782/628 calls, 26884/24160).
+  Not tried on a real phone.
+- Open low items: a failed model stays on its fallback until reload; test scene repeated trees are not
+  instanced; no utility-room model.
+- Next (needs approval): Phase 2 asset library.
