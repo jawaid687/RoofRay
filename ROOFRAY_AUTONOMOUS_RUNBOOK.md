@@ -18,6 +18,8 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+- 2026-12-15: development moves to OpenAI Codex. `AGENTS.md` added. Regression audit (desktop, `24ff45f`):
+  no critical or high issue; open items M1, M2, L1–L4 and the unverified list are in the handoff, section F.
 - 2026-12-15: docs branch `feature/roofray-live-docs` pushed (`2d3df00`). Stashes and `.env` files stay
   local; their contents are summarised in the handoff, section D.
 - 2026-12-14: stopped after U4 because the owner's usage limit (weekly too) was nearly used up. Resume at U5.
@@ -53,6 +55,7 @@ file name → push → checkpoint.
 - Streets now ring the buildings (`src/three/streetLayout.ts`, visual only). Not merged.
 - Done in `b23db99`: the Oakridge / Civic Archive overlap is fixed and all buildings are at least 2 m apart. Browser
   checks need a dev server started after the last edit.
+- Building moves since then raise Apex's shading (the selected-building camera now sees 75% of its roof; handoff M2).
 - Follow-up, not done: the annual analysis cache key ignores building geometry (matters only if buildings ever move at runtime).
 
 ## Open decisions for the user (do not guess)

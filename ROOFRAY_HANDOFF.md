@@ -1,171 +1,217 @@
 # RoofRay handoff
 
-Read this first. It is self-contained; open the linked files only for detail. Labels: **VERIFIED**
-(checked on the date shown), **REPORTED** (from earlier records, not rechecked), **ASSUMPTION**, **PENDING**.
-Last checkpoint: 2026-12-15 (Asia/Dhaka).
+Read this first; it is self-contained. Development moves from Claude to OpenAI Codex on 2026-12-15.
+Rules for agents: `AGENTS.md` (Codex) and `CLAUDE.md` (Claude) say the same thing.
+Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, not rechecked),
+**ASSUMPTION**, **PENDING**. Last checkpoint: 2026-12-15 (Asia/Dhaka).
 
 ## A. Snapshot
-- **What:** RoofRay, a bilingual (English/Bangla) web app that plans rooftop solar on a 3D
-  neighbourhood: sun and shade simulation, panel layout, energy, money and carbon estimates, report,
-  and an optional Gemini advisor. All buildings are sample buildings, not real addresses.
-- **Status:** VERIFIED feature branches are pushed; nothing is merged into `main` by this work.
-  Deployment: not performed by this work; what is live online is unknown (REPORTED: `MISTAKES.md`
-  on the docs branch names `https://roofray.roofray.workers.dev`).
-- **Active branch:** `feature/roofray-background-buildings`.
-- **Latest verified code commit:** `b23db99`. Documentation commits (this file) sit on top of it.
-- **Next task:** none approved. Owner to review the building layout fix.
-- **Priority (owner, 2026-12-15):** desktop/web first. Real-phone testing and mobile polish are
-  deferred until the website is functionally and visually complete.
+- **What:** RoofRay, a bilingual (English/Bangla) web app that plans rooftop solar on a 3D sample
+  neighbourhood: sun and shade simulation, panel layout, energy, money and CO₂ estimates, a printable
+  report, and an optional Gemini advisor. The 8 buildings are samples, not real addresses.
+- **Repository:** GitHub `jawaid687/roofray`; owner's PC `D:\Projects\RoofRay`.
+- **Active branch:** `feature/roofray-background-buildings`. Latest code commit `b23db99`;
+  documentation commits sit on top. Nothing from this work is merged into `main` or deployed.
+- **Live site:** unknown. REPORTED: `MISTAKES.md` on the docs branch names `https://roofray.roofray.workers.dev`.
+- **Priority (owner):** desktop/web first. Real-phone testing and mobile polish are deferred.
+- **Next task:** see section H. Nothing is approved yet; ask the owner before starting.
 
-## B. Architecture
+## B. Git state (VERIFIED 2026-12-15, before the handover commit)
+- `feature/roofray-background-buildings` at `24ff45f` = `origin`, clean working tree.
+- `main` = `origin/main` = `54ef52b`. A `master` branch also exists locally; do not touch either.
+- Branch chain, one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → `dual-mode-ux` (0f0ba83) →
+  `road-layout` (7b8a2e5) → `blender-assets-poc` (b67f3ca) → `asset-integration` (e499ab6) →
+  `tree-instancing` (4723053) → `background-buildings`. Merging the last one brings in everything.
+- Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs` (`feature/roofray-live-docs`,
+  `2d3df00`, pushed). Never touch the docs worktree. Its 3 commits are not merged into the active branch.
+- **Only on the owner's PC (not on GitHub):** `.env`, `.dev.vars` and two stashes. Never pop, drop,
+  apply or print them.
+  - `stash@{0}` `77c416b` (2026-11-21, on `pre-docs-cleanup`): early Cloudflare Worker setup, README,
+    MISTAKES, small edits. ASSUMPTION: mostly committed later; not compared.
+  - `stash@{1}` `bb8866a` (2026-11-20, on `planner-immersive-ux`): Planner UX redesign, 9 files plus
+    3 untracked components (`FloatingViewControls`, `UnifiedTimeline`, `GuidedTour`).
+- Check with: `git fetch origin; git status -sb; git stash list; git worktree list; git log --oneline -3`.
+
+## C. Architecture
 | Area | Where |
 |---|---|
-| Frontend: React 19, TypeScript strict, Vite, Zustand, Tailwind | `src/components`, `src/store`, `src/router`, `src/pages` (docs pages) |
-| 3D: Three.js with React Three Fiber and drei | `src/three` (`Scene`, `Neighborhood`, `BuildingMesh`, `streetLayout.ts`) |
-| Buildings and rooftop obstacles (8 buildings, 15 obstacles) | `src/data/buildings.ts` |
-| Blender to GLB assets | `assets/blender/build_assets.py`, `roofray_assets.blend`, `public/models`, `src/three/assets`, test scene `/asset-lab.html` |
-| Sun, shade, sky view, annual analysis (web worker) | `src/simulation` (pure TypeScript, box occluders) |
-| Weather: NASA POWER climatology, clear-sky model as fallback | `src/services/solarResourceService.ts`, `src/simulation/clearSky.ts` |
-| Energy, money, emissions | `src/calculations`, constants in `src/config` |
-| Persistence (localStorage, versioned, backups) | `src/store/projectPersistence.ts`; view preference is separate |
-| Report (browser print) and dialogs; project state can be exported and imported as JSON in code | `src/components` (`useReportStore`), `useSolarStore` |
-| Modes: Simple (four steps) and Advanced Studio; EN/BN | `usePreferencesStore`, `store/uiMode.ts`, `components/planner`, `src/i18n` |
-| Server: Cloudflare Worker (production), Node server and Vite middleware | `src/worker/index.ts`, `server/`, `vite.config.ts`, `wrangler.jsonc` |
+| Stack | React 19, TypeScript strict, Vite 6, Zustand 5, Tailwind 3, Three.js 0.174 with React Three Fiber 9 and drei 10, `@google/genai`. Node 24 on the owner's PC |
+| Entry and routing | `index.html`, `src/main.tsx`, `src/App.tsx` (URL parameters, keyboard shortcuts), `src/router/Router.tsx`; pages `/` (landing), `/app`, `/docs` (`src/pages`) |
+| Main state | `src/store/useSolarStore.ts` (buildings, sun, analysis, panels, undo/redo, demo, money); also `usePreferencesStore` (UI mode, `roofray_ui_preferences`, `?ui=`), `usePlannerStore`, `useReportStore`, `useGuidanceStore`, `simpleFlow.ts`, `uiMode.ts` |
+| 3D scene | `src/three/Scene.tsx` (canvas; exposes `window.__three` = scene, camera, renderer), `Neighborhood.tsx` (ground, ring road from `streetLayout.ts`, trees), `BuildingMesh.tsx`, `SolarPanelMesh.tsx`, `PanelGhost.tsx`, `RoofHeatmap.tsx`, `BestSpotsOverlay.tsx`, `SunVisualizer.tsx` (directional light, shadow map 2048, bounds ±55), `SunPath.tsx`, `Compass.tsx`, `CameraController.tsx` + `cameraFraming.ts` (OrbitControls, focus, reset), `TouchGestureLayer.tsx` + `touchGesture.ts` (P2.6.2 touch, do not change) |
+| Buildings | `src/data/buildings.ts`: 8 boxes with heights, parapets and 15 roof obstacles. Panels: `src/data/panelTypes.ts` |
+| Solar engine (pure TypeScript) | `src/simulation`: `sunPosition.ts` (NOAA), `roofGrid.ts` (0.8 m cells, 0.8 m edge setback), `shadowRaycaster.ts` (box occluders: buildings, parapets, obstacles), `skyViewFactor.ts` (24×16 rays), `clearSky.ts`, `annualAnalysis.ts` (12 months; runs in `analysis.worker.ts`), `suitability.ts`, `parapets.ts`, `panelOrientation.ts`, `timezone.ts` |
+| Weather | `src/services/solarResourceService.ts`: NASA POWER monthly climatology (GHI, diffuse, T2M, T2M_RANGE, WS2M), cache key `nasa_power_v2_`; clear-sky model when unavailable, labelled in the UI |
+| Energy and money | `src/calculations`: `yieldModel.ts` (plane-of-array, Martin–Ruiz glass angle, Faiman temperature, 14% system loss), `moduleLosses.ts`, `energy.ts`, `financial.ts`, `emissions.ts`, `recommendation.ts`; constants in `src/config/assumptions.ts`; `src/utils/currency.ts`, `economicsView.ts`, `detailView.ts` |
+| Persistence | `src/store/projectPersistence.ts`: versioned project in localStorage `roofray_active_project`; up to 5 backups (`..._backup`), 3 rejected copies (`..._rejected`); save status ok / blocked / paused_demo / paused_other_tab; `SaveStatusNotice.tsx`. UI preferences are stored apart |
+| UI | `src/components`: `layout` (Header, ViewportControls, WorkspaceSheet), `panels` (Advanced Studio cards, ManualLayoutPanel, AiAdvisorPanel, FinancialSummary), `planner` (SolarPlanner, SimpleFlow, PlanSummary), `economics` (charts), `analytics/DetailViews.tsx`, `ui` (report modal, demo tour, help, onboarding StartCard, primitives) |
+| Localization | `src/i18n/translations.ts` (EN and BN key trees), `useLanguage.ts`, `localize.ts`; Hind Siliguri and Inter fonts from Google Fonts |
+| 3D assets | Blender script `assets/blender/build_assets.py` → `public/models/*.glb` (HVAC, water tank, utility room, 3 trees, one unused context building); `src/three/assets/manifest.ts` (sizes, roof placement), `AssetModel.tsx` (procedural fallback), `GltfModel.tsx` (loader on demand); test scene `/asset-lab.html` (`src/lab/assetLab.tsx`) |
+| Server | Production: Cloudflare Worker `src/worker/index.ts` (`/api/ai/health`, `/api/ai/solar-advisor`, static assets binding `ASSETS`), `wrangler.jsonc`. Local Node server `server/server.ts` (adds `/api/health*`, `/api/projects`, `server/projectStore.ts`). Vite middleware in `vite.config.ts` |
 
-## C. Completed work
-All commits below are VERIFIED (2026-12-15) as ancestors of `15c9200`, present on GitHub, and not in
-`main`. Test counts and reviews in the last two columns are REPORTED unless dated 2026-12-15.
+**Pipelines**
+- *Shading:* building data → `buildNeighborhoodOccluders` boxes → for each roof cell and sun position a ray test
+  (`calculateLiveShading` for the current time; `runAnnualAnalysisSync` for the 12-month analysis, with sky
+  view) → heatmap, suitability, panel placement, per-panel yield. The drawn buildings and GLB models use the
+  same positions and sizes; trees are visual only and never shade.
+- *Money and report:* panel yields → `energy.ts` (demand offset, export) → `financial.ts` (tariff, cost,
+  payback, 20-year value) and `emissions.ts` → Economics tab, Simple "Understand" step, report modal
+  (`window.print()` for PDF, "Copy Audit JSON" to the clipboard).
+- *AI advisor:* client sends computed results to `/api/ai/solar-advisor`; the server calls Gemini with a small
+  reference library. The model never computes figures.
 
-| Milestone | Commits | Notes, tests, review |
+## D. Commands (from `package.json`)
+- Install: `npm ci` (only on a fresh clone; never add or update dependencies without the owner).
+- Dev server: `npm run dev`; for checks use `npx vite --port <free port> --strictPort` and stop only that
+  process by its PID (stopping the shell can leave the node child running).
+- App tests: `npm test` (aggregator `src/tests/calculations.test.ts`; each `tests/*.test.ts` exports a
+  `run…Tests()` returning `{passed, failed}` and must be wired into the aggregator).
+- Worker tests: `npm run test:worker`. Type check: `npx tsc --noEmit -p .`. Build: `npm run build`.
+  Also `git diff --check`.
+- **Never run** `test:wrangler`, `test:integration`, `test:browser`, `test:gemini`, `test:all`,
+  `npm run deploy`, `wrangler deploy`, or any browser step that asks the AI advisor (real Gemini credits).
+- Environment variable names only: `GEMINI_API_KEY`, `GEMINI_MODEL` (in `.env` for Node, `.dev.vars` for
+  Wrangler), `PORT`, `NODE_ENV`, `ALLOWED_ORIGINS`, `PROJECTS_STORAGE_DIR`. Templates: `.env.example`,
+  `.dev.vars.example`. Never open, print or commit the real files.
+- **Browser verification:** Playwright is not installed on the owner's PC. Drive installed Chrome
+  (`C:/Program Files/Google/Chrome/Application/chrome.exe --headless=new --remote-debugging-port=0`) over
+  the DevTools protocol, at 1440×900. In the dev server the page can import `/src/store/useSolarStore.ts`
+  to read state, and `window.__three` gives the camera for projecting 3D points to screen clicks. Block
+  `/api/ai/*`. Start a fresh dev server after source edits: an old one serves a second copy of the store
+  to imported scripts. Clear localStorage between scenarios.
+- Blender 5.3.1: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background
+  --factory-startup --python-exit-code 1 --python assets/blender/build_assets.py` (fails if a model is
+  over 2% off size).
+
+## E. Feature inventory (regression audit 2026-12-15, desktop 1440, branch at `24ff45f`)
+PASS means exercised in the browser with the result checked. "Tests" means covered by automated tests.
+
+| Feature | Code | Status |
 |---|---|---|
-| Yield engine, parapet shading, orientation fixes | `2012ec7`..`a839919` | Before this record. |
-| Visuals, Cloudflare setup, onboarding, planner, economics, touch (P2.x) | `ed77e5a`..`d35ecf9` | `38ecff6`, `d35ecf9` |
-| Audit fixes D2, D3, D7, D8 | `9869c15` | |
-| A1 (U1) project persistence | `d211bd3` | Open decisions in I |
-| A2 (E1) reference fixtures | `fdd85c8` | `tests/fixtures/solarReferenceData.ts` |
-| E2–E5 solar model and docs | `d34ce34`, `f9b1f5f`, `8d2d394`, `22f8ab5` | Model-to-model annual vs PVGIS 5.3: Dhaka −0.8%, Phoenix +1.1%, London +2.7% |
-| U2–U6 dual-mode UX | `b1eb296`, `9d3987f`, `29706c0`, `938d990`, `c23b734`, `73c6f30` | U4–U6 wording is provisional |
-| U7 light theme | none | DEFERRED, not implemented |
-| U8 detail tables, final QA, claim and pitch corrections | `297cc5f`, `e211a6c`, `0f0ba83` | `ROOFRAY_COMPETITION_READINESS.md` |
-| Road layout: ring road around the buildings | `7b8a2e5` | 1385 tests, independent review |
-| Phase 1: Blender PoC (building, tree, HVAC, tank) | `b67f3ca` | 1418 tests, independent review, findings fixed |
-| Phase 2A: HVAC, tank, utility room in the app | `15c9200` | 2026-12-15: 1424 tests, 57 worker, tsc, build, review and fixes; shading, annual analysis, layout and energy byte-identical to `b67f3ca` |
-| Phase 2B: instanced trees (3 shapes, 12 street + 5 garden), loader on demand | `0564632` | 2026-12-15: 1447 tests, 57 worker, tsc, build, review and fixes; energy results byte-identical to `e499ab6` |
+| 8 buildings, selection by list and by click | `buildings.ts`, `BuildingMesh.tsx`, Header select | PASS; no overlaps, every pair ≥ 2 m apart (tested) |
+| Roof equipment and utility rooms as GLB with procedural fallback | `assets/*`, `AssetModel.tsx` | PASS, fallback checked with GLB requests blocked |
+| 17 instanced trees, ring road | `Neighborhood.tsx`, `streetLayout.ts` | PASS |
+| Building-to-building shadows | `SunVisualizer.tsx`, `shadowRaycaster.ts` | PASS: tower shades 34 Apex cells at the opening time (tested) |
+| Camera orbit, pan, zoom, reset (R), focus on selection | `CameraController.tsx`, `cameraFraming.ts` | PASS; Apex framing obstructed (H, M2) |
+| Sun position, time and date sliders, sunrise/noon/sunset, play day/year, speeds | `ViewportControls.tsx`, `SolarAnimator.tsx` | PASS |
+| Live/annual/monthly heatmap, shadows, sun path, compass toggles, H key | `RoofHeatmap.tsx`, `ViewportControls.tsx` | PASS |
+| Annual analysis, sky view, per-panel shading | `annualAnalysis.ts`, `skyViewFactor.ts` | Runs in browser; sky view and per-panel values checked by tests only |
+| NASA weather, clear-sky fallback | `solarResourceService.ts` | PASS (blocked NASA shows the clear-sky label) |
+| Automatic layout, panel count, capacity, layout status | `useSolarStore.ts` | PASS |
+| Manual Studio: place, select, drag, delete, fill zone, best spots, select all, undo/redo | `ManualLayoutPanel.tsx`, `useSolarStore.ts` | PASS; Q/E/T only changes the next panel (H, L2) |
+| Panel inspect card | `PanelInspectCard.tsx`, `panelInspect.ts` | PASS |
+| Autosave, reload restore, share link `?city=&building=&date=&time=` | `projectPersistence.ts`, `App.tsx` | PASS |
+| Backups and damaged-save handling | `projectPersistence.ts` | Damaged save kept in `_rejected` but no message (L1); no restore button for backups (M1) |
+| Simple mode (Discover, Analyze, Design, Understand) and Advanced Studio, switching keeps the layout | `SimpleFlow.tsx`, `uiMode.ts` | PASS |
+| Tabs Planner, Manual Studio, Economics, AI Advisor, Why Plan; help dialog; onboarding | `ControlPanel.tsx`, `GuideHelpModal.tsx`, `StartCard.tsx` | PASS |
+| Report modal: Print/Save PDF, Copy Audit JSON, Escape closes | `SolarReportModal.tsx` | PASS (print call and JSON checked; saved PDF not inspected) |
+| English/Bangla switching | `i18n` | PASS; building names stay English (L3) |
+| Tariff, savings, payback, CO₂, currency BDT/USD | `financial.ts`, `emissions.ts` | PASS |
+| Guided demo (Run Demo or Space) | `startDemoTour` in `useSolarStore.ts`, `DemoTourOverlay.tsx` | PASS: steps 1–6, ends cleanly |
+| Landing and docs pages | `src/pages` | PASS |
+| AI advisor | `AiAdvisorPanel.tsx`, worker | UNVERIFIED live (never triggered, to avoid cost) |
+| Desktop widths 1920, 1280, 1024 | layout | PASS except tab overflow at 1024 (L4) |
+| Phone layout and touch (P2.6.2, U4) | `WorkspaceSheet.tsx`, touch files | Built and checked in headless Chrome earlier (REPORTED); no real phone |
+| Light theme (U7) | none | DEFERRED, not implemented |
 
-The branches are one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → `dual-mode-ux` (0f0ba83) →
-`road-layout` (7b8a2e5) → `blender-assets-poc` (b67f3ca) → `asset-integration` (e499ab6) →
-`tree-instancing` (4723053) → `background-buildings`. Merging the last one
-brings in everything above.
+**Current figures (VERIFIED in the browser 2026-12-15):** demo (Dhaka, Apex Lofts, recorded NASA data):
+22 panels, 9.9 kW, 11,493 kWh a year, payback 7.2 years; pinned by `tests/publicClaims.test.ts` against
+`docs/three-minute-pitch.md` (which says "about 11,500"). Default San Francisco auto layout on Apex:
+22 panels, 8.8 kW, 10,997 kWh, payback 10.3 years. Last full run (2026-12-15, `24ff45f`): 1450 app tests,
+57 worker tests, 0 failures; type check and build pass (build warns of a chunk over 500 kB). Rerun before
+relying on them.
 
-## D. Git state (VERIFIED 2026-12-15)
-- Branch `feature/roofray-background-buildings`: code `b23db99` plus a documentation commit, pushed, clean.
-- `main` = `origin/main` = `54ef52b`.
-- Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs`
-  (`feature/roofray-live-docs`, `2d3df00`, clean). Never touch the docs worktree.
-- `feature/roofray-live-docs` (`2d3df00`) is pushed to GitHub and in sync (2026-12-15). Its 3 commits
-  (`525025b` mistake log and `_redirects` removal, `eab730c` team section removed from docs, `2d3df00`
-  Bangla docs) are still not merged into the active branch.
-- **Only on the owner's PC (not on GitHub):** `.env`, `.dev.vars` and two stashes. Do not pop, drop or
-  apply them without approval.
-  - `stash@{0}` `77c416b`, 2026-11-21, backup-before-docs-integration (on `pre-docs-cleanup`), 17 files:
-    early Cloudflare Worker setup (`src/worker/index.ts`, `wrangler.jsonc`, `worker-configuration.d.ts`,
-    `.dev.vars.example`, `scripts/workerTest.ts`, `scripts/wranglerDevTest.ts`, `package.json`),
-    `README.md`, `MISTAKES.md`, `.gitignore`, `.agents/skills/belt/SKILL.md`, small edits to `App.tsx`,
-    `ViewportControls.tsx`, `CameraGuidanceToast.tsx`, `advisorService.ts`, `useSolarStore.ts`,
-    `tests/m6Performance.test.ts`. ASSUMPTION: much of it was committed later; not compared.
-  - `stash@{1}` `bb8866a`, 2026-11-20, Planner UX redesign (on `planner-immersive-ux`): 9 changed files
-    (`translations.ts`, `ControlPanel.tsx`, `browserTest.js`, `LocationTimeCard.tsx`, `App.tsx`,
-    `Header.tsx`, `useSolarStore.ts`, `SunVisualizer.tsx`, `BuildingMesh.tsx`) and 3 untracked files
-    (`FloatingViewControls.tsx`, `UnifiedTimeline.tsx`, `GuidedTour.tsx`).
-- Check again with: `git status -sb; git stash list; git worktree list; git log --oneline -3`.
+## F. Unresolved issues (do not mark fixed without a test and a browser check)
+**Medium**
+- **M1 Switching buildings erases the panel layout.** Make 22 panels on Apex, select another building, come
+  back: 0 panels. Ctrl+Z does not bring them back. Cause: `selectBuilding` in `useSolarStore.ts` resets panels,
+  demand and history. A backup is written to `roofray_active_project_backup`, and `restoreLatestBackup()`
+  exists in `projectPersistence.ts`, but no UI offers it. Also: after the demo, reload shows 0 panels,
+  because the demo plan is never autosaved (S1 design; owner question I3).
+- **M2 Apex Lofts is partly hidden by Meridian Tower.** Roof visible from the selected-building camera: 75%
+  (94% before the tower moved from z 16 to 13); from the home view 45% (59% before). A click on the hidden
+  part selects the tower. Fix only the camera framing for the selected building (`cameraFraming.ts`); do not
+  move the tower, it creates the approved building-to-building shadow.
 
-## E. Tasks, in the approved order
-- **Completed:** everything in C.
-- **In progress:** none.
-- **Building layout fix (`b23db99`):** moved Oakridge to (18, -2), Civic Archive to (1.5, -22), Meridian Tower
-  to (-16, 13), Foundry to (-1, 32), Meadowview to (36, 1). Every pair at least 2 m apart (tested); ring
-  road unchanged. The tower shades 34 Apex cells at the opening time. Apex yearly sun -10% (SF), -7%
-  (Dhaka); demo now 22 panels, 9.9 kW, about 11,500 kWh, 7.2 years. Saved layouts recompute.
-- **Phase 2C removed (`f9fdb8a`):** three scenery buildings were built (`650ebfd`), and the owner disliked them
-  outside the ring road, both as custom Blender models and in the eight buildings' style. Reverted. Do not
-  add outer buildings again without a new request. Later: shrubs, street furniture, antennas.
-- **Blocked:** none.
-- **Deferred:** U7 light theme; real-phone testing and mobile polish.
+**Low**
+- **L1** A damaged saved project opens a fresh project with no message (copy kept in `_rejected`).
+  `saveNoticeView` in `projectPersistence.ts` only shows blocked/other-tab states.
+- **L2** "Rotate Panel (Q/E/T)" toggles the orientation for the next placed panel, not the selected one
+  (`togglePanelOrientation`). Either relabel or rotate the selection (owner decides).
+- **L3** Building names, PanelGhost hover card, some advisor and generated recommendation text stay English
+  in Bangla.
+- **L4** At 1024 px wide the last tab ("Why Plan") is partly cut off.
+- Other known low items: annual-analysis cache key ignores building geometry; bundle 1933 kB plus a 73 kB
+  loader chunk; an auto layout before NASA data arrives gives a different panel count (17 vs 21/22 on Apex);
+  two tabs saving at the same instant can both pause ("Load latest" recovers); `window.__three` is also set
+  in production; `npm audit` reports a critical `cross-spawn` advisory in a dev helper (REPORTED, not used
+  by the app); `GEMINI.md` and the in-app sources table list SREDA limits the app does not check.
+- Unverified financial assumptions (owner must confirm): Bangladesh ৳10.50/kWh, ৳85,000/kW, ৳25,000 fixed,
+  120 BDT/USD; elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh.
+  The pitch's opening market claims (two weeks, over $1,000, 30–50% loss) have no source.
 
-## F. Invariants
-1. Solar accuracy: no tuning to match references; reference data only from recorded fixtures.
-2. Never silently discard or overwrite a saved project; project data stays apart from UI preferences.
-3. Do not change financial assumptions or tariffs without the owner.
-4. Do not move or resize the 8 buildings or their obstacles without approval.
-5. Visual models must fill exactly the boxes the shading engine uses. Trees stay visual only.
-6. Keep Simple and Advanced modes, desktop mouse controls, EN/BN and P2.6.2 touch files
-   (`TouchGestureLayer.tsx`, `touchGesture.ts`) working and unchanged unless asked.
-7. No unrelated refactoring; no new dependencies or `npm install` without approval.
-8. Test first: a regression test fails before the fix.
+**Unverified:** the saved PDF file itself; AI advisor live answers; two tabs editing at once; real phones,
+Safari and Firefox; sky-view and per-panel shading values at runtime (tests only).
 
-## G. Testing
-Run: `npm test`, `npm run test:worker`, `npx tsc --noEmit -p .`, `npm run build`, `git diff --check`.
-**Never run** `test:wrangler`, `test:integration`, `test:browser`, `test:gemini`, `test:all`, or anything
-that triggers the AI advisor (real Gemini credits). Never `npm run deploy` or `wrangler deploy`.
+## G. Engineering decisions and invariants
+1. Solar physics: NOAA sun position; NASA POWER monthly climatology with beam/diffuse split plus a per-cell
+   sky-view raycast; Martin–Ruiz glass angle (a_r 0.16); Faiman temperature (U0 26.9, U1 6.2); 14% system
+   loss (replaced PR 0.82). Validated model-to-model against PVGIS 5.3: annual Dhaka −0.8%, Phoenix +1.1%,
+   London +2.7%. No tuning coefficients to match references; reference data only from recorded fixtures
+   (`tests/fixtures/solarReferenceData.ts`), never live calls in tests; never invent values.
+2. Geometry: shading uses boxes from `buildings.ts`; drawn models must fill exactly those boxes. Do not move
+   or resize the 8 buildings or their obstacles without approval. Owner rejected extra buildings outside
+   the ring road (twice); do not add them again unless asked.
+3. Building moves of 2026-12-14 (`b23db99`): Oakridge (16,−8)→(18,−2), Civic Archive (0,−22)→(1.5,−22),
+   Meridian Tower (−16,16)→(−16,13), Foundry (0,32)→(−1,32), Meadowview (36,4)→(36,1); heights unchanged.
+   Yearly roof sun change: Apex −9 to −11% (newly shaded), Civic +4 to +5%, others within ±3%; tower 0.
+4. Persistence: never silently discard or overwrite a saved project. A save that would replace a project
+   with panels keeps a backup first (other building, empty roof, demo, share link, other tab). The demo is
+   never autosaved; `?city=` never changes a restored project. Project data stays apart from UI preferences.
+5. Camera and input: OrbitControls with min distance 6, max 160, near 0.5, far 600; home view
+   [−54, 48, 62]. Keep desktop mouse controls, keyboard shortcuts (Ctrl+Z/Y/A, Q/E/T, Delete, R, H, Space),
+   Simple and Advanced modes, EN/BN, and the P2.6.2 touch files unchanged unless asked.
+6. Performance (desktop, default view): about 60 fps, 210–230 draw calls, 6–16 k triangles per frame,
+   one instanced mesh per tree material. Keep trees instanced and the GLB loader lazy.
+7. Money: do not change financial assumptions or tariffs without the owner. Simple mode never quotes fixed
+   savings figures.
+8. Ask the owner before product decisions (wording, numbers shown to users, UX flows). Record open ones in I.
 
-VERIFIED on `b23db99` (2026-12-15): 1450 app tests and 57 worker tests pass, type check and build clean.
-Browser: headless installed Chrome at 1440 and 390 wide with `/api/ai/*` blocked; dev server
-`npx vite --port <free> --strictPort` (stop only the process you started). Playwright is not installed
-on the owner's PC.
-Limits: no physical phone, Safari or Firefox; AI advisor untested; one asset test only checks source text.
-Blender 5.3.1 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`), rebuild with
-`blender --background --factory-startup --python-exit-code 1 --python assets/blender/build_assets.py`.
-
-## H. Risks and known issues
-- **Critical:** none known in the app.
-- **High:** none known in the app. REPORTED: `npm audit` shows one critical advisory (`cross-spawn` via
-  `@react-three/drei` → `cross-env`, a command-line helper not used by the web app); not updated.
-- **Medium:** financial assumptions are unverified (Bangladesh ৳10.50/kWh, ৳85,000/kW, ৳25,000 fixed,
-  120 BDT/USD; elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh),
-  and some code labels naming SREDA, BPDB or NREL are unverified. The pitch script's opening market
-  claims have no source. Oakridge and Civic Archive footprints overlap by 1 × 3 units. The only copy of
-  the two stashes is on one PC.
-- **Low:** some Advanced and advisor text is still English in Bangla; annual-analysis cache key ignores
-  building geometry; app bundle is 1933 kB plus a 73 kB loader chunk; scene triangles rose with the trees;
-  an auto layout run before NASA data arrives places a different panel count (17 vs 21 on Apex), seen
-  in browser scripts, older than this work; a phone guide card can cover its
-  target; two tabs saving at the same instant can both pause ("Load latest" recovers); `GEMINI.md` and
-  the in-app sources table still list SREDA limits the app does not check.
+## H. Next priorities (in this order; each needs the owner's go-ahead)
+1. M1: prevent losing a panel layout when switching buildings (warning or "restore previous layout";
+   owner picks). Test first in `tests/` and a browser check.
+2. M2: fix Apex Lofts selected-camera framing without changing tower geometry or shading.
+3. L1: show a notice when a damaged save was set aside.
+4. L2–L4: rotation behaviour or label, Bangla building names, tab overflow at 1024 px.
+5. Finish unverified checks: saved PDF, two tabs, sky-view and per-panel values in the browser (AI advisor
+   only with the owner's permission).
+6. Final desktop QA and polish. No new environment work or unrelated features.
 
 ## I. Owner decisions
-- **Approved:** balanced environment, modern mixed-use, realistic low-poly; keep the ring road and the
-  8 buildings; active building stays the focus; U7 deferred; header label "3D Roof Model"; desktop first.
-- **Awaiting:** start of Phase 2B; moving Oakridge about 1.5 units (changes shading figures); merging
-  and deploying.
-- **Open product questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether
-  `?city=` changes a restored project; whether the demo replaces the saved project; provisional wording
-  in U4–U6.
+- **Approved:** balanced environment, modern mixed-use, realistic low-poly; ring road and the 8 buildings;
+  the active building stays the focus; header label "3D Roof Model"; desktop first; building moves and the
+  new demo figures (2026-12-14).
+- **Deferred:** U7 light theme; real-phone testing and mobile polish; outer scenery buildings.
+- **Awaiting:** merging and deploying.
+- **Open questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether the demo plan
+  should replace the saved project; provisional wording in U4–U6.
 
-## J. Resume instructions
-1. Read this file, then `CLAUDE.md`. Only as needed: `ROOFRAY_AUTONOMOUS_RUNBOOK.md` (milestone notes),
-   `ROOFRAY_ROADMAP.md`, `ROOFRAY_COMPETITION_READINESS.md`, `MISTAKES.md` (past mistakes), `GEMINI.md`
-   (older architecture notes; this file wins where they differ).
-2. `git fetch origin`, work on `feature/roofray-background-buildings` (or a new branch from it), confirm
-   `b23db99` is an ancestor of HEAD and the tree is clean. If not, stop and report.
-3. Do only the task the owner approves. Files for the last task: `src/three/Neighborhood.tsx`,
-   `streetLayout.ts`, `assets/AssetModel.tsx`, `assets/manifest.ts`, `tests/assetPipeline.test.ts`,
-   `tests/streetLayout.test.ts`.
-4. Run the commands in G.
-5. Prohibited: changing or pushing `main`, merge, force-push, rebase, deploy, `git reset/clean/restore`,
-   `git add .`, touching stashes or the docs worktree, printing `.env` or `.dev.vars`.
+## J. Working with the owner
+- Plain, short, simple sentences; no jargon. Report only verified results. The owner cares about token use:
+  no repeated audits, no subagents unless asked, short outputs.
+- Each milestone: failing test → fix → targeted tests → one independent read-only review → fix findings →
+  full checks (section D) → commit by file name → push → update this file and the runbook.
+- Prohibited: changing or pushing `main`/`master`, merge, force-push, rebase, deploy, `git reset/clean/restore`
+  on user changes, `git add .`/`-A`, touching stashes or the docs worktree, printing `.env`/`.dev.vars`,
+  `npm install` or new dependencies.
 
-### Resume prompt (copy into a new Claude or ChatGPT session)
-> Continue the RoofRay project (GitHub `jawaid687/roofray`; on the owner's PC at `D:\Projects\RoofRay`).
-> Check out `feature/roofray-background-buildings` and read `ROOFRAY_HANDOFF.md` and `CLAUDE.md` before
-> anything else. Verify that `b23db99` is in the history and the working tree is clean; report any
-> difference. Desktop/web comes first; skip phone testing. Do not merge, deploy, force-push, touch
-> `main`, stashes or the docs worktree, or run Gemini test scripts. Do not repeat earlier audits. Tell me
-> the next pending task from the handoff and wait for my approval before building. Keep the handoff
-> updated as described in the runbook. If you cannot access the files, say so and do not guess.
+### Resume prompt
+> Continue RoofRay (GitHub `jawaid687/roofray`, local `D:\Projects\RoofRay`). Check out
+> `feature/roofray-background-buildings`, read `AGENTS.md` and `ROOFRAY_HANDOFF.md` first, confirm `b23db99`
+> is in the history and the tree is clean, and report any difference. Desktop/web first. Do not merge,
+> deploy, force-push, touch `main`, stashes or the docs worktree, or run Gemini scripts. Tell me the next
+> task from section H and wait for my approval.
 
 ## Checkpoint rule
-Update this file (A, C, D, E, H, I and the date) after each milestone and verified push, before a risky
-change or branch switch, when a session ends, and at any usage-limit or context warning. On a warning:
-stop new work, record unfinished changes and their risk, last passing tests and the exact next action,
-then give the owner a short report with: summary, verified state, remaining roadmap, risks and
-decisions, and the resume prompt. Usage quota cannot be read; never state a percentage.
+Update this file (A, B, E, F, H, I and the date) after each milestone and verified push, before a risky
+change or branch switch, and when a session ends. Usage quota cannot be read; never state a percentage.
