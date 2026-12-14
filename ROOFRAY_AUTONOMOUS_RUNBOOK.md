@@ -11,6 +11,12 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
    findings → `npm test`, `npx tsc --noEmit -p .`, `npm run build`, `git diff --check` → commit by
    file name → push → update this file (commit + push it with the task).
 
+## Current stop
+- 2026-12-14: run stopped by the user after E2 (d34ce34). Resume at E3 only when the user says so.
+- E3 inputs (Report A): Faiman T_mod = T_a + G_POA/(U0 + U1·v), U0 26.9 W/m²K, U1 6.2 W·s/m³K
+  (free-standing c-Si; roof sensitivity U0 20.0, U1 3.2); f_T = 1 + γ(T_mod − 25); T_a from T2M and
+  T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
+
 ## Baseline
 - 1067 tests pass (`npm test`), 57 worker tests, type check and build clean after E2.
 
@@ -19,7 +25,7 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 |---|---|---|---|
 | U1 (A1) persistence | DONE | d211bd3 | Open product decisions below |
 | E1 (A2) fixtures | DONE | fdd85c8 | `PHYSICS_REFERENCE_LOCATIONS` |
-| E2 NASA request + cache version | DONE | (this commit) | DIFF, T2M_RANGE, WS2M on `monthly[]`; cache `nasa_power_v2_` + schemaVersion 2 |
+| E2 NASA request + cache version | DONE | d34ce34 | DIFF, T2M_RANGE, WS2M on `monthly[]`; cache `nasa_power_v2_` + schemaVersion 2 |
 | E3 D3 glass angle + temperature + 14% loss | NEXT | | Use T2M + T2M_RANGE, not T2M_MAX |
 | E4 D2 diffuse split + sky view | TODO | | |
 | E5 docs and advisor wording | TODO | | |
