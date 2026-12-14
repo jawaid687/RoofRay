@@ -42,6 +42,11 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 | U7 theme | DEFERRED | | Owner deferred 2026-12-14; not implemented. Existing theme tokens kept. About 990 fixed colour classes would need converting |
 | U8 Advanced Studio detail views | DONE | 5b71607, 0de7348, 297cc5f | `analytics/DetailViews.tsx`, `utils/detailView.ts`; engines now also return no-shading energy by month and yearly cash flow |
 
+## Road layout (2026-12-14, branch `feature/roofray-road-layout`, from `0f0ba83`)
+- Streets now ring the buildings (`src/three/streetLayout.ts`, visual only). Not merged.
+- Follow-up, not done: Oakridge (bldg-1) and Civic Archive (bldg-5) footprints overlap by 1 x 3 units; 4 Civic roof cells sit inside Oakridge. Moving a building changes shading figures and needs owner approval.
+- Follow-up, not done: the annual analysis cache key ignores building geometry (matters only if buildings ever move at runtime).
+
 ## Open decisions for the user (do not guess)
 - U1: notice when saving is held back, and a way to recover backups?
 - U1: ask about a legacy 0.15 tariff, or keep flagging it as unconfirmed?

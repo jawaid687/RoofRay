@@ -1,33 +1,30 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useSolarStore } from '../store/useSolarStore';
 import * as THREE from 'three';
 import { BuildingMesh } from './BuildingMesh';
+import { buildStreetLayout, TREE_TRUNK_RADIUS, type Rect } from './streetLayout';
 
 // Decorative trees share one geometry/material set (no per-tree GPU resources)
-const TREE_TRUNK_GEOMETRY = new THREE.CylinderGeometry(0.16, 0.26, 2.4, 6);
+const TREE_TRUNK_GEOMETRY = new THREE.CylinderGeometry(0.16, TREE_TRUNK_RADIUS, 2.4, 6);
 const TREE_CANOPY_GEOMETRY = new THREE.IcosahedronGeometry(1.5, 0);
 const TREE_TRUNK_MATERIAL = new THREE.MeshStandardMaterial({ color: '#5b3a22', roughness: 0.95 });
 const TREE_CANOPY_MATERIAL = new THREE.MeshStandardMaterial({ color: '#2f6b3a', roughness: 0.85, flatShading: true });
 const TREE_CANOPY_LIGHT_MATERIAL = new THREE.MeshStandardMaterial({ color: '#3f8a4a', roughness: 0.85, flatShading: true });
 
+/** A flat rectangle of ground at height y. */
+function GroundRect({ rect, y, children }: { rect: Rect; y: number; children: ReactNode }) {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(rect.minX + rect.maxX) / 2, y, (rect.minZ + rect.maxZ) / 2]} receiveShadow>
+      <planeGeometry args={[rect.maxX - rect.minX, rect.maxZ - rect.minZ]} />
+      {children}
+    </mesh>
+  );
+}
+
 export function Neighborhood() {
   const buildings = useSolarStore((s) => s.buildings);
 
-  // Decorative trees placed along sidewalks
-  const treePositions = useMemo(() => [
-    [-30, 0, -20],
-    [-24, 0, -20],
-    [-8, 0, -10],
-    [-6, 0, 10],
-    [6, 0, -10],
-    [8, 0, 10],
-    [26, 0, -18],
-    [30, 0, -22],
-    [-2, 0, 18],
-    [4, 0, 18],
-    [-24, 0, 24],
-    [28, 0, 26],
-  ], []);
+  const streets = useMemo(() => buildStreetLayout(buildings), [buildings]);
 
   return (
     <group>
@@ -48,67 +45,26 @@ export function Neighborhood() {
         }}
       />
 
-      {/* Main East-West Asphalt Roadway */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 5]} receiveShadow>
-        <planeGeometry args={[140, 12]} />
-        <meshStandardMaterial color="#212c40" roughness={0.7} />
-      </mesh>
-
-      {/* Main North-South Asphalt Roadway */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} receiveShadow>
-        <planeGeometry args={[12, 140]} />
-        <meshStandardMaterial color="#212c40" roughness={0.7} />
-      </mesh>
-
-      {/* East-West Yellow Centerline Road Markings */}
-      <group position={[0, 0.03, 5]}>
-        {Array.from({ length: 14 }).map((_, i) => (
-          <mesh
-            key={`ew-line-${i}`}
-            position={[-60 + i * 9.5, 0, 0]}
-            rotation={[-Math.PI / 2, 0, 0]}
-          >
-            <planeGeometry args={[4.5, 0.3]} />
-            <meshBasicMaterial color="#fbbf24" />
-          </mesh>
-        ))}
-      </group>
-
-      {/* North-South Yellow Centerline Road Markings */}
-      <group position={[0, 0.035, 0]}>
-        {Array.from({ length: 14 }).map((_, i) => (
-          <mesh
-            key={`ns-line-${i}`}
-            position={[0, 0, -60 + i * 9.5]}
-            rotation={[-Math.PI / 2, 0, Math.PI / 2]}
-          >
-            <planeGeometry args={[4.5, 0.3]} />
-            <meshBasicMaterial color="#fbbf24" />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Concrete Sidewalk Curbs / Pedestrian Walkways */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-25, 0.04, -14]} receiveShadow>
-        <planeGeometry args={[36, 18]} />
-        <meshStandardMaterial color="#475569" roughness={0.8} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[24, 0.04, -14]} receiveShadow>
-        <planeGeometry args={[34, 18]} />
-        <meshStandardMaterial color="#475569" roughness={0.8} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-24, 0.04, 24]} receiveShadow>
-        <planeGeometry args={[34, 22]} />
-        <meshStandardMaterial color="#475569" roughness={0.8} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[24, 0.04, 24]} receiveShadow>
-        <planeGeometry args={[34, 22]} />
-        <meshStandardMaterial color="#475569" roughness={0.8} />
-      </mesh>
+      {/* Ring road, with its lane marks and the sidewalk on the buildings' side */}
+      {Object.entries(streets.roads).map(([side, r]) => (
+        <GroundRect key={`road-${side}`} rect={r} y={0.01}>
+          <meshStandardMaterial color="#212c40" roughness={0.7} />
+        </GroundRect>
+      ))}
+      {streets.dashes.map((r, i) => (
+        <GroundRect key={`lane-${i}`} rect={r} y={0.03}>
+          <meshBasicMaterial color="#fbbf24" />
+        </GroundRect>
+      ))}
+      {Object.entries(streets.sidewalks).map(([side, r]) => (
+        <GroundRect key={`walk-${side}`} rect={r} y={0.04}>
+          <meshStandardMaterial color="#475569" roughness={0.8} />
+        </GroundRect>
+      ))}
 
       {/* Decorative Urban Trees */}
-      {treePositions.map(([tx, ty, tz], i) => (
-        <group key={`tree-${i}`} position={[tx, ty, tz]}>
+      {streets.trees.map(([tx, tz], i) => (
+        <group key={`tree-${i}`} position={[tx, 0, tz]}>
           {/* Tree Trunk */}
           <mesh position={[0, 1.2, 0]} castShadow geometry={TREE_TRUNK_GEOMETRY} material={TREE_TRUNK_MATERIAL} />
           {/* Layered low-poly canopy (shared geometry and materials) */}
