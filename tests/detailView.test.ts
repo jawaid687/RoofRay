@@ -8,6 +8,8 @@ import { PANEL_TYPES } from '../src/data/panelTypes';
 import { parseNasaPowerPayload } from '../src/services/solarResourceService';
 import { REFERENCE_LOCATIONS, toNasaPayload } from './fixtures/solarReferenceData';
 import { monthlyDetail, panelDetail } from '../src/utils/detailView';
+import { useSolarStore } from '../src/store/useSolarStore';
+import { CUSTOM_EMISSION_SOURCE } from '../src/calculations/emissions';
 import type { PlacedPanel } from '../src/types';
 
 export function runDetailViewTests() {
@@ -58,6 +60,15 @@ export function runDetailViewTests() {
   const flow = money.cashFlow!;
   assert(flow.length === 20 && flow[19].cumulative === money.twentyYearNetSavings, 'Details: the cash flow ends at the 20-year net figure');
   assert(flow[9].upkeep === money.annualOMCost! + money.inverterReplacementCost! && flow[0].upkeep === money.annualOMCost, 'Details: year 10 carries the inverter replacement');
+
+  const night = { ...analysis, monthlyClearSkyGhiKWhPerM2: new Array(12).fill(0) };
+  const warm = { modelledMonths: new Array(12).fill(true), monthlyWeightedTempExcessC: new Array(12).fill(0), u0: 26.9, u1: 6.2 };
+  assert(monthlyDetail([panel], weather, night, warm)[11].cellTemperatureC === null, 'Details: a month without sun has no cell temperature');
+
+  useSolarStore.getState().setCustomFinancials({ emissionFactor: 0.9 });
+  assert(useSolarStore.getState().environmentalResult.gridEmissionFactorSource === CUSTOM_EMISSION_SOURCE, 'Details: an entered CO₂ factor is not credited to an agency');
+  useSolarStore.getState().resetFinancialDefaults();
+  assert(useSolarStore.getState().environmentalResult.gridEmissionFactorSource !== CUSTOM_EMISSION_SOURCE, 'Details: the default factor keeps its source');
 
   console.log(`\n📋 Detail view tests: ${passed} passed, ${failed} failed\n`);
   return { passed, failed };

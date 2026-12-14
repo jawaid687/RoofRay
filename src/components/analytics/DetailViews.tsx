@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { localizeStoreMessage } from '../../i18n/localize';
 import { Disclosure } from '../ui/Disclosure';
 import { SIMULATION_ASSUMPTIONS as A } from '../../config/assumptions';
 import { monthlyDetail, panelDetail } from '../../utils/detailView';
@@ -41,7 +42,10 @@ export function DetailViews() {
   const panels = useSolarStore((s) => s.placedPanels);
   const analysisStatus = useSolarStore((s) => s.analysisStatus);
   const analysis = useSolarStore((s) => s.annualAnalysisResult);
-  const context = useSolarStore((s) => s.getPanelYieldContext());
+  // Built from stable inputs: getPanelYieldContext returns a new object on every call
+  const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
+  const solarResources = useSolarStore((s) => s.solarResources);
+  const context = useMemo(() => useSolarStore.getState().getPanelYieldContext(), [analysis, selectedBuildingId, solarResources]);
   const financial = useSolarStore((s) => s.financialResult);
   const environmental = useSolarStore((s) => s.environmentalResult);
   const currency = useSolarStore((s) => s.currency);
@@ -125,7 +129,7 @@ export function DetailViews() {
       {section('assumptions', () => (
         <ul className="list-disc pl-4 pt-2 space-y-1 text-[11px] text-secondary break-words">
           <li>{fillText(copy.source, { source: weather.sourceLabel })}</li>
-          {copy.assumptions.map((line) => (
+          {copy.assumptions.filter((line) => !line.includes('{u0}') || context.temperature?.modelledMonths.some(Boolean)).map((line) => (
             <li key={line}>
               {fillText(line, {
                 loss: Math.round(A.systemLossFraction * 100),
@@ -140,7 +144,7 @@ export function DetailViews() {
               })}
             </li>
           ))}
-          {environmental.gridEmissionFactorSource && <li>{fillText(copy.co2Source, { source: environmental.gridEmissionFactorSource })}</li>}
+          {environmental.gridEmissionFactorSource && <li>{fillText(copy.co2Source, { source: localizeStoreMessage(environmental.gridEmissionFactorSource, t) })}</li>}
         </ul>
       ))}
     </div>

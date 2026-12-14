@@ -586,6 +586,7 @@ export interface TranslationSchema {
       zoneDesc: string;
     };
     storeMessages: {
+      customEmissionSource: string;
       analysisDone: string;
       analysisCached: string;
       analysisActive: string;
@@ -949,6 +950,46 @@ export interface TranslationSchema {
     projectRoi: string;
   };
   solarReportModal: {
+    studyTag: string;
+    assessmentTitle: string;
+    siteLabel: string;
+    timezoneLabel: string;
+    documentId: string;
+    statusLabel: string;
+    statusValue: string;
+    moduleCount: string;
+    inverterSize: string;
+    demandOffsetLine: string;
+    paybackShort: string;
+    yearsShort: string;
+    yearsLong: string;
+    includesBos: string;
+    netValue20: string;
+    savingsPerYearLine: string;
+    obstaclesLabel: string;
+    moduleFormLabel: string;
+    categoryLabel: string;
+    demandLabel: string;
+    surplusLabel: string;
+    capacityLabel: string;
+    capexLabel: string;
+    year1Label: string;
+    tariffLabel: string;
+    exportLabel: string;
+    exportValue: string;
+    paybackLabel: string;
+    benefit20Label: string;
+    co2TwentyLabel: string;
+    tonnes: string;
+    trees: string;
+    carLabel: string;
+    miles: string;
+    methodologyTitle: string;
+    methodologyText: string;
+    regulatoryTitle: string;
+    regulatoryText: string;
+    generatedWith: string;
+    auditRef: string;
     methodologyLabel: string;
     methodologyWeather: string;
     methodologyClearSky: string;
@@ -1221,6 +1262,7 @@ export interface TranslationSchema {
     dismiss: string;
   };
   common: {
+    perYear: string;
     kwhPerYear: string;
     loading: string;
     error: string;
@@ -1724,7 +1766,7 @@ export const translations: Record<Language, TranslationSchema> = {
       area: 'm²',
       areaExcellent: 'Excellent sun',
       areaGood: 'Good sun',
-      areaLowSun: 'Low sun (not used)',
+      areaLowSun: 'Low sun (automatic layout skips it)',
       areaObstacle: 'Covered by obstacles (not used)',
       areaTotal: 'Whole roof',
       roofNote: 'Good sun means at least {good}% of unshaded sunlight, excellent at least {excellent}%. Panels also keep {margin} m from the roof edge and {buffer} m from obstacles.',
@@ -1820,6 +1862,7 @@ export const translations: Record<Language, TranslationSchema> = {
         zoneDesc: 'Identified rectangular zone ({width}m × {length}m) with average {exposure}% solar exposure unblocked by obstacles.',
       },
       storeMessages: {
+        customEmissionSource: 'Value entered by you',
         analysisDone: 'Analysis completed in {ms} ms — {pct}% viable ({kwh} kWh/m²/yr clear-sky).',
         analysisCached: 'Cached annual analysis loaded ({ms} ms) — {pct}% viable.',
         analysisActive: 'Analysis active ({ms} ms) — {pct}% viable.',
@@ -2212,6 +2255,46 @@ export const translations: Record<Language, TranslationSchema> = {
       projectRoi: 'Project ROI',
     },
     solarReportModal: {
+      studyTag: 'RoofRay Feasibility & Technical Study',
+      assessmentTitle: '{name} — Solar Rooftop Engineering Assessment',
+      siteLabel: 'Site:',
+      timezoneLabel: 'Timezone:',
+      documentId: 'Document ID:',
+      statusLabel: 'Status:',
+      statusValue: 'VALIDATED DIGITAL TWIN',
+      moduleCount: '{n} modules',
+      inverterSize: '~{kw} kWac Inverter',
+      demandOffsetLine: '{pct}% demand offset',
+      paybackShort: 'Payback: {years}',
+      yearsShort: '{n} yrs',
+      yearsLong: '{n} years',
+      includesBos: 'Includes full BOS & permit',
+      netValue20: '20-Year Net Value',
+      savingsPerYearLine: '{amount}/yr savings',
+      obstaclesLabel: 'Identified Roof Obstacles:',
+      moduleFormLabel: 'Module Rating & Form Factor:',
+      categoryLabel: 'Category & Efficiency:',
+      demandLabel: 'Estimated Annual Facility Demand:',
+      surplusLabel: 'Grid Net Surplus Export:',
+      capacityLabel: 'Capacity Factor:',
+      capexLabel: 'Initial Capital Investment (CapEx):',
+      year1Label: 'Year-1 Electricity Bill Savings:',
+      tariffLabel: 'Applied Electricity Tariff:',
+      exportLabel: 'Net Metering Export Settlement:',
+      exportValue: '{pct}% wholesale export credit',
+      paybackLabel: 'Simple Payback Period:',
+      benefit20Label: '20-Year Lifetime Net Benefit:',
+      co2TwentyLabel: '20-Year Cumulative CO₂ Avoided:',
+      tonnes: '{n} Metric Tonnes',
+      trees: '~{n} tree seedlings (10-yr growth)',
+      carLabel: 'Avoided Passenger Car Travel:',
+      miles: '~{n} vehicle miles/yr',
+      methodologyTitle: 'Methodology Standards:',
+      methodologyText: 'Astronomical ephemeris computed using NOAA Solar Position algorithms (Jean Meeus). Shading geometry resolved via 3D AABB raycasting across 0.8m discretized rooftop cells.',
+      regulatoryTitle: 'Regulatory Context:',
+      regulatoryText: 'Financial models conform to regional net metering standards (SREDA Bangladesh Net Metering Guidelines 2025 / IEEE 1547 Interconnection). Actual utility interconnection capacity is subject to distribution transformer ratings and local substation permits.',
+      generatedWith: 'Generated with RoofRay Solar Intelligence Engine',
+      auditRef: 'Audit Ref: {id} • All Values Deterministic SI',
       methodologyLabel: 'Methodology:',
       methodologyWeather: 'NOAA sun position + NASA POWER weather + 3D raycast shading and sky view',
       methodologyClearSky: 'NOAA sun position + clear-sky model + 3D raycast shading',
@@ -2502,6 +2585,7 @@ export const translations: Record<Language, TranslationSchema> = {
       dismiss: 'Dismiss',
     },
     common: {
+      perYear: '/yr',
       kwhPerYear: 'kWh/yr',
       loading: 'Loading...',
       error: 'Error',
@@ -3003,7 +3087,7 @@ export const translations: Record<Language, TranslationSchema> = {
       area: 'm²',
       areaExcellent: 'চমৎকার রোদ',
       areaGood: 'ভালো রোদ',
-      areaLowSun: 'কম রোদ (ব্যবহৃত নয়)',
+      areaLowSun: 'কম রোদ (স্বয়ংক্রিয় বিন্যাস এখানে প্যানেল বসায় না)',
       areaObstacle: 'বাধায় ঢাকা (ব্যবহৃত নয়)',
       areaTotal: 'পুরো ছাদ',
       roofNote: 'ভালো রোদ মানে ছায়াহীন রোদের অন্তত {good}%, চমৎকার অন্তত {excellent}%। প্যানেল ছাদের কিনারা থেকে {margin} মিটার ও বাধা থেকে {buffer} মিটার দূরে থাকে।',
@@ -3099,6 +3183,7 @@ export const translations: Record<Language, TranslationSchema> = {
         zoneDesc: 'আয়তাকার অঞ্চল চিহ্নিত হয়েছে ({width}m × {length}m), যেখানে প্রতিবন্ধকতামুক্ত গড় সূর্যালোক {exposure}%।',
       },
       storeMessages: {
+        customEmissionSource: 'আপনার দেওয়া মান',
         analysisDone: '{ms} ms-এ বিশ্লেষণ সম্পন্ন — {pct}% কার্যোপযোগী (পরিষ্কার আকাশে {kwh} kWh/m²/yr)।',
         analysisCached: 'সংরক্ষিত বার্ষিক বিশ্লেষণ লোড হয়েছে ({ms} ms) — {pct}% কার্যোপযোগী।',
         analysisActive: 'বিশ্লেষণ সক্রিয় ({ms} ms) — {pct}% কার্যোপযোগী।',
@@ -3491,6 +3576,46 @@ export const translations: Record<Language, TranslationSchema> = {
       projectRoi: 'প্রকল্পের আরওআই (ROI)',
     },
     solarReportModal: {
+      studyTag: 'RoofRay সম্ভাব্যতা ও কারিগরি সমীক্ষা',
+      assessmentTitle: '{name} — ছাদে সোলারের প্রকৌশল মূল্যায়ন',
+      siteLabel: 'স্থান:',
+      timezoneLabel: 'সময় অঞ্চল:',
+      documentId: 'নথি আইডি:',
+      statusLabel: 'অবস্থা:',
+      statusValue: 'যাচাইকৃত ডিজিটাল টুইন',
+      moduleCount: '{n}টি মডিউল',
+      inverterSize: '~{kw} kWac ইনভার্টার',
+      demandOffsetLine: 'চাহিদার {pct}% পূরণ',
+      paybackShort: 'খরচ উঠে আসবে: {years}',
+      yearsShort: '{n} বছর',
+      yearsLong: '{n} বছর',
+      includesBos: 'সব সরঞ্জাম ও অনুমতি খরচসহ',
+      netValue20: '২০ বছরের নিট মূল্য',
+      savingsPerYearLine: 'বছরে {amount} সাশ্রয়',
+      obstaclesLabel: 'ছাদের শনাক্ত বাধা:',
+      moduleFormLabel: 'মডিউলের ক্ষমতা ও মাপ:',
+      categoryLabel: 'ধরন ও কার্যক্ষমতা:',
+      demandLabel: 'আনুমানিক বার্ষিক বিদ্যুৎ চাহিদা:',
+      surplusLabel: 'গ্রিডে পাঠানো উদ্বৃত্ত:',
+      capacityLabel: 'ক্যাপাসিটি ফ্যাক্টর:',
+      capexLabel: 'প্রাথমিক বিনিয়োগ (CapEx):',
+      year1Label: 'প্রথম বছরে বিদ্যুৎ বিল সাশ্রয়:',
+      tariffLabel: 'ধরা বিদ্যুতের দাম:',
+      exportLabel: 'নেট মিটারিং রপ্তানি মূল্য:',
+      exportValue: 'রপ্তানিতে {pct}% পাইকারি মূল্য',
+      paybackLabel: 'সাধারণ পেব্যাক সময়:',
+      benefit20Label: '২০ বছরের মোট নিট লাভ:',
+      co2TwentyLabel: '২০ বছরে মোট কম CO₂:',
+      tonnes: '{n} মেট্রিক টন',
+      trees: '~{n}টি গাছের চারা (১০ বছরের বৃদ্ধি)',
+      carLabel: 'গাড়ি চালানো এড়ানোর সমতুল্য:',
+      miles: 'বছরে ~{n} মাইল',
+      methodologyTitle: 'পদ্ধতি:',
+      methodologyText: 'সূর্যের অবস্থান NOAA সোলার পজিশন অ্যালগরিদম (Jean Meeus) দিয়ে হিসাব করা হয়। ০.৮ মিটার ছাদ-কোষে ৩ডি AABB রেকাস্টিং দিয়ে ছায়া নির্ণয় করা হয়।',
+      regulatoryTitle: 'নিয়ন্ত্রক প্রেক্ষাপট:',
+      regulatoryText: 'আর্থিক হিসাব আঞ্চলিক নেট মিটারিং মান (SREDA বাংলাদেশ নেট মিটারিং নির্দেশিকা ২০২৫ / IEEE 1547 ইন্টারকানেকশন) অনুসরণ করে। প্রকৃত গ্রিড সংযোগ ক্ষমতা বিতরণ ট্রান্সফরমার ও স্থানীয় সাবস্টেশনের অনুমতির ওপর নির্ভরশীল।',
+      generatedWith: 'RoofRay সোলার ইন্টেলিজেন্স ইঞ্জিন দিয়ে তৈরি',
+      auditRef: 'অডিট রেফ: {id} • সব মান নির্ধারক SI এককে',
       methodologyLabel: 'পদ্ধতি:',
       methodologyWeather: 'নোয়া সূর্যের অবস্থান + নাসা পাওয়ার আবহাওয়া + থ্রি-ডি রে-কাস্ট ছায়া ও আকাশ দৃশ্যমানতা',
       methodologyClearSky: 'নোয়া সূর্যের অবস্থান + মেঘমুক্ত আকাশের মডেল + থ্রি-ডি রে-কাস্ট ছায়া',
@@ -3781,6 +3906,7 @@ export const translations: Record<Language, TranslationSchema> = {
       dismiss: 'বন্ধ করুন',
     },
     common: {
+      perYear: '/বছর',
       kwhPerYear: 'কিলোওয়াট-ঘণ্টা/বছর',
       loading: 'লোড হচ্ছে...',
       error: 'ত্রুটি',

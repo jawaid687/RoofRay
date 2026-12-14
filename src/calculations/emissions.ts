@@ -1,6 +1,9 @@
 import { EnvironmentalResult } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 
+/** Source label when the user typed their own grid factor. */
+export const CUSTOM_EMISSION_SOURCE = 'Value entered by you';
+
 /**
  * Computes deterministic CO2 offset and tangible environmental equivalents.
  * Supports configurable grid emission intensity factors with verifiable source attribution.

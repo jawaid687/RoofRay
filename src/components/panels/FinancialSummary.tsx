@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { localizeStoreMessage } from '../../i18n/localize';
 import { PaybackChart } from '../economics/PaybackChart';
 import { MonthlyEnergyChart } from '../economics/MonthlyEnergyChart';
 import { SegmentedControl } from '../ui/SegmentedControl';
@@ -475,7 +476,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             <div className="pt-2 border-t border-default/60 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-xs text-secondary">
                 <Info className="w-3 h-3 text-info" />
-                <span>{t.financialSummary.sourcePrefix} {environmental.gridEmissionFactorSource}</span>
+                <span>{t.financialSummary.sourcePrefix} {localizeStoreMessage(environmental.gridEmissionFactorSource ?? '', t)}</span>
               </div>
 
               <button

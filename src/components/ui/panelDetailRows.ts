@@ -30,7 +30,7 @@ export function panelDetailRows(
     { label: t.panelYield.shadingLoss, value: formatShadingLossPct(getPanelShadingLossPct(panel as PlacedPanel)) },
     {
       label: t.panelYield.savingsShare,
-      value: kWh !== undefined && systemKWh > 0 ? `${formatCurrency((systemSavings * kWh) / systemKWh, currency)}/yr` : '—',
+      value: kWh !== undefined && systemKWh > 0 ? `${formatCurrency((systemSavings * kWh) / systemKWh, currency)}${t.common.perYear}` : '—',
     },
   ];
 }

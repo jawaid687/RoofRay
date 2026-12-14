@@ -46,7 +46,7 @@ export function PanelInspectCard({ placement = 'canvas' }: { placement?: 'canvas
         placement === 'sheet'
           ? 'relative shrink-0 mb-2 bg-surface-2/60'
           : 'absolute bottom-2 left-2 right-2 max-w-md lg:bottom-auto lg:top-16 lg:left-4 lg:right-auto lg:w-72 z-30 glass-panel bg-surface-1/95 shadow-xl'
-      } grid grid-cols-[1fr_auto] items-center rounded-xl border border-sky-500/50 text-xs text-primary pl-3 py-1 lg:pt-0 lg:pb-2`}
+      } grid grid-cols-[minmax(0,1fr)_auto] items-center rounded-xl border border-sky-500/50 text-xs text-primary pl-3 py-1 lg:pt-0 lg:pb-2`}
     >
       <h2 id="panel-inspect-title" className="col-start-1 row-start-1 min-w-0 font-semibold">
         <span className="block truncate lg:hidden">{model}</span>
@@ -70,7 +70,7 @@ export function PanelInspectCard({ placement = 'canvas' }: { placement?: 'canvas
       <PanelDetails
         rows={rows}
         variant="inspect"
-        className="col-start-1 row-start-2 grid grid-cols-[repeat(3,auto)] justify-between gap-2 lg:col-span-2 lg:block lg:pr-3 lg:space-y-0.5"
+        className="col-start-1 row-start-2 min-w-0 grid grid-cols-[repeat(3,minmax(0,auto))] justify-between gap-2 lg:col-span-2 lg:block lg:pr-3 lg:space-y-0.5"
       />
     </section>
   );

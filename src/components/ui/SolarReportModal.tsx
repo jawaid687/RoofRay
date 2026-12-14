@@ -5,6 +5,7 @@ import { PANEL_TYPES } from '../../data/panelTypes';
 import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { formatCurrency } from '../../utils/currency';
 import { getYieldBasisNote } from '../../calculations/yieldModel';
+import { generateSolarRecommendation } from '../../calculations/recommendation';
 import { RoofRayLogo } from './RoofRayLogo';
 import { Dialog } from './primitives/Dialog';
 import {
@@ -38,7 +39,12 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
   const environmental = useSolarStore((s) => s.environmentalResult);
   const selectedPanelTypeId = useSolarStore((s) => s.selectedPanelTypeId);
   const currency = useSolarStore((s) => s.currency);
-  const recommendation = useSolarStore((s) => s.solarRecommendation);
+  const storedRecommendation = useSolarStore((s) => s.solarRecommendation);
+  const analysisResults = useSolarStore((s) => s.analysisResults);
+  const financialResult = useSolarStore((s) => s.financialResult);
+  const optimizationMode = useSolarStore((s) => s.optimizationMode);
+  const maxPossiblePanels = useSolarStore((s) => s.maxPossiblePanels);
+  const placedPanels = useSolarStore((s) => s.placedPanels);
   const fallbackReason = useSolarStore((s) => s.getPanelYieldContext()?.weather.fallbackReason);
 
   const building = buildings.find((b) => b.id === selectedBuildingId);
@@ -52,6 +58,13 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
   }, [isOpen, building, onClose]);
 
   if (!isOpen || !building) return null;
+
+  // The stored recommendation is in English; write it again in the report's language
+  const analysis = analysisResults[building.id];
+  const recommendation =
+    storedRecommendation && analysis && placedPanels.length > 0
+      ? generateSolarRecommendation(building, analysis, energy, financialResult, panelType, optimizationMode, maxPossiblePanels, placedPanels, language)
+      : storedRecommendation;
 
   // Weather basis of the generation figure, worded like the Economics panel.
   const yieldBasisText = {
@@ -200,20 +213,20 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           <div className="pb-5 border-b border-slate-800 report-border flex flex-wrap items-start justify-between gap-4">
             <div>
               <span className="text-xs font-mono tracking-widest uppercase text-amber-400 font-semibold block mb-1">
-                RoofRay Feasibility & Technical Study
+                {t.solarReportModal.studyTag}
               </span>
               <h1 className="text-xl md:text-2xl font-bold text-white print:text-slate-900">
-                {building.name} — Solar Rooftop Engineering Assessment
+                {t.solarReportModal.assessmentTitle.replace('{name}', building.name)}
               </h1>
               <p className="text-xs text-slate-400 report-text-muted mt-1">
-                Site: {location.city}, {location.country} ({location.latitude.toFixed(4)}°N, {location.longitude.toFixed(4)}°E) • Timezone: {location.timezone}
+                {t.solarReportModal.siteLabel} {location.city}, {location.country} ({location.latitude.toFixed(4)}°N, {location.longitude.toFixed(4)}°E) • {t.solarReportModal.timezoneLabel} {location.timezone}
               </p>
             </div>
 
             <div className="text-right font-mono text-xs text-slate-400 report-text-muted bg-slate-950/60 report-card px-3.5 py-2 rounded-xl border border-slate-800 report-border">
-              <div><span className="text-slate-500">Document ID:</span> <span className="text-slate-200 report-text-dark font-semibold">{reportId}</span></div>
+              <div><span className="text-slate-500">{t.solarReportModal.documentId}</span> <span className="text-slate-200 report-text-dark font-semibold">{reportId}</span></div>
               <div><span className="text-slate-500">{t.solarReportModal.methodologyLabel}</span> <span className="text-slate-200 report-text-dark">{getYieldBasisNote(energy.yieldBasis, fallbackReason) === 'weatherAdjusted' ? t.solarReportModal.methodologyWeather : t.solarReportModal.methodologyClearSky}</span></div>
-              <div><span className="text-slate-500">Status:</span> <span className="text-emerald-400 font-semibold">VALIDATED DIGITAL TWIN</span></div>
+              <div><span className="text-slate-500">{t.solarReportModal.statusLabel}</span> <span className="text-emerald-400 font-semibold">{t.solarReportModal.statusValue}</span></div>
             </div>
           </div>
 
@@ -236,8 +249,8 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                   </div>
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
-                  <div className="font-semibold text-slate-200 report-text-dark">{energy.panelCount} modules</div>
-                  <div>~{estimatedInverterKW} kWac Inverter</div>
+                  <div className="font-semibold text-slate-200 report-text-dark">{t.solarReportModal.moduleCount.replace('{n}', String(energy.panelCount))}</div>
+                  <div>{t.solarReportModal.inverterSize.replace('{kw}', String(estimatedInverterKW))}</div>
                 </div>
               </div>
 
@@ -252,8 +265,8 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                   </div>
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
-                  <div className="font-semibold text-slate-200 report-text-dark">{specificYield} kWh/kWp/yr</div>
-                  <div>{energy.solarCoveragePercent}% demand offset</div>
+                  <div className="font-semibold text-slate-200 report-text-dark">{specificYield} kWh/kWp{t.common.perYear}</div>
+                  <div>{t.solarReportModal.demandOffsetLine.replace('{pct}', String(energy.solarCoveragePercent))}</div>
                   <div className="mt-1" data-testid="report-yield-basis">{yieldBasisText}</div>
                 </div>
               </div>
@@ -270,9 +283,9 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
                   <div className="font-semibold text-slate-200 report-text-dark">
-                    Payback: {financial.paybackYears ? `${financial.paybackYears} yrs` : '—'}
+                    {t.solarReportModal.paybackShort.replace('{years}', financial.paybackYears ? t.solarReportModal.yearsShort.replace('{n}', String(financial.paybackYears)) : '—')}
                   </div>
-                  <div>Includes full BOS & permit</div>
+                  <div>{t.solarReportModal.includesBos}</div>
                 </div>
               </div>
 
@@ -280,7 +293,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-medium text-slate-400 report-text-muted block">
-                    20-Year Net Value
+                    {t.solarReportModal.netValue20}
                   </span>
                   <div className="text-2xl font-bold text-emerald-400 print:text-emerald-700 mt-1">
                     {formatCurrency(twentyYearSavingsValue, currency)}
@@ -288,7 +301,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                 </div>
                 <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
                   <div className="font-semibold text-slate-200 report-text-dark">+{financial.roiPercent}% ROI</div>
-                  <div>{formatCurrency(annualSavingsValue, currency)}/yr savings</div>
+                  <div>{t.solarReportModal.savingsPerYearLine.replace('{amount}', formatCurrency(annualSavingsValue, currency))}</div>
                 </div>
               </div>
             </div>
@@ -314,7 +327,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                   <span className="font-mono text-slate-300 report-text-dark">{building.width}m × {building.length}m ({grossRoofArea} m²)</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Identified Roof Obstacles:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.obstaclesLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">{t.solarReportModal.obstacleUnits.replace('{count}', String(building.roofObstacles.length))}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
@@ -345,25 +358,25 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                   <span className="font-medium text-white report-text-dark">{panelType.name}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Module Rating & Form Factor:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.moduleFormLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">{panelType.wattage}W • {panelType.width}m × {panelType.length}m</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Cell Technology & Efficiency:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.categoryLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">{panelType.category} ({panelType.efficiencyPercent}%)</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Estimated Annual Facility Demand:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.demandLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">{energy.annualConsumptionKWh.toLocaleString()} {t.common.kwhPerYear}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Grid Net Surplus Export:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.surplusLabel}</span>
                   <span className="font-mono text-emerald-400 print:text-emerald-700 font-semibold">
                     {energy.surplusKWh > 0 ? `${energy.surplusKWh.toLocaleString()} ${t.common.kwhPerYear}` : t.solarReportModal.fullOffset}
                   </span>
                 </div>
                 <div className="flex justify-between py-1">
-                  <span className="text-slate-400 report-text-muted">Capacity Factor:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.capacityLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">{energy.averageCapacityFactorPercent}%</span>
                 </div>
               </div>
@@ -382,35 +395,35 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
 
               <div className="space-y-2 text-xs">
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Initial Capital Investment (CapEx):</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.capexLabel}</span>
                   <span className="font-mono font-bold text-white report-text-dark">{formatCurrency(financial.totalSystemCost, currency)}</span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Year-1 Electricity Bill Savings:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.year1Label}</span>
                   <span className="font-mono font-semibold text-emerald-400 print:text-emerald-700">
-                    {formatCurrency(annualSavingsValue, currency)}/yr
+                    {formatCurrency(annualSavingsValue, currency)}{t.common.perYear}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Applied Electricity Tariff:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.tariffLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">
                     {formatCurrency(financial.tariffPerKWh || (currency === 'BDT' ? 10.5 : 0.24), currency)}/kWh
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Net Metering Export Settlement:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.exportLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">
-                    {((financial.exportCreditRatio ?? 0.5) * 100).toFixed(0)}% wholesale export credit
+                    {t.solarReportModal.exportValue.replace('{pct}', ((financial.exportCreditRatio ?? 0.5) * 100).toFixed(0))}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Simple Payback Period:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.paybackLabel}</span>
                   <span className="font-mono font-semibold text-amber-400 print:text-amber-700">
-                    {financial.paybackYears ? `${financial.paybackYears} years` : '—'}
+                    {financial.paybackYears ? t.solarReportModal.yearsLong.replace('{n}', String(financial.paybackYears)) : '—'}
                   </span>
                 </div>
                 <div className="flex justify-between py-1">
-                  <span className="text-slate-400 report-text-muted">20-Year Lifetime Net Benefit:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.benefit20Label}</span>
                   <span className="font-mono font-bold text-emerald-400 print:text-emerald-700">
                     {formatCurrency(twentyYearSavingsValue, currency)} (+{financial.roiPercent}%)
                   </span>
@@ -433,21 +446,21 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">20-Year Cumulative CO₂ Avoided:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.co2TwentyLabel}</span>
                   <span className="font-mono font-semibold text-slate-300 report-text-dark">
-                    {(environmental.annualCO2ReductionTonnes * 20).toFixed(1)} Metric Tonnes
+                    {t.solarReportModal.tonnes.replace('{n}', (environmental.annualCO2ReductionTonnes * 20).toFixed(1))}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
                   <span className="text-slate-400 report-text-muted">{t.solarReportModal.treeEquivalenceLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">
-                    ~{environmental.equivalentTreesPlanted.toLocaleString()} tree seedlings (10-yr growth)
+                    {t.solarReportModal.trees.replace('{n}', environmental.equivalentTreesPlanted.toLocaleString())}
                   </span>
                 </div>
                 <div className="flex justify-between py-1 border-b border-slate-800/70 report-border">
-                  <span className="text-slate-400 report-text-muted">Avoided Passenger Car Travel:</span>
+                  <span className="text-slate-400 report-text-muted">{t.solarReportModal.carLabel}</span>
                   <span className="font-mono text-slate-300 report-text-dark">
-                    ~{environmental.equivalentMilesDriven.toLocaleString()} vehicle miles/yr
+                    {t.solarReportModal.miles.replace('{n}', environmental.equivalentMilesDriven.toLocaleString())}
                   </span>
                 </div>
                 <div className="flex justify-between py-1">
@@ -490,13 +503,13 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             </div>
             
             <p>
-              • <strong>Methodology Standards:</strong> Astronomical ephemeris computed using NOAA Solar Position algorithms (Jean Meeus). Shading geometry resolved via 3D AABB raycasting across 0.8m discretized rooftop cells.
+              • <strong>{t.solarReportModal.methodologyTitle}</strong> {t.solarReportModal.methodologyText}
             </p>
             <p data-testid="report-energy-model">
               • <strong>{t.solarReportModal.yieldBasisLabel}</strong> {yieldBasisText} {t.solarReportModal.energyModelDisclosure}
             </p>
             <p>
-              • <strong>Regulatory Context:</strong> Financial models conform to regional net metering standards (SREDA Bangladesh Net Metering Guidelines 2025 / IEEE 1547 Interconnection). Actual utility interconnection capacity is subject to distribution transformer ratings and local substation permits.
+              • <strong>{t.solarReportModal.regulatoryTitle}</strong> {t.solarReportModal.regulatoryText}
             </p>
             <p className="text-amber-400/90 print:text-amber-800 flex items-start gap-1.5 pt-1">
               <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -508,8 +521,8 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
 
           {/* Document Footer Verification */}
           <div className="pt-2 pb-1 border-t border-slate-800 report-border flex flex-wrap items-center justify-between text-xs text-slate-500 report-text-muted font-mono">
-            <span>Generated with RoofRay Solar Intelligence Engine</span>
-            <span>Audit Ref: {reportId} • All Values Deterministic SI</span>
+            <span>{t.solarReportModal.generatedWith}</span>
+            <span>{t.solarReportModal.auditRef.replace('{id}', reportId)}</span>
           </div>
 
         </div>

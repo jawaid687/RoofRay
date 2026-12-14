@@ -33,7 +33,9 @@ export function monthlyDetail(
     const energy = sumMonth(panels, 'monthlyKWh', m);
     const unshaded = sumMonth(panels, 'unshadedMonthlyKWh', m);
     const attenuation = weather.monthlyCloudAttenuation?.[m];
-    const excess = temperature?.modelledMonths[m] ? temperature.monthlyWeightedTempExcessC[m] : null;
+    // A month with no sun (polar night) is marked modelled with a zero placeholder
+    const sunUp = analysis.monthlyClearSkyGhiKWhPerM2[m] > 0;
+    const excess = sunUp && temperature?.modelledMonths[m] ? temperature.monthlyWeightedTempExcessC[m] : null;
     return {
       sunKWhPerM2: weather.monthlyGlobalHorizontalKWhPerM2?.[m] ?? analysis.monthlyClearSkyGhiKWhPerM2[m] ?? null,
       cloudLossPercent: attenuation === undefined ? null : Math.max(0, (1 - attenuation) * 100),
