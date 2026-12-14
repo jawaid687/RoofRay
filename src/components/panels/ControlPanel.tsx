@@ -7,6 +7,8 @@ import { RecommendationCard } from './RecommendationCard';
 import { ManualLayoutPanel } from './ManualLayoutPanel';
 import { AiAdvisorPanel } from './AiAdvisorPanel';
 import { useReportStore } from '../../store/useReportStore';
+import { usePreferencesStore } from '../../store/usePreferencesStore';
+import { isTabVisible, resolveTab, WorkspaceTab } from '../../store/uiMode';
 import { Tabs, TabItem, tabId, tabPanelId } from '../ui/primitives/Tabs';
 import {
   Building2,
@@ -16,7 +18,6 @@ import {
   MousePointer,
 } from 'lucide-react';
 
-type WorkspaceTab = 'planner' | 'manual' | 'analytics' | 'advisor' | 'rationale';
 const TAB_PREFIX = 'workspace';
 
 /**
@@ -26,7 +27,9 @@ const TAB_PREFIX = 'workspace';
  */
 export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' }) {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => useGuidanceStore.getState().activeSectionTab ?? 'planner');
+  const uiMode = usePreferencesStore((s) => s.uiMode);
+  const [selectedTab, setActiveTab] = useState<WorkspaceTab>(() => useGuidanceStore.getState().activeSectionTab ?? 'planner');
+  const activeTab = resolveTab(selectedTab, uiMode);
   const openReport = useReportStore((s) => s.openReport);
   const [isWide, setIsWide] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -36,10 +39,10 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
 
   // Sync activeTab when guidance store switches tab
   useEffect(() => {
-    if (activeSectionTab && activeSectionTab !== activeTab) {
+    if (activeSectionTab && activeSectionTab !== selectedTab) {
       setActiveTab(activeSectionTab);
     }
-  }, [activeSectionTab, activeTab]);
+  }, [activeSectionTab, selectedTab]);
 
   // Initial tab notification on mount (the Planner on first load; the open tab after a layout switch)
   useEffect(() => {
@@ -59,7 +62,7 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
     { id: 'analytics', label: t.app.analyticsTab, icon: <BarChart3 className="w-3.5 h-3.5" /> },
     { id: 'advisor', label: t.app.aiAdvisorTab, icon: <Sparkles className="w-3.5 h-3.5 text-accent" /> },
     { id: 'rationale', label: t.app.rationaleTab, icon: <HelpCircle className="w-3.5 h-3.5" /> },
-  ];
+  ].filter((item) => isTabVisible(item.id as WorkspaceTab, uiMode)) as TabItem<WorkspaceTab>[];
 
   const handleTabChange = (tab: WorkspaceTab) => {
     setActiveTab(tab);

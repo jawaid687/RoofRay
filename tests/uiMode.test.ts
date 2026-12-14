@@ -1,0 +1,60 @@
+/** U5: Simple / Advanced view preference. It is a view setting and must never change project data. */
+import { createPreferencesStore, UI_PREFERENCES_KEY } from '../src/store/usePreferencesStore';
+import { isTabVisible, resolveTab, switchUiMode, visibleTabs, WORKSPACE_TABS } from '../src/store/uiMode';
+import { usePreferencesStore } from '../src/store/usePreferencesStore';
+import { useSolarStore } from '../src/store/useSolarStore';
+import { useGuidanceStore } from '../src/store/useGuidanceStore';
+
+export function runUiModeTests() {
+  let passed = 0;
+  let failed = 0;
+  const assert = (ok: boolean, name: string) => {
+    if (ok) passed++;
+    else failed++;
+    console.log(`${ok ? '✅' : '❌'} ${name}`);
+  };
+  const memory = (initial: Record<string, string> = {}) => {
+    const data = { ...initial };
+    return { data, getItem: (k: string) => data[k] ?? null, setItem: (k: string, v: string) => void (data[k] = v) };
+  };
+
+  assert(createPreferencesStore(memory(), '').getState().uiMode === 'simple', 'UI mode: Simple is the default');
+
+  const storage = memory();
+  createPreferencesStore(storage, '').getState().setUiMode('advanced');
+  assert(Object.keys(storage.data).join() === UI_PREFERENCES_KEY, 'UI mode: saved under its own key, apart from project data');
+  assert(createPreferencesStore(storage, '').getState().uiMode === 'advanced', 'UI mode: survives a reload');
+
+  assert(createPreferencesStore(memory({ [UI_PREFERENCES_KEY]: '{broken' }), '').getState().uiMode === 'simple', 'UI mode: unreadable preference falls back to Simple');
+  const throwing = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('quota'); } };
+  const blocked = createPreferencesStore(throwing, '');
+  blocked.getState().setUiMode('advanced');
+  assert(blocked.getState().uiMode === 'advanced', 'UI mode: blocked storage still switches for this visit');
+
+  const linked = memory();
+  assert(createPreferencesStore(linked, '?ui=advanced').getState().uiMode === 'advanced' && Object.keys(linked.data).length === 0, 'UI mode: ?ui= sets the starting view without overwriting the saved preference');
+  assert(createPreferencesStore(memory(), '?mode=annual&ui=nope').getState().uiMode === 'simple', 'UI mode: ?mode= (heatmap) and unknown values are ignored');
+
+  assert(visibleTabs('advanced').length === WORKSPACE_TABS.length, 'UI mode: Advanced keeps every tab');
+  assert(!isTabVisible('manual', 'simple') && visibleTabs('simple').length === WORKSPACE_TABS.length - 1, 'UI mode: Simple hides only Manual Studio');
+  assert(resolveTab('manual', 'simple') === 'planner' && resolveTab('analytics', 'simple') === 'analytics', 'UI mode: a hidden tab falls back to the Planner');
+
+  // Switching never changes project data, but leaves no hidden tool active
+  const solar = useSolarStore;
+  const snapshot = () => {
+    const s = solar.getState();
+    return JSON.stringify([s.placedPanels, s.monthlyConsumptionKWh, s.customElectricityTariff, s.selectedBuildingId, s.location, s.optimizationMode]);
+  };
+  solar.getState().setPlacementMode('place');
+  useGuidanceStore.getState().notifyTabChange('manual');
+  usePreferencesStore.getState().setUiMode('advanced');
+  const before = snapshot();
+  switchUiMode('simple');
+  assert(solar.getState().placementMode === 'select', 'UI mode: switching to Simple turns off manual placement');
+  assert(useGuidanceStore.getState().activeSectionTab === 'planner', 'UI mode: switching to Simple leaves the Manual Studio tab');
+  switchUiMode('advanced');
+  assert(snapshot() === before && usePreferencesStore.getState().uiMode === 'advanced', 'UI mode: switching back and forth changes no project data');
+
+  console.log(`\n🎛️ UI mode tests: ${passed} passed, ${failed} failed\n`);
+  return { passed, failed };
+}

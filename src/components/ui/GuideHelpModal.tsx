@@ -1,6 +1,7 @@
 import { readOnboardingStatus, useGuidanceStore } from '../../store/useGuidanceStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { usePreferencesStore } from '../../store/usePreferencesStore';
 import {
   X,
   Compass,
@@ -34,6 +35,7 @@ export function GuideHelpModal() {
   const isSectionCompleted = useGuidanceStore((s) => s.isSectionCompleted);
 
   const { t } = useLanguage();
+  const uiMode = usePreferencesStore((s) => s.uiMode);
 
   if (!isHelpModalOpen) return null;
 
@@ -132,7 +134,7 @@ export function GuideHelpModal() {
 
         {/* Guides List */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5">
-          {guideItems.map((item) => {
+          {guideItems.filter((item) => uiMode === 'advanced' || item.id !== 'manual').map((item) => {
             const completed =
               item.id === 'start'
                 ? readOnboardingStatus() === 'completed'

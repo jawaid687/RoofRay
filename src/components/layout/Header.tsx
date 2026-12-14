@@ -3,8 +3,11 @@ import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { useRouter } from '../../router/Router';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useEffect, useRef, useState } from 'react';
-import { Play, RotateCcw, Building2, Home, FileText, HelpCircle, BookOpen, Menu, Languages } from 'lucide-react';
+import { Play, RotateCcw, Building2, Home, FileText, HelpCircle, BookOpen, Menu, Languages, SlidersHorizontal } from 'lucide-react';
 import { useReportStore } from '../../store/useReportStore';
+import { usePreferencesStore } from '../../store/usePreferencesStore';
+import { switchUiMode } from '../../store/uiMode';
+import { SegmentedControl } from '../ui/SegmentedControl';
 import { RoofRayLogo } from '../ui/RoofRayLogo';
 import { headerMenuKeyAction } from './workspaceLayout';
 
@@ -21,6 +24,7 @@ export function Header() {
   const { navigate } = useRouter();
   const { language, toggleLanguage, t } = useLanguage();
   const openReport = useReportStore((s) => s.openReport);
+  const uiMode = usePreferencesStore((s) => s.uiMode);
 
   return (
     <>
@@ -42,7 +46,7 @@ export function Header() {
           <div data-tour="building-selector" className="hidden lg:flex items-center ml-2 pl-3 border-l border-default">
             <div className="flex items-center gap-2 text-xs text-secondary">
               <Building2 className="w-3.5 h-3.5 text-accent" />
-              <span className="text-secondary text-xs">{t.nav.activeBuilding}</span>
+              <span className="hidden xl:inline text-secondary text-xs whitespace-nowrap">{t.nav.activeBuilding}</span>
               <select
                 value={selectedBuilding?.id || ''}
                 onChange={(e) => selectBuilding(e.target.value || null)}
@@ -68,12 +72,23 @@ export function Header() {
           {/* Back to Home Button */}
           <button
             onClick={() => navigate('/')}
-            className="hidden sm:block p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-medium transition-all"
+            className="hidden md:block p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-secondary hover:text-white text-xs font-medium transition-all"
             title={t.nav.home}
             aria-label={t.nav.home}
           >
             <Home className="w-4 h-4 text-secondary" />
           </button>
+
+          {/* Simple / Advanced view (phones: in the menu) */}
+          <SegmentedControl
+            label={t.app.uiModeLabel}
+            value={uiMode}
+            onChange={switchUiMode}
+            options={[
+              { value: 'simple', label: t.app.uiModeSimple },
+              { value: 'advanced', label: t.app.uiModeAdvanced },
+            ]}
+          />
 
           {/* Language Switcher */}
           <button
@@ -141,7 +156,7 @@ export function Header() {
             aria-label={t.nav.runDemo}
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            <span className="hidden sm:inline">{t.nav.runDemo}</span>
+            <span className="hidden md:inline lg:hidden xl:inline whitespace-nowrap">{t.nav.runDemo}</span>
           </button>
         </div>
       </header>
@@ -169,12 +184,14 @@ function HeaderMenu() {
   const resetToDefaultView = useSolarStore((s) => s.resetToDefaultView);
   const startDemoTour = useSolarStore((s) => s.startDemoTour);
   const isDemoPlaying = useSolarStore((s) => s.isDemoPlaying);
+  const uiMode = usePreferencesStore((s) => s.uiMode);
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const entries: MenuEntry[] = [
+    { id: 'view', label: uiMode === 'simple' ? t.app.switchToAdvanced : t.app.switchToSimple, icon: <SlidersHorizontal className="w-4 h-4 text-secondary" />, onSelect: () => switchUiMode(uiMode === 'simple' ? 'advanced' : 'simple') },
     { id: 'language', label: language === 'en' ? 'বাংলা' : 'English', icon: <Languages className="w-4 h-4 text-secondary" />, onSelect: toggleLanguage },
     { id: 'report', label: t.nav.exportReport, icon: <FileText className="w-4 h-4 text-info" />, onSelect: openReport },
     { id: 'help', label: t.nav.guideHelp, icon: <HelpCircle className="w-4 h-4 text-accent" />, onSelect: openHelpModal },

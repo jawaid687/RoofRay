@@ -174,6 +174,11 @@ export interface TranslationSchema {
     rationaleTab: string;
     aiAdvisorTab: string;
     workspaceTabs: string;
+    uiModeLabel: string;
+    uiModeSimple: string;
+    uiModeAdvanced: string;
+    switchToSimple: string;
+    switchToAdvanced: string;
     /** U4 phone layout: the sheet's handle, the header menu button and the map-key chip. */
     sheetHandle: string;
     moreActions: string;
@@ -1340,6 +1345,11 @@ export const translations: Record<Language, TranslationSchema> = {
       rationaleTab: 'Why Plan',
       aiAdvisorTab: 'AI Advisor',
       workspaceTabs: 'Workspace sections',
+      uiModeLabel: 'View mode',
+      uiModeSimple: 'Simple',
+      uiModeAdvanced: 'Advanced',
+      switchToSimple: 'Switch to Simple view',
+      switchToAdvanced: 'Switch to Advanced Studio',
       sheetHandle: 'Resize panel',
       moreActions: 'More actions',
       legendChip: 'Colour key',
@@ -2554,6 +2564,11 @@ export const translations: Record<Language, TranslationSchema> = {
       rationaleTab: 'কেন প্ল্যান করবেন',
       aiAdvisorTab: 'এআই উপদেষ্টা',
       workspaceTabs: 'কাজের বিভাগ',
+      uiModeLabel: 'দেখার ধরন',
+      uiModeSimple: 'সহজ',
+      uiModeAdvanced: 'উন্নত',
+      switchToSimple: 'সহজ ভিউতে যান',
+      switchToAdvanced: 'অ্যাডভান্সড স্টুডিওতে যান',
       sheetHandle: 'প্যানেলের উচ্চতা বদলান',
       moreActions: 'আরও কাজ',
       legendChip: 'রঙের অর্থ',
