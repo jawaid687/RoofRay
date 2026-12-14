@@ -17,12 +17,13 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
   Browser checks: Playwright is not installed on the owner's PC; drive the installed Chrome or the app's
   built-in browser. Run `npx vite --port <free port> --strictPort` and stop only that process by its PID.
 - 2026-12-14 06:16 UTC: master autonomous run authorized (E3→E5, then UI branch feature/roofray-dual-mode-ux, U2→U8).
+- 2026-12-14: U8 and final QA done. Result and open points: `ROOFRAY_COMPETITION_READINESS.md`. Nothing left to resume except U7 if the owner asks.
 - E3 inputs (Report A): Faiman T_mod = T_a + G_POA/(U0 + U1·v), U0 26.9 W/m²K, U1 6.2 W·s/m³K
   (free-standing c-Si; roof sensitivity U0 20.0, U1 3.2); f_T = 1 + γ(T_mod − 25); T_a from T2M and
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1343 tests pass (`npm test`), 57 worker tests, type check and build clean after the U5/U6 review fixes.
+- 1357 tests pass (`npm test`), 57 worker tests, type check and build clean after U8 and final QA.
 
 ## Status
 | Task | State | Commit | Notes |
@@ -38,8 +39,8 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 | U4 mobile layout | DONE | see git log | data-layout sheet/side from window size (portrait <1024 = sheet). Sheet overlays a full-height canvas; picture shifted by camera view offset (half of the half-snap height, constant per screen), roof framing uses the visible part. Sheet: title row (tab name or demo banner, sun button), panel card, sun controls, start card, then tabs. Phone header menu <640. Roof chips: colour key popover + camera reset. Peek 168 px (title row holds a 44 px button). OverlayLayer not built: :has() rules kept for side layouts <1024, inert in the sheet. Browser-checked 360/390/768/844×390/1440 + P2.6.2 touch script. Reviewed and fixed: header menu above the sheet; one ControlPanel instance kept across rotation; primary pointer only drags the sheet |
 | U5 preferences + mode switch | DONE | see git log | `usePreferencesStore` (key `roofray_ui_preferences`, `?ui=`), `store/uiMode.ts`, header switch (phone menu). Simple hides Manual Studio, planner Advanced settings and the Manual guide; switching never changes project data. Self-reviewed + browser-checked 360/640/1024; independent review to run together with U6 |
 | U6 Simple Mode | DONE | see git log | `planner/SimpleFlow.tsx` + `store/simpleFlow.ts`: Discover, Analyze (auto-runs), Design, Understand over the planner data; wording provisional. Browser-checked 390 and 1440, EN/BN heading |
-| U7 theme | NEXT | | |
-| U8 Advanced Studio detail views | TODO | | |
+| U7 theme | DEFERRED | | Owner deferred 2026-12-14; not implemented. Existing theme tokens kept. About 990 fixed colour classes would need converting |
+| U8 Advanced Studio detail views | DONE | 5b71607, 0de7348, 297cc5f | `analytics/DetailViews.tsx`, `utils/detailView.ts`; engines now also return no-shading energy by month and yearly cash flow |
 
 ## Open decisions for the user (do not guess)
 - U1: notice when saving is held back, and a way to recover backups?
