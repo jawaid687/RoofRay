@@ -11,6 +11,9 @@ export const PANEL_TYPES: PanelType[] = [
     efficiencyPercent: 20.6,
     category: 'Residential',
     description: 'Standard monocrystalline PERC module. Excellent form factor for residential and tight rooftop layouts.',
+    // Fictional module: technology-typical value for monocrystalline PERC, not a datasheet value.
+    tempCoeffPmaxPerK: -0.0035,
+    tempCoeffSource: 'technology-typical-mono-PERC',
   },
   {
     id: 'panel-450w',
@@ -22,6 +25,9 @@ export const PANEL_TYPES: PanelType[] = [
     efficiencyPercent: 21.8,
     category: 'Commercial',
     description: 'High-density bifacial N-type cell technology. Optimal balance between wattage density and structural footprint.',
+    // Fictional module: technology-typical value for N-type cells, not a datasheet value.
+    tempCoeffPmaxPerK: -0.0030,
+    tempCoeffSource: 'technology-typical-n-type',
   },
   {
     id: 'panel-550w',
@@ -33,5 +39,6 @@ export const PANEL_TYPES: PanelType[] = [
     efficiencyPercent: 22.4,
     category: 'High-Density',
     description: 'Large-format utility-grade photovoltaic module. Maximizes peak generation for expansive commercial flat roofs.',
+    // No cell technology stated: no coefficient; the yield model uses the generic c-Si default.
   },
 ];

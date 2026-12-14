@@ -206,14 +206,32 @@ export const SIMULATION_ASSUMPTIONS = {
 
   // Canonical Yield Model Parameters (src/calculations/yieldModel.ts)
   // Energy convention: rated-power (PVWatts-style). Panel kWh = P_STC (kW) x POA irradiation (kWh/m²)
-  // / G_STC (1 kW/m²) x performanceRatio. Module efficiency and area are already embedded in P_STC,
-  // so they are NOT multiplied in again (the catalogue efficiencyPercent of some modules is not
-  // consistent with wattage / (area x 1000 W/m²), which would make an area x efficiency formula
-  // disagree with installed kW).
+  // / G_STC (1 kW/m²) x weather factor x glass-angle factor x temperature factor x (1 - systemLossFraction).
+  // Module efficiency and area are already embedded in P_STC, so they are NOT multiplied in again
+  // (the catalogue efficiencyPercent of some modules is not consistent with wattage / (area x
+  // 1000 W/m²), which would make an area x efficiency formula disagree with installed kW).
   stcIrradianceKWPerM2: 1.0, // IEC 61215 Standard Test Conditions irradiance (1000 W/m²)
-  // System losses other than shading: inverter, soiling, temperature, wiring, mismatch (82%).
-  // Shading is NOT included here: it is applied by the raycast (beam blocked => diffuse only).
-  performanceRatio: 0.82,
+  // Lumped system loss: inverter, cables, mismatch, soiling and ageing (14%, the PVGIS / PVWatts
+  // default). It does NOT include temperature, glass-angle or shading losses: those are modelled
+  // separately (temperature and angle in yieldModel.ts, shading by the raycast).
+  systemLossFraction: 0.14,
+  // Martin–Ruiz angular loss coefficient a_r (src/calculations/moduleLosses.ts). 0.16 is pvlib's
+  // default; PROVISIONAL, not confirmed to be the value PVGIS uses.
+  iamAngularLossCoefficient: 0.16,
+  // Faiman module-temperature coefficients (PVGIS, free-standing crystalline silicon, after Koehl
+  // et al. 2011). U0 in W/m²K, U1 in W·s/m³K. Panels are modelled as free-standing.
+  faimanU0WPerM2K: 26.9,
+  faimanU1WsPerM3K: 6.2,
+  // Roof-mounted (close to the roof, poorly ventilated) Faiman values. Sensitivity case only; not
+  // used by the app.
+  faimanRoofMountedU0WPerM2K: 20.0,
+  faimanRoofMountedU1WsPerM3K: 3.2,
+  moduleReferenceTemperatureC: 25, // STC cell temperature
+  // Assumed hour of the daily air-temperature maximum for the cosine daily cycle (local clock time).
+  ambientTemperaturePeakHour: 15,
+  // Power temperature coefficient used when a panel type gives none: generic crystalline silicon,
+  // −0.40 %/K. PROVISIONAL (the value used by the audit's prototype), not from a datasheet.
+  genericTempCoeffPmaxPerK: -0.004,
   // Physical tilt of every placed panel (toward the equator in the simulation). The annual
   // irradiance analysis is run at this tilt so yields describe the panels actually placed.
   installedPanelTiltDeg: 10, // 10° low-profile self-cleaning tilt

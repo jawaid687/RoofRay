@@ -24,6 +24,7 @@ import type {
 } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { PANEL_TYPES } from '../data/panelTypes';
+import { YIELD_MODEL_VERSION } from '../calculations/yieldModel';
 
 export const PROJECT_SCHEMA_VERSION = 2;
 export const PROJECT_STORAGE_KEY = 'roofray_active_project';
@@ -223,7 +224,12 @@ function readLocation(raw: unknown): LocationState | null {
   };
 }
 
-/** One panel, or null when any field is missing, not a number, or physically impossible. */
+/**
+ * One panel, or null when any field is missing, not a number, or physically impossible.
+ * Only geometry is read. Stored estimates (annualKWh, monthlyKWh, unshadedAnnualKWh, yieldBasis,
+ * yieldModelVersion) are never restored, whatever yield model version wrote them: resumeAnalysis
+ * recomputes them with the current model (YIELD_MODEL_VERSION).
+ */
 function readPanel(raw: unknown, building: Building): StoredPanel | null {
   if (!isObj(raw)) return null;
   const { id, gridCol, gridRow, localX, localZ, width, length, orientation, tiltDegrees, wattage, exposureScore } = raw;
@@ -833,7 +839,8 @@ export function startProjectPersistence(
     resumed = true;
     const state = store.getState();
     if (state.selectedBuildingId !== project.buildingId || state.placedPanels.length === 0) return;
-    if (state.placedPanels.every((p) => p.annualKWh !== undefined)) return;
+    // Estimates from an older yield model version are recomputed too.
+    if (state.placedPanels.every((p) => p.annualKWh !== undefined && p.yieldModelVersion === YIELD_MODEL_VERSION)) return;
     const wasGenerated = state.layoutStatus === 'generated';
     let edited = false;
     const watch = store.subscribe((next, prev) => {

@@ -104,7 +104,7 @@ function getYieldContextFromState(state: {
  */
 function applyCanonicalYields(panels: readonly PlacedPanel[], ctx: PanelYieldContext | null): PlacedPanel[] {
   return panels.map((p) => {
-    const { annualKWh, monthlyKWh, unshadedAnnualKWh, yieldBasis, ...rest } = p;
+    const { annualKWh, monthlyKWh, unshadedAnnualKWh, yieldBasis, yieldModelVersion, ...rest } = p;
     const result = ctx
       ? estimatePanelYield(
           {
@@ -122,6 +122,7 @@ function applyCanonicalYields(panels: readonly PlacedPanel[], ctx: PanelYieldCon
       monthlyKWh: result.monthlyKWh,
       unshadedAnnualKWh: result.unshadedAnnualKWh,
       yieldBasis: result.basis,
+      yieldModelVersion: result.yieldModelVersion,
     };
   });
 }
@@ -672,7 +673,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         state.location.longitude,
         tiltDeg,
         azimuthDeg,
-        state.dateTime.year
+        state.dateTime.year,
+        state.location.timezone
       );
       const existingAnnual = state.annualAnalysisOutputs[cacheKey] || null;
       const existingAnalysis = state.analysisResults[bldg.id];
@@ -762,7 +764,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
             loc.longitude,
             tiltDeg,
             getEquatorFacingAzimuthDeg(loc.latitude),
-            state.dateTime.year
+            state.dateTime.year,
+            loc.timezone
           );
         const cacheKey = cacheKeyFor(updatedLocation);
         effectiveLocationChanged = cacheKey !== cacheKeyFor(state.location);
@@ -1229,7 +1232,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       void get().loadSolarResource(latitude, longitude);
 
       // Check cache first
-      const cacheKey = getAnnualAnalysisCacheKey(bldg.id, latitude, longitude, tiltDeg, azimuthDeg, year);
+      const cacheKey = getAnnualAnalysisCacheKey(bldg.id, latitude, longitude, tiltDeg, azimuthDeg, year, timezone);
       const existing = state.annualAnalysisOutputs[cacheKey];
       if (existing) {
         const legacyAnalysis = convertAnnualOutputToSolarAnalysisResult(existing, bldg, grid.cols, grid.rows);
@@ -1300,7 +1303,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
                   nowLoc.longitude,
                   SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
                   getEquatorFacingAzimuthDeg(nowLoc.latitude),
-                  get().dateTime.year
+                  get().dateTime.year,
+                  nowLoc.timezone
                 ) === cacheKey;
               if (!isCurrentRequest) {
                 // Superseded (location/building changed or a newer analysis started): keep the

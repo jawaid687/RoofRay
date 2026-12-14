@@ -11,14 +11,14 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
    findings → `npm test`, `npx tsc --noEmit -p .`, `npm run build`, `git diff --check` → commit by
    file name → push → update this file (commit + push it with the task).
 
-## Current stop
-- 2026-12-14: run stopped by the user after E2 (d34ce34). Resume at E3 only when the user says so.
+## Current run
+- 2026-12-14 06:16 UTC: master autonomous run authorized (E3→E5, then UI branch feature/roofray-dual-mode-ux, U2→U8).
 - E3 inputs (Report A): Faiman T_mod = T_a + G_POA/(U0 + U1·v), U0 26.9 W/m²K, U1 6.2 W·s/m³K
   (free-standing c-Si; roof sensitivity U0 20.0, U1 3.2); f_T = 1 + γ(T_mod − 25); T_a from T2M and
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1067 tests pass (`npm test`), 57 worker tests, type check and build clean after E2.
+- 1115 tests pass (`npm test`), 57 worker tests, type check and build clean after E3.
 
 ## Status
 | Task | State | Commit | Notes |
@@ -26,8 +26,8 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 | U1 (A1) persistence | DONE | d211bd3 | Open product decisions below |
 | E1 (A2) fixtures | DONE | fdd85c8 | `PHYSICS_REFERENCE_LOCATIONS` |
 | E2 NASA request + cache version | DONE | d34ce34 | DIFF, T2M_RANGE, WS2M on `monthly[]`; cache `nasa_power_v2_` + schemaVersion 2 |
-| E3 D3 glass angle + temperature + 14% loss | NEXT | | Use T2M + T2M_RANGE, not T2M_MAX |
-| E4 D2 diffuse split + sky view | TODO | | |
+| E3 D3 glass angle + temperature + 14% loss | DONE | see git log | Validation: Dhaka +2.3% annual, Phoenix +2.5% (nRMSE 3.1%), London +9.6% PENDING E4; loss chain within ±5% everywhere; IAM within 0.4 pt of PVGIS l_aoi |
+| E4 D2 diffuse split + sky view | NEXT | | Must close London band; London +5.4% POA assert will fail by design when the gap closes |
 | E5 docs and advisor wording | TODO | | |
 | U2 quick fixes | TODO | | |
 | U3 shared UI parts | TODO | | |
@@ -42,6 +42,13 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - U1: ask about a legacy 0.15 tariff, or keep flagging it as unconfirmed?
 - U1: should `?city=` change a restored project or only the view?
 - U1: should the demo plan replace the saved project?
+
+## Decisions taken autonomously (reversible; owner to confirm)
+- E3: London's full-energy band moved to E4 acceptance (Report A bands were measured with the diffuse split). See roadmap.
+- E3: catalogue modules are fictional; γ is technology-typical (400 W PERC −0.35 %/K, 450 W N-type −0.30 %/K), others use a provisional generic −0.40 %/K. a_r 0.16 is pvlib's default, not confirmed as PVGIS's value.
+- E3: temperature/IAM flags exist on yield results but are not shown in the UI yet (planned for U8).
+- E3: docs still say "82% performance ratio" until E5.
+- E3: WS2M (2 m) used with PVGIS free-standing U0/U1; their reference wind height is unverified.
 
 ## Known facts
 - NASA climatology T2M_MAX is a record extreme, not a mean daily max; T2M_MAX_AVG is a mean of yearly

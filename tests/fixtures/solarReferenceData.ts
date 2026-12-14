@@ -74,6 +74,7 @@ export function toNasaPayload(loc: ReferenceLocation) {
         CLRSKY_SFC_SW_DWN: { ...loc.nasaClearSky },
         ...(physics && {
           ALLSKY_SFC_SW_DIFF: { ...physics.diffuse },
+          T2M: { ...physics.airTemperatureC },
           T2M_RANGE: { ...physics.dailyTemperatureRangeC },
           WS2M: { ...physics.windSpeed2mMS },
         }),

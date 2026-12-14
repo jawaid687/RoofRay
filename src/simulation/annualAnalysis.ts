@@ -5,6 +5,9 @@
  * Samples 12 representative days across daylight hours at 30-minute steps,
  * weights by clear-sky irradiance and cosine of incidence angle,
  * and computes per-cell annual and monthly exposure % and kWh/m². (PRD FR-6)
+ * Also records, location-level and unshaded, the monthly beam/diffuse split, the glass-angle
+ * weighted beam (Martin–Ruiz) and each sample's hour and irradiance, which the yield model uses
+ * for the glass-angle and module-temperature factors.
  */
 
 import { Building, RoofCell, CellExposureClassification, SolarAnalysisResult } from '../types';
@@ -13,6 +16,26 @@ import { calculateNOAASunPosition } from './sunPosition';
 import { calculateClearSkyIrradiance, getDayOfYear } from './clearSky';
 import { buildNeighborhoodOccluders, intersectRayBox, OccluderBox } from './shadowRaycaster';
 import { getEquatorFacingAzimuthDeg } from './panelOrientation';
+import { martinRuizBeamIam } from '../calculations/moduleLosses';
+
+/**
+ * Version of the analysis output shape. Part of the in-memory cache key so an output without the
+ * fields a newer yield model needs is never served from the cache. v2 (E3) added the beam/diffuse
+ * split, the glass-angle weighted beam and the per-sample hours and irradiance.
+ */
+export const ANNUAL_ANALYSIS_VERSION = 2;
+
+/** The daylight samples of one representative day (sun above the horizon), in time order. */
+export interface AnnualMonthSamples {
+  /** Local clock hour of each sample (decimal hours, e.g. 12.5). */
+  hours: number[];
+  /** Unshaded clear-sky plane-of-array irradiance of each sample (W/m²). */
+  unshadedPoaWPerM2: number[];
+  /** Clear-sky beam plane-of-array irradiance of each sample (W/m²). */
+  beamPoaWPerM2: number[];
+  /** Cosine of the angle of incidence on the panel plane (0 when the sun is behind it). */
+  cosIncidence: number[];
+}
 
 export interface AnnualCellResult {
   gridX: number;
@@ -54,6 +77,16 @@ export interface AnnualAnalysisOutput {
   monthlyUnshadedPoaKWhPerM2: number[];
   /** Clear-sky global HORIZONTAL irradiation per month from the same model (kWh/m²/month). */
   monthlyClearSkyGhiKWhPerM2: number[];
+  /** Unshaded clear-sky BEAM plane-of-array irradiation per month (kWh/m²/month). */
+  monthlyClearSkyBeamPoaKWhPerM2: number[];
+  /** Clear-sky isotropic DIFFUSE plane-of-array irradiation per month (kWh/m²/month). Shaded samples keep all of it. */
+  monthlyClearSkyDiffusePoaKWhPerM2: number[];
+  /** Σ beam × Martin–Ruiz IAM_b(θ) per month at a_r = iamAngularLossCoefficient (kWh/m²/month). */
+  monthlyBeamIamWeightedPoaKWhPerM2: number[];
+  /** a_r used for monthlyBeamIamWeightedPoaKWhPerM2. */
+  iamAngularLossCoefficient: number;
+  /** Daylight samples of each month's representative day (12 entries), for the temperature model. */
+  monthlySamples: AnnualMonthSamples[];
 }
 
 export interface AnnualAnalysisParams {
@@ -79,9 +112,12 @@ export function getAnnualAnalysisCacheKey(
   longitude: number,
   tiltDeg: number,
   azimuthDeg: number,
-  year: number
+  year: number,
+  timezone: string
 ): string {
-  return `${buildingId}_${latitude.toFixed(3)}_${longitude.toFixed(3)}_${tiltDeg.toFixed(1)}_${azimuthDeg.toFixed(1)}_${year}`;
+  // The timezone is part of the key: sample times are local clock hours, which the temperature
+  // model's daily cycle (peak 15:00 local) uses.
+  return `v${ANNUAL_ANALYSIS_VERSION}_${buildingId}_${latitude.toFixed(3)}_${longitude.toFixed(3)}_${tiltDeg.toFixed(1)}_${azimuthDeg.toFixed(1)}_${year}_${timezone}`;
 }
 
 export function clearAnnualAnalysisCache(): void {
@@ -115,7 +151,8 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     longitude,
     panelTiltDeg,
     panelAzimuthDeg,
-    year
+    year,
+    timezone
   );
 
   const cached = annualAnalysisCache.get(cacheKey);
@@ -159,6 +196,11 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
   // Location-level monthly sums (kWh/m²/month), independent of shading
   const monthlyUnshadedPoa = new Float64Array(12);
   const monthlyClearSkyGhi = new Float64Array(12);
+  const monthlyBeamPoa = new Float64Array(12);
+  const monthlyDiffusePoa = new Float64Array(12);
+  const monthlyBeamIamPoa = new Float64Array(12);
+  const aR = SIMULATION_ASSUMPTIONS.iamAngularLossCoefficient;
+  const monthlySamples: AnnualMonthSamples[] = [];
 
   // 12 Representative days (15th of each month) with respective month day counts
   const daysInMonth = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -174,6 +216,8 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     const dayOfMonth = 15;
     const dayOfYear = getDayOfYear(monthNum, dayOfMonth, year);
     const monthWeight = daysInMonth[m]; // Scaler from representative day to entire month
+    const samples: AnnualMonthSamples = { hours: [], unshadedPoaWPerM2: [], beamPoaWPerM2: [], cosIncidence: [] };
+    monthlySamples.push(samples);
 
     // Sample daylight hours at 30-minute intervals (0.5 hour step)
     for (let timeDecimal = 4.5; timeDecimal <= 20.5; timeDecimal += 0.5) {
@@ -217,6 +261,14 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
         panelAzimuthDeg,
       });
       monthlyUnshadedPoa[m] += potentialEnergyIncrement;
+      const toKWh = 0.5 * 0.001 * monthWeight;
+      monthlyBeamPoa[m] += irradiance.planeOfArrayBeamWPerM2 * toKWh;
+      monthlyDiffusePoa[m] += irradiance.planeOfArrayDiffuseWPerM2 * toKWh;
+      monthlyBeamIamPoa[m] += irradiance.planeOfArrayBeamWPerM2 * martinRuizBeamIam(irradiance.cosIncidenceAngle, aR) * toKWh;
+      samples.hours.push(timeDecimal);
+      samples.unshadedPoaWPerM2.push(irradiance.planeOfArrayTotalUnshadedWPerM2);
+      samples.beamPoaWPerM2.push(irradiance.planeOfArrayBeamWPerM2);
+      samples.cosIncidence.push(irradiance.cosIncidenceAngle);
       monthlyClearSkyGhi[m] += (horizontal.planeOfArrayTotalUnshadedWPerM2 * 0.5 * 0.001) * monthWeight;
 
       const [dx, dy, dz] = sun.vectorToSun;
@@ -377,6 +429,11 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     panelAzimuthDeg,
     monthlyUnshadedPoaKWhPerM2: Array.from(monthlyUnshadedPoa, (v) => Math.round(v * 100) / 100),
     monthlyClearSkyGhiKWhPerM2: Array.from(monthlyClearSkyGhi, (v) => Math.round(v * 100) / 100),
+    monthlyClearSkyBeamPoaKWhPerM2: Array.from(monthlyBeamPoa, (v) => Math.round(v * 100) / 100),
+    monthlyClearSkyDiffusePoaKWhPerM2: Array.from(monthlyDiffusePoa, (v) => Math.round(v * 100) / 100),
+    monthlyBeamIamWeightedPoaKWhPerM2: Array.from(monthlyBeamIamPoa, (v) => Math.round(v * 100) / 100),
+    iamAngularLossCoefficient: aR,
+    monthlySamples,
   };
 
   annualAnalysisCache.set(cacheKey, output);

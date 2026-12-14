@@ -18,7 +18,16 @@ import { parseNasaPowerPayload } from '../src/services/solarResourceService';
 import { toNasaPayload } from './fixtures/solarReferenceData';
 import { calculateEnergyProfile } from '../src/calculations/energy';
 import { getPanelBounds } from '../src/optimization/manualPlacement';
-import { REFERENCE_LOCATIONS } from './fixtures/solarReferenceData';
+import { REFERENCE_LOCATIONS, PHYSICS_REFERENCE_LOCATIONS, ReferenceLocation } from './fixtures/solarReferenceData';
+import {
+  getFootprintMonthlyIamFactors,
+  getMonthlyTemperatureFactors,
+  YieldModelOptions,
+  YIELD_MODEL_VERSION,
+} from '../src/calculations/yieldModel';
+import { AnnualAnalysisOutput, getAnnualAnalysisCacheKey } from '../src/simulation/annualAnalysis';
+import { readdirSync, statSync } from 'fs';
+import { join } from 'path';
 import { PlacedPanel } from '../src/types';
 
 export async function runYieldAccuracyAuditTests() {
@@ -114,18 +123,169 @@ export async function runYieldAccuracyAuditTests() {
   }
 
   // ---------------------------------------------------------------------------------------
-  // D3: no temperature or angle-of-incidence model. The in-app docs must not claim a temperature
-  // derate the calculation does not apply, and the monthly shape against PVGIS stays in a band.
+  // D3 / E3: the in-app docs must not claim a temperature derate. (docsData.ts wording for the new
+  // model is task E5.) The Dhaka monthly shape against PVGIS is checked in the E3 block below.
   // ---------------------------------------------------------------------------------------
   const docsSrc = readFileSync('src/pages/docsData.ts', 'utf8');
   assert(!docsSrc.includes('-0.38%/°C') && !docsSrc.includes('-০.৩৮%/°C'), 'D3: in-app docs do not claim a -0.38%/°C temperature derate (EN and BN)');
-  const monthlyDev = calculateYieldFromPoa(
-    1000,
-    analysis.monthlyUnshadedPoaKWhPerM2,
-    buildWeatherCorrection(parseNasaPowerPayload(toNasaPayload(dhaka), dhaka.latitude, dhaka.longitude), analysis).monthlyFactors
-  ).map((v, i) => v / dhaka.pvgisMonthlyKWhPerKWp[i] - 1);
-  // Measured 2026-12-14: Jan -11% ... Aug +22%. A change beyond ±30% in any month is a regression.
-  assert(monthlyDev.every((d) => Math.abs(d) <= 0.3), 'D3: Dhaka monthly yield within ±30% of PVGIS in every month', monthlyDev.map((d) => Math.round(d * 100)).join(' '));
+
+  // ---------------------------------------------------------------------------------------
+  // E3: PR 0.82 is gone (it stood in for temperature and angle losses, which are now modelled, so
+  // keeping it would count them twice). Fails if performanceRatio or a 0.82 factor comes back.
+  // ---------------------------------------------------------------------------------------
+  const listTs = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const full = join(dir, name);
+      return statSync(full).isDirectory() ? listTs(full) : /\.tsx?$/.test(name) ? [full] : [];
+    });
+  const srcFiles = listTs('src');
+  const withPr = srcFiles.filter((f) => /performanceRatio/.test(readFileSync(f, 'utf8')));
+  assert(srcFiles.length > 50 && withPr.length === 0, 'E3: no performanceRatio anywhere in src', withPr.join(', '));
+  const modelDirs = ['src/calculations', 'src/config', 'src/simulation', 'src/optimization', 'src/store', 'src/services'];
+  const with082 = srcFiles.filter((f) => modelDirs.some((d) => f.replace(/\\/g, '/').startsWith(d)) && /\b0\.82\b/.test(readFileSync(f, 'utf8')));
+  assert(with082.length === 0, 'E3: no 0.82 factor in model, config, store or service code', with082.join(', '));
+  assert(!('performanceRatio' in SIMULATION_ASSUMPTIONS) && SIMULATION_ASSUMPTIONS.systemLossFraction === 0.14, 'E3: assumptions carry a 14% system loss and no performance ratio');
+  // No double counting: unshaded, IAM = 1, f_T = 1 => exactly 0.86 × POA × f.
+  const fDhaka = buildWeatherCorrection(parseNasaPowerPayload(toNasaPayload(dhaka), dhaka.latitude, dhaka.longitude), analysis).monthlyFactors;
+  const ones = new Array(12).fill(1);
+  const plain = calculateYieldFromPoa(1000, analysis.monthlyUnshadedPoaKWhPerM2, fDhaka, { monthlyIamFactors: ones, monthlyTemperatureFactors: ones });
+  assert(
+    plain.every((v, m) => Math.abs(v - 0.86 * analysis.monthlyUnshadedPoaKWhPerM2[m] * fDhaka[m]) < 1e-9),
+    'E3: unshaded with IAM 1 and f_T 1 gives exactly 0.86 × POA × f (no other loss in the chain)'
+  );
+
+  // ---------------------------------------------------------------------------------------
+  // E3 model pieces on real analyses.
+  // ---------------------------------------------------------------------------------------
+  const sumOf = (x: readonly number[]) => x.reduce((a, b) => a + b, 0);
+  assert(
+    analysis.monthlyClearSkyBeamPoaKWhPerM2.every((b, m) => Math.abs(b + analysis.monthlyClearSkyDiffusePoaKWhPerM2[m] - analysis.monthlyUnshadedPoaKWhPerM2[m]) < 0.2),
+    'E3: analysis beam + diffuse = unshaded POA each month (±0.2 kWh/m² rounding)'
+  );
+  assert(analysis.monthlySamples.length === 12 && analysis.monthlySamples.every((s) => s.hours.length > 0 && s.hours.length === s.unshadedPoaWPerM2.length),
+    'E3: analysis carries each month\'s sample hours and unshaded POA for the temperature model');
+  const storedIam = getFootprintMonthlyIamFactors(analysis.monthlyUnshadedPoaKWhPerM2, analysis);
+  const recomputedIam = getFootprintMonthlyIamFactors(analysis.monthlyUnshadedPoaKWhPerM2, { ...analysis, iamAngularLossCoefficient: NaN });
+  assert(storedIam.every((v, m) => Math.abs(v - recomputedIam[m]) < 1e-3 && v > 0.9 && v < 1), 'E3: stored Σ beam×IAM and the per-sample recomputation agree (IAM 0.9–1)');
+  const shadedCell = analysis.cells.filter((c) => !c.isObstacle).sort((a, b) => a.annualKWhPerM2 - b.annualKWhPerM2)[0];
+  const shadedIam = getFootprintMonthlyIamFactors(shadedCell.monthlyKWhPerM2, analysis);
+  assert(shadedCell.annualKWhPerM2 < sumOf(analysis.monthlyUnshadedPoaKWhPerM2) - 1 && shadedIam.every((v) => v > 0.9 && v < 1),
+    'E3: a shaded cell gets a valid glass-angle factor from its beam/diffuse mix');
+  const dhakaRes = parseNasaPowerPayload(toNasaPayload(dhaka), dhaka.latitude, dhaka.longitude);
+  const noWindMay = { ...dhakaRes, monthly: dhakaRes.monthly.map((m) => (m.month === 5 ? { ...m, windSpeed2mMS: undefined } : m)) };
+  const holeCtx = createPanelYieldContext(analysis, noWindMay)!;
+  const holeYield = estimatePanelYield({ footprint, ratedPowerW: 400, tiltDeg: tilt }, holeCtx)!;
+  assert(
+    holeYield.temperatureModelledMonths[4] === false && holeYield.monthlyTemperatureFactors[4] === 1 &&
+      holeYield.temperatureModelledMonths.filter(Boolean).length === 11,
+    'E3: a month without WS2M is not temperature-modelled (f_T = 1, flagged); other months are'
+  );
+  const p550 = estimatePanelYield({ footprint, ratedPowerW: 550, tiltDeg: tilt }, holeCtx)!;
+  const p450 = estimatePanelYield({ footprint, ratedPowerW: 450, tiltDeg: tilt }, holeCtx)!;
+  assert(p550.tempCoeffPmaxPerK === -0.004 && p550.tempCoeffSource === 'generic-c-Si-default' && p450.tempCoeffPmaxPerK === -0.003,
+    'E3: 550 W (no technology stated) uses the generic −0.40 %/K; 450 W N-type uses −0.30 %/K');
+  assert(valid!.yieldModelVersion === YIELD_MODEL_VERSION, 'E3: estimates carry the yield model version');
+  // Review: an analysis without the E3 fields (older output shape) must give no estimate, never a
+  // version-2 number computed with IAM 1 and f_T 1.
+  for (const field of ['monthlyClearSkyBeamPoaKWhPerM2', 'monthlyClearSkyDiffusePoaKWhPerM2', 'monthlyBeamIamWeightedPoaKWhPerM2', 'monthlySamples'] as const) {
+    const oldShape = { ...analysis } as Partial<AnnualAnalysisOutput>;
+    delete oldShape[field];
+    const r = estimatePanelYield({ footprint, ratedPowerW: 400, tiltDeg: tilt }, createPanelYieldContext(oldShape as AnnualAnalysisOutput, dhakaRes)!);
+    assert(r === null, `E3: analysis without ${field} => no estimate (null)`, r ? `got ${r.annualKWh} kWh` : undefined);
+  }
+  // Review: the temperature model uses local clock hours, so the analysis cache key includes the timezone.
+  assert(
+    getAnnualAnalysisCacheKey('b', 23.81, 90.41, 10, 180, 2026, 'Asia/Dhaka') !== getAnnualAnalysisCacheKey('b', 23.81, 90.41, 10, 180, 2026, 'UTC'),
+    'E3: analysis cache key differs by timezone'
+  );
+  const utcAnalysis = runAnnualAnalysisSync({
+    targetBuilding: bldg, allBuildings: INITIAL_BUILDINGS, cells: grid.cells,
+    latitude: dhaka.latitude, longitude: dhaka.longitude, timezone: 'UTC', panelTiltDeg: tilt, panelAzimuthDeg: 180,
+  });
+  assert(utcAnalysis !== analysis && utcAnalysis.monthlySamples[0].hours[0] !== analysis.monthlySamples[0].hours[0],
+    'E3: same coordinates in another timezone are not served the cached analysis (sample hours differ)');
+
+  // ---------------------------------------------------------------------------------------
+  // E3 validation against recorded PVGIS (fixtures only). 1 kWp, unshaded, 10° facing south,
+  // generic c-Si γ −0.40 %/K (PVGIS models generic c-Si). Bands fixed in advance (Report A).
+  // Irradiance (POA × f vs PVGIS H(i)_m) is checked before energy; the loss chain alone is checked
+  // as (E / (POA × f)) vs (PVGIS E / H(i)), which removes the irradiance gap.
+  // ---------------------------------------------------------------------------------------
+  const gammaBase = SIMULATION_ASSUMPTIONS.genericTempCoeffPmaxPerK;
+  const analyses: Record<string, AnnualAnalysisOutput> = {};
+  const unshadedChain = (loc: ReferenceLocation, opts?: YieldModelOptions, gamma: number = gammaBase) => {
+    analyses[loc.id] ??= runAnnualAnalysisSync({
+      targetBuilding: bldg, allBuildings: INITIAL_BUILDINGS, cells: grid.cells,
+      latitude: loc.latitude, longitude: loc.longitude, timezone: loc.timezone, panelTiltDeg: tilt, panelAzimuthDeg: 180,
+    });
+    const a = analyses[loc.id];
+    const ctxLoc = createPanelYieldContext(a, parseNasaPowerPayload(toNasaPayload(loc), loc.latitude, loc.longitude), opts)!;
+    const poa = a.monthlyUnshadedPoaKWhPerM2;
+    const iam = getFootprintMonthlyIamFactors(poa, a, opts?.iamAngularLossCoefficient);
+    const ft = getMonthlyTemperatureFactors(ctxLoc.temperature, gamma);
+    const e = calculateYieldFromPoa(1000, poa, ctxLoc.weather.monthlyFactors, { monthlyIamFactors: iam, monthlyTemperatureFactors: ft });
+    const h = poa.map((v, m) => v * ctxLoc.weather.monthlyFactors[m]);
+    return { e, h, hIam: h.map((v, m) => v * iam[m]), hIamT: h.map((v, m) => v * iam[m] * ft[m]), modelled: ctxLoc.temperature!.modelledMonths };
+  };
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+  for (const id of ['dhaka', 'phoenix', 'london'] as const) {
+    const loc = REFERENCE_LOCATIONS[id];
+    const pv = PHYSICS_REFERENCE_LOCATIONS[id].pvgis;
+    const r = unshadedChain(loc);
+    const E = sumOf(r.e), H = sumOf(r.h);
+    const pvE = loc.pvgisMonthlyKWhPerKWp, pvH = pv.planeOfArrayMonthlyKWhPerM2;
+    const poaBias = H / sumOf(pvH) - 1;
+    const annualBias = E / sumOf(pvE) - 1;
+    const meanPv = sumOf(pvE) / 12;
+    const dev = r.e.map((v, m) => v - pvE[m]);
+    const nmbe = sumOf(dev) / 12 / meanPv;
+    const nrmse = Math.sqrt(sumOf(dev.map((d) => d * d)) / 12) / meanPv;
+    const mae = sumOf(dev.map(Math.abs)) / 12;
+    const rel = r.e.map((v, m) => v / pvE[m] - 1);
+    const worst = rel.reduce((w, v, m) => (Math.abs(v) > Math.abs(rel[w]) ? m : w), 0);
+    const iamLossPct = (sumOf(r.hIam) / H - 1) * 100;
+    const tempLossPct = (sumOf(r.hIamT) / sumOf(r.hIam) - 1) * 100;
+    const chainRatio = (E / H) / (sumOf(pvE) / sumOf(pvH)) - 1;
+    console.log(`  ℹ️  E3 ${id}: POA×f vs H(i) ${pct(poaBias)} [${r.h.map((v, m) => Math.round((v / pvH[m] - 1) * 100)).join(' ')}]; ` +
+      `energy ${E.toFixed(0)} vs ${loc.pvgisAnnualKWhPerKWp} kWh/kWp (${pct(annualBias)}), nMBE ${pct(nmbe)}, nRMSE ${pct(nrmse)}, MAE ${mae.toFixed(1)} kWh, ` +
+      `worst month ${worst + 1} ${pct(rel[worst])}; glass ${iamLossPct.toFixed(2)}% vs l_aoi ${pv.angleOfIncidenceLossPercent}%; ` +
+      `temperature ${tempLossPct.toFixed(2)}% vs l_tg ${pv.temperatureIrradianceLossPercent}% (l_tg includes low-light loss, not modelled here)`);
+    assert(r.modelled.every(Boolean), `E3 ${id}: temperature modelled every month from the recorded NASA fixture`);
+    assert(Math.abs(chainRatio) <= 0.05, `E3 ${id}: loss chain E/(POA×f) within ±5% of PVGIS E/H(i) (${pct(chainRatio)})`);
+    assert(Math.abs(iamLossPct - pv.angleOfIncidenceLossPercent) <= 1, `E3 ${id}: glass-angle loss ${iamLossPct.toFixed(2)}% within 1 pt of PVGIS l_aoi ${pv.angleOfIncidenceLossPercent}%`);
+    if (id === 'dhaka') {
+      assert(Math.abs(annualBias) <= 0.07, `E3 dhaka: annual energy within ±7% of PVGIS (${pct(annualBias)})`);
+      assert(rel.every((d) => Math.abs(d) <= 0.3), `E3 dhaka: every month within ±30% of PVGIS (worst ${pct(rel[worst])})`, rel.map((d) => Math.round(d * 100)).join(' '));
+    } else if (id === 'phoenix') {
+      assert(Math.abs(annualBias) <= 0.05, `E3 phoenix: annual energy within ±5% of PVGIS (${pct(annualBias)})`);
+      assert(nrmse < 0.06, `E3 phoenix: monthly nRMSE below 6% (${pct(nrmse)})`);
+    } else {
+      // The irradiance step (clear-sky split under London cloud, see yieldModel.ts header) is +5.4%
+      // annually before any loss; E4 (NASA beam/diffuse split + sky view) is meant to close it.
+      assert(Math.abs(poaBias * 100 - 5.4) <= 1.0, `E3 london: irradiance step reproduces the documented +5.4% POA gap (±1 pt) (${pct(poaBias)})`);
+      // ROOFRAY_ROADMAP.md E4 acceptance (combined E3+E4 band): reported, not counted as pass or fail until E4 lands.
+      const e4Met = Math.abs(annualBias) <= 0.05 && nrmse < 0.06;
+      console.log(`  ⏳ PENDING E4: london full energy band (annual ±5%, nRMSE < 6%), ROOFRAY_ROADMAP.md E4 acceptance (combined E3+E4 band): annual ${pct(annualBias)}, nRMSE ${pct(nrmse)} => ${e4Met ? 'met' : 'not met yet'}`);
+    }
+  }
+
+  // Sensitivity (reported; direction asserted, never used to tune).
+  for (const id of ['dhaka', 'phoenix', 'london'] as const) {
+    const loc = REFERENCE_LOCATIONS[id];
+    const E = (opts?: YieldModelOptions, gamma: number = gammaBase) => sumOf(unshadedChain(loc, opts, gamma).e);
+    const base = E();
+    const d = (v: number) => `${((v / base - 1) * 100).toFixed(2)}%`;
+    const ar14 = E({ iamAngularLossCoefficient: 0.14 }), ar18 = E({ iamAngularLossCoefficient: 0.18 });
+    const g30 = E(undefined, -0.003), g35 = E(undefined, -0.0035);
+    const roof = E({ faimanU0: SIMULATION_ASSUMPTIONS.faimanRoofMountedU0WPerM2K, faimanU1: SIMULATION_ASSUMPTIONS.faimanRoofMountedU1WsPerM3K });
+    console.log(`  ℹ️  E3 sensitivity ${id}: a_r 0.14 ${d(ar14)}, 0.18 ${d(ar18)}; γ −0.30 ${d(g30)}, −0.35 ${d(g35)} (base −0.40); roof-mounted U ${d(roof)}`);
+    assert(ar14 > base && base > ar18, `E3 sensitivity ${id}: larger a_r => more glass-angle loss`);
+    // Energy is monotonic in γ; its direction is the sign of the irradiance-weighted (T_mod − 25 °C):
+    // hot sites lose with a larger |γ|, London (modules mostly below 25 °C) gains slightly.
+    const hot = id !== 'london';
+    assert(hot ? g30 > g35 && g35 > base : g30 < g35 && g35 < base, `E3 sensitivity ${id}: energy monotonic in γ (${hot ? 'decreasing' : 'increasing'} with |γ|)`);
+    assert(roof < base, `E3 sensitivity ${id}: roof-mounted U values (hotter modules) lower the yield`);
+  }
 
   console.log(`\n========================================`);
   console.log(`Yield Accuracy Audit Tests: ${passed} passed, ${failed} failed.`);

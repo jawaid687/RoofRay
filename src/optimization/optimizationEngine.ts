@@ -129,7 +129,7 @@ export function runOptimization(
       // demand. The previous heuristic divided demand by the MEAN yield of every viable slot and
       // rounded up, but placement fills the best-exposed slots first, so the placed panels
       // out-produce that mean and the system was oversized. No additional design margin is
-      // applied: losses are already in the canonical yield (performance ratio, shading, weather).
+      // applied: losses are already in the canonical yield (system loss, glass angle, module temperature, shading, weather).
       if (!Number.isFinite(annualConsumptionKWh) || annualConsumptionKWh <= 0) {
         targetPanelCount = 0;
         targetStatus = 'invalid_target';

@@ -123,6 +123,10 @@ export interface PanelType {
   efficiencyPercent: number;
   category: 'Residential' | 'Commercial' | 'High-Density';
   description: string;
+  /** Power temperature coefficient of Pmax as a fraction per K (e.g. −0.0035). Omitted when unknown. */
+  tempCoeffPmaxPerK?: number;
+  /** Where tempCoeffPmaxPerK comes from (catalogue modules are fictional: technology-typical values). */
+  tempCoeffSource?: string;
 }
 
 export type PanelOrientation = 'portrait' | 'landscape';
@@ -143,6 +147,7 @@ export interface PlacedPanel {
   monthlyKWh?: number[]; // 12 monthly generation values (Jan..Dec) in kWh, canonical yield model
   unshadedAnnualKWh?: number; // same panel with no shading (reference for shading loss), kWh
   yieldBasis?: IrradianceBasis; // irradiance basis behind annualKWh
+  yieldModelVersion?: number; // YIELD_MODEL_VERSION of the model that produced annualKWh
 }
 
 /**

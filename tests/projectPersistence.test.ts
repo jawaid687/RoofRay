@@ -24,6 +24,7 @@ import { runAnnualAnalysisSync } from '../src/simulation/annualAnalysis';
 import { INITIAL_BUILDINGS } from '../src/data/buildings';
 import { PANEL_TYPES } from '../src/data/panelTypes';
 import { PlacedPanel } from '../src/types';
+import { YIELD_MODEL_VERSION } from '../src/calculations/yieldModel';
 
 class MemoryStorage implements ProjectStorage {
   readonly data = new Map<string, string>();
@@ -347,6 +348,32 @@ export async function runProjectPersistenceTests() {
     sess.stop();
   }
 
+  // ------------------------------------------------------------------------------------------
+  // E3: estimates written by an older yield model (PR 0.82, version 1) are never restored, and the
+  // resume recomputes them with the current model. Fails if restore keeps stored kWh or resume
+  // skips panels whose yieldModelVersion is not current.
+  // ------------------------------------------------------------------------------------------
+  {
+    const stale = JSON.parse(savedText as string);
+    stale.placedPanels = stale.placedPanels.map((p: PlacedPanel) => ({
+      ...p, annualKWh: 99999, monthlyKWh: new Array(12).fill(8333), unshadedAnnualKWh: 99999, yieldBasis: 'clear_sky_unadjusted', yieldModelVersion: 1,
+    }));
+    const s = new MemoryStorage();
+    s.setItem(PROJECT_STORAGE_KEY, JSON.stringify(stale));
+    reload();
+    const sess = startProjectPersistence(useSolarStore, { storage: s, timers, debounceMs: 500 });
+    assert(
+      st().placedPanels.length === stale.placedPanels.length &&
+        st().placedPanels.every((p) => p.annualKWh === undefined && p.monthlyKWh === undefined && p.unshadedAnnualKWh === undefined && p.yieldBasis === undefined && p.yieldModelVersion === undefined),
+      'E3: restore drops annualKWh, monthlyKWh, unshadedAnnualKWh, yieldBasis of a version-1 save'
+    );
+    await sess.resumeAnalysis();
+    assert(
+      st().placedPanels.every((p) => typeof p.annualKWh === 'number' && p.annualKWh !== 99999 && p.yieldModelVersion === YIELD_MODEL_VERSION),
+      `E3: resume recomputes them with yield model version ${YIELD_MODEL_VERSION}`
+    );
+    sess.stop();
+  }
 
   // ------------------------------------------------------------------------------------------
   // Review cycle 1 regressions. Each names the finding it guards.
