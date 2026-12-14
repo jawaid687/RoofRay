@@ -1,7 +1,8 @@
 # RoofRay: rules for Claude
 
-Working repo `D:\Projects\RoofRay`, branch `feature/roofray-pre-docs-cleanup`. Progress lives in
-`ROOFRAY_AUTONOMOUS_RUNBOOK.md`; task order in `ROOFRAY_ROADMAP.md`. Read the runbook first.
+Working repo `D:\Projects\RoofRay`. Read `ROOFRAY_HANDOFF.md` first: it names the active branch and
+next task. Milestone notes and the checkpoint procedure are in `ROOFRAY_AUTONOMOUS_RUNBOOK.md`; the
+original task order is in `ROOFRAY_ROADMAP.md`.
 
 ## Git safety
 - Work only in this folder. Never touch `D:\Projects\RoofRay-docs` (docs worktree).

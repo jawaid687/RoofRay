@@ -1,0 +1,150 @@
+# RoofRay handoff
+
+Read this first. It is self-contained; open the linked files only for detail. Labels: **VERIFIED**
+(checked on the date shown), **REPORTED** (from earlier records, not rechecked), **ASSUMPTION**, **PENDING**.
+Last checkpoint: 2026-12-15 (Asia/Dhaka).
+
+## A. Snapshot
+- **What:** RoofRay, a bilingual (English/Bangla) web app that plans rooftop solar on a 3D
+  neighbourhood: sun and shade simulation, panel layout, energy, money and carbon estimates, report,
+  and an optional Gemini advisor. All buildings are sample buildings, not real addresses.
+- **Status:** VERIFIED feature branches are pushed; nothing is merged into `main` by this work.
+  Deployment: not performed by this work; what is live online is unknown.
+- **Active branch:** `feature/roofray-asset-integration`.
+- **Latest verified code commit:** `15c9200`. Documentation commits (this file) sit on top of it.
+- **Next task:** PENDING owner approval: Phase 2B, trees from the Blender model (see E).
+- **Priority (owner, 2026-12-15):** desktop/web first. Real-phone testing and mobile polish are
+  deferred until the website is functionally and visually complete.
+
+## B. Architecture
+| Area | Where |
+|---|---|
+| Frontend: React 19, TypeScript strict, Vite, Zustand, Tailwind | `src/components`, `src/store`, `src/router`, `src/pages` (docs pages) |
+| 3D: Three.js with React Three Fiber and drei | `src/three` (`Scene`, `Neighborhood`, `BuildingMesh`, `streetLayout.ts`) |
+| Buildings and rooftop obstacles (8 buildings, 15 obstacles) | `src/data/buildings.ts` |
+| Blender to GLB assets | `assets/blender/build_assets.py`, `roofray_assets.blend`, `public/models`, `src/three/assets`, test scene `/asset-lab.html` |
+| Sun, shade, sky view, annual analysis (web worker) | `src/simulation` (pure TypeScript, box occluders) |
+| Weather: NASA POWER climatology, clear-sky model as fallback | `src/services/solarResourceService.ts`, `src/simulation/clearSky.ts` |
+| Energy, money, emissions | `src/calculations`, constants in `src/config` |
+| Persistence (localStorage, versioned, backups) | `src/store/projectPersistence.ts`; view preference is separate |
+| Report (browser print) and dialogs; project state can be exported and imported as JSON in code | `src/components` (`useReportStore`), `useSolarStore` |
+| Modes: Simple (four steps) and Advanced Studio; EN/BN | `usePreferencesStore`, `store/uiMode.ts`, `components/planner`, `src/i18n` |
+| Server: Cloudflare Worker (production), Node server and Vite middleware | `src/worker/index.ts`, `server/`, `vite.config.ts`, `wrangler.jsonc` |
+
+## C. Completed work
+All commits below are VERIFIED (2026-12-15) as ancestors of `15c9200`, present on GitHub, and not in
+`main`. Test counts and reviews in the last two columns are REPORTED unless dated 2026-12-15.
+
+| Milestone | Commits | Notes, tests, review |
+|---|---|---|
+| Yield engine, parapet shading, orientation fixes | `2012ec7`..`a839919` | Before this record. |
+| Visuals, Cloudflare setup, onboarding, planner, economics, touch (P2.x) | `ed77e5a`..`d35ecf9` | `38ecff6`, `d35ecf9` |
+| Audit fixes D2, D3, D7, D8 | `9869c15` | |
+| A1 (U1) project persistence | `d211bd3` | Open decisions in I |
+| A2 (E1) reference fixtures | `fdd85c8` | `tests/fixtures/solarReferenceData.ts` |
+| E2–E5 solar model and docs | `d34ce34`, `f9b1f5f`, `8d2d394`, `22f8ab5` | Model-to-model annual vs PVGIS 5.3: Dhaka −0.8%, Phoenix +1.1%, London +2.7% |
+| U2–U6 dual-mode UX | `b1eb296`, `9d3987f`, `29706c0`, `938d990`, `c23b734`, `73c6f30` | U4–U6 wording is provisional |
+| U7 light theme | none | DEFERRED, not implemented |
+| U8 detail tables, final QA, claim and pitch corrections | `297cc5f`, `e211a6c`, `0f0ba83` | `ROOFRAY_COMPETITION_READINESS.md` |
+| Road layout: ring road around the buildings | `7b8a2e5` | 1385 tests, independent review |
+| Phase 1: Blender PoC (building, tree, HVAC, tank) | `b67f3ca` | 1418 tests, independent review, findings fixed |
+| Phase 2A: HVAC, tank, utility room in the app | `15c9200` | 2026-12-15: 1424 tests, 57 worker, tsc, build, review and fixes; shading, annual analysis, layout and energy byte-identical to `b67f3ca` |
+
+The branches are one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → `dual-mode-ux` (0f0ba83) →
+`road-layout` (7b8a2e5) → `blender-assets-poc` (b67f3ca) → `asset-integration`. Merging the last one
+brings in everything above.
+
+## D. Git state (VERIFIED 2026-12-15, before the handoff commit)
+- Branch `feature/roofray-asset-integration`, HEAD `15c9200` = `origin/…`, ahead 0 / behind 0, clean.
+- `main` = `origin/main` = `54ef52b`; HEAD is 48 commits ahead of it.
+- Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs`
+  (`feature/roofray-live-docs`, `2d3df00`, clean). Never touch the docs worktree.
+- **Only on the owner's PC (not on GitHub):** `feature/roofray-live-docs` has 3 commits
+  (`525025b`, `eab730c`, `2d3df00`) that are not in the active branch; `stash@{0}`
+  (backup-before-docs-integration) and `stash@{1}` (Planner UX redesign backup); `.env`, `.dev.vars`.
+- Check again with: `git status -sb; git stash list; git worktree list; git log --oneline -3`.
+
+## E. Tasks, in the approved order
+- **Completed:** everything in C.
+- **In progress:** none.
+- **Not started (needs approval):** Phase 2B: trees from `tree_street.glb` drawn as instances, lazy-load
+  the GLB loader. Later: up to about 3 background buildings with collision tests; further assets (more
+  trees, shrubs, street furniture, antennas). The owner's target is about 11 buildings and 4–6 more trees.
+- **Blocked:** none.
+- **Deferred:** U7 light theme; real-phone testing and mobile polish.
+
+## F. Invariants
+1. Solar accuracy: no tuning to match references; reference data only from recorded fixtures.
+2. Never silently discard or overwrite a saved project; project data stays apart from UI preferences.
+3. Do not change financial assumptions or tariffs without the owner.
+4. Do not move or resize the 8 buildings or their obstacles without approval.
+5. Visual models must fill exactly the boxes the shading engine uses. Trees stay visual only.
+6. Keep Simple and Advanced modes, desktop mouse controls, EN/BN and P2.6.2 touch files
+   (`TouchGestureLayer.tsx`, `touchGesture.ts`) working and unchanged unless asked.
+7. No unrelated refactoring; no new dependencies or `npm install` without approval.
+8. Test first: a regression test fails before the fix.
+
+## G. Testing
+Run: `npm test`, `npm run test:worker`, `npx tsc --noEmit -p .`, `npm run build`, `git diff --check`.
+**Never run** `test:wrangler`, `test:integration`, `test:browser`, `test:gemini`, `test:all`, or anything
+that triggers the AI advisor (real Gemini credits). Never `npm run deploy` or `wrangler deploy`.
+
+VERIFIED on `15c9200` (2026-12-15): 1424 app tests and 57 worker tests pass, type check and build clean.
+Browser: headless installed Chrome at 1440 and 390 wide with `/api/ai/*` blocked; dev server
+`npx vite --port <free> --strictPort` (stop only the process you started). Playwright is not installed
+on the owner's PC.
+Limits: no physical phone, Safari or Firefox; AI advisor untested; one asset test only checks source text.
+Blender 5.3.1 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`), rebuild with
+`blender --background --factory-startup --python-exit-code 1 --python assets/blender/build_assets.py`.
+
+## H. Risks and known issues
+- **Critical:** none known in the app.
+- **High:** none known in the app. REPORTED: `npm audit` shows one critical advisory (`cross-spawn` via
+  `@react-three/drei` → `cross-env`, a command-line helper not used by the web app); not updated.
+- **Medium:** financial assumptions are unverified (Bangladesh ৳10.50/kWh, ৳85,000/kW, ৳25,000 fixed,
+  120 BDT/USD; elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh),
+  and some code labels naming SREDA, BPDB or NREL are unverified. The pitch script's opening market
+  claims have no source. Oakridge and Civic Archive footprints overlap by 1 × 3 units. The only copy of
+  the live-docs commits and stashes is on one PC.
+- **Low:** some Advanced and advisor text is still English in Bangla; annual-analysis cache key ignores
+  building geometry; app bundle is 2002 kB (GLB loader added 76 kB); a phone guide card can cover its
+  target; two tabs saving at the same instant can both pause ("Load latest" recovers); `GEMINI.md` and
+  the in-app sources table still list SREDA limits the app does not check.
+
+## I. Owner decisions
+- **Approved:** balanced environment, modern mixed-use, realistic low-poly; keep the ring road and the
+  8 buildings; active building stays the focus; U7 deferred; header label "3D Roof Model"; desktop first.
+- **Awaiting:** start of Phase 2B; moving Oakridge about 1.5 units (changes shading figures); merging
+  and deploying.
+- **Open product questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether
+  `?city=` changes a restored project; whether the demo replaces the saved project; provisional wording
+  in U4–U6.
+
+## J. Resume instructions
+1. Read this file, then `CLAUDE.md`. Only as needed: `ROOFRAY_AUTONOMOUS_RUNBOOK.md` (milestone notes),
+   `ROOFRAY_ROADMAP.md`, `ROOFRAY_COMPETITION_READINESS.md`, `MISTAKES.md` (past mistakes), `GEMINI.md`
+   (older architecture notes; this file wins where they differ).
+2. `git fetch origin`, work on `feature/roofray-asset-integration` (or a new branch from it), confirm
+   `15c9200` is an ancestor of HEAD and the tree is clean. If not, stop and report.
+3. Do only the task the owner approves. Files for Phase 2B: `src/three/Neighborhood.tsx`,
+   `streetLayout.ts`, `assets/AssetModel.tsx`, `assets/manifest.ts`, `tests/assetPipeline.test.ts`,
+   `tests/streetLayout.test.ts`.
+4. Run the commands in G.
+5. Prohibited: changing or pushing `main`, merge, force-push, rebase, deploy, `git reset/clean/restore`,
+   `git add .`, touching stashes or the docs worktree, printing `.env` or `.dev.vars`.
+
+### Resume prompt (copy into a new Claude or ChatGPT session)
+> Continue the RoofRay project (GitHub `jawaid687/roofray`; on the owner's PC at `D:\Projects\RoofRay`).
+> Check out `feature/roofray-asset-integration` and read `ROOFRAY_HANDOFF.md` and `CLAUDE.md` before
+> anything else. Verify that `15c9200` is in the history and the working tree is clean; report any
+> difference. Desktop/web comes first; skip phone testing. Do not merge, deploy, force-push, touch
+> `main`, stashes or the docs worktree, or run Gemini test scripts. Do not repeat earlier audits. Tell me
+> the next pending task from the handoff and wait for my approval before building. Keep the handoff
+> updated as described in the runbook. If you cannot access the files, say so and do not guess.
+
+## Checkpoint rule
+Update this file (A, C, D, E, H, I and the date) after each milestone and verified push, before a risky
+change or branch switch, when a session ends, and at any usage-limit or context warning. On a warning:
+stop new work, record unfinished changes and their risk, last passing tests and the exact next action,
+then give the owner a short report with: summary, verified state, remaining roadmap, risks and
+decisions, and the resume prompt. Usage quota cannot be read; never state a percentage.

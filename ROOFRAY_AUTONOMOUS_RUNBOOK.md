@@ -3,14 +3,19 @@
 Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_ROADMAP.md`.
 
 ## Resume procedure
-1. Engineering branch `feature/roofray-pre-docs-cleanup` is frozen at 22f8ab5 (E1–E5 done).
-   UI work continues on `feature/roofray-dual-mode-ux` (created from 22f8ab5); this file is maintained there.
-   `git status --short` clean (or only the files of the task marked IN PROGRESS below);
-   `git fetch origin feature/roofray-dual-mode-ux` and confirm local == remote.
-2. Find the first task below that is not DONE. If IN PROGRESS, read its notes, run `npm test`, continue.
-3. Per task: failing test first → implement → targeted tests → one independent review → fix verified
-   findings → `npm test`, `npx tsc --noEmit -p .`, `npm run build`, `git diff --check` → commit by
-   file name → push → update this file (commit + push it with the task).
+Start with `ROOFRAY_HANDOFF.md` (state, branch, next task). This file keeps the milestone notes.
+Per task: failing test first → implement → targeted tests → one independent review → fix verified
+findings → `npm test`, `npx tsc --noEmit -p .`, `npm run build`, `git diff --check` → commit by
+file name → push → checkpoint.
+
+## Checkpoint procedure
+1. When: after each milestone and verified push, before a risky change or branch switch, when a session
+   ends, and at any usage-limit or context warning.
+2. Check, do not recall: `git status -sb`, `git log --oneline -3`, `git stash list`, last test results.
+3. Update `ROOFRAY_HANDOFF.md` (snapshot, completed, Git state, tasks, risks, decisions, date) and the
+   milestone notes here. Commit and push the two files by name.
+4. On a warning: stop new work, record unfinished files, their risk and the exact next action first.
+   Never state a remaining quota percentage.
 
 ## Current run
 - 2026-12-14: stopped after U4 because the owner's usage limit (weekly too) was nearly used up. Resume at U5.
