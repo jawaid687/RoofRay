@@ -39,7 +39,7 @@ RoofRay slashes pre-engineering turnaround from 2 weeks to **under 2 minutes**, 
 
 ### Stream 2: Commercial & Industrial (C&I) Turnkey Assessment
 - **Target:** Factory owners (Ready-Made Garments, textile mills, pharmaceuticals, cold storages).
-- **Value:** Deep-dive multi-building portfolio analysis, institutional-grade financial cash-flow models for green financing (IDCOL / commercial bank loans).
+- **Value:** Deep-dive multi-building portfolio analysis and institutional-grade financial cash-flow models for green financing (IDCOL / commercial bank loans).
 - **Pricing:** \$300 to \$800 per audited factory complex.
 
 ### Stream 3: Qualified Solar Lead Marketplace (B2B Lead Generation)

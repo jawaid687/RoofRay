@@ -75,5 +75,6 @@ Low
 - Some Advanced and advisor text, panel category and place names are still English in Bangla.
 - On a phone a guide card can cover part of the control it points at.
 - If two tabs save at the same instant, both can pause saving; "Load latest" recovers.
+- The in-app data sources table and `GEMINI.md` still list the SREDA limits; the app does not check them.
 
 Not tested: a physical phone, Safari or Firefox, and the AI advisor.
