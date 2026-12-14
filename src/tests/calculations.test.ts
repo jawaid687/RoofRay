@@ -216,7 +216,7 @@ async function runUnitTests() {
     process.exit(1);
   }
 
-  const claimResults = runPublicClaimsTests();
+  const claimResults = await runPublicClaimsTests();
   if (claimResults.failed > 0) {
     process.exit(1);
   }

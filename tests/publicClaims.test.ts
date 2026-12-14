@@ -1,8 +1,38 @@
 /** Reports and public pages claim only what has been checked: no validated twin, no standards compliance. */
 import { readFileSync } from 'node:fs';
 import { translations } from '../src/i18n/translations';
+import { useSolarStore } from '../src/store/useSolarStore';
+import { parseNasaPowerPayload } from '../src/services/solarResourceService';
+import { REFERENCE_LOCATIONS, toNasaPayload } from './fixtures/solarReferenceData';
 
-export function runPublicClaimsTests() {
+/** The pitched demo path (choose Dhaka, then Run Demo) on the recorded NASA POWER data. */
+async function runPitchedDemo() {
+  const before = useSolarStore.getState();
+  const s = () => useSolarStore.getState();
+  try {
+    s().resetFinancialDefaults();
+    s().setCityPreset('dhaka');
+    s().selectBuilding('bldg-3');
+    s().setSolarResource(parseNasaPowerPayload(toNasaPayload(REFERENCE_LOCATIONS.dhaka), s().location.latitude, s().location.longitude));
+    s().startDemoTour();
+    for (let i = 0; i < 300 && (s().demoStep !== 6 || s().layoutStatus === 'generating'); i++) await new Promise((r) => setTimeout(r, 100));
+    return { panels: s().placedPanels.length, energy: s().energyProfile, financial: s().financialResult };
+  } finally {
+    s().stopDemoTour();
+    s().setCurrency(before.currency); // the store also keeps the currency outside its state
+    useSolarStore.setState(before, true);
+
+    s().setCustomFinancials({
+      tariff: before.customElectricityTariff,
+      costPerKW: before.customCostPerKW,
+      baseCost: before.customBaseCost,
+      emissionFactor: before.customGridEmissionFactor,
+      exportCreditRatio: before.customExportCreditRatio,
+    });
+  }
+}
+
+export async function runPublicClaimsTests() {
   let passed = 0;
   let failed = 0;
   const assert = (ok: boolean, name: string) => {
@@ -28,6 +58,19 @@ export function runPublicClaimsTests() {
     const text = readFileSync(file, 'utf8');
     assert(/model-to-model annual comparison/i.test(text) && /not real-world validation/i.test(text), `Claims: ${file} calls the PVGIS figures a model-to-model annual comparison`);
   }
+
+  const pitch = readFileSync('docs/three-minute-pitch.md', 'utf8');
+  const demo = await runPitchedDemo();
+  const spoken = [
+    `${demo.panels} panels`,
+    `${demo.energy.installedCapacityKW} kilowatts`,
+    `${(Math.round(demo.energy.annualGenerationKWh / 100) * 100).toLocaleString('en-US')} kilowatt-hours`,
+    `${demo.financial.paybackYears} years`,
+    `৳${demo.financial.tariffPerKWh?.toFixed(2)}`,
+  ];
+  for (const figure of spoken) assert(pitch.includes(figure), `Pitch: states the demo's own figure "${figure}"`);
+  assert(!/0\.62|0\.637|passing[^.\n]*tests|\d+ (calculation )?tests/i.test(pitch), 'Pitch: no emission factor figure or internal test count');
+  assert(!/digital twin|hardware-accelerated|milliseconds|monsoon|verified|75%|ready for deployment|monocrystalline/i.test(pitch), 'Pitch: no claim the app cannot back');
 
   console.log(`\n📋 Public claim tests: ${passed} passed, ${failed} failed\n`);
   return { passed, failed };
