@@ -19,7 +19,7 @@ import { SaveStatusNotice } from './components/ui/SaveStatusNotice';
 import { WorkspaceSheet } from './components/layout/WorkspaceSheet';
 import { useWorkspaceLayout } from './components/layout/useWorkspaceLayout';
 import { getOverlayPlan } from './components/layout/workspaceLayout';
-import { editingShortcutsEnabled } from './store/uiMode';
+import { manualEditingEnabled } from './store/uiMode';
 import { usePreferencesStore } from './store/usePreferencesStore';
 
 export function App() {
@@ -132,7 +132,7 @@ export function App() {
       }
 
       // Simple Mode has no hand editing, so its keys do nothing there
-      const canEdit = editingShortcutsEnabled(usePreferencesStore.getState().uiMode);
+      const canEdit = manualEditingEnabled(usePreferencesStore.getState().uiMode);
 
       // Select All panels
       if (canEdit && (e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {

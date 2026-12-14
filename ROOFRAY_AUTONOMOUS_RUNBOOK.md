@@ -22,7 +22,7 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1340 tests pass (`npm test`), 57 worker tests, type check and build clean after the U4 review fixes.
+- 1343 tests pass (`npm test`), 57 worker tests, type check and build clean after the U5/U6 review fixes.
 
 ## Status
 | Task | State | Commit | Notes |

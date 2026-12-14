@@ -6,6 +6,7 @@ import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { hasCustomSettings, shownSimpleStep, SIMPLE_STEPS, simpleStepLimit, useSimpleFlowStore } from '../../store/simpleFlow';
 import { switchUiMode } from '../../store/uiMode';
 import { useLanguage } from '../../i18n/useLanguage';
+import { localizeStoreMessage } from '../../i18n/localize';
 import { PANEL_TYPES } from '../../data/panelTypes';
 import { getYieldBasisNote } from '../../calculations/yieldModel';
 import { formatMoney, lifetimeBreakdown, paybackTimeline } from '../../utils/economicsView';
@@ -42,6 +43,14 @@ export function SimpleFlow() {
     if (shown !== SIMPLE_STEPS.analyze || analysisError) return;
     if (analysisStatus === 'not_analyzed' || analysisStatus === 'stale') void runAnalysis();
   }, [shown, analysisStatus, analysisError, runAnalysis]);
+
+  // The step's text describes the yearly sun map, so that is what the roof shows
+  useEffect(() => {
+    if (shown !== SIMPLE_STEPS.analyze || !analyzed) return;
+    const solar = useSolarStore.getState();
+    solar.setHeatmapMode('annual');
+    solar.setShowHeatmap(true);
+  }, [shown, analyzed]);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -106,7 +115,7 @@ export function SimpleFlow() {
               </>
             ) : analysisError ? (
               <>
-                <p className="text-xs text-danger">{analysisError}</p>
+                <p className="text-xs text-danger">{localizeStoreMessage(analysisError, t)}</p>
                 <button type="button" onClick={() => void runAnalysis()} className={`${SECONDARY} w-full`}>{copy.tryAgain}</button>
               </>
             ) : (
@@ -137,6 +146,11 @@ export function SimpleFlow() {
           <button type="button" onClick={() => setStep(shown + 1)} disabled={shown >= limit} className={PRIMARY}>
             {t.planner.continue}
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
+        {shown === SIMPLE_STEPS.design && limit === SIMPLE_STEPS.understand && (
+          <button type="button" onClick={() => setStep(SIMPLE_STEPS.understand)} className={SECONDARY}>
+            {t.planner.continue}
           </button>
         )}
         {shown === SIMPLE_STEPS.design && <GenerateButton />}
@@ -207,7 +221,7 @@ function SimpleResult() {
       {available && timeline && <PaybackChart timeline={timeline} cost={financial.totalSystemCost} currency={currency} />}
       <p className="text-xs text-muted">{t.economics.paybackCaveat}</p>
       {custom && <p className="text-xs text-info">{copy.customInUse}</p>}
-      <button type="button" onClick={() => useGuidanceStore.getState().setActiveSectionTab('advisor')} className={`${SECONDARY} w-full`}>
+      <button type="button" onClick={() => useGuidanceStore.getState().notifyTabChange('advisor')} className={`${SECONDARY} w-full`}>
         <Sparkles className="w-4 h-4 text-accent" aria-hidden="true" />
         {copy.askAboutPlan}
       </button>

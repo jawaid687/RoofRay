@@ -18,7 +18,6 @@ import { EnergyDemandCard } from '../panels/EnergyDemandCard';
 import { ArrayStatus, PanelConfigCard } from '../panels/PanelConfigCard';
 import { GenerateButton, LayoutFeedback, OptimizationCard } from '../panels/OptimizationCard';
 import { PlanSummary } from './PlanSummary';
-import { usePreferencesStore } from '../../store/usePreferencesStore';
 
 /** The planning inputs as three steps. All steps stay in the page so nothing typed is lost. */
 export function SolarPlanner() {
@@ -37,7 +36,6 @@ export function SolarPlanner() {
   const layoutStatus = useSolarStore((s) => s.layoutStatus);
   const layoutError = useSolarStore((s) => s.layoutErrorMessage);
   const isWide = useWideScreen();
-  const isSimple = usePreferencesStore((s) => s.uiMode === 'simple');
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const headingRefs = useRef<(HTMLHeadingElement | null)[]>([]);
@@ -74,21 +72,18 @@ export function SolarPlanner() {
           <SolarAnalysisCard />
         </div>
       )}
-      {/* Hidden, not unmounted, in Simple view: values typed in Advanced stay */}
-      <div hidden={isSimple}>
-      <Disclosure
-        title={t.planner.advancedSettings}
-        open={open.location}
-        onToggle={() => toggle('location')}
-        keepMounted
-      >
-        <div className="space-y-4 pt-3">
-          <p className="text-xs text-secondary">{t.planner.advancedLocationHint}</p>
-          <SunSettings />
-          <BuildingDetails />
-        </div>
-      </Disclosure>
+    <Disclosure
+      title={t.planner.advancedSettings}
+      open={open.location}
+      onToggle={() => toggle('location')}
+      keepMounted
+    >
+      <div className="space-y-4 pt-3">
+        <p className="text-xs text-secondary">{t.planner.advancedLocationHint}</p>
+        <SunSettings />
+        <BuildingDetails />
       </div>
+    </Disclosure>
     </>,
     <EnergyDemandCard />,
     <>

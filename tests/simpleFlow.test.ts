@@ -26,6 +26,16 @@ export function runSimpleFlowTests() {
   assert(useSimpleFlowStore.getState().step === 0, 'Simple flow: the planner returning to location shows Discover');
 
   useSimpleFlowStore.getState().setStep(2);
+  assert(usePlannerStore.getState().step === 1, 'Simple flow: the planner step follows, so the start card marks the right one');
+  useSimpleFlowStore.getState().setStep(1);
+  assert(useSimpleFlowStore.getState().step === 1, 'Simple flow: syncing the planner does not pull Analyze back to Discover');
+  useSimpleFlowStore.setState({ step: 3 });
+  usePlannerStore.setState({ step: 0 });
+  useSimpleFlowStore.setState({ step: 3 });
+  usePlannerStore.getState().visit(0);
+  assert(useSimpleFlowStore.getState().step === 0, 'Simple flow: asking for a step the planner is already on still moves there');
+
+  useSimpleFlowStore.getState().setStep(2);
   useSolarStore.setState({ layoutStatus: 'generating', placedPanels: [] });
   useSolarStore.setState({ layoutStatus: 'generated', placedPanels: [{ id: 'p' } as never] });
   assert(useSimpleFlowStore.getState().step === 3, 'Simple flow: a generated layout leads to Understand');

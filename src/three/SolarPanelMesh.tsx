@@ -25,6 +25,8 @@ import { inspectPanel } from './panelInspect';
 type CalculatePosition = NonNullable<React.ComponentProps<typeof Html>['calculatePosition']>;
 import { PanelDetails } from '../components/ui/PanelDetails';
 import { panelDetailRows } from '../components/ui/panelDetailRows';
+import { manualEditingEnabled } from '../store/uiMode';
+import { usePreferencesStore } from '../store/usePreferencesStore';
 
 interface SolarPanelMeshProps {
   panel: PlacedPanel;
@@ -100,6 +102,9 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
         setSelectedPanelIds([panel.id]);
       }
     }
+
+    // Moving panels by hand belongs to Advanced Studio
+    if (!manualEditingEnabled(usePreferencesStore.getState().uiMode)) return;
 
     setIsDragging(true);
     dragStartPos.current = [panel.localX, panel.localZ];

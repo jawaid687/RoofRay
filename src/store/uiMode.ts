@@ -23,5 +23,5 @@ export function switchUiMode(mode: UiMode): void {
   usePreferencesStore.getState().setUiMode(mode);
 }
 
-/** Orientation, delete and select-all keys edit the layout by hand, which Simple Mode hides. */
-export const editingShortcutsEnabled = (mode: UiMode): boolean => mode === 'advanced';
+/** Editing the layout by hand (keys and panel dragging) is hidden in Simple Mode. */
+export const manualEditingEnabled = (mode: UiMode): boolean => mode === 'advanced';

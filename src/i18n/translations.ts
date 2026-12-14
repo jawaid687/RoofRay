@@ -1695,7 +1695,7 @@ export const translations: Record<Language, TranslationSchema> = {
       panelLine: 'Uses {watts} W panels. Advanced Studio has other sizes.',
       savePlan: 'Save or print my plan',
       askAboutPlan: 'Ask about my plan',
-      customInUse: 'Custom settings from Advanced Studio are in use.',
+      customInUse: 'Some settings differ from the standard ones. Advanced Studio shows them.',
       editAssumptions: 'Edit assumptions in Advanced Studio',
     },
     planner: {
@@ -2935,7 +2935,7 @@ export const translations: Record<Language, TranslationSchema> = {
       panelLine: '{watts} ওয়াটের প্যানেল ব্যবহৃত হচ্ছে। অন্য মাপ অ্যাডভান্সড স্টুডিওতে আছে।',
       savePlan: 'পরিকল্পনা সংরক্ষণ বা প্রিন্ট করুন',
       askAboutPlan: 'পরিকল্পনা নিয়ে প্রশ্ন করুন',
-      customInUse: 'অ্যাডভান্সড স্টুডিওর নিজস্ব সেটিং ব্যবহৃত হচ্ছে।',
+      customInUse: 'কিছু সেটিং সাধারণ মানের থেকে আলাদা। অ্যাডভান্সড স্টুডিওতে দেখা যাবে।',
       editAssumptions: 'অ্যাডভান্সড স্টুডিওতে অনুমানগুলো বদলান',
     },
     planner: {

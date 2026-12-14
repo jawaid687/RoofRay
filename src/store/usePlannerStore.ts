@@ -25,6 +25,8 @@ interface ConsumptionDraft {
 
 interface PlannerState {
   step: number;
+  /** Counts requests to show a step, so a view can react even when the step is unchanged. */
+  visitCount: number;
   /** Highest step reached with Continue; earlier steps count as completed. */
   furthestStep: number;
   /** Step whose Continue was refused, so its error is shown beside the field. */
@@ -78,6 +80,7 @@ function firstBlockedStep(target: number): number | null {
 
 const initialState = {
   step: 0,
+  visitCount: 0,
   furthestStep: 0,
   attemptedStep: null,
   open: { location: false, analysis: false },
@@ -100,7 +103,7 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
   visit: (target) => {
     const blocked = firstBlockedStep(target);
     const step = blocked ?? target;
-    set((s) => ({ step, furthestStep: Math.max(s.furthestStep, step), attemptedStep: blocked }));
+    set((s) => ({ step, visitCount: s.visitCount + 1, furthestStep: Math.max(s.furthestStep, step), attemptedStep: blocked }));
   },
 
   back: () => set((s) => ({ step: Math.max(0, s.step - 1), attemptedStep: null })),
@@ -183,5 +186,5 @@ useSolarStore.subscribe((state, previous) => {
 // The spotlight tutorial points at controls on the first step, which must therefore be visible.
 useGuidanceStore.subscribe((state, previous) => {
   const changed = state.activeTutorial !== previous.activeTutorial || state.tutorialStepIndex !== previous.tutorialStepIndex;
-  if (changed && state.activeTutorial === 'planner') usePlannerStore.setState({ step: 0, attemptedStep: null });
+  if (changed && state.activeTutorial === 'planner') usePlannerStore.setState((s) => ({ step: 0, visitCount: s.visitCount + 1, attemptedStep: null }));
 });

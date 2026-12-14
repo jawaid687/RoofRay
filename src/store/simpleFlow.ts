@@ -8,9 +8,18 @@ import { usePlannerStore } from './usePlannerStore';
 
 export const SIMPLE_STEPS = { discover: 0, analyze: 1, design: 2, understand: 3 } as const;
 
+/** The planner step behind each Simple step, which the start card reads. */
+const PLANNER_STEP_FOR = [0, 0, 1, 2];
+let syncingPlanner = false;
+
 export const useSimpleFlowStore = create<{ step: number; setStep: (step: number) => void }>((set) => ({
   step: SIMPLE_STEPS.discover,
-  setStep: (step) => set({ step }),
+  setStep: (step) => {
+    set({ step });
+    syncingPlanner = true;
+    usePlannerStore.setState({ step: PLANNER_STEP_FOR[step] });
+    syncingPlanner = false;
+  },
 }));
 
 /** The furthest step there is something to show for. */
@@ -40,13 +49,13 @@ export const hasCustomSettings = (state: Settings, initial: Settings): boolean =
 
 // The planner's three steps (location, energy, review) map onto Discover and Design.
 usePlannerStore.subscribe((state, previous) => {
-  if (state.step === previous.step) return;
-  useSimpleFlowStore.getState().setStep(state.step === 0 ? SIMPLE_STEPS.discover : SIMPLE_STEPS.design);
+  if (syncingPlanner || (state.step === previous.step && state.visitCount === previous.visitCount)) return;
+  useSimpleFlowStore.setState({ step: state.step === 0 ? SIMPLE_STEPS.discover : SIMPLE_STEPS.design });
 });
 
 useSolarStore.subscribe((state, previous) => {
   if (state.layoutStatus === previous.layoutStatus) return;
   if (state.layoutStatus === 'generated' && state.placedPanels.length > 0) {
-    useSimpleFlowStore.getState().setStep(SIMPLE_STEPS.understand);
+    useSimpleFlowStore.setState({ step: SIMPLE_STEPS.understand });
   }
 });

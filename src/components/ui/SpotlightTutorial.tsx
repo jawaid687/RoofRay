@@ -85,11 +85,14 @@ export function SpotlightTutorial() {
 
     window.addEventListener('resize', handleScrollOrResize, { passive: true });
     window.addEventListener('scroll', handleScrollOrResize, { passive: true, capture: true });
+    // The sheet animates its height, so measure again once that has finished
+    document.addEventListener('transitionend', handleScrollOrResize, true);
 
     return () => {
       clearTimeout(timer);
       window.removeEventListener('resize', handleScrollOrResize);
       window.removeEventListener('scroll', handleScrollOrResize, true);
+      document.removeEventListener('transitionend', handleScrollOrResize, true);
     };
   }, [activeTutorial, currentStep, tutorialStepIndex, updateTargetRect]);
 

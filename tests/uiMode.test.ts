@@ -1,5 +1,5 @@
 /** U5: Simple / Advanced view preference. It is a view setting and must never change project data. */
-import { editingShortcutsEnabled } from '../src/store/uiMode';
+import { manualEditingEnabled } from '../src/store/uiMode';
 import { trackStaticMode } from '../src/components/layout/heatmapToggle';
 import { guideNeedsSunControls, sheetSnapForGuide } from '../src/components/layout/workspaceLayout';
 import { createPreferencesStore, UI_PREFERENCES_KEY } from '../src/store/usePreferencesStore';
@@ -58,7 +58,7 @@ export function runUiModeTests() {
   switchUiMode('advanced');
   assert(snapshot() === before && usePreferencesStore.getState().uiMode === 'advanced', 'UI mode: switching back and forth changes no project data');
 
-  assert(!editingShortcutsEnabled('simple') && editingShortcutsEnabled('advanced'), 'UI mode: panel editing keys work only in Advanced Studio');
+  assert(!manualEditingEnabled('simple') && manualEditingEnabled('advanced'), 'UI mode: panel editing keys work only in Advanced Studio');
   trackStaticMode('monthly');
   assert(trackStaticMode('live') === 'monthly', 'Heatmap toggle: the last static view is remembered across remounts');
   assert(sheetSnapForGuide('peek') === 'half' && sheetSnapForGuide('full') === 'full', 'Sheet: a guide lifts a peeking sheet');
