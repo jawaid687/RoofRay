@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { INITIAL_BUILDINGS } from '../src/data/buildings';
 import { buildNeighborhoodOccluders } from '../src/simulation/shadowRaycaster';
+import { ASSETS, TREE_VARIANTS } from '../src/three/assets/manifest';
 import { buildStreetLayout, footprint, ROAD_WIDTH, TREE_TRUNK_RADIUS, type Rect } from '../src/three/streetLayout';
 
 const overlaps = (a: Rect, b: Rect) => a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ;
@@ -48,8 +49,18 @@ export function runStreetLayoutTests() {
     'Streets: every lane marking lies on a road',
   );
 
-  const trunk = ([x, z]: readonly [number, number]): Rect => ({ minX: x - TREE_TRUNK_RADIUS, maxX: x + TREE_TRUNK_RADIUS, minZ: z - TREE_TRUNK_RADIUS, maxZ: z + TREE_TRUNK_RADIUS });
-  assert(layout.trees.length === 12 && !layout.trees.some((t) => [...feet, ...roads].some((r) => overlaps(trunk(t), r))), 'Streets: no tree trunk stands in a building or on a road');
+  const around = (t: { x: number; z: number }, r: number): Rect => ({ minX: t.x - r, maxX: t.x + r, minZ: t.z - r, maxZ: t.z + r });
+  const canopy = (t: (typeof layout.trees)[number]) => ASSETS[TREE_VARIANTS[t.variant]].canopyRadius * t.scale;
+  const street = layout.trees.filter((t) => t.kind === 'street');
+  const garden = layout.trees.filter((t) => t.kind === 'garden');
+  assert(street.length === 12 && garden.length === 5, 'Streets: twelve street trees and five more on open ground');
+  assert(!layout.trees.some((t) => [...feet, ...roads].some((r) => overlaps(around(t, TREE_TRUNK_RADIUS * t.scale), r))), 'Streets: no tree trunk stands in a building or on a road');
+  // A canopy is round, so measure from the trunk to the nearest point of each rectangle.
+  const clear = (t: { x: number; z: number }, r: Rect, by: number) => Math.hypot(Math.max(r.minX - t.x, 0, t.x - r.maxX), Math.max(r.minZ - t.z, 0, t.z - r.maxZ)) >= by;
+  assert(layout.trees.every((t) => feet.every((f) => clear(t, f, canopy(t)))), 'Streets: no canopy reaches into a building');
+  assert(garden.every((t) => [...roads, ...walks].every((r) => clear(t, r, canopy(t)))), 'Streets: trees on open ground keep off the roads and sidewalks');
+  assert(layout.trees.every((a, i) => layout.trees.every((b, j) => i === j || Math.hypot(a.x - b.x, a.z - b.z) >= canopy(a) + canopy(b))), 'Streets: no two canopies overlap');
+  assert(new Set(layout.trees.map((t) => t.variant)).size === TREE_VARIANTS.length, 'Streets: all tree variations are used');
 
   assert(JSON.stringify(layout) === JSON.stringify(buildStreetLayout([...INITIAL_BUILDINGS].reverse())), 'Streets: the layout is the same every time, in any building order');
 

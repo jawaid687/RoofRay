@@ -68,8 +68,8 @@ def cylinder(mat, x, y, z, radius, h, sides=16, top=None):
     return finish(bpy.context.object, mat)
 
 
-def blob(mat, x, y, z, rx, rz, turn):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=(x, y, z), rotation=(0, 0, turn), scale=(rx, rx, rz))
+def blob(mat, x, y, z, rx, rz, turn, detail=1):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=detail, radius=1, location=(x, y, z), rotation=(0, 0, turn), scale=(rx, rx, rz))
     bpy.context.view_layer.update()
     return finish(bpy.context.object, mat)
 
@@ -106,9 +106,22 @@ def building():
 
 def tree():
     cylinder('bark', 0, 0, 0, 0.23, 2.4, sides=6, top=0.14)  # stays under 0.26 m after fit()
-    blob('leaf', 0, 0, 3.0, 1.5, 1.35, 0.3)
+    blob('leaf', 0, 0, 3.0, 1.5, 1.35, 0.3, detail=2)
     blob('leaf', -0.55, 0.35, 2.7, 0.95, 0.85, 1.1)
     blob('leaf_light', 0.35, -0.25, 3.85, 1.0, 0.9, 0.7)
+
+
+def tree_tall():
+    cylinder('bark', 0, 0, 0, 0.21, 2.0, sides=6, top=0.14)
+    blob('leaf', 0, 0, 2.7, 1.0, 1.3, 0.5, detail=2)
+    blob('leaf', 0.1, -0.05, 3.9, 0.85, 1.15, 1.3)
+    blob('leaf_light', -0.05, 0.05, 5.0, 0.55, 0.85, 0.2)
+
+
+def tree_small():
+    cylinder('bark', 0, 0, 0, 0.19, 1.5, sides=6, top=0.12)
+    blob('leaf_light', 0, 0, 2.2, 1.15, 0.95, 0.9, detail=2)
+    blob('leaf', 0.45, 0.2, 1.9, 0.7, 0.6, 0.4)
 
 
 def hvac():
@@ -173,6 +186,8 @@ def fit(objects, size):
 MODELS = {
     'bldg_context_midrise': (building, (12, 10, 10)),
     'tree_street': (tree, (3.0, 2.87, 4.75)),
+    'tree_tall': (tree_tall, (1.96, 1.98, 5.85)),
+    'tree_small': (tree_small, (2.3, 2.22, 3.15)),
     'roof_hvac': (hvac, (2.2, 2.0, 1.5)),
     'roof_water_tank': (water_tank, (1.8, 1.8, 2.2)),
     'roof_utility_room': (utility_room, (3.5, 4.0, 2.8)),
@@ -203,6 +218,6 @@ for name, (builder, size) in MODELS.items():
 
 # Lay the models side by side in the saved source file.
 for i, obj in enumerate(built):
-    obj.location.x = (0, 9, 13, 16, 20)[i]
+    obj.location.x = (0, 9, 13, 16, 20, 24, 28)[i]
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'roofray_assets.blend'), compress=True)

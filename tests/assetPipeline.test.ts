@@ -1,8 +1,8 @@
 /** Blender assets: the exported GLB files match the manifest and fit inside the analysis boxes. */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { INITIAL_BUILDINGS } from '../src/data/buildings';
 import { buildNeighborhoodOccluders } from '../src/simulation/shadowRaycaster';
-import { ASSETS, OBSTACLE_ASSETS, placeOnRoof, type AssetId } from '../src/three/assets/manifest';
+import { ASSETS, OBSTACLE_ASSETS, placeOnRoof, TREE_VARIANTS, type AssetId } from '../src/three/assets/manifest';
 import { TREE_TRUNK_RADIUS } from '../src/three/streetLayout';
 
 /** Exported positions are 32-bit floats, so compare to 0.1 mm. */
@@ -43,7 +43,7 @@ export function runAssetPipelineTests() {
   };
 
   const ids = Object.keys(ASSETS) as AssetId[];
-  assert(ids.join() === 'bldg_context_midrise,tree_street,roof_hvac,roof_water_tank,roof_utility_room', 'Assets: the manifest lists the five models');
+  assert(ids.join() === 'bldg_context_midrise,tree_street,tree_tall,tree_small,roof_hvac,roof_water_tank,roof_utility_room', 'Assets: the manifest lists the seven models');
 
   for (const id of ids) {
     const spec = ASSETS[id];
@@ -74,10 +74,34 @@ export function runAssetPipelineTests() {
   const tank = readGlb(`public${ASSETS.roof_water_tank.url}`).json;
   assert(bounds(tank, 'steel').max[0] - bounds(tank, 'tank').max[0] > 0.01, 'Assets: the tank bands stand proud of the tank wall');
 
-  if (existsSync(`public${ASSETS.tree_street.url}`)) {
-    const trunk = bounds(readGlb(`public${ASSETS.tree_street.url}`).json, 'bark');
-    assert(Math.max(-trunk.min[0], trunk.max[0], -trunk.min[2], trunk.max[2]) <= TREE_TRUNK_RADIUS + EPS, 'Assets: the tree trunk is no wider than the street layout allows');
+  for (const id of TREE_VARIANTS) {
+    if (!existsSync(`public${ASSETS[id].url}`)) {
+      assert(false, `Assets: ${id} exists`);
+      continue;
+    }
+    const { buf, json } = readGlb(`public${ASSETS[id].url}`);
+    const trunk = bounds(json, 'bark');
+    assert(Math.max(-trunk.min[0], trunk.max[0], -trunk.min[2], trunk.max[2]) <= TREE_TRUNK_RADIUS + EPS, `Assets: the ${id} trunk is no wider than the street layout allows`);
+    // Furthest vertex from the trunk axis, so clearance holds at any rotation.
+    const data = 20 + buf.readUInt32LE(12) + 8;
+    let radius = 0;
+    for (const p of json.meshes.flatMap((m: any) => m.primitives)) {
+      const a = json.accessors[p.attributes.POSITION];
+      const view = json.bufferViews[a.bufferView];
+      for (let i = 0, at = data + (view.byteOffset ?? 0) + (a.byteOffset ?? 0); i < a.count; i++, at += view.byteStride ?? 12)
+        radius = Math.max(radius, Math.hypot(buf.readFloatLE(at), buf.readFloatLE(at + 8)));
+    }
+    assert(radius <= ASSETS[id].canopyRadius && radius > ASSETS[id].canopyRadius - 0.1, `Assets: ${id} canopy radius ${radius.toFixed(2)} m matches the manifest`);
   }
+
+  // The GLB loader must stay out of the first download.
+  const loader = readFileSync('src/three/assets/AssetModel.tsx', 'utf8');
+  // A static import of GltfModel, or useGLTF anywhere else, would pull it back in.
+  const eager = (readdirSync('src', { recursive: true }) as string[])
+    .map((f) => f.replace(/\\/g, '/'))
+    .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('assets/GltfModel.tsx'))
+    .filter((f) => /useGLTF|GLTFLoader|^import (?!type)[^;]*GltfModel'/m.test(readFileSync(`src/${f}`, 'utf8')));
+  assert(loader.includes('lazy(') && eager.length === 0, `Assets: the model loader is loaded on demand ${eager.join()}`);
 
   // Equipment on every real roof: the exported geometry, moved the way the scene places it,
   // fills the same box the shading engine uses.

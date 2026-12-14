@@ -11,6 +11,8 @@ export interface AssetSpec {
   /** Width (x), height (y), length (z) in metres. The model fills this box exactly. */
   readonly size: readonly [number, number, number];
   readonly maxTriangles: number;
+  /** Trees only: furthest the canopy reaches from the trunk. */
+  readonly canopyRadius?: number;
   readonly licence: string;
   readonly source: string;
 }
@@ -19,13 +21,18 @@ const own = { version: 1, licence: 'Original work, same licence as this reposito
 
 export const ASSETS = {
   bldg_context_midrise: { ...own, url: '/models/bldg_context_midrise.glb', size: [12, 10, 10], maxTriangles: 1200 },
-  tree_street: { ...own, url: '/models/tree_street.glb', size: [3, 4.75, 2.87], maxTriangles: 500 },
+  tree_street: { ...own, url: '/models/tree_street.glb', size: [3, 4.75, 2.87], maxTriangles: 200, canopyRadius: 1.51 },
+  tree_tall: { ...own, url: '/models/tree_tall.glb', size: [1.96, 5.85, 1.98], maxTriangles: 200, canopyRadius: 1 },
+  tree_small: { ...own, url: '/models/tree_small.glb', size: [2.3, 3.15, 2.22], maxTriangles: 200, canopyRadius: 1.19 },
   roof_hvac: { ...own, url: '/models/roof_hvac.glb', size: [2.2, 1.5, 2.0], maxTriangles: 400 },
   roof_water_tank: { ...own, url: '/models/roof_water_tank.glb', size: [1.8, 2.2, 1.8], maxTriangles: 500 },
   roof_utility_room: { ...own, url: '/models/roof_utility_room.glb', size: [3.5, 2.8, 4], maxTriangles: 200 },
 } as const satisfies Record<string, AssetSpec>;
 
 export type AssetId = keyof typeof ASSETS;
+
+/** Tree shapes, in the order the street layout numbers them. */
+export const TREE_VARIANTS = ['tree_street', 'tree_tall', 'tree_small'] as const satisfies readonly AssetId[];
 
 /** Model drawn for each kind of rooftop obstacle. Kinds without one keep the built-in shape. */
 export const OBSTACLE_ASSETS: Partial<Record<ObstacleType, AssetId>> = {

@@ -2,14 +2,15 @@ import { useMemo, type ReactNode } from 'react';
 import { useSolarStore } from '../store/useSolarStore';
 import * as THREE from 'three';
 import { BuildingMesh } from './BuildingMesh';
-import { buildStreetLayout, TREE_TRUNK_RADIUS, type Rect } from './streetLayout';
+import { buildStreetLayout, TREE_TRUNK_RADIUS, type Rect, type Tree } from './streetLayout';
+import { TreeModels } from './assets/AssetModel';
+import { TREE_VARIANTS } from './assets/manifest';
 
 // Decorative trees share one geometry/material set (no per-tree GPU resources)
 const TREE_TRUNK_GEOMETRY = new THREE.CylinderGeometry(0.16, TREE_TRUNK_RADIUS, 2.4, 6);
-const TREE_CANOPY_GEOMETRY = new THREE.IcosahedronGeometry(1.5, 0);
+const TREE_CANOPY_GEOMETRY = new THREE.IcosahedronGeometry(1.2, 0);
 const TREE_TRUNK_MATERIAL = new THREE.MeshStandardMaterial({ color: '#5b3a22', roughness: 0.95 });
 const TREE_CANOPY_MATERIAL = new THREE.MeshStandardMaterial({ color: '#2f6b3a', roughness: 0.85, flatShading: true });
-const TREE_CANOPY_LIGHT_MATERIAL = new THREE.MeshStandardMaterial({ color: '#3f8a4a', roughness: 0.85, flatShading: true });
 
 /** A flat rectangle of ground at height y. */
 function GroundRect({ rect, y, children }: { rect: Rect; y: number; children: ReactNode }) {
@@ -18,6 +19,20 @@ function GroundRect({ rect, y, children }: { rect: Rect; y: number; children: Re
       <planeGeometry args={[rect.maxX - rect.minX, rect.maxZ - rect.minZ]} />
       {children}
     </mesh>
+  );
+}
+
+/** Built-in tree shapes, drawn while a model loads or if it cannot be loaded. */
+function SimpleTrees({ trees }: { trees: Tree[] }) {
+  return (
+    <>
+      {trees.map((t) => (
+        <group key={`${t.x},${t.z}`} position={[t.x, 0, t.z]} rotation={[0, t.turn, 0]} scale={t.scale}>
+          <mesh position={[0, 1.2, 0]} castShadow geometry={TREE_TRUNK_GEOMETRY} material={TREE_TRUNK_MATERIAL} />
+          <mesh position={[0, 3.0, 0]} castShadow receiveShadow geometry={TREE_CANOPY_GEOMETRY} material={TREE_CANOPY_MATERIAL} />
+        </group>
+      ))}
+    </>
   );
 }
 
@@ -62,16 +77,11 @@ export function Neighborhood() {
         </GroundRect>
       ))}
 
-      {/* Decorative Urban Trees */}
-      {streets.trees.map(([tx, tz], i) => (
-        <group key={`tree-${i}`} position={[tx, 0, tz]}>
-          {/* Tree Trunk */}
-          <mesh position={[0, 1.2, 0]} castShadow geometry={TREE_TRUNK_GEOMETRY} material={TREE_TRUNK_MATERIAL} />
-          {/* Layered low-poly canopy (shared geometry and materials) */}
-          <mesh position={[0, 3.0, 0]} scale={1 + (i % 3) * 0.08} castShadow receiveShadow geometry={TREE_CANOPY_GEOMETRY} material={TREE_CANOPY_MATERIAL} />
-          <mesh position={[0.35, 3.9, -0.2]} scale={0.7} castShadow geometry={TREE_CANOPY_GEOMETRY} material={TREE_CANOPY_LIGHT_MATERIAL} />
-        </group>
-      ))}
+      {/* Trees: each shape is drawn once for all its copies. Visual only; they cast no shade on the numbers. */}
+      {TREE_VARIANTS.map((id, variant) => {
+        const trees = streets.trees.filter((t) => t.variant === variant);
+        return <TreeModels key={id} id={id} trees={trees} fallback={<SimpleTrees trees={trees} />} />;
+      })}
 
       {/* Render All Neighborhood Buildings */}
       {buildings.map((bldg) => (

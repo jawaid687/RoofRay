@@ -1,42 +1,15 @@
 /**
- * Loads one Blender model. While it loads, or if it fails (a missing file comes back as the app's
- * HTML page), the fallback is drawn instead.
+ * Blender models with a fallback: while one loads, or if it fails (a missing file comes back as the
+ * app's HTML page), the simple shape is drawn instead. The loader itself is a separate download.
  */
-import { Component, Suspense, useMemo, type ReactNode } from 'react';
-import { useGLTF } from '@react-three/drei';
-import * as THREE from 'three';
+import { Component, lazy, Suspense, type ReactNode } from 'react';
+import type { Tree } from '../streetLayout';
 import { ASSETS, type AssetId } from './manifest';
 
-/** One material per Blender material name, shared by every model. */
-const sharedMaterials = new Map<string, THREE.Material>();
-
-type Vec3 = [number, number, number];
-interface Placement {
-  position?: Vec3;
-  scale?: Vec3;
-}
-
-function Model({ url, position, scale }: Placement & { url: string }) {
-  // No Draco or Meshopt: the files are uncompressed and nothing is fetched from a CDN.
-  const { scene } = useGLTF(url, false, false);
-  const copy = useMemo(() => {
-    const clone = scene.clone(true); // geometry stays shared with the cached original
-    clone.traverse((o) => {
-      if (!(o instanceof THREE.Mesh)) return;
-      const material = o.material as THREE.Material;
-      if (!sharedMaterials.has(material.name)) sharedMaterials.set(material.name, material);
-      o.material = sharedMaterials.get(material.name)!;
-      o.castShadow = o.receiveShadow = true;
-    });
-    return clone;
-  }, [scene]);
-  // The group carries the placement, so the fallback beside it is never moved or stretched.
-  return (
-    <group position={position} scale={scale}>
-      <primitive object={copy} />
-    </group>
-  );
-}
+// If this download fails, the fallback shapes stay until the page is reloaded.
+const loader = () => import('./GltfModel');
+const GltfModel = lazy(() => loader().then((m) => ({ default: m.GltfModel })));
+const GltfTrees = lazy(() => loader().then((m) => ({ default: m.GltfTrees })));
 
 class Fallback extends Component<{ url: string; fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -45,26 +18,44 @@ class Fallback extends Component<{ url: string; fallback: ReactNode; children: R
   }
   componentDidCatch(error: unknown) {
     console.warn('3D model did not load, using the fallback shape.', error);
-    useGLTF.clear(this.props.url); // so the next time it is shown, it is fetched again
+    // If the loader itself did not download there is nothing to clear.
+    loader().then((m) => m.forgetModel(this.props.url), () => {});
   }
   render() {
     return this.state.failed ? this.props.fallback : this.props.children;
   }
 }
 
-interface AssetModelProps extends Placement {
+function Guarded({ url, fallback, children }: { url: string; fallback: ReactNode; children: ReactNode }) {
+  return (
+    <Fallback key={url} url={url} fallback={fallback}>
+      <Suspense fallback={fallback}>{children}</Suspense>
+    </Fallback>
+  );
+}
+
+interface AssetModelProps {
   id: AssetId;
   fallback: ReactNode;
   /** Only for testing the fallback. */
   url?: string;
+  position?: [number, number, number];
+  scale?: [number, number, number];
 }
 
 export function AssetModel({ id, fallback, url = ASSETS[id].url, position, scale }: AssetModelProps) {
   return (
-    <Fallback key={url} url={url} fallback={fallback}>
-      <Suspense fallback={fallback}>
-        <Model url={url} position={position} scale={scale} />
-      </Suspense>
-    </Fallback>
+    <Guarded url={url} fallback={fallback}>
+      <GltfModel url={url} position={position} scale={scale} />
+    </Guarded>
+  );
+}
+
+export function TreeModels({ id, trees, fallback }: { id: AssetId; trees: Tree[]; fallback: ReactNode }) {
+  const { url } = ASSETS[id];
+  return (
+    <Guarded url={url} fallback={fallback}>
+      <GltfTrees url={url} trees={trees} />
+    </Guarded>
   );
 }
