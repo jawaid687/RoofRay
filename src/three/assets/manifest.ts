@@ -3,6 +3,8 @@
  * Convention: metres, Y up, East +X, North -Z, origin at the centre of the base.
  * Visual only: shading keeps using the boxes built from building data.
  */
+import type { ObstacleType } from '../../types';
+
 export interface AssetSpec {
   readonly version: number;
   readonly url: string;
@@ -20,9 +22,17 @@ export const ASSETS = {
   tree_street: { ...own, url: '/models/tree_street.glb', size: [3, 4.75, 2.87], maxTriangles: 500 },
   roof_hvac: { ...own, url: '/models/roof_hvac.glb', size: [2.2, 1.5, 2.0], maxTriangles: 400 },
   roof_water_tank: { ...own, url: '/models/roof_water_tank.glb', size: [1.8, 2.2, 1.8], maxTriangles: 500 },
+  roof_utility_room: { ...own, url: '/models/roof_utility_room.glb', size: [3.5, 2.8, 4], maxTriangles: 200 },
 } as const satisfies Record<string, AssetSpec>;
 
 export type AssetId = keyof typeof ASSETS;
+
+/** Model drawn for each kind of rooftop obstacle. Kinds without one keep the built-in shape. */
+export const OBSTACLE_ASSETS: Partial<Record<ObstacleType, AssetId>> = {
+  hvac: 'roof_hvac',
+  water_tank: 'roof_water_tank',
+  utility_room: 'roof_utility_room',
+};
 
 /** Scale that makes a model fill a box of the given size. */
 export const fitScale = (size: AssetSpec['size'], target: { width: number; height: number; length: number }): [number, number, number] => [

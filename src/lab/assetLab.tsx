@@ -8,12 +8,11 @@ import { OrbitControls } from '@react-three/drei';
 import { INITIAL_BUILDINGS } from '../data/buildings';
 import { buildNeighborhoodOccluders } from '../simulation/shadowRaycaster';
 import { AssetModel } from '../three/assets/AssetModel';
-import { ASSETS, placeOnRoof, type AssetId } from '../three/assets/manifest';
+import { ASSETS, OBSTACLE_ASSETS, placeOnRoof, type AssetId } from '../three/assets/manifest';
 
 const query = new URLSearchParams(location.search);
 const apex = INITIAL_BUILDINGS.find((b) => b.id === 'bldg-3')!;
 const boxes = buildNeighborhoodOccluders(INITIAL_BUILDINGS, apex.id).filter((o) => o.id.startsWith('target-obs'));
-const equipment: Partial<Record<string, AssetId>> = { hvac: 'roof_hvac', water_tank: 'roof_water_tank' };
 
 type Vec3 = [number, number, number];
 
@@ -52,7 +51,7 @@ function Lab() {
           <meshStandardMaterial color={apex.color} />
         </mesh>
         {apex.roofObstacles.map((o) => {
-          const id = equipment[o.type];
+          const id = OBSTACLE_ASSETS[o.type];
           if (!id) return null;
           const { position, scale } = placeOnRoof(apex, o, id);
           // The block sits at the origin, so take Apex's own offset back out.

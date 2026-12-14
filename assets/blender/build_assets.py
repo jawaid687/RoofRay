@@ -26,6 +26,7 @@ PALETTE = {  # name: (sRGB hex, roughness, metalness)
     'bark': ('#4a3326', 0.95, 0.0),
     'leaf': ('#2f6b45', 0.85, 0.0),
     'leaf_light': ('#4b8a55', 0.85, 0.0),
+    'concrete': ('#66768c', 0.75, 0.1),
 }
 
 
@@ -129,11 +130,23 @@ def water_tank():
         for y in (-0.65, 0.65):
             box('dark', x, y, 0, 0.14, 0.14, 0.6)
     box('dark', 0, 0, 0.55, 1.6, 1.6, 0.1)
-    cylinder('tank', 0, 0, 0.65, w / 2, 1.35, sides=20)
+    cylinder('tank', 0, 0, 0.65, w / 2 - 0.02, 1.35, sides=20)  # inside the bands
     for z in (0.95, 1.6):
         cylinder('steel', 0, 0, z, w / 2, 0.06, sides=20)
-    cylinder('tank', 0, 0, 2.0, w / 2, 0.14, sides=20, top=0.3)
+    cylinder('tank', 0, 0, 2.0, w / 2 - 0.02, 0.14, sides=20, top=0.3)
     cylinder('dark', 0, 0, 2.14, 0.22, h - 2.14, sides=12)
+
+
+def utility_room():
+    w, d, h = 3.5, 4.0, 2.8
+    box('concrete', 0, 0, 0, w - 0.2, d - 0.2, h - 0.14)
+    box('steel', 0, 0, h - 0.14, w, d, 0.14)  # roof coping, out to the footprint
+    south = -(d / 2 - 0.1)  # Blender -Y is the scene's south face
+    box('trim', 0, south - 0.02, 0, 1.15, 0.04, 2.05)  # door frame
+    box('dark', 0, south - 0.05, 0, 0.95, 0.04, 1.95)  # door
+    box('steel', 0.3, south - 0.08, 0.95, 0.08, 0.04, 0.16)  # handle
+    for k in range(3):
+        box('dark', w / 2 - 0.08, 0.6, 1.5 + k * 0.2, 0.06, 1.2, 0.09)  # east vent
 
 
 def fit(objects, size):
@@ -162,6 +175,7 @@ MODELS = {
     'tree_street': (tree, (3.0, 2.87, 4.75)),
     'roof_hvac': (hvac, (2.2, 2.0, 1.5)),
     'roof_water_tank': (water_tank, (1.8, 1.8, 2.2)),
+    'roof_utility_room': (utility_room, (3.5, 4.0, 2.8)),
 }
 
 os.makedirs(OUT, exist_ok=True)
@@ -189,6 +203,6 @@ for name, (builder, size) in MODELS.items():
 
 # Lay the models side by side in the saved source file.
 for i, obj in enumerate(built):
-    obj.location.x = (0, 9, 13, 16)[i]
+    obj.location.x = (0, 9, 13, 16, 20)[i]
 bpy.context.preferences.filepaths.save_version = 0
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, 'roofray_assets.blend'), compress=True)

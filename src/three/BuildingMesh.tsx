@@ -11,6 +11,8 @@ import { isDragRelease, viewGesture } from './touchGesture';
 import { clearPanelSelection, dismissInspectedFirst } from './panelInspect';
 import { useGuidanceStore } from '../store/useGuidanceStore';
 import { BestSpotsOverlay } from './BestSpotsOverlay';
+import { AssetModel } from './assets/AssetModel';
+import { OBSTACLE_ASSETS, placeOnRoof } from './assets/manifest';
 import { getParapetWalls } from '../simulation/parapets';
 import {
   getFacadeBayTexture,
@@ -411,9 +413,21 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
 }
 
 /**
- * Renders individual rooftop equipment / obstacles.
+ * Rooftop equipment: the Blender model, fitted to the obstacle's shading box. The simple shape
+ * below is drawn while it loads or if it cannot be loaded.
  */
-function ObstacleMesh({
+function ObstacleMesh({ obstacle, roofHeight }: { obstacle: RoofObstacle; roofHeight: number }) {
+  const { type } = obstacle;
+  const shape = <ObstacleShape obstacle={obstacle} roofHeight={roofHeight} />;
+  const assetId = OBSTACLE_ASSETS[type];
+  if (!assetId) return shape;
+  // Already inside the building's group, so only the roof height is added.
+  const { position, scale } = placeOnRoof({ position: [0, 0, 0], height: roofHeight }, obstacle, assetId);
+  // The fallback is in building coordinates, so it must not inherit the model's placement.
+  return <AssetModel id={assetId} fallback={shape} position={position} scale={scale} />;
+}
+
+function ObstacleShape({
   obstacle,
   roofHeight,
 }: {

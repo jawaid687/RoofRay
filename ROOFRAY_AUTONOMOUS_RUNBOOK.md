@@ -81,7 +81,8 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - PVGIS l_aoi/l_tg are annual only.
 
 ## Blender asset pipeline (branch `feature/roofray-blender-assets-poc`, from `7b8a2e5`)
-State 2026-12-14: Phase 0 audit and Phase 1 prototype done. STOPPED: Phase 2 needs owner approval.
+State 2026-12-15: Phase 1 done; Phase 2A done on `feature/roofray-asset-integration` (from `b67f3ca`).
+STOPPED: Phase 2B (trees, background buildings) needs owner approval.
 - Blender 5.3.1 (winget), `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`. MCP add-on unused.
 - Rebuild: `blender --background --factory-startup --python-exit-code 1 --python assets/blender/build_assets.py`
   (writes `public/models/*.glb` and `assets/blender/roofray_assets.blend`; fails if a model is over 2% off size).
@@ -89,12 +90,14 @@ State 2026-12-14: Phase 0 audit and Phase 1 prototype done. STOPPED: Phase 2 nee
   `roof_water_tank` 408; 17 to 55 KB each; no textures, Draco or Meshopt.
 - Code: `src/three/assets/manifest.ts` (sizes, licence, `placeOnRoof`), `AssetModel.tsx` (fallback,
   shared materials). Conventions: metres, Y up, East +X, North -Z, origin at base centre.
-- Integration: test scene only, `/asset-lab.html` on the dev server (`?broken`, `?proxies=0`). The main
-  app does not load the models yet; the GLB files are copied into `dist/`.
+- Phase 2A: the app draws HVAC, water tank and utility room models (`OBSTACLE_ASSETS`) on all 15 roof
+  obstacles, procedural shapes as fallback. `roof_utility_room` 96 tris, 8 KB. Other models are test
+  scene only (`/asset-lab.html`).
 - Analysis geometry stays the boxes from building data (`shadowRaycaster.ts`). Trees are visual only.
-- Verified: 1418 app tests, 57 worker tests, tsc, build; lab in headless Chrome at 1200 and 390 wide;
-  main app mesh, draw-call and triangle counts equal the baseline (228 meshes, 782/628 calls, 26884/24160).
-  Not tried on a real phone.
-- Open low items: a failed model stays on its fallback until reload; test scene repeated trees are not
-  instanced; no utility-room model.
+- Phase 2A verified: 1424 app tests, 57 worker tests, tsc, build; shading, annual analysis, auto layout
+  and energy for all 8 buildings byte-identical to `b67f3ca` in headless Chrome at 1440 and 390 wide;
+  touch flows EN/BN; fallback with GLB requests blocked. Not tried on a real phone.
+- Cost: main bundle 1926 to 2002 kB (gzip 520 to 542, GLTFLoader); desktop draw calls 774 to 854 and
+  triangles 17372 to 28616 over two frames; meshes 226 to 240, materials 233 to 205; 60 fps both.
+- Open low items: the app-uses-models test checks source text; bundle could lazy-load the loader.
 - Next (needs approval): Phase 2 asset library.
