@@ -79,3 +79,18 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - NASA climatology T2M_MAX is a record extreme, not a mean daily max; T2M_MAX_AVG is a mean of yearly
   monthly maxima. Neither is a typical daily maximum (see fixture header).
 - PVGIS l_aoi/l_tg are annual only.
+
+## Blender asset pipeline (branch `feature/roofray-blender-assets-poc`, from `7b8a2e5`)
+State 2026-12-14: Phase 0 (read-only audit) done. Phase 1 BLOCKED: Blender is not installed on the
+owner's PC. No assets, GLB files or app code exist yet.
+- Resume: owner installs Blender; verify with `blender --version` (default folder
+  `C:\Program Files\Blender Foundation\`). Script it headless (`blender --background --python`); the
+  MCP add-on is optional.
+- Conventions: 1 unit = 1 m; scene Y up, East +X, North -Z (`sunPosition.ts`); export glTF with +Y up.
+- Analysis geometry stays the boxes built from building data (`shadowRaycaster.ts`, box-only engine).
+  Visual models must fit inside those boxes. Trees stay visual only.
+- Loading: `useGLTF(url, false)` (no CDN Draco); wrap in an error boundary with the procedural mesh as
+  fallback, because a missing file returns `index.html` on the single-page-app host.
+- `server/server.ts` has no `.glb` content type.
+- Baseline (7b8a2e5, headless Chrome, two frames measured): 228 meshes, 235 materials, 194 geometries;
+  draw calls 782 (1440x900) / 628 (390x844); triangles 26884 / 24160.
