@@ -9,7 +9,8 @@ Last checkpoint: 2026-12-15 (Asia/Dhaka).
   neighbourhood: sun and shade simulation, panel layout, energy, money and carbon estimates, report,
   and an optional Gemini advisor. All buildings are sample buildings, not real addresses.
 - **Status:** VERIFIED feature branches are pushed; nothing is merged into `main` by this work.
-  Deployment: not performed by this work; what is live online is unknown.
+  Deployment: not performed by this work; what is live online is unknown (REPORTED: `MISTAKES.md`
+  on the docs branch names `https://roofray.roofray.workers.dev`).
 - **Active branch:** `feature/roofray-asset-integration`.
 - **Latest verified code commit:** `15c9200`. Documentation commits (this file) sit on top of it.
 - **Next task:** PENDING owner approval: Phase 2B, trees from the Blender model (see E).
@@ -59,9 +60,21 @@ brings in everything above.
 - `main` = `origin/main` = `54ef52b`; HEAD is 48 commits ahead of it.
 - Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs`
   (`feature/roofray-live-docs`, `2d3df00`, clean). Never touch the docs worktree.
-- **Only on the owner's PC (not on GitHub):** `feature/roofray-live-docs` has 3 commits
-  (`525025b`, `eab730c`, `2d3df00`) that are not in the active branch; `stash@{0}`
-  (backup-before-docs-integration) and `stash@{1}` (Planner UX redesign backup); `.env`, `.dev.vars`.
+- `feature/roofray-live-docs` (`2d3df00`) is pushed to GitHub and in sync (2026-12-15). Its 3 commits
+  (`525025b` mistake log and `_redirects` removal, `eab730c` team section removed from docs, `2d3df00`
+  Bangla docs) are still not merged into the active branch.
+- **Only on the owner's PC (not on GitHub):** `.env`, `.dev.vars` and two stashes. Do not pop, drop or
+  apply them without approval.
+  - `stash@{0}` `77c416b`, 2026-11-21, backup-before-docs-integration (on `pre-docs-cleanup`), 17 files:
+    early Cloudflare Worker setup (`src/worker/index.ts`, `wrangler.jsonc`, `worker-configuration.d.ts`,
+    `.dev.vars.example`, `scripts/workerTest.ts`, `scripts/wranglerDevTest.ts`, `package.json`),
+    `README.md`, `MISTAKES.md`, `.gitignore`, `.agents/skills/belt/SKILL.md`, small edits to `App.tsx`,
+    `ViewportControls.tsx`, `CameraGuidanceToast.tsx`, `advisorService.ts`, `useSolarStore.ts`,
+    `tests/m6Performance.test.ts`. ASSUMPTION: much of it was committed later; not compared.
+  - `stash@{1}` `bb8866a`, 2026-11-20, Planner UX redesign (on `planner-immersive-ux`): 9 changed files
+    (`translations.ts`, `ControlPanel.tsx`, `browserTest.js`, `LocationTimeCard.tsx`, `App.tsx`,
+    `Header.tsx`, `useSolarStore.ts`, `SunVisualizer.tsx`, `BuildingMesh.tsx`) and 3 untracked files
+    (`FloatingViewControls.tsx`, `UnifiedTimeline.tsx`, `GuidedTour.tsx`).
 - Check again with: `git status -sb; git stash list; git worktree list; git log --oneline -3`.
 
 ## E. Tasks, in the approved order
@@ -105,7 +118,7 @@ Blender 5.3.1 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`), r
   120 BDT/USD; elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh),
   and some code labels naming SREDA, BPDB or NREL are unverified. The pitch script's opening market
   claims have no source. Oakridge and Civic Archive footprints overlap by 1 × 3 units. The only copy of
-  the live-docs commits and stashes is on one PC.
+  the two stashes is on one PC.
 - **Low:** some Advanced and advisor text is still English in Bangla; annual-analysis cache key ignores
   building geometry; app bundle is 2002 kB (GLB loader added 76 kB); a phone guide card can cover its
   target; two tabs saving at the same instant can both pause ("Load latest" recovers); `GEMINI.md` and

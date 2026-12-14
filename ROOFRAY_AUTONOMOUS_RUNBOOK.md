@@ -18,6 +18,8 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+- 2026-12-15: docs branch `feature/roofray-live-docs` pushed (`2d3df00`). Stashes and `.env` files stay
+  local; their contents are summarised in the handoff, section D.
 - 2026-12-14: stopped after U4 because the owner's usage limit (weekly too) was nearly used up. Resume at U5.
   Browser checks: Playwright is not installed on the owner's PC; drive the installed Chrome or the app's
   built-in browser. Run `npx vite --port <free port> --strictPort` and stop only that process by its PID.
