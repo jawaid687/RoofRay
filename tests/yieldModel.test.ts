@@ -17,11 +17,13 @@ import {
   estimatePanelYield,
   DAYS_IN_MONTH_NON_LEAP,
   PanelYieldContext,
-  getFootprintMonthlyIamFactors,
+  getComponentIamFactors,
   getMonthlyTemperatureFactors,
+  getUnshadedMonthlyPoaComponents,
+  sumPoaComponents,
   YIELD_MODEL_VERSION,
 } from '../src/calculations/yieldModel';
-import { martinRuizSkyDiffuseIam } from '../src/calculations/moduleLosses';
+import { martinRuizGroundDiffuseIam, martinRuizSkyDiffuseIam } from '../src/calculations/moduleLosses';
 import { placeSolarPanels } from '../src/optimization/panelPlacement';
 import { runOptimization } from '../src/optimization/optimizationEngine';
 import { evaluatePanelSolarPotential, validatePanelPlacement, getPanelBounds } from '../src/optimization/manualPlacement';
@@ -92,17 +94,19 @@ export async function runYieldModelTests() {
   });
   assert(near(withFactors[0], 41.28 * 0.95 * 0.9, 1e-9), 'Golden: IAM and f_T multiply the month (41.28 × 0.95 × 0.9)');
 
-  // Synthetic analysis: 4 cells covered by the footprint, cells 0-1 unshaded (150/month), cells
-  // 2-3 shaded (60/month). Model clear-sky GHI 200 kWh/m²/month. NASA all-sky 4.0, clear-sky
-  // 5.0 kWh/m²/day. f_m = 4.0 × days_m / 200. Footprint POA = (150+150+60+60)/4 = 105 kWh/m².
-  const synthCell = (x: number, z: number, poa: number): AnnualCellResult => ({
+  // Synthetic analysis: 4 cells covered by the footprint. Cells 0-1 unshaded (clear-sky POA
+  // 150/month, beam fraction s 1, sky view 1); cells 2-3 shaded (60/month = beam 45 + diffuse 15,
+  // s = 45/135 = 1/3, sky view 0.8). Footprint means: s = 2/3, SVF = 0.9. Model clear-sky GHI
+  // 200 kWh/m²/month with horizontal beam 180 => R_b = 135 / 180 = 0.75. NASA all-sky 4.0,
+  // clear-sky 5.0, diffuse 1.5 kWh/m²/day. f_m (display only since E4) = 4.0 × days_m / 200.
+  const synthCell = (x: number, z: number, poa: number, s: number, svf: number): AnnualCellResult => ({
     gridX: 0, gridZ: 0, localX: x, localZ: z, worldX: x, worldY: 0, worldZ: z,
     annualExposureScore: poa / 150, annualKWhPerM2: poa * 12, monthlyKWhPerM2: new Array(12).fill(poa),
-    classification: 'excellent', isObstacle: false,
+    classification: 'excellent', isObstacle: false, monthlyBeamFraction: new Array(12).fill(s), skyViewFactor: svf,
   });
   const synthAnalysis: AnnualAnalysisOutput = {
     buildingId: 'synthetic', cacheKey: 'synthetic', executionTimeMs: 0, totalSamples: 0, totalCells: 4,
-    cells: [synthCell(0, 0, 150), synthCell(0.5, 0, 150), synthCell(0, 0.5, 60), synthCell(0.5, 0.5, 60)],
+    cells: [synthCell(0, 0, 150, 1, 1), synthCell(0.5, 0, 150, 1, 1), synthCell(0, 0.5, 60, 1 / 3, 0.8), synthCell(0.5, 0.5, 60, 1 / 3, 0.8)],
     averageAnnualExposure: 0.7, averageAnnualKWhPerM2: 1260, monthlyAveragesKWhPerM2: new Array(12).fill(105),
     excellentArea: 0, goodArea: 0, poorArea: 0, obstacleArea: 0, recommendedArea: 0, totalRoofArea: 1,
     latitude: 10, longitude: 20, panelTiltDeg: tilt, panelAzimuthDeg: 180,
@@ -111,13 +115,15 @@ export async function runYieldModelTests() {
     monthlyClearSkyBeamPoaKWhPerM2: new Array(12).fill(135), monthlyClearSkyDiffusePoaKWhPerM2: new Array(12).fill(15),
     monthlyBeamIamWeightedPoaKWhPerM2: new Array(12).fill(128.25), iamAngularLossCoefficient: 0.16,
     monthlySamples: Array.from({ length: 12 }, () => ({ hours: [], unshadedPoaWPerM2: [], beamPoaWPerM2: [], cosIncidence: [] })),
+    // E4 fields
+    monthlyClearSkyBeamHorizontalKWhPerM2: new Array(12).fill(180), skyViewRayCount: 122,
   };
   const synthResource: SolarResourceData = {
     available: true, latitude: 10, longitude: 20, retrievalDate: '2026-12-12', source: 'synthetic', license: 'n/a',
     annualAverageAllSkyKWhM2Day: 4, annualAverageClearSkyKWhM2Day: 5, averageCloudPenaltyPercent: 20, cached: false,
     monthly: Array.from({ length: 12 }, (_, i) => ({
       month: i + 1, monthName: '', allSkyIrradianceKWhM2Day: 4, clearSkyIrradianceKWhM2Day: 5,
-      cloudinessClearnessIndex: 0.8, ambientTempC: null,
+      cloudinessClearnessIndex: 0.8, ambientTempC: null, diffuseIrradianceKWhM2Day: 1.5,
     })),
   };
   const synthWeather = buildWeatherCorrection(synthResource, synthAnalysis);
@@ -134,26 +140,61 @@ export async function runYieldModelTests() {
   const synthCtx: PanelYieldContext = { annualAnalysis: synthAnalysis, weather: synthWeather };
   const synthFootprint = { minX: -0.1, maxX: 0.6, minZ: -0.1, maxZ: 0.6 };
   const synthYield = estimatePanelYield({ footprint: synthFootprint, ratedPowerW: 400, tiltDeg: tilt }, synthCtx)!;
-  // E3 glass angle: F_d(10°, a_r 0.16) = 0.95205 (Martin–Ruiz / pvlib sky term). Footprint POA 105
-  // = beam 90 + diffuse 15, so IAM = (90 × 0.95 + 15 × 0.95205) / 105 = 0.950293. No temperature
-  // inputs (T2M null) => f_T = 1. Expected: 0.4 × 105 × 0.950293 × 0.86 × 0.02 × 365 = 250.57
+  // E4 decomposition, January (31 days): H = 124, D = 46.5, B_h = 77.5 kWh/m².
+  //   beam   = 77.5 × 0.75 × 2/3                    = 38.75
+  //   sky    = 46.5 × (1 + cos10°)/2 × 0.9           = 41.532
+  //   ground = 124 × 0.18 × (1 − cos10°)/2           = 0.16955  (not shaded)
+  // Glass angle: IAM_b 0.95 (128.25 / 135), F_d(10°) 0.95205, F_g(10°) 0.44579 (pvlib ground term).
+  // No temperature inputs (T2M null) => f_T = 1. E_Jan = 0.4 × Σ comp × IAM × 0.86 = 26.29 kWh.
   const fd = martinRuizSkyDiffuseIam(tilt, 0.16);
+  const fg = martinRuizGroundDiffuseIam(tilt, 0.16);
   assert(near(fd, 0.95205, 1e-5), `Golden: Martin–Ruiz sky-diffuse factor at 10° = 0.95205 (got ${fd})`);
-  const synthIam = (90 * 0.95 + 15 * fd) / 105;
-  assert(synthYield.monthlyIamFactors.every((v) => near(v, synthIam, 1e-12)), `Golden: footprint glass-angle factor ${synthIam.toFixed(6)}`);
-  assert(synthYield.annualKWh === 251, `Golden: synthetic shaded panel = 251 kWh (got ${synthYield.annualKWh})`);
-  assert(
-    synthYield.monthlyKWh[0] === Math.round(0.4 * 105 * (4 * 31 / 200) * synthIam * 0.86 * 10) / 10 &&
-      synthYield.monthlyKWh[1] === Math.round(0.4 * 105 * (4 * 28 / 200) * synthIam * 0.86 * 10) / 10,
-    `Golden: January and February carry their own month factor (got ${synthYield.monthlyKWh[0]}, ${synthYield.monthlyKWh[1]})`
-  );
-  // Unshaded: IAM (135 × 0.95 + 15 × F_d) / 150 = 0.950205; 0.4 × 150 × 0.950205 × 0.86 × 7.3 = 357.9
-  assert(synthYield.unshadedAnnualKWh === 358, `Golden: unshaded reference = 358 kWh (got ${synthYield.unshadedAnnualKWh})`);
+  assert(near(fg, 0.44579, 1e-5), `Golden: Martin–Ruiz ground-diffuse factor at 10° = 0.44579 (pvlib ground term, got ${fg})`);
+  const cosT = Math.cos((tilt * Math.PI) / 180);
+  const janBeam = 77.5 * 0.75 * (2 / 3), janSky = 46.5 * ((1 + cosT) / 2) * 0.9, janGround = 124 * 0.18 * ((1 - cosT) / 2);
+  const comp = synthYield.monthlyPoaComponents;
+  assert(near(comp.beam[0], janBeam, 1e-9) && near(comp.skyDiffuse[0], janSky, 1e-9) && near(comp.ground[0], janGround, 1e-9),
+    `Golden: January components beam ${janBeam.toFixed(3)}, sky ${janSky.toFixed(3)}, ground ${janGround.toFixed(5)} kWh/m²`);
+  const synthIam = (janBeam * 0.95 + janSky * fd + janGround * fg) / (janBeam + janSky + janGround);
+  assert(near(synthYield.monthlyIamFactors[0], synthIam, 1e-12), `Golden: footprint glass-angle factor ${synthIam.toFixed(6)}`);
+  assert(synthYield.monthlyKWh[0] === 26.3 && synthYield.monthlyKWh[1] === 23.7,
+    `Golden: January 26.3 and February 23.7 kWh (own month totals) (got ${synthYield.monthlyKWh[0]}, ${synthYield.monthlyKWh[1]})`);
+  assert(synthYield.annualKWh === 310, `Golden: synthetic shaded panel = 310 kWh (got ${synthYield.annualKWh})`);
+  // Unshaded reference: s = 1, SVF = 1 => 401.9 kWh.
+  assert(synthYield.unshadedAnnualKWh === 402, `Golden: unshaded reference = 402 kWh (got ${synthYield.unshadedAnnualKWh})`);
+  assert(near(synthYield.skyViewFactor, 0.9, 1e-12) && synthYield.diffuseSourceMonths!.every((d) => d === 'nasa'), 'Golden: footprint sky view 0.9; diffuse from NASA every month');
   assert(
     synthYield.temperatureModelledMonths.every((m) => !m) && synthYield.monthlyTemperatureFactors.every((f) => f === 1),
     'Temperature: no T2M => not modelled, f_T = 1, flagged per month (nothing invented)'
   );
-  assert(synthYield.yieldModelVersion === YIELD_MODEL_VERSION && YIELD_MODEL_VERSION === 2, 'Version: result carries YIELD_MODEL_VERSION 2');
+  assert(synthYield.yieldModelVersion === YIELD_MODEL_VERSION && YIELD_MODEL_VERSION === 3, 'Version: result carries YIELD_MODEL_VERSION 3');
+  // Clear-sky fallback: beam 135 × 2/3 + diffuse 15 × 0.9 = 103.5 kWh/m² every month, no ground term;
+  // 0.4 × 103.5 × IAM 0.950267 × 0.86 × 12 months = 406.0 kWh; unshaded 150/month => 588 kWh.
+  const synthClear = estimatePanelYield({ footprint: synthFootprint, ratedPowerW: 400, tiltDeg: tilt }, { annualAnalysis: synthAnalysis, weather: buildWeatherCorrection(null, synthAnalysis) })!;
+  assert(synthClear.monthlyPoaComponents.beam.every((v) => near(v, 90, 1e-9)) && synthClear.monthlyPoaComponents.skyDiffuse.every((v) => near(v, 13.5, 1e-9)) &&
+    synthClear.monthlyPoaComponents.ground.every((v) => v === 0) && synthClear.annualKWh === 406 && synthClear.unshadedAnnualKWh === 588,
+    `Golden: clear-sky fallback = B_clear × s + D_clear × SVF (406 kWh, unshaded 588) (got ${synthClear.annualKWh}, ${synthClear.unshadedAnnualKWh})`);
+  assert(synthClear.diffuseSourceMonths === null, 'Fallback: no diffuse source on the clear-sky basis');
+  // Diffuse fallback per month: without NASA diffuse in March, D = H × clear-sky diffuse share (20/200).
+  const noMarchDiff: SolarResourceData = { ...synthResource, monthly: synthResource.monthly.map((e) => (e.month === 3 ? { ...e, diffuseIrradianceKWhM2Day: undefined } : e)) };
+  const marchWeather = buildWeatherCorrection(noMarchDiff, synthAnalysis);
+  const marchYield = estimatePanelYield({ footprint: synthFootprint, ratedPowerW: 400, tiltDeg: tilt }, { annualAnalysis: synthAnalysis, weather: marchWeather })!;
+  assert(marchWeather.diffuseSourceMonths![2] === 'clear_sky_model' && marchWeather.diffuseSourceMonths!.filter((d) => d === 'nasa').length === 11 &&
+    near(marchYield.monthlyPoaComponents.skyDiffuse[2], 124 * 0.1 * ((1 + cosT) / 2) * 0.9, 1e-9),
+    'Diffuse fallback: a month without NASA diffuse uses the clear-sky model share, labelled per month (nothing invented)');
+  const diffAboveGlobal: SolarResourceData = { ...synthResource, monthly: synthResource.monthly.map((e) => (e.month === 4 ? { ...e, diffuseIrradianceKWhM2Day: 4.5 } : e)) };
+  assert(buildWeatherCorrection(diffAboveGlobal, synthAnalysis).diffuseSourceMonths![3] === 'clear_sky_model', 'Diffuse fallback: diffuse above global is invalid and not used');
+  // Review: D = 0 with H > 0 is invalid (falls back to the labelled clear-sky share). The service
+  // validates raw D ≤ raw H but stores H rounded to 0.01: raw D 4.003 with stored H 4.00 is valid
+  // (both rounded the same way) and is capped at H, never above it.
+  const zeroDiff: SolarResourceData = { ...synthResource, monthly: synthResource.monthly.map((e) => (e.month === 5 ? { ...e, diffuseIrradianceKWhM2Day: 0 } : e)) };
+  const zeroDiffWeather = buildWeatherCorrection(zeroDiff, synthAnalysis);
+  assert(zeroDiffWeather.diffuseSourceMonths![4] === 'clear_sky_model' && zeroDiffWeather.monthlyNasaDiffuseHorizontalKWhPerM2![4] === null,
+    'Diffuse fallback: D = 0 with H > 0 is invalid => clear-sky share, labelled');
+  const roundedEdge: SolarResourceData = { ...synthResource, monthly: synthResource.monthly.map((e) => (e.month === 6 ? { ...e, diffuseIrradianceKWhM2Day: 4.003 } : e)) };
+  const edgeWeather = buildWeatherCorrection(roundedEdge, synthAnalysis);
+  assert(edgeWeather.diffuseSourceMonths![5] === 'nasa' && edgeWeather.monthlyNasaDiffuseHorizontalKWhPerM2![5] === 4 * 30,
+    'Diffuse: raw D 4.003 vs stored (rounded) H 4.00 is compared consistently, accepted and capped at H');
 
   // ---------------------------------------------------------------------------------------
   // 2. Determinism
@@ -193,10 +234,11 @@ export async function runYieldModelTests() {
   const perKWp: Record<string, number> = {};
   for (const loc of Object.values(REFERENCE_LOCATIONS)) {
     const analysis = loc.id === 'dhaka' ? dhakaAnalysis : analyse(loc);
-    // E3: full chain (glass angle, temperature with the generic −0.40 %/K, 14% system loss).
+    // Full chain (E4 all-sky POA, glass angle, temperature with the generic −0.40 %/K, 14% system loss).
     const ctx = createPanelYieldContext(analysis, nasa(loc))!;
-    const monthly = calculateYieldFromPoa(1000, analysis.monthlyUnshadedPoaKWhPerM2, ctx.weather.monthlyFactors, {
-      monthlyIamFactors: getFootprintMonthlyIamFactors(analysis.monthlyUnshadedPoaKWhPerM2, analysis),
+    const comps = getUnshadedMonthlyPoaComponents(analysis, ctx.weather);
+    const monthly = calculateYieldFromPoa(1000, sumPoaComponents(comps), new Array(12).fill(1), {
+      monthlyIamFactors: getComponentIamFactors(comps, analysis),
       monthlyTemperatureFactors: getMonthlyTemperatureFactors(ctx.temperature, SIMULATION_ASSUMPTIONS.genericTempCoeffPmaxPerK),
     });
     perKWp[loc.id] = monthly.reduce((a, b) => a + b, 0);
@@ -218,10 +260,11 @@ export async function runYieldModelTests() {
     `Monsoon: Dhaka July factor (${dhakaWeather.monthlyFactors[julyIdx].toFixed(3)}) is below January (${dhakaWeather.monthlyFactors[janIdx].toFixed(3)})`
   );
   const clearYield = estimatePanelYield({ footprint: fp, ratedPowerW: 400, tiltDeg: tilt }, dhakaClearCtx)!;
-  // E3: temperature is modelled only on the weather-adjusted basis, so the month also carries f_T,m.
+  // E4: each month = P × its all-sky POA (NASA global and diffuse) × IAM × f_T × 0.86, nothing else.
+  const y1Poa = sumPoaComponents(y1!.monthlyPoaComponents);
   assert(
-    y1!.monthlyKWh.every((v, m) => near(v, Math.round(clearYield.monthlyKWh[m] * dhakaWeather.monthlyFactors[m] * y1!.monthlyTemperatureFactors[m] * 10) / 10, 0.11)),
-    'Monthly: weather-adjusted month = clear-sky month × that month\'s factor × its temperature factor'
+    y1!.monthlyKWh.every((v, m) => near(v, Math.round(0.4 * y1Poa[m] * y1!.monthlyIamFactors[m] * y1!.monthlyTemperatureFactors[m] * 0.86 * 10) / 10, 1e-9)),
+    'Monthly: each month = 0.4 kW × its all-sky POA × IAM × f_T × 0.86 (no other factor in the chain)'
   );
   assert(y1!.temperatureModelledMonths.every(Boolean) && clearYield.temperatureModelledMonths.every((m) => !m), 'Temperature: modelled every month with NASA T2M/T2M_RANGE/WS2M; not modelled on the clear-sky fallback');
   assert(y1!.tempCoeffPmaxPerK === -0.0035 && y1!.tempCoeffSource === 'technology-typical-mono-PERC', 'Temperature: the 400 W panel uses its own coefficient (−0.35 %/K)');
@@ -247,6 +290,16 @@ export async function runYieldModelTests() {
   const zeroGhi = { ...synthAnalysis, monthlyClearSkyGhiKWhPerM2: synthAnalysis.monthlyClearSkyGhiKWhPerM2.map((v, i) => (i === 11 ? 0 : v)) };
   const zeroWeather = buildWeatherCorrection(synthResource, zeroGhi);
   assert(zeroWeather.monthlyFactors.every((f) => Number.isFinite(f)) && zeroWeather.monthlyFactors[11] === 0, 'Zero denominator: zero modelled GHI gives factor 0, never NaN/Infinity');
+  // Review: polar month (no daylight sample, model clear-sky GHI 0) with NASA global and diffuse
+  // present => 0 kWh, no NaN, on both bases.
+  let polarOk = true;
+  for (const w of [zeroWeather, buildWeatherCorrection(null, zeroGhi)]) {
+    const y = estimatePanelYield({ footprint: synthFootprint, ratedPowerW: 400, tiltDeg: tilt }, { annualAnalysis: zeroGhi, weather: w })!;
+    const c = y.monthlyPoaComponents;
+    if (y.monthlyKWh[11] !== 0 || c.beam[11] !== 0 || c.skyDiffuse[11] !== 0 || c.ground[11] !== 0 ||
+      ![...y.monthlyKWh, ...y.monthlyIamFactors, y.annualKWh, y.unshadedAnnualKWh].every(Number.isFinite)) polarOk = false;
+  }
+  assert(polarOk, 'Polar: a month with no modelled irradiance gives 0 kWh and no NaN (NASA and clear-sky bases)');
   assert(calculateYieldFromPoa(0, new Array(12).fill(100), new Array(12).fill(1)).every((v) => v === 0), 'Invalid: 0 W rating => 0 kWh');
   assert(calculateYieldFromPoa(NaN, new Array(12).fill(100), new Array(12).fill(1)).every((v) => v === 0), 'Invalid: NaN rating => 0 kWh');
   assert(calculateYieldFromPoa(400, [-5, NaN, ...new Array(10).fill(100)], new Array(12).fill(1)).slice(0, 2).every((v) => v === 0), 'Invalid: negative / NaN POA months => 0 kWh');
@@ -267,9 +320,11 @@ export async function runYieldModelTests() {
   );
   assert(synthYield.annualKWh < synthYield.unshadedAnnualKWh, 'Shading: synthetic half-shaded panel < its unshaded reference');
   const shadedSameFactor = estimatePanelYield({ footprint: synthFootprint, ratedPowerW: 400, tiltDeg: tilt }, { annualAnalysis: synthAnalysis, weather: buildWeatherCorrection(null, synthAnalysis) })!;
+  // E4: under NASA's cloudier sky more of the light is diffuse, so the same beam shading costs a
+  // smaller share than on the clear-sky basis (310/402 vs 406/588).
   assert(
-    near(synthYield.annualKWh / shadedSameFactor.annualKWh, synthYield.unshadedAnnualKWh / shadedSameFactor.unshadedAnnualKWh, 0.002),
-    'Shading and weather are applied independently (no double counting): weather scales shaded and unshaded yield by the same ratio'
+    synthYield.annualKWh / synthYield.unshadedAnnualKWh > shadedSameFactor.annualKWh / shadedSameFactor.unshadedAnnualKWh,
+    `Shading depends on the diffuse share: NASA basis keeps ${(synthYield.annualKWh / synthYield.unshadedAnnualKWh).toFixed(3)} of unshaded vs clear-sky ${(shadedSameFactor.annualKWh / shadedSameFactor.unshadedAnnualKWh).toFixed(3)}`
   );
 
   // ---------------------------------------------------------------------------------------

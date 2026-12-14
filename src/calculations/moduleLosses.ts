@@ -6,13 +6,14 @@
  *   Beam:    IAM_b(θ) = (1 − exp(−cosθ / a_r)) / (1 − exp(−1 / a_r)),   0 for θ ≥ 90°
  *   Diffuse: F_d(β)   = 1 − exp(−(c1 + c2·u)·u / a_r),
  *            u = sinβ + (π − β − sinβ) / (1 + cosβ),  c1 = 0.4244,  c2 = 0.5·a_r − 0.154
+ *   Ground:  F_g(β)   = 1 − exp(−(c1 + c2·u_g)·u_g / a_r),  u_g = sinβ + (β − sinβ) / (1 − cosβ)
  *   Same form, constants and tilt guards as pvlib-python `pvlib.iam.martin_ruiz` and
- *   `pvlib.iam.martin_ruiz_diffuse` (sky term; pvlib/iam.py, checked 2026-12-14). pvlib cites
+ *   `pvlib.iam.martin_ruiz_diffuse` (sky and ground terms; pvlib/iam.py, checked 2026-12-14). pvlib cites
  *   N. Martin, J. M. Ruiz, Sol. Energy Mater. Sol. Cells 70 (2001) 25–38 (corrigendum 110 (2013)
  *   154) and IEC 61853-3:2018 §7.2 for c2. c1 = 0.4244 ≈ 4/(3π). With a_r = 0.16, c2 = −0.074.
  *   a_r = 0.16 is pvlib's default and is PROVISIONAL here: it is not confirmed to be the value
- *   PVGIS uses internally. Only the sky-diffuse term is used, because RoofRay's clear-sky model
- *   has no ground-reflected component.
+ *   PVGIS uses internally. The ground term is used for the ground-reflected irradiance of the
+ *   NASA-based decomposition (E4); the clear-sky model has no ground-reflected component.
  *
  * ── Module temperature (Faiman 2008) ───────────────────────────────────────────────────────
  *   T_mod = T_a + G_POA / (U0 + U1·v),   f_T = 1 + γ·(T_mod − 25 °C)
@@ -49,6 +50,26 @@ export function martinRuizSkyDiffuseIam(tiltDeg: number, aR: number): number {
   const beta = tilt * DEG;
   const sinBeta = tilt < 90 ? Math.sin(beta) : Math.sin(Math.PI - beta);
   const u = sinBeta + (Math.PI - beta - sinBeta) / (1 + Math.cos(beta));
+  const c1 = 0.4244;
+  const c2 = 0.5 * aR - 0.154;
+  return 1 - Math.exp(-(c1 + c2 * u) * u / aR);
+}
+
+/**
+ * Martin–Ruiz ground-reflected diffuse modifier at tilt β (degrees), pvlib `martin_ruiz_diffuse`
+ * ground term ('ground'), same guards and constants as the sky term.
+ */
+export function martinRuizGroundDiffuseIam(tiltDeg: number, aR: number): number {
+  if (!(aR > 0) || !Number.isFinite(tiltDeg)) return 0;
+  const zeroAng = 1e-6;
+  let tilt = tiltDeg === 0 ? zeroAng : tiltDeg;
+  if (tilt === 180) tilt = 180 - zeroAng;
+  const beta = tilt * DEG;
+  const sinBeta = tilt < 90 ? Math.sin(beta) : Math.sin(Math.PI - beta);
+  const u = sinBeta + (beta - sinBeta) / (1 - Math.cos(beta));
+  // Near-horizontal: 1 − cosβ rounds to 0 in floating point (pvlib returns NaN). The limit of
+  // F_g for β → 0 is 0, and a horizontal panel sees no ground anyway.
+  if (!Number.isFinite(u)) return 0;
   const c1 = 0.4244;
   const c2 = 0.5 * aR - 0.154;
   return 1 - Math.exp(-(c1 + c2 * u) * u / aR);

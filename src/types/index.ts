@@ -152,7 +152,8 @@ export interface PlacedPanel {
 
 /**
  * Irradiance basis of an energy estimate.
- * - nasa_power_weather_adjusted: clear-sky POA scaled month by month to NASA POWER all-sky GHI.
+ * - nasa_power_weather_adjusted: NASA POWER monthly all-sky global and diffuse horizontal irradiation,
+ *   transposed to the panel plane with the analysis' shading and sky-view factors (yieldModel.ts).
  * - clear_sky_unadjusted: clear-sky model only, no weather adjustment (upper-bound estimate).
  */
 export type IrradianceBasis = 'nasa_power_weather_adjusted' | 'clear_sky_unadjusted';

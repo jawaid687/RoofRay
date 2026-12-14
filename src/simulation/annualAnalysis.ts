@@ -5,9 +5,15 @@
  * Samples 12 representative days across daylight hours at 30-minute steps,
  * weights by clear-sky irradiance and cosine of incidence angle,
  * and computes per-cell annual and monthly exposure % and kWh/m². (PRD FR-6)
- * Also records, location-level and unshaded, the monthly beam/diffuse split, the glass-angle
- * weighted beam (Martin–Ruiz) and each sample's hour and irradiance, which the yield model uses
- * for the glass-angle and module-temperature factors.
+ * Also records, location-level and unshaded, the monthly beam/diffuse split, the clear-sky
+ * horizontal beam, the glass-angle weighted beam (Martin–Ruiz) and each sample's hour and
+ * irradiance, which the yield model uses for the beam/diffuse decomposition of NASA all-sky data,
+ * the glass-angle and the module-temperature factors.
+ *
+ * Shading model of the clear-sky cell values (monthlyKWhPerM2, exposure scores): a sample whose
+ * sun ray is blocked keeps the full isotropic diffuse; the cell values do NOT include the sky-view
+ * loss. The sky-view factor (E4, skyViewFactor.ts) is computed once per cell, time-independent,
+ * and stored on each cell; the yield model applies it to the diffuse component.
  */
 
 import { Building, RoofCell, CellExposureClassification, SolarAnalysisResult } from '../types';
@@ -17,13 +23,15 @@ import { calculateClearSkyIrradiance, getDayOfYear } from './clearSky';
 import { buildNeighborhoodOccluders, intersectRayBox, OccluderBox } from './shadowRaycaster';
 import { getEquatorFacingAzimuthDeg } from './panelOrientation';
 import { martinRuizBeamIam } from '../calculations/moduleLosses';
+import { buildSkyViewRaySet, computeSkyViewFactors } from './skyViewFactor';
 
 /**
  * Version of the analysis output shape. Part of the in-memory cache key so an output without the
  * fields a newer yield model needs is never served from the cache. v2 (E3) added the beam/diffuse
- * split, the glass-angle weighted beam and the per-sample hours and irradiance.
+ * split, the glass-angle weighted beam and the per-sample hours and irradiance. v3 (E4) added the
+ * per-cell sky-view factor, the per-cell monthly beam fraction and the monthly clear-sky horizontal beam.
  */
-export const ANNUAL_ANALYSIS_VERSION = 2;
+export const ANNUAL_ANALYSIS_VERSION = 3;
 
 /** The daylight samples of one representative day (sun above the horizon), in time order. */
 export interface AnnualMonthSamples {
@@ -50,6 +58,13 @@ export interface AnnualCellResult {
   monthlyKWhPerM2: number[];      // 12 monthly totals (Jan to Dec) in kWh/m²
   classification: CellExposureClassification;
   isObstacle: boolean;
+  /**
+   * Per month: share of the month's clear-sky beam POA that reaches this cell (sun ray unblocked),
+   * Σ unblocked beam / Σ beam, 0..1; exactly 1 when no sample is blocked; 0 for obstacle cells.
+   */
+  monthlyBeamFraction: number[];
+  /** Sky-view factor for isotropic diffuse, 0..1 (1 = unobstructed; 0 for obstacle cells). See skyViewFactor.ts. */
+  skyViewFactor: number;
 }
 
 export interface AnnualAnalysisOutput {
@@ -77,6 +92,10 @@ export interface AnnualAnalysisOutput {
   monthlyUnshadedPoaKWhPerM2: number[];
   /** Clear-sky global HORIZONTAL irradiation per month from the same model (kWh/m²/month). */
   monthlyClearSkyGhiKWhPerM2: number[];
+  /** Clear-sky BEAM irradiation on the HORIZONTAL per month (kWh/m²/month), for the transposition ratio R_b. */
+  monthlyClearSkyBeamHorizontalKWhPerM2: number[];
+  /** Number of rays of the sky-view factor ray set (skyViewFactor.ts). */
+  skyViewRayCount: number;
   /** Unshaded clear-sky BEAM plane-of-array irradiation per month (kWh/m²/month). */
   monthlyClearSkyBeamPoaKWhPerM2: number[];
   /** Clear-sky isotropic DIFFUSE plane-of-array irradiation per month (kWh/m²/month). Shaded samples keep all of it. */
@@ -193,10 +212,14 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
   const potentialEnergyPerCell = new Float64Array(numCells);
   // 12 months x numCells
   const monthlyReceivedPerCell = new Float32Array(12 * numCells);
+  // 12 months x numCells: clear-sky beam POA that reaches the cell (summed in the same order as
+  // monthlyBeamPoa, so a never-blocked cell has exactly the location's sum)
+  const monthlyUnblockedBeamPerCell = new Float64Array(12 * numCells);
   // Location-level monthly sums (kWh/m²/month), independent of shading
   const monthlyUnshadedPoa = new Float64Array(12);
   const monthlyClearSkyGhi = new Float64Array(12);
   const monthlyBeamPoa = new Float64Array(12);
+  const monthlyBeamHorizontal = new Float64Array(12);
   const monthlyDiffusePoa = new Float64Array(12);
   const monthlyBeamIamPoa = new Float64Array(12);
   const aR = SIMULATION_ASSUMPTIONS.iamAngularLossCoefficient;
@@ -262,7 +285,8 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
       });
       monthlyUnshadedPoa[m] += potentialEnergyIncrement;
       const toKWh = 0.5 * 0.001 * monthWeight;
-      monthlyBeamPoa[m] += irradiance.planeOfArrayBeamWPerM2 * toKWh;
+      const beamIncrement = irradiance.planeOfArrayBeamWPerM2 * toKWh;
+      monthlyBeamPoa[m] += beamIncrement;
       monthlyDiffusePoa[m] += irradiance.planeOfArrayDiffuseWPerM2 * toKWh;
       monthlyBeamIamPoa[m] += irradiance.planeOfArrayBeamWPerM2 * martinRuizBeamIam(irradiance.cosIncidenceAngle, aR) * toKWh;
       samples.hours.push(timeDecimal);
@@ -270,6 +294,7 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
       samples.beamPoaWPerM2.push(irradiance.planeOfArrayBeamWPerM2);
       samples.cosIncidence.push(irradiance.cosIncidenceAngle);
       monthlyClearSkyGhi[m] += (horizontal.planeOfArrayTotalUnshadedWPerM2 * 0.5 * 0.001) * monthWeight;
+      monthlyBeamHorizontal[m] += horizontal.planeOfArrayBeamWPerM2 * toKWh;
 
       const [dx, dy, dz] = sun.vectorToSun;
       const invDx = Math.abs(dx) > 1e-9 ? 1.0 / dx : 1e9;
@@ -311,6 +336,7 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
         }
 
         const actualEnergyIncrement = isBlocked ? diffuseEnergyIncrement : potentialEnergyIncrement;
+        if (!isBlocked) monthlyUnblockedBeamPerCell[m * numCells + i] += beamIncrement;
         receivedEnergyPerCell[i] += actualEnergyIncrement;
         monthlyReceivedPerCell[m * numCells + i] += actualEnergyIncrement;
       }
@@ -319,6 +345,10 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     // Report progressive completion (e.g. 8% per month)
     onProgress?.(Math.round(((m + 1) / 12) * 100));
   }
+
+  // Sky-view factor per cell: one time-independent hemisphere raycast (E4, skyViewFactor.ts).
+  const skyRays = buildSkyViewRaySet(panelTiltDeg, panelAzimuthDeg);
+  const skyView = computeSkyViewFactors(cellCoords, isObstacleCell, boxBuffer, skyRays);
 
   // Construct structured per-cell results and totals
   const outputCells: AnnualCellResult[] = new Array(numCells);
@@ -343,7 +373,11 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     const potential = potentialEnergyPerCell[i];
 
     const monthly: number[] = new Array(12);
+    const beamFraction: number[] = new Array(12);
     for (let m = 0; m < 12; m++) {
+      const beamTotal = monthlyBeamPoa[m];
+      const reached = monthlyUnblockedBeamPerCell[m * numCells + i];
+      beamFraction[m] = isObs ? 0 : beamTotal > 0 ? (reached >= beamTotal ? 1 : Math.round((reached / beamTotal) * 10000) / 10000) : 1;
       const val = Math.round(monthlyReceivedPerCell[m * numCells + i] * 10) / 10;
       monthly[m] = val;
       if (!isObs) {
@@ -391,6 +425,8 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
       monthlyKWhPerM2: monthly,
       classification,
       isObstacle: isObs,
+      monthlyBeamFraction: beamFraction,
+      skyViewFactor: isObs ? 0 : Math.round(skyView[i] * 10000) / 10000,
     };
   }
 
@@ -429,9 +465,13 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     panelAzimuthDeg,
     monthlyUnshadedPoaKWhPerM2: Array.from(monthlyUnshadedPoa, (v) => Math.round(v * 100) / 100),
     monthlyClearSkyGhiKWhPerM2: Array.from(monthlyClearSkyGhi, (v) => Math.round(v * 100) / 100),
-    monthlyClearSkyBeamPoaKWhPerM2: Array.from(monthlyBeamPoa, (v) => Math.round(v * 100) / 100),
+    // Beam sums are stored unrounded: they form ratios (R_b, IAM_b), and small winter or high-latitude
+    // totals must not round to 0.
+    monthlyClearSkyBeamHorizontalKWhPerM2: Array.from(monthlyBeamHorizontal),
+    skyViewRayCount: skyRays.count,
+    monthlyClearSkyBeamPoaKWhPerM2: Array.from(monthlyBeamPoa),
     monthlyClearSkyDiffusePoaKWhPerM2: Array.from(monthlyDiffusePoa, (v) => Math.round(v * 100) / 100),
-    monthlyBeamIamWeightedPoaKWhPerM2: Array.from(monthlyBeamIamPoa, (v) => Math.round(v * 100) / 100),
+    monthlyBeamIamWeightedPoaKWhPerM2: Array.from(monthlyBeamIamPoa),
     iamAngularLossCoefficient: aR,
     monthlySamples,
   };

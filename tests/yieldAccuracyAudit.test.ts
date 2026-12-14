@@ -20,18 +20,29 @@ import { calculateEnergyProfile } from '../src/calculations/energy';
 import { getPanelBounds } from '../src/optimization/manualPlacement';
 import { REFERENCE_LOCATIONS, PHYSICS_REFERENCE_LOCATIONS, ReferenceLocation } from './fixtures/solarReferenceData';
 import {
-  getFootprintMonthlyIamFactors,
+  getComponentIamFactors,
+  getFootprintShading,
+  getMonthlyBeamIam,
+  getMonthlyPoaComponents,
   getMonthlyTemperatureFactors,
+  getUnshadedMonthlyPoaComponents,
+  sumPoaComponents,
+  DAYS_IN_MONTH_NON_LEAP,
+  PanelYieldContext,
   YieldModelOptions,
   YIELD_MODEL_VERSION,
 } from '../src/calculations/yieldModel';
-import { AnnualAnalysisOutput, getAnnualAnalysisCacheKey } from '../src/simulation/annualAnalysis';
+import { AnnualAnalysisOutput, getAnnualAnalysisCacheKey, clearAnnualAnalysisCache, convertAnnualOutputToSolarAnalysisResult } from '../src/simulation/annualAnalysis';
+import { placeSolarPanels } from '../src/optimization/panelPlacement';
+import { Building } from '../src/types';
+import { buildSkyViewRaySet, skyViewFactorForHorizon } from '../src/simulation/skyViewFactor';
+import { SolarResourceData } from '../src/services/solarResourceService';
 import { readdirSync, statSync } from 'fs';
 import { join } from 'path';
 import { PlacedPanel } from '../src/types';
 
 export async function runYieldAccuracyAuditTests() {
-  console.log('🔎 Starting Yield Accuracy Audit Tests (D2/D3/D7/D8)...\n');
+  console.log('🔎 Starting Yield Accuracy Audit Tests (D2/D3/D7/D8, E3/E4)...\n');
 
   let passed = 0;
   let failed = 0;
@@ -112,8 +123,8 @@ export async function runYieldAccuracyAuditTests() {
   assert(/yieldBasis:\s*energy\.yieldBasis/.test(advisorSrc), 'D7: advisor request sends the yield basis');
 
   // ---------------------------------------------------------------------------------------
-  // D2: shading loss is shown to whole percent. The model treats cloudy-month light like clear-sky
-  // light (diffuse share ~10%), so per-panel shading loss is uncertain by several points.
+  // D2: shading loss is shown to whole percent. E4 uses NASA's diffuse share and a per-cell sky
+  // view, but the sky is isotropic and occluders are boxes, so per-panel loss is still uncertain.
   // Fails if the panel card or hover card go back to one decimal place.
   // ---------------------------------------------------------------------------------------
   assert(formatShadingLossPct(7.64) === '8%' && formatShadingLossPct(0.4) === '0%' && formatShadingLossPct(null) === '—', 'D2: shading loss formatted to whole percent');
@@ -145,13 +156,14 @@ export async function runYieldAccuracyAuditTests() {
   const with082 = srcFiles.filter((f) => modelDirs.some((d) => f.replace(/\\/g, '/').startsWith(d)) && /\b0\.82\b/.test(readFileSync(f, 'utf8')));
   assert(with082.length === 0, 'E3: no 0.82 factor in model, config, store or service code', with082.join(', '));
   assert(!('performanceRatio' in SIMULATION_ASSUMPTIONS) && SIMULATION_ASSUMPTIONS.systemLossFraction === 0.14, 'E3: assumptions carry a 14% system loss and no performance ratio');
-  // No double counting: unshaded, IAM = 1, f_T = 1 => exactly 0.86 × POA × f.
-  const fDhaka = buildWeatherCorrection(parseNasaPowerPayload(toNasaPayload(dhaka), dhaka.latitude, dhaka.longitude), analysis).monthlyFactors;
+  // No double counting: unshaded, IAM = 1, f_T = 1 => exactly 0.86 × all-sky POA (E4: f_m = 1).
+  const dhakaWeather = buildWeatherCorrection(parseNasaPowerPayload(toNasaPayload(dhaka), dhaka.latitude, dhaka.longitude), analysis);
+  const dhakaPoa = sumPoaComponents(getUnshadedMonthlyPoaComponents(analysis, dhakaWeather));
   const ones = new Array(12).fill(1);
-  const plain = calculateYieldFromPoa(1000, analysis.monthlyUnshadedPoaKWhPerM2, fDhaka, { monthlyIamFactors: ones, monthlyTemperatureFactors: ones });
+  const plain = calculateYieldFromPoa(1000, dhakaPoa, ones, { monthlyIamFactors: ones, monthlyTemperatureFactors: ones });
   assert(
-    plain.every((v, m) => Math.abs(v - 0.86 * analysis.monthlyUnshadedPoaKWhPerM2[m] * fDhaka[m]) < 1e-9),
-    'E3: unshaded with IAM 1 and f_T 1 gives exactly 0.86 × POA × f (no other loss in the chain)'
+    plain.every((v, m) => Math.abs(v - 0.86 * dhakaPoa[m]) < 1e-9),
+    'E3: unshaded with IAM 1 and f_T 1 gives exactly 0.86 × POA (no other loss in the chain)'
   );
 
   // ---------------------------------------------------------------------------------------
@@ -164,11 +176,12 @@ export async function runYieldAccuracyAuditTests() {
   );
   assert(analysis.monthlySamples.length === 12 && analysis.monthlySamples.every((s) => s.hours.length > 0 && s.hours.length === s.unshadedPoaWPerM2.length),
     'E3: analysis carries each month\'s sample hours and unshaded POA for the temperature model');
-  const storedIam = getFootprintMonthlyIamFactors(analysis.monthlyUnshadedPoaKWhPerM2, analysis);
-  const recomputedIam = getFootprintMonthlyIamFactors(analysis.monthlyUnshadedPoaKWhPerM2, { ...analysis, iamAngularLossCoefficient: NaN });
+  const storedIam = getMonthlyBeamIam(analysis);
+  const recomputedIam = getMonthlyBeamIam({ ...analysis, iamAngularLossCoefficient: NaN });
   assert(storedIam.every((v, m) => Math.abs(v - recomputedIam[m]) < 1e-3 && v > 0.9 && v < 1), 'E3: stored Σ beam×IAM and the per-sample recomputation agree (IAM 0.9–1)');
-  const shadedCell = analysis.cells.filter((c) => !c.isObstacle).sort((a, b) => a.annualKWhPerM2 - b.annualKWhPerM2)[0];
-  const shadedIam = getFootprintMonthlyIamFactors(shadedCell.monthlyKWhPerM2, analysis);
+  const shadedCell = analysis.cells.filter((c) => !c.isObstacle && c.skyViewFactor > 0.3).sort((a, b) => a.annualKWhPerM2 - b.annualKWhPerM2)[0];
+  const shadedShading = getFootprintShading({ minX: shadedCell.localX, maxX: shadedCell.localX, minZ: shadedCell.localZ, maxZ: shadedCell.localZ }, analysis)!;
+  const shadedIam = getComponentIamFactors(getMonthlyPoaComponents(analysis, dhakaWeather, shadedShading), analysis);
   assert(shadedCell.annualKWhPerM2 < sumOf(analysis.monthlyUnshadedPoaKWhPerM2) - 1 && shadedIam.every((v) => v > 0.9 && v < 1),
     'E3: a shaded cell gets a valid glass-angle factor from its beam/diffuse mix');
   const dhakaRes = parseNasaPowerPayload(toNasaPayload(dhaka), dhaka.latitude, dhaka.longitude);
@@ -185,13 +198,19 @@ export async function runYieldAccuracyAuditTests() {
   assert(p550.tempCoeffPmaxPerK === -0.004 && p550.tempCoeffSource === 'generic-c-Si-default' && p450.tempCoeffPmaxPerK === -0.003,
     'E3: 550 W (no technology stated) uses the generic −0.40 %/K; 450 W N-type uses −0.30 %/K');
   assert(valid!.yieldModelVersion === YIELD_MODEL_VERSION, 'E3: estimates carry the yield model version');
-  // Review: an analysis without the E3 fields (older output shape) must give no estimate, never a
-  // version-2 number computed with IAM 1 and f_T 1.
-  for (const field of ['monthlyClearSkyBeamPoaKWhPerM2', 'monthlyClearSkyDiffusePoaKWhPerM2', 'monthlyBeamIamWeightedPoaKWhPerM2', 'monthlySamples'] as const) {
+  // Review: an analysis without the E3 or E4 fields (older output shape) must give no estimate, never a
+  // number computed without glass-angle, temperature or sky-view inputs.
+  for (const field of ['monthlyClearSkyBeamPoaKWhPerM2', 'monthlyClearSkyDiffusePoaKWhPerM2', 'monthlyBeamIamWeightedPoaKWhPerM2', 'monthlySamples',
+    'monthlyClearSkyBeamHorizontalKWhPerM2', 'skyViewRayCount'] as const) {
     const oldShape = { ...analysis } as Partial<AnnualAnalysisOutput>;
     delete oldShape[field];
     const r = estimatePanelYield({ footprint, ratedPowerW: 400, tiltDeg: tilt }, createPanelYieldContext(oldShape as AnnualAnalysisOutput, dhakaRes)!);
-    assert(r === null, `E3: analysis without ${field} => no estimate (null)`, r ? `got ${r.annualKWh} kWh` : undefined);
+    assert(r === null, `E3/E4: analysis without ${field} => no estimate (null)`, r ? `got ${r.annualKWh} kWh` : undefined);
+  }
+  for (const field of ['skyViewFactor', 'monthlyBeamFraction'] as const) {
+    const oldCells = { ...analysis, cells: analysis.cells.map((c) => { const copy = { ...c } as Partial<typeof c>; delete copy[field]; return copy as typeof c; }) };
+    const r = estimatePanelYield({ footprint, ratedPowerW: 400, tiltDeg: tilt }, createPanelYieldContext(oldCells, dhakaRes)!);
+    assert(r === null, `E4: cells without ${field} (version-2 analysis) => no estimate (null)`, r ? `got ${r.annualKWh} kWh` : undefined);
   }
   // Review: the temperature model uses local clock hours, so the analysis cache key includes the timezone.
   assert(
@@ -206,10 +225,11 @@ export async function runYieldAccuracyAuditTests() {
     'E3: same coordinates in another timezone are not served the cached analysis (sample hours differ)');
 
   // ---------------------------------------------------------------------------------------
-  // E3 validation against recorded PVGIS (fixtures only). 1 kWp, unshaded, 10° facing south,
-  // generic c-Si γ −0.40 %/K (PVGIS models generic c-Si). Bands fixed in advance (Report A).
-  // Irradiance (POA × f vs PVGIS H(i)_m) is checked before energy; the loss chain alone is checked
-  // as (E / (POA × f)) vs (PVGIS E / H(i)), which removes the irradiance gap.
+  // E3 + E4 validation against recorded PVGIS (fixtures only). 1 kWp, unshaded, 10° facing south,
+  // generic c-Si γ −0.40 %/K (PVGIS models generic c-Si). Bands fixed in advance (Report A,
+  // ROOFRAY_ROADMAP.md): annual ±5% Phoenix and London, ±7% Dhaka; monthly nRMSE < 6% Phoenix and
+  // London; every Dhaka month ±30%. Irradiance (E4 all-sky POA vs PVGIS H(i)_m) is checked before
+  // energy; the loss chain alone is checked as (E / POA) vs (PVGIS E / H(i)). No tuning.
   // ---------------------------------------------------------------------------------------
   const gammaBase = SIMULATION_ASSUMPTIONS.genericTempCoeffPmaxPerK;
   const analyses: Record<string, AnnualAnalysisOutput> = {};
@@ -220,12 +240,12 @@ export async function runYieldAccuracyAuditTests() {
     });
     const a = analyses[loc.id];
     const ctxLoc = createPanelYieldContext(a, parseNasaPowerPayload(toNasaPayload(loc), loc.latitude, loc.longitude), opts)!;
-    const poa = a.monthlyUnshadedPoaKWhPerM2;
-    const iam = getFootprintMonthlyIamFactors(poa, a, opts?.iamAngularLossCoefficient);
+    const comps = getUnshadedMonthlyPoaComponents(a, ctxLoc.weather);
+    const h = sumPoaComponents(comps);
+    const iam = getComponentIamFactors(comps, a, opts?.iamAngularLossCoefficient);
     const ft = getMonthlyTemperatureFactors(ctxLoc.temperature, gamma);
-    const e = calculateYieldFromPoa(1000, poa, ctxLoc.weather.monthlyFactors, { monthlyIamFactors: iam, monthlyTemperatureFactors: ft });
-    const h = poa.map((v, m) => v * ctxLoc.weather.monthlyFactors[m]);
-    return { e, h, hIam: h.map((v, m) => v * iam[m]), hIamT: h.map((v, m) => v * iam[m] * ft[m]), modelled: ctxLoc.temperature!.modelledMonths };
+    const e = calculateYieldFromPoa(1000, h, ones, { monthlyIamFactors: iam, monthlyTemperatureFactors: ft });
+    return { e, h, hIam: h.map((v, m) => v * iam[m]), hIamT: h.map((v, m) => v * iam[m] * ft[m]), modelled: ctxLoc.temperature!.modelledMonths, weather: ctxLoc.weather, comps };
   };
   const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
   for (const id of ['dhaka', 'phoenix', 'london'] as const) {
@@ -246,26 +266,25 @@ export async function runYieldAccuracyAuditTests() {
     const iamLossPct = (sumOf(r.hIam) / H - 1) * 100;
     const tempLossPct = (sumOf(r.hIamT) / sumOf(r.hIam) - 1) * 100;
     const chainRatio = (E / H) / (sumOf(pvE) / sumOf(pvH)) - 1;
-    console.log(`  ℹ️  E3 ${id}: POA×f vs H(i) ${pct(poaBias)} [${r.h.map((v, m) => Math.round((v / pvH[m] - 1) * 100)).join(' ')}]; ` +
+    console.log(`  ℹ️  E4 ${id}: POA vs H(i) ${pct(poaBias)} [${r.h.map((v, m) => Math.round((v / pvH[m] - 1) * 100)).join(' ')}]; ` +
       `energy ${E.toFixed(0)} vs ${loc.pvgisAnnualKWhPerKWp} kWh/kWp (${pct(annualBias)}), nMBE ${pct(nmbe)}, nRMSE ${pct(nrmse)}, MAE ${mae.toFixed(1)} kWh, ` +
       `worst month ${worst + 1} ${pct(rel[worst])}; glass ${iamLossPct.toFixed(2)}% vs l_aoi ${pv.angleOfIncidenceLossPercent}%; ` +
       `temperature ${tempLossPct.toFixed(2)}% vs l_tg ${pv.temperatureIrradianceLossPercent}% (l_tg includes low-light loss, not modelled here)`);
     assert(r.modelled.every(Boolean), `E3 ${id}: temperature modelled every month from the recorded NASA fixture`);
-    assert(Math.abs(chainRatio) <= 0.05, `E3 ${id}: loss chain E/(POA×f) within ±5% of PVGIS E/H(i) (${pct(chainRatio)})`);
+    assert(r.weather.diffuseSourceMonths!.every((d) => d === 'nasa'), `E4 ${id}: diffuse horizontal from the recorded NASA fixture every month`);
+    assert(Math.abs(chainRatio) <= 0.05, `E3 ${id}: loss chain E/POA within ±5% of PVGIS E/H(i) (${pct(chainRatio)})`);
     assert(Math.abs(iamLossPct - pv.angleOfIncidenceLossPercent) <= 1, `E3 ${id}: glass-angle loss ${iamLossPct.toFixed(2)}% within 1 pt of PVGIS l_aoi ${pv.angleOfIncidenceLossPercent}%`);
     if (id === 'dhaka') {
-      assert(Math.abs(annualBias) <= 0.07, `E3 dhaka: annual energy within ±7% of PVGIS (${pct(annualBias)})`);
-      assert(rel.every((d) => Math.abs(d) <= 0.3), `E3 dhaka: every month within ±30% of PVGIS (worst ${pct(rel[worst])})`, rel.map((d) => Math.round(d * 100)).join(' '));
-    } else if (id === 'phoenix') {
-      assert(Math.abs(annualBias) <= 0.05, `E3 phoenix: annual energy within ±5% of PVGIS (${pct(annualBias)})`);
-      assert(nrmse < 0.06, `E3 phoenix: monthly nRMSE below 6% (${pct(nrmse)})`);
+      assert(Math.abs(annualBias) <= 0.07, `E4 dhaka: annual energy within ±7% of PVGIS (${pct(annualBias)})`);
+      assert(rel.every((d) => Math.abs(d) <= 0.3), `E4 dhaka: every month within ±30% of PVGIS (worst ${pct(rel[worst])})`, rel.map((d) => Math.round(d * 100)).join(' '));
     } else {
-      // The irradiance step (clear-sky split under London cloud, see yieldModel.ts header) is +5.4%
-      // annually before any loss; E4 (NASA beam/diffuse split + sky view) is meant to close it.
-      assert(Math.abs(poaBias * 100 - 5.4) <= 1.0, `E3 london: irradiance step reproduces the documented +5.4% POA gap (±1 pt) (${pct(poaBias)})`);
-      // ROOFRAY_ROADMAP.md E4 acceptance (combined E3+E4 band): reported, not counted as pass or fail until E4 lands.
-      const e4Met = Math.abs(annualBias) <= 0.05 && nrmse < 0.06;
-      console.log(`  ⏳ PENDING E4: london full energy band (annual ±5%, nRMSE < 6%), ROOFRAY_ROADMAP.md E4 acceptance (combined E3+E4 band): annual ${pct(annualBias)}, nRMSE ${pct(nrmse)} => ${e4Met ? 'met' : 'not met yet'}`);
+      assert(Math.abs(annualBias) <= 0.05, `E4 ${id}: annual energy within ±5% of PVGIS (${pct(annualBias)})`);
+      assert(nrmse < 0.06, `E4 ${id}: monthly nRMSE below 6% (${pct(nrmse)})`);
+    }
+    if (id === 'london') {
+      // E3 left London's irradiance +5.4% above PVGIS H(i) (clear-sky split under cloud). With NASA's
+      // own diffuse the irradiance step must come out closer to PVGIS than that documented gap.
+      assert(Math.abs(poaBias) < 0.054, `E4 london: irradiance step closer to PVGIS H(i) than E3's +5.4% gap (${pct(poaBias)})`);
     }
   }
 
@@ -285,6 +304,206 @@ export async function runYieldAccuracyAuditTests() {
     const hot = id !== 'london';
     assert(hot ? g30 > g35 && g35 > base : g30 < g35 && g35 < base, `E3 sensitivity ${id}: energy monotonic in γ (${hot ? 'decreasing' : 'increasing'} with |γ|)`);
     assert(roof < base, `E3 sensitivity ${id}: roof-mounted U values (hotter modules) lower the yield`);
+  }
+
+  // ---------------------------------------------------------------------------------------
+  // E4: per-cell sky-view factor and NASA beam/diffuse decomposition (fixtures only).
+  // ---------------------------------------------------------------------------------------
+  const dhakaRes4 = parseNasaPowerPayload(toNasaPayload(dhaka), dhaka.latitude, dhaka.longitude);
+  const bareRoof: Building = {
+    id: 'e4-bare', name: 'Bare roof', type: 'commercial', position: [0, 0, 0], width: 20, length: 20, height: 10,
+    roofType: 'flat', roofObstacles: [], parapetHeight: 0, defaultMonthlyKWh: 500,
+  };
+  const runFor = (target: Building, all: readonly Building[]) => runAnnualAnalysisSync({
+    targetBuilding: target, allBuildings: all, cells: generateRoofGrid(target).cells,
+    latitude: dhaka.latitude, longitude: dhaka.longitude, timezone: dhaka.timezone, panelTiltDeg: tilt, panelAzimuthDeg: 180,
+  });
+  // 1. No occluders and no parapet: SVF exactly 1 everywhere; shaded equals unshaded exactly.
+  const bare = runFor(bareRoof, [bareRoof]);
+  assert(bare.cells.length > 100 && bare.cells.every((c) => c.skyViewFactor === 1 && c.monthlyBeamFraction.every((f) => f === 1)),
+    `E4: roof without occluders or parapet => SVF 1 and beam fraction 1 for every cell (${bare.cells.length} cells, ${bare.skyViewRayCount} rays)`);
+  let bareExact = true;
+  for (const res of [dhakaRes4, null]) {
+    const ctxBare = createPanelYieldContext(bare, res)!;
+    for (const [x, z] of [[0, 0], [-8, -8], [8, 7], [-7, 8]]) {
+      const y = estimatePanelYield({ footprint: getPanelBounds(x, z, panelType.width, panelType.length), ratedPowerW: 400, tiltDeg: tilt }, ctxBare)!;
+      if (!y || y.annualKWh !== y.unshadedAnnualKWh || y.skyViewFactor !== 1) bareExact = false;
+    }
+  }
+  assert(bareExact, 'E4: unobstructed roof => every panel equals its unshaded reference exactly (NASA and clear-sky bases)');
+
+  // 2. SVF in [0, 1] and deterministic on a real demo roof; shaded never exceeds unshaded.
+  clearAnnualAnalysisCache();
+  const again = runAnnualAnalysisSync({
+    targetBuilding: bldg, allBuildings: INITIAL_BUILDINGS, cells: grid.cells,
+    latitude: dhaka.latitude, longitude: dhaka.longitude, timezone: dhaka.timezone, panelTiltDeg: tilt, panelAzimuthDeg: 180,
+  });
+  assert(again !== analysis && analysis.cells.every((c, i) => c.skyViewFactor >= 0 && c.skyViewFactor <= 1 && c.skyViewFactor === again.cells[i].skyViewFactor),
+    'E4: sky-view factors lie in [0, 1] and are identical on a fresh run (deterministic)');
+  assert(analysis.cells.some((c) => !c.isObstacle && c.skyViewFactor < 1), 'E4: the demo roof (neighbours, obstacles, parapet) has cells with SVF < 1');
+
+  // 3. A cell beside a tall wall loses sky and diffuse; a cell under open sky does not. The wall is a
+  //    neighbour 3 m above the roof along the whole north edge. From the south edge it stays below
+  //    the panel plane's horizon (3 m / 19.75 m < tan 10°), so that cell sees the whole sky in front.
+  const wall: Building = {
+    id: 'e4-wall', name: 'Wall', type: 'commercial', position: [0, 0, -10.5], width: 40, length: 1, height: 13,
+    roofType: 'flat', roofObstacles: [], parapetHeight: 0, defaultMonthlyKWh: 0,
+  };
+  const walled = runFor(bareRoof, [bareRoof, wall]);
+  const north = walled.cells.reduce((a, c) => (c.localZ < a.localZ || (c.localZ === a.localZ && Math.abs(c.localX) < Math.abs(a.localX)) ? c : a));
+  const south = walled.cells.reduce((a, c) => (c.localZ > a.localZ || (c.localZ === a.localZ && Math.abs(c.localX) < Math.abs(a.localX)) ? c : a));
+  const ctxWall = createPanelYieldContext(walled, dhakaRes4)!;
+  const cellYield = (c: { localX: number; localZ: number }) =>
+    estimatePanelYield({ footprint: { minX: c.localX, maxX: c.localX, minZ: c.localZ, maxZ: c.localZ }, ratedPowerW: 400, tiltDeg: tilt }, ctxWall)!;
+  const yN = cellYield(north), yS = cellYield(south);
+  const unshadedSky = getUnshadedMonthlyPoaComponents(walled, ctxWall.weather).skyDiffuse;
+  assert(north.skyViewFactor < 0.9 && yN.monthlyPoaComponents.skyDiffuse.every((v, m) => v < unshadedSky[m]),
+    `E4: cell beside the wall has SVF ${north.skyViewFactor} < 0.9 and loses diffuse every month`);
+  assert(south.skyViewFactor === 1 && yS.monthlyPoaComponents.skyDiffuse.every((v, m) => v === unshadedSky[m]),
+    `E4: cell under open sky keeps SVF 1 and the full diffuse (SVF ${south.skyViewFactor})`);
+
+  // 4. No double counting. On a horizontal plane (tilt 0, R_b = 1, no ground view) the unshaded
+  //    components must add up to NASA's global horizontal exactly, with the beam term = H − D and the
+  //    sky term = D: each part of H counted once. At the 10° tilt each term is its own transposition.
+  const flat = runAnnualAnalysisSync({
+    targetBuilding: bareRoof, allBuildings: [bareRoof], cells: generateRoofGrid(bareRoof).cells,
+    latitude: dhaka.latitude, longitude: dhaka.longitude, timezone: dhaka.timezone, panelTiltDeg: 0, panelAzimuthDeg: 180,
+  });
+  const flatWeather = buildWeatherCorrection(dhakaRes4, flat);
+  const flatComps = getUnshadedMonthlyPoaComponents(flat, flatWeather);
+  const Hd = dhakaRes4.monthly.map((e, m) => e.allSkyIrradianceKWhM2Day * DAYS_IN_MONTH_NON_LEAP[m]);
+  const Dd = dhakaRes4.monthly.map((e, m) => e.diffuseIrradianceKWhM2Day! * DAYS_IN_MONTH_NON_LEAP[m]);
+  assert(flatComps.beam.every((b, m) => Math.abs(b - (Hd[m] - Dd[m])) < 1e-9 && Math.abs(flatComps.skyDiffuse[m] - Dd[m]) < 1e-9 && flatComps.ground[m] === 0) &&
+    sumPoaComponents(flatComps).every((v, m) => Math.abs(v - Hd[m]) < 1e-9),
+    'E4: horizontal unobstructed plane => beam = H − D, sky = D, ground 0, sum = H (no double counting)');
+  const tiltComps = getUnshadedMonthlyPoaComponents(bare, buildWeatherCorrection(dhakaRes4, bare));
+  const cb = Math.cos((tilt * Math.PI) / 180);
+  assert(tiltComps.beam.every((b, m) => {
+    const rb = bare.monthlyClearSkyBeamPoaKWhPerM2[m] / bare.monthlyClearSkyBeamHorizontalKWhPerM2[m];
+    return Math.abs(b - (Hd[m] - Dd[m]) * rb) < 1e-9 &&
+      Math.abs(tiltComps.skyDiffuse[m] - Dd[m] * (1 + cb) / 2) < 1e-9 &&
+      Math.abs(tiltComps.ground[m] - Hd[m] * SIMULATION_ASSUMPTIONS.groundReflectanceAlbedo * (1 - cb) / 2) < 1e-9;
+  }), 'E4: 10° unobstructed => B_h·R_b + D·(1+cosβ)/2 + H·ρ·(1−cosβ)/2, each part of H transposed once');
+
+  // 6. Sky-view estimator resolution against analytic uniform horizons (review). Same ray set and
+  //    weights as the raycast, fed a horizon function. Horizontal panel: SVF = 1 − sin²(h). Tilted
+  //    panels: reference integral of cosθ over the sky above h in front of the plane, on a fine grid
+  //    (900 × 900 midpoints). Tolerance ±0.02 SVF.
+  const svfReference = (tiltDeg: number, hDeg: number) => {
+    const n = [0, Math.cos((tiltDeg * Math.PI) / 180), Math.sin((tiltDeg * Math.PI) / 180)];
+    let all = 0, open = 0;
+    const N = 900;
+    for (let i = 0; i < N; i++) {
+      const el = ((i + 0.5) / N) * (Math.PI / 2);
+      for (let j = 0; j < N; j++) {
+        const az = ((j + 0.5) / N) * 2 * Math.PI;
+        const c = Math.sin(az) * Math.cos(el) * n[0] + Math.sin(el) * n[1] - Math.cos(az) * Math.cos(el) * n[2];
+        if (c <= 0) continue;
+        all += c * Math.cos(el);
+        if (el >= (hDeg * Math.PI) / 180) open += c * Math.cos(el);
+      }
+    }
+    return open / all;
+  };
+  const svfErrors: string[] = [];
+  let svfWorst = 0;
+  for (const t of [0, 10, 30]) {
+    const rays = buildSkyViewRaySet(t, 180);
+    for (const hDeg of [5, 10, 20, 30, 45, 60]) {
+      const est = skyViewFactorForHorizon(rays, () => (hDeg * Math.PI) / 180);
+      const ref = t === 0 ? 1 - Math.sin((hDeg * Math.PI) / 180) ** 2 : svfReference(t, hDeg);
+      svfWorst = Math.max(svfWorst, Math.abs(est - ref));
+      if (Math.abs(est - ref) > 0.02) svfErrors.push(`tilt ${t}° horizon ${hDeg}°: ${est.toFixed(3)} vs ${ref.toFixed(3)}`);
+    }
+  }
+  assert(svfErrors.length === 0, `E4: sky-view estimator within ±0.02 of analytic uniform horizons (tilt 0/10/30°, horizon 5–60°; worst ${svfWorst.toFixed(4)})`, svfErrors.join('; '));
+  const r0 = buildSkyViewRaySet(0, 180);
+  assert(skyViewFactorForHorizon(r0, () => 0) === 1 && skyViewFactorForHorizon(r0, () => Math.PI / 2) === 0,
+    'E4: estimator limits: no horizon => 1, horizon at the zenith => 0');
+
+  // 7. High-latitude winter (review): 65°N in December the sun stays within ~1.6° of the horizon.
+  //    Beam sums are stored unrounded, so R_b and IAM_b stay finite; every component is finite and ≥ 0.
+  const north65 = runAnnualAnalysisSync({
+    targetBuilding: bareRoof, allBuildings: [bareRoof], cells: generateRoofGrid(bareRoof).cells,
+    latitude: 65, longitude: 0, timezone: 'UTC', panelTiltDeg: tilt, panelAzimuthDeg: 180,
+  });
+  const res65: SolarResourceData = {
+    available: true, latitude: 65, longitude: 0, retrievalDate: '2026-12-14', source: 'synthetic', license: 'n/a',
+    annualAverageAllSkyKWhM2Day: 2, annualAverageClearSkyKWhM2Day: 3, averageCloudPenaltyPercent: 30, cached: false,
+    monthly: Array.from({ length: 12 }, (_, i) => ({
+      month: i + 1, monthName: '', allSkyIrradianceKWhM2Day: i === 11 ? 0.05 : 2, clearSkyIrradianceKWhM2Day: i === 11 ? 0.08 : 3,
+      cloudinessClearnessIndex: 0.6, ambientTempC: null, diffuseIrradianceKWhM2Day: i === 11 ? 0.04 : 1,
+    })),
+  };
+  const dec = 11;
+  const decBeamH = north65.monthlyClearSkyBeamHorizontalKWhPerM2[dec];
+  const decRb = north65.monthlyClearSkyBeamPoaKWhPerM2[dec] / decBeamH;
+  const comps65 = getUnshadedMonthlyPoaComponents(north65, buildWeatherCorrection(res65, north65));
+  const y65 = estimatePanelYield({ footprint: getPanelBounds(0, 0, panelType.width, panelType.length), ratedPowerW: 400, tiltDeg: tilt }, createPanelYieldContext(north65, res65)!)!;
+  assert(decBeamH > 0 && Number.isFinite(decRb) && decRb > 0 &&
+    [comps65.beam[dec], comps65.skyDiffuse[dec], comps65.ground[dec]].every((v) => Number.isFinite(v) && v >= 0) && comps65.beam[dec] > 0 &&
+    Number.isFinite(y65.monthlyKWh[dec]) && y65.monthlyKWh[dec] >= 0 && y65.monthlyIamFactors.every(Number.isFinite),
+    `E4: 65°N December keeps a finite transposition (horizontal beam ${decBeamH.toExponential(2)} kWh/m², R_b ${decRb.toFixed(2)}) and finite, non-negative components`);
+
+  // 5. Demo buildings (Report A): auto layouts on the eight demo buildings, Dhaka NASA fixture.
+  //    Layout shading loss = 1 − Σ annual / Σ unshaded. Bounds from the computed geometry, same code,
+  //    beam fractions unchanged: lower = full sky (every cell SVF 1); upper = every layout cell at the
+  //    layout's minimum computed SVF. Report A's uniform 0.85 sky view was a placeholder guess made
+  //    before the raycast existed (lead decision 2026-12-14): reported as information only.
+  //    No panel gains from cloud.
+  const withSkyView = (a: AnnualAnalysisOutput, v: number): AnnualAnalysisOutput => ({ ...a, cells: a.cells.map((c) => ({ ...c, skyViewFactor: c.isObstacle ? 0 : v })) });
+  for (const demo of INITIAL_BUILDINGS) {
+    const dGrid = generateRoofGrid(demo);
+    const dA = runAnnualAnalysisSync({
+      targetBuilding: demo, allBuildings: INITIAL_BUILDINGS, cells: dGrid.cells,
+      latitude: dhaka.latitude, longitude: dhaka.longitude, timezone: dhaka.timezone, panelTiltDeg: tilt, panelAzimuthDeg: 180,
+    });
+    const dCtx = createPanelYieldContext(dA, dhakaRes4)!;
+    const layout = placeSolarPanels(demo, convertAnnualOutputToSolarAnalysisResult(dA, demo, dGrid.cols, dGrid.rows).cells, panelType, undefined, undefined, dCtx);
+    const lossFor = (c: PanelYieldContext) => {
+      let e = 0, u = 0, gains = 0;
+      for (const p of layout.panels) {
+        const y = estimatePanelYield({ footprint: getPanelBounds(p.localX, p.localZ, p.width, p.length), ratedPowerW: p.wattage, tiltDeg: p.tiltDegrees }, c)!;
+        e += y.annualKWh; u += y.unshadedAnnualKWh;
+        if (y.annualKWh > y.unshadedAnnualKWh) gains++;
+      }
+      return { loss: 1 - e / u, gains };
+    };
+    const inLayout = (c: { localX: number; localZ: number }) => layout.panels.some((p) => {
+      const b = getPanelBounds(p.localX, p.localZ, p.width, p.length);
+      return c.localX >= b.minX && c.localX <= b.maxX && c.localZ >= b.minZ && c.localZ <= b.maxZ;
+    });
+    const layoutCells = dA.cells.filter((c) => !c.isObstacle && inLayout(c));
+    const layoutSvf = layoutCells.map((c) => c.skyViewFactor);
+    const minSvf = Math.min(...layoutSvf);
+    const meanSvf = sumOf(layoutSvf) / layoutSvf.length;
+    const atMin: AnnualAnalysisOutput = { ...dA, cells: dA.cells.map((c) => (!c.isObstacle && inLayout(c) ? { ...c, skyViewFactor: minSvf } : c)) };
+    const actual = lossFor(dCtx);
+    const fullSky = lossFor({ ...dCtx, annualAnalysis: withSkyView(dA, 1) });
+    const minSky = lossFor({ ...dCtx, annualAnalysis: atMin });
+    const sky085 = lossFor({ ...dCtx, annualAnalysis: withSkyView(dA, 0.85) });
+    const within = fullSky.loss <= actual.loss + 1e-12 && actual.loss <= minSky.loss + 1e-12;
+    assert(layout.panels.length > 0 && within,
+      `E4 demo ${demo.id}: layout shading loss ${pct(actual.loss)} between full sky ${pct(fullSky.loss)} and layout-minimum sky view ${minSvf.toFixed(3)} ${pct(minSky.loss)} (${layout.panels.length} panels)`);
+    console.log(`  ℹ️  E4 demo ${demo.id}: layout SVF mean ${meanSvf.toFixed(3)}, min ${minSvf.toFixed(3)}; uniform 0.85 sky view (information only, Report A placeholder) ${pct(sky085.loss)}`);
+    if (demo.id === 'bldg-3') {
+      // Sanity: bldg-3's low sky view is geometric. Its tall neighbour bldg-2 (26 m) stands just south
+      // (+Z) of it, so the sky view falls towards the south edge: the southern third of the roof has a
+      // lower mean SVF than the northern third, and the lowest-SVF cell lies in the southern half.
+      const open = dA.cells.filter((c) => !c.isObstacle);
+      const zs = open.map((c) => c.localZ);
+      const zMin = Math.min(...zs), zMax = Math.max(...zs), span = zMax - zMin;
+      const meanOf = (cs: typeof open) => sumOf(cs.map((c) => c.skyViewFactor)) / cs.length;
+      const southThird = meanOf(open.filter((c) => c.localZ >= zMax - span / 3));
+      const northThird = meanOf(open.filter((c) => c.localZ <= zMin + span / 3));
+      const lowest = open.reduce((a, c) => (c.skyViewFactor < a.skyViewFactor ? c : a));
+      const tall = INITIAL_BUILDINGS.find((b) => b.id === 'bldg-2')!;
+      assert(tall.position[2] - tall.length / 2 > demo.position[2] + demo.length / 2 && tall.height > demo.height + 10,
+        'E4 sanity: bldg-2 is a taller neighbour south of bldg-3 (fixture geometry)');
+      assert(southThird < northThird && lowest.localZ > zMin + span / 2,
+        `E4 sanity: bldg-3 sky view falls towards bldg-2 (south third ${southThird.toFixed(3)} < north third ${northThird.toFixed(3)}; lowest SVF ${lowest.skyViewFactor} at z ${lowest.localZ.toFixed(2)} in the southern half)`);
+    }
+    assert(actual.gains === 0, `E4 demo ${demo.id}: no panel exceeds its unshaded reference`);
   }
 
   console.log(`\n========================================`);

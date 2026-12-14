@@ -18,7 +18,7 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1115 tests pass (`npm test`), 57 worker tests, type check and build clean after E3.
+- 1163 tests pass (`npm test`), 57 worker tests, type check and build clean after E4.
 
 ## Status
 | Task | State | Commit | Notes |
@@ -26,9 +26,9 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 | U1 (A1) persistence | DONE | d211bd3 | Open product decisions below |
 | E1 (A2) fixtures | DONE | fdd85c8 | `PHYSICS_REFERENCE_LOCATIONS` |
 | E2 NASA request + cache version | DONE | d34ce34 | DIFF, T2M_RANGE, WS2M on `monthly[]`; cache `nasa_power_v2_` + schemaVersion 2 |
-| E3 D3 glass angle + temperature + 14% loss | DONE | see git log | Validation: Dhaka +2.3% annual, Phoenix +2.5% (nRMSE 3.1%), London +9.6% PENDING E4; loss chain within ±5% everywhere; IAM within 0.4 pt of PVGIS l_aoi |
-| E4 D2 diffuse split + sky view | NEXT | | Must close London band; London +5.4% POA assert will fail by design when the gap closes |
-| E5 docs and advisor wording | TODO | | |
+| E3 D3 glass angle + temperature + 14% loss | DONE | f9b1f5f | Validation: Dhaka +2.3% annual, Phoenix +2.5% (nRMSE 3.1%), London +9.6% PENDING E4; loss chain within ±5% everywhere; IAM within 0.4 pt of PVGIS l_aoi |
+| E4 D2 diffuse split + sky view | DONE | see git log | vs PVGIS annual: Dhaka −0.8%, Phoenix +1.1% (nRMSE 2.9%), London +2.7% (nRMSE 3.6%) — all bands pass. SVF 24×16 rays, analytic error ≤0.014; bldg-1 analysis 189→242 ms. Dhaka demo shading losses rise (bldg-3 14.3→18.7%, beside 26 m bldg-2) |
+| E5 docs and advisor wording | NEXT | | Also fix SolarAnalysisCard irradiation display (still v2 method: no SVF, horizontal factor) |
 | U2 quick fixes | TODO | | |
 | U3 shared UI parts | TODO | | |
 | U4 mobile layout | TODO | | |
@@ -49,6 +49,9 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - E3: temperature/IAM flags exist on yield results but are not shown in the UI yet (planned for U8).
 - E3: docs still say "82% performance ratio" until E5.
 - E3: WS2M (2 m) used with PVGIS free-standing U0/U1; their reference wind height is unverified.
+
+- E4: Report A's uniform 0.85 sky-view demo bound was a placeholder; replaced by geometry-derived bounds [full sky, layout minimum SVF]. bldg-3's mean SVF is 0.80.
+- E4: if NASA diffuse is missing, zero or above GHI for a month, that month uses the clear-sky model's diffuse share (labelled); monthly Erbs not implemented (coefficients unverified).
 
 ## Known facts
 - NASA climatology T2M_MAX is a record extreme, not a mean daily max; T2M_MAX_AVG is a mean of yearly
