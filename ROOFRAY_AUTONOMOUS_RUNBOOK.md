@@ -111,4 +111,8 @@ STOPPED: Phase 2B (trees, background buildings) needs owner approval.
   `tree_tall`, `tree_small`), one `instancedMesh` per material, 17 trees; loader in `GltfModel.tsx`, loaded
   on demand. Desktop 1440, two frames: draw calls 854 to 776, triangles 28616 to 35304, meshes 240 to
   213; main bundle 2002 to 1933 kB plus 73 kB chunk. Energy results identical.
-- Next (needs approval): Phase 2C background buildings; measurements in the handoff, section E.
+- Phase 2C done (`650ebfd`): three scenery buildings. Desktop 1440, two frames, against Phase 2B: draw calls
+  776 to 874, triangles 35304 to 39560, bundle 1933 to 1935 kB, no new downloads. Solar results identical.
+  Browser scripts must use a freshly started dev server: after edits an old one serves a second copy of
+  the store to imported scripts.
+- Next: owner review. No Phase 3 without approval.
