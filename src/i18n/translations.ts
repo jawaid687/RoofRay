@@ -2342,7 +2342,7 @@ export const translations: Record<Language, TranslationSchema> = {
       environmentalDecarbImpactTitle: 'Environmental & Decarbonization Impact',
       co2AbatementLabel: 'Annual CO2 Abatement:',
       treeEquivalenceLabel: 'Tree Planting Equivalence:',
-      verifiedEmissionFactorLabel: 'Verified Grid Emission Factor:',
+      verifiedEmissionFactorLabel: 'Grid Emission Factor:',
       officialSourceLabel: 'Official Source:',
       executiveRecommendationTitle: 'Executive Recommendation & Regulatory RAG',
       engineeringNoteLabel: 'Engineering Note:',

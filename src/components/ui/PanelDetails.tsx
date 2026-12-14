@@ -17,7 +17,7 @@ const LABEL = {
 };
 const VALUE = {
   hover: 'font-mono',
-  inspect: 'font-mono whitespace-nowrap max-lg:text-[15px] max-lg:font-semibold max-[389px]:text-[13px]',
+  inspect: 'font-mono whitespace-nowrap max-lg:text-[15px] max-lg:font-semibold max-[389px]:text-[13px] max-[359px]:text-[11px]',
 };
 
 /** The panel figures shared by the hover card and the inspect card (rows from panelDetailRows). */

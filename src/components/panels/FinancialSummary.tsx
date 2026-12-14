@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { localizeStoreMessage } from '../../i18n/localize';
+import { CUSTOM_EMISSION_SOURCE } from '../../calculations/emissions';
 import { PaybackChart } from '../economics/PaybackChart';
 import { MonthlyEnergyChart } from '../economics/MonthlyEnergyChart';
 import { SegmentedControl } from '../ui/SegmentedControl';
@@ -455,7 +456,9 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-emerald-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
-                  {isBangladeshGrid ? copy.gridSourceBD : copy.gridSourceGlobal}
+                  {environmental.gridEmissionFactorSource === CUSTOM_EMISSION_SOURCE
+                    ? localizeStoreMessage(CUSTOM_EMISSION_SOURCE, t)
+                    : isBangladeshGrid ? copy.gridSourceBD : copy.gridSourceGlobal}
                 </span>
               </div>
             </div>

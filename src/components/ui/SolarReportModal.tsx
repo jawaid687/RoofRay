@@ -5,6 +5,7 @@ import { PANEL_TYPES } from '../../data/panelTypes';
 import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { formatCurrency } from '../../utils/currency';
 import { getYieldBasisNote } from '../../calculations/yieldModel';
+import { localizeCity } from '../../i18n/localize';
 import { generateSolarRecommendation } from '../../calculations/recommendation';
 import { RoofRayLogo } from './RoofRayLogo';
 import { Dialog } from './primitives/Dialog';
@@ -219,7 +220,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                 {t.solarReportModal.assessmentTitle.replace('{name}', building.name)}
               </h1>
               <p className="text-xs text-slate-400 report-text-muted mt-1">
-                {t.solarReportModal.siteLabel} {location.city}, {location.country} ({location.latitude.toFixed(4)}°N, {location.longitude.toFixed(4)}°E) • {t.solarReportModal.timezoneLabel} {location.timezone}
+                {t.solarReportModal.siteLabel} {localizeCity(location.city, t)}, {location.country} ({location.latitude.toFixed(4)}°N, {location.longitude.toFixed(4)}°E) • {t.solarReportModal.timezoneLabel} {location.timezone}
               </p>
             </div>
 

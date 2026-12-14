@@ -403,7 +403,8 @@ function computeDerivedSnapshots(
   const defaultEmissionFactor = isBangladeshGrid
     ? SIMULATION_ASSUMPTIONS.bangladeshGridEmissionFactorKgPerKWh
     : SIMULATION_ASSUMPTIONS.gridEmissionFactorKgPerKWh;
-  const activeEmissionFactor = customEmissionFactor ?? defaultEmissionFactor;
+  // An emptied field stores 0, which means "use the local factor"
+  const activeEmissionFactor = customEmissionFactor !== null && customEmissionFactor > 0 ? customEmissionFactor : defaultEmissionFactor;
   const isOwnFactor = customEmissionFactor !== null && customEmissionFactor > 0 && customEmissionFactor !== defaultEmissionFactor;
   const emissionSource = isOwnFactor
     ? CUSTOM_EMISSION_SOURCE

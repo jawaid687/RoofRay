@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 /** U8: the Advanced detail tables show only figures the engine calculated, or say there are none. */
 import { INITIAL_BUILDINGS } from '../src/data/buildings';
 import { generateRoofGrid } from '../src/simulation/roofGrid';
@@ -69,6 +70,15 @@ export function runDetailViewTests() {
   assert(useSolarStore.getState().environmentalResult.gridEmissionFactorSource === CUSTOM_EMISSION_SOURCE, 'Details: an entered CO₂ factor is not credited to an agency');
   useSolarStore.getState().resetFinancialDefaults();
   assert(useSolarStore.getState().environmentalResult.gridEmissionFactorSource !== CUSTOM_EMISSION_SOURCE, 'Details: the default factor keeps its source');
+
+  useSolarStore.getState().setCityPreset('dhaka');
+  useSolarStore.getState().setCustomFinancials({ emissionFactor: 0 });
+  assert(useSolarStore.getState().environmentalResult.gridEmissionFactorKgPerKWh === 0.62, 'Details: an emptied CO₂ factor falls back to the local factor its source names');
+  useSolarStore.getState().resetFinancialDefaults();
+
+  // No DOM in this runner, so the source is checked: this selector returns a new object each call and loops forever
+  const details = readFileSync('src/components/analytics/DetailViews.tsx', 'utf8');
+  assert(!/useSolarStore\(\(s\) => s\.getPanelYieldContext\(\)\)/.test(details), 'Details: the yield context is not selected as a fresh object');
 
   console.log(`\n📋 Detail view tests: ${passed} passed, ${failed} failed\n`);
   return { passed, failed };

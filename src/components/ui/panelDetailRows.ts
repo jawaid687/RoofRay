@@ -26,7 +26,7 @@ export function panelDetailRows(
 ): PanelDetailRow[] {
   const kWh = panel.annualKWh;
   return [
-    { label: t.panelYield.energy, value: kWh !== undefined ? `${Math.round(kWh)} ${t.common.kwhPerYear}` : '—' },
+    { label: t.panelYield.energy, value: kWh !== undefined ? `${Math.round(kWh)} kWh${t.common.perYear}` : '—' },
     { label: t.panelYield.shadingLoss, value: formatShadingLossPct(getPanelShadingLossPct(panel as PlacedPanel)) },
     {
       label: t.panelYield.savingsShare,
