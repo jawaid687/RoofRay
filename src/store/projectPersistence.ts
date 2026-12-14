@@ -437,7 +437,25 @@ export type BackupReason =
   | 'before_demo'
   | 'opened_link'
   | 'changed_in_another_tab'
-  | 'not_fully_restorable';
+  | 'not_fully_restorable'
+  /** The project on screen, kept before "Restore previous version" replaces it. */
+  | 'before_restore'
+  /** Edits made in a tab whose saving was paused because another tab saved a newer project. */
+  | 'edited_while_paused';
+
+/**
+ * 'ok': saving works. 'blocked': the last save was held back (storage full or blocked; the saved
+ * project is unchanged). 'paused_demo': the demo is playing and is never saved. 'paused_other_tab':
+ * another tab saved a newer project, so this tab no longer writes over it.
+ */
+export type SaveStatus = 'ok' | 'blocked' | 'paused_demo' | 'paused_other_tab';
+
+export type RestoreBackupResult = 'restored' | 'nothing' | 'failed';
+
+/** Tells the session when another tab writes to storage (the browser's 'storage' event). */
+export interface TabSync {
+  subscribe(fn: (key: string | null, newValue: string | null) => void): () => void;
+}
 
 export interface RecoveryEntry {
   reason: string;
@@ -460,6 +478,15 @@ export interface ProjectPersistenceSession {
   endProtectedChange(): void;
   /** Null while saving works; otherwise why the last save was held back. */
   saveIssue(): SaveIssue | null;
+  /** Whether changes are being saved now (see SaveStatus). */
+  saveStatus(): SaveStatus;
+  /** Calls `fn` whenever saveStatus() changes. Returns the unsubscribe function. */
+  subscribeSaveStatus(fn: () => void): () => void;
+  /**
+   * Makes the newest restorable backup the saved project and applies it. The saved project and
+   * any unsaved edits are kept as backups first; if they cannot be kept nothing changes ('failed').
+   */
+  restoreLatestBackup(): RestoreBackupResult;
   /** The building the project's panels are on, also while Reset view has cleared the selection. */
   projectBuildingId(): string | null;
   /** Recalculates estimates for restored panels; call once the workspace is shown. */
@@ -472,6 +499,7 @@ export interface ProjectPersistenceOptions {
   timers?: PersistenceTimers;
   debounceMs?: number;
   page?: PageLifecycle | null;
+  tabSync?: TabSync | null;
 }
 
 const DEFAULT_TIMERS: PersistenceTimers = {
@@ -495,6 +523,21 @@ function getBrowserPage(): PageLifecycle | null {
     addEventListener: (type, fn) => target(type).addEventListener(type, fn),
     removeEventListener: (type, fn) => target(type).removeEventListener(type, fn),
     isHidden: () => document.visibilityState === 'hidden',
+  };
+}
+
+function getBrowserTabSync(): TabSync | null {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return null;
+  return {
+    subscribe: (fn) => {
+      const onStorage = (e: StorageEvent) => {
+        // Only localStorage changes made by other tabs of this site; this tab's own writes never fire it.
+        if (e.storageArea !== null && e.storageArea !== window.localStorage) return;
+        fn(e.key, e.newValue);
+      };
+      window.addEventListener('storage', onStorage);
+      return () => window.removeEventListener('storage', onStorage);
+    },
   };
 }
 
@@ -537,14 +580,19 @@ const isKept = (storage: ProjectStorage, raw: string) =>
   readRejectedProjects(storage).some((e) => e.raw === raw) || readProjectBackups(storage).some((e) => e.raw === raw);
 
 const TAB_SYNC_REASON: BackupReason = 'changed_in_another_tab';
+const PAUSED_TAB_REASON: BackupReason = 'edited_while_paused';
+const EVICT_FIRST: readonly BackupReason[] = [TAB_SYNC_REASON, PAUSED_TAB_REASON, 'before_restore'];
 
 /**
- * The entry to give up first when a list must shrink: another tab's copy, then the oldest.
- * `keepRaw` (the copy being protected) is never chosen. -1 when nothing can go.
+ * The entry to give up first when a list must shrink: another tab's copy, then edits from a paused
+ * tab, then the oldest copy kept by a restore (so repeated restores cannot push out other kinds),
+ * then the oldest. `keepRaw` (the copy being protected) is never chosen. -1 when nothing can go.
  */
 function evictionIndex(entries: readonly RecoveryEntry[], keepRaw: string | null): number {
-  for (let i = entries.length - 1; i >= 0; i--) {
-    if (entries[i].reason === TAB_SYNC_REASON && entries[i].raw !== keepRaw) return i;
+  for (const reason of EVICT_FIRST) {
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if (entries[i].reason === reason && entries[i].raw !== keepRaw) return i;
+    }
   }
   for (let i = entries.length - 1; i >= 0; i--) {
     if (entries[i].raw !== keepRaw) return i;
@@ -563,7 +611,8 @@ type KeepResult = 'kept' | 'trimmed' | 'failed';
 function keepEntry(storage: ProjectStorage, key: string, limit: number, reason: string, raw: string): KeepResult {
   let entries = readEntries(storage, key);
   if (entries.some((e) => e.raw === raw)) return 'kept';
-  if (reason === TAB_SYNC_REASON) entries = entries.filter((e) => e.reason !== TAB_SYNC_REASON);
+  // Only the latest copy of a stream of tab-related saves is kept, so they cannot push out others.
+  if (reason === TAB_SYNC_REASON || reason === PAUSED_TAB_REASON) entries = entries.filter((e) => e.reason !== reason);
   const next = [{ reason, keptAt: new Date().toISOString(), raw }, ...entries];
   while (next.length > limit) next.splice(evictionIndex(next, raw), 1);
   let trimmed = false;
@@ -716,6 +765,7 @@ export function startProjectPersistence(
   const timers = options.timers ?? DEFAULT_TIMERS;
   const debounceMs = options.debounceMs ?? 800;
   const page = options.page === undefined ? getBrowserPage() : options.page;
+  const tabSync = options.tabSync === undefined ? getBrowserTabSync() : options.tabSync;
 
   let { report, project } = hydrate(store, storage);
   // The stored text this session last read or wrote; anything else in the slot came from elsewhere.
@@ -727,6 +777,26 @@ export function startProjectPersistence(
   let stopped = false;
   let protectReason: BackupReason | null = null;
   let issue: SaveIssue | null = null;
+  // Another tab saved a newer project: this tab stops writing until the project is read again.
+  let pausedByOtherTab = false;
+  // A layout the demo started that may still land after the demo ended; it is not the user's edit.
+  let demoLayoutPending = false;
+  const statusListeners = new Set<() => void>();
+
+  const computeStatus = (): SaveStatus => {
+    // Blocked first: while paused, it means this tab's edits could not be kept anywhere.
+    if (issue === 'backup_failed' || issue === 'write_failed') return 'blocked';
+    if (pausedByOtherTab) return 'paused_other_tab';
+    if (store.getState().isDemoPlaying) return 'paused_demo';
+    return 'ok';
+  };
+  let lastStatus = computeStatus();
+  const notifyStatus = () => {
+    const next = computeStatus();
+    if (next === lastStatus) return;
+    lastStatus = next;
+    for (const fn of [...statusListeners]) fn();
+  };
 
   /** Why the stored text must be kept before it is replaced, or null when replacing it loses nothing. */
   const backupReason = (previousText: string, next: ReturnType<typeof buildProjectDocument>, state: SolarStoreState): BackupReason | null => {
@@ -753,6 +823,13 @@ export function startProjectPersistence(
     if (fingerprint === lastSaved) return;
     const doc = buildProjectDocument(state, new Date(), buildingId);
     const text = JSON.stringify(doc);
+    if (pausedByOtherTab) {
+      // The other tab's project stays the saved one; this tab's edits are kept as a backup.
+      const kept = keepEntry(storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, PAUSED_TAB_REASON, text);
+      issue = kept === 'failed' ? 'backup_failed' : null;
+      notifyStatus();
+      return;
+    }
     const previousText = safeGet(storage, PROJECT_STORAGE_KEY);
     // Backups given up to make room are put back if this save fails anyway.
     const backupsBefore = safeGet(storage, PROJECT_BACKUP_STORAGE_KEY);
@@ -766,6 +843,7 @@ export function startProjectPersistence(
       if (kept === 'failed') {
         issue = 'backup_failed';
         console.warn('RoofRay did not save: the previous project could not be kept first. It stays saved; your latest changes are not saved yet.');
+        notifyStatus();
         return;
       }
       trimmed = kept === 'trimmed';
@@ -776,6 +854,7 @@ export function startProjectPersistence(
         if (trimmed) putBackupsBack();
         issue = 'write_failed';
         console.warn('RoofRay could not save the project (storage full or blocked). The previous save is unchanged.');
+        notifyStatus();
         return;
       }
       trimmed = true;
@@ -786,6 +865,7 @@ export function startProjectPersistence(
     projectBuildingId = buildingId;
     protectReason = null;
     issue = trimmed ? 'backups_trimmed' : null;
+    notifyStatus();
   };
 
   const schedule = () => {
@@ -805,16 +885,34 @@ export function startProjectPersistence(
         if (pending !== null) timers.clear(pending);
         pending = null;
         protectReason = 'before_demo';
+        notifyStatus();
       }
       return;
     }
     const demoEnded = previous.isDemoPlaying && !state.isDemoPlaying;
-    if (!mayHaveChanged(state, previous) && !demoEnded) return;
-    if (projectFingerprint(state) === lastSaved) {
-      // A demo that left the project as it was needs no backup later.
-      if (demoEnded) protectReason = null;
+    if (demoEnded) {
+      notifyStatus();
+      if (projectFingerprint(state) === lastSaved) {
+        // A demo that left the project as it was needs no backup later.
+        protectReason = null;
+        return;
+      }
+      // The demo's plan stays on screen but is never written over the saved project. The next
+      // edit is saved, with the pre-demo project kept as a 'before_demo' backup.
+      lastSaved = projectFingerprint(state);
+      demoLayoutPending = state.layoutStatus === 'generating';
       return;
     }
+    if (demoLayoutPending && previous.layoutStatus === 'generating' && state.layoutStatus !== 'generating') {
+      // The demo's own layout finished after the demo ended: not the user's edit.
+      demoLayoutPending = false;
+      if (pending === null) {
+        lastSaved = projectFingerprint(state);
+        return;
+      }
+    }
+    if (!mayHaveChanged(state, previous)) return;
+    if (projectFingerprint(state) === lastSaved) return;
     schedule();
   });
 
@@ -832,6 +930,18 @@ export function startProjectPersistence(
     page.addEventListener('pagehide', onPageHide);
     page.addEventListener('visibilitychange', onVisibilityChange);
   }
+
+  const onOtherTabWrite = (key: string | null, newValue: string | null) => {
+    if (stopped || !storage || pausedByOtherTab) return;
+    // key null: the other tab cleared storage.
+    if (key !== null && key !== PROJECT_STORAGE_KEY) return;
+    const current = key === null ? safeGet(storage, PROJECT_STORAGE_KEY) : newValue;
+    if (current === knownMainText) return;
+    pausedByOtherTab = true;
+    console.warn('RoofRay paused saving in this tab: the project was changed in another tab.');
+    notifyStatus();
+  };
+  const unsubscribeTabSync = tabSync && storage ? tabSync.subscribe(onOtherTabWrite) : null;
 
   let resumed = false;
   const resumeAnalysis = async () => {
@@ -883,7 +993,35 @@ export function startProjectPersistence(
     lastSaved = projectFingerprint(store.getState());
     projectBuildingId = result.project.buildingId;
     protectReason = null;
+    demoLayoutPending = false;
+    // The saved project has been read again, so this tab no longer writes over anything unseen.
+    pausedByOtherTab = false;
+    notifyStatus();
     return true;
+  };
+
+  const restoreLatestBackup = (): RestoreBackupResult => {
+    // While paused, the saved project is another tab's: a restore would write over it unseen.
+    if (!storage || stopped || pausedByOtherTab) return 'failed';
+    const state = store.getState();
+    const ctx = { buildings: state.buildings, panelTypes: PANEL_TYPES };
+    const mainText = safeGet(storage, PROJECT_STORAGE_KEY);
+    const target = readProjectBackups(storage).find((e) => e.raw !== mainText && parseProjectDocument(e.raw, ctx).ok);
+    if (!target) return 'nothing';
+    // Keep what would be replaced first: the saved project, then any unsaved edits on screen.
+    if (mainText !== null && keepEntry(storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, 'before_restore', mainText) === 'failed') {
+      return 'failed';
+    }
+    const buildingId = state.selectedBuildingId ?? projectBuildingId;
+    if (buildingId !== null && projectFingerprint(state) !== lastSaved) {
+      const unsaved = JSON.stringify(buildProjectDocument(state, new Date(), buildingId));
+      if (keepEntry(storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, 'before_restore', unsaved) === 'failed') return 'failed';
+    }
+    if (!trySet(storage, PROJECT_STORAGE_KEY, target.raw)) return 'failed';
+    if (!restoreNow()) return 'failed';
+    issue = null;
+    notifyStatus();
+    return 'restored';
   };
 
   return {
@@ -903,12 +1041,22 @@ export function startProjectPersistence(
       if (projectFingerprint(store.getState()) === lastSaved) protectReason = null;
     },
     saveIssue: () => issue,
+    saveStatus: computeStatus,
+    subscribeSaveStatus: (fn) => {
+      statusListeners.add(fn);
+      return () => {
+        statusListeners.delete(fn);
+      };
+    },
+    restoreLatestBackup,
     projectBuildingId: () => projectBuildingId,
     resumeAnalysis,
     stop: () => {
       flush();
       stopped = true;
       unsubscribe();
+      unsubscribeTabSync?.();
+      statusListeners.clear();
       if (page && storage) {
         page.removeEventListener('pagehide', onPageHide);
         page.removeEventListener('visibilitychange', onVisibilityChange);
@@ -928,6 +1076,31 @@ export function shouldApplyUrlBuilding(
 ): boolean {
   const restored = report?.status === 'restored' || report?.status === 'restored_with_warnings';
   return !(restored && urlBuildingId === currentBuildingId);
+}
+
+/**
+ * Whether the app should apply the `?city=` of a link. The city is project data (location and
+ * currency), so a link never changes a restored project; it opens that city only when there is none.
+ */
+export function shouldApplyUrlCity(report: Pick<RestoreReport, 'status'> | null | undefined): boolean {
+  return !(report?.status === 'restored' || report?.status === 'restored_with_warnings');
+}
+
+export interface SaveNoticeView {
+  kind: 'blocked' | 'other_tab';
+  /** Offer "Load latest" (restoreNow): reads the other tab's project and resumes saving. */
+  canLoadLatest: boolean;
+}
+
+/**
+ * What the save notice shows: nothing while saving works or during the demo. No status offers a
+ * backup restore: when blocked it cannot write its safety copy, and when another tab saved it would
+ * write over that tab's project.
+ */
+export function saveNoticeView(status: SaveStatus): SaveNoticeView | null {
+  if (status === 'blocked') return { kind: 'blocked', canLoadLatest: false };
+  if (status === 'paused_other_tab') return { kind: 'other_tab', canLoadLatest: true };
+  return null;
 }
 
 let appSession: ProjectPersistenceSession | null = null;

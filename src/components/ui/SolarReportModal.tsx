@@ -6,8 +6,7 @@ import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { formatCurrency } from '../../utils/currency';
 import { getYieldBasisNote } from '../../calculations/yieldModel';
 import { RoofRayLogo } from './RoofRayLogo';
-import { useDialogA11y } from '../../hooks/useDialogA11y';
-import { isBackdropClick } from '../../hooks/dialogFocus';
+import { Dialog } from './primitives/Dialog';
 import {
   Printer,
   Copy,
@@ -46,9 +45,6 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
   const panelType = PANEL_TYPES.find((p) => p.id === selectedPanelTypeId) || PANEL_TYPES[0];
 
   const [copied, setCopied] = useState(false);
-
-  // Focus moves in on open, Tab stays inside, Escape closes, focus returns to the opener.
-  const dialogRef = useDialogA11y<HTMLDivElement>(isOpen && !!building, onClose);
 
   // If the building disappears while the report is open, close it so it cannot reopen by itself.
   useEffect(() => {
@@ -146,19 +142,12 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
   };
 
   return (
-    <div 
-      className="report-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto"
-      onClick={(e) => {
-        if (isBackdropClick(e.target, e.currentTarget)) onClose();
-      }}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="report-modal-title"
-        tabIndex={-1}
-        className="report-modal-container relative w-full max-w-4xl bg-[#0d1424] border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-auto text-slate-100 max-h-[92vh] flex flex-col print:bg-white print:text-slate-900 print:border-none print:shadow-none print:max-h-none print:overflow-visible">
+    // Dialog: focus moves in on open, Tab stays inside, Escape closes, focus returns to the opener.
+    <Dialog
+      onClose={onClose}
+      labelledBy="report-modal-title"
+      backdropClassName="report-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto"
+      className="report-modal-container relative w-full max-w-4xl bg-[#0d1424] border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-auto text-slate-100 max-h-[92vh] flex flex-col print:bg-white print:text-slate-900 print:border-none print:shadow-none print:max-h-none print:overflow-visible">
         
         {/* Sticky Header / Action Toolbar */}
         <div className="px-6 py-4 bg-[#0a0f1d] border-b border-slate-800 flex items-center justify-between gap-4 shrink-0 print:hidden">
@@ -524,7 +513,6 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           </div>
 
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

@@ -75,12 +75,14 @@ export function runDialogA11yTests() {
     ['src/components/ui/SolarReportModal.tsx', 'report-modal-title'],
     ['src/components/ui/GuideHelpModal.tsx', 'guide-help-title'],
   ] as const) {
+    // Both modals use the shared Dialog shell (U3), which holds the role, aria-modal, focus and backdrop handling
     const src = read(file);
+    const shell = read('src/components/ui/primitives/Dialog.tsx');
     assert(
-      src.includes('role="dialog"') && src.includes('aria-modal="true"') && src.includes(`aria-labelledby="${labelId}"`) && src.includes(`id="${labelId}"`),
+      src.includes('<Dialog') && shell.includes('role="dialog"') && shell.includes('aria-modal="true"') && shell.includes('aria-labelledby={labelledBy}') && src.includes(`labelledBy="${labelId}"`) && src.includes(`id="${labelId}"`),
       `${path.basename(file)} has dialog role, aria-modal and a labelled heading`,
     );
-    assert(src.includes('useDialogA11y') && src.includes('isBackdropClick'), `${path.basename(file)} uses the shared focus, Escape and backdrop handling`);
+    assert(shell.includes('useDialogA11y') && shell.includes('isBackdropClick'), `${path.basename(file)} uses the shared focus, Escape and backdrop handling`);
   }
   const hook = read('src/hooks/useDialogA11y.ts');
   assert(/onDialogKey/.test(hook) && /opener/.test(hook) && /\.focus\(\)/.test(hook), 'Hook uses the pure key logic and returns focus to the opener');

@@ -410,7 +410,11 @@ export async function runProjectPersistenceTests() {
     assert(s.getItem(PROJECT_STORAGE_KEY) === before, 'F2 Demo: nothing is saved while the demo plays');
     useSolarStore.setState({ isDemoPlaying: false });
     timers.runAll();
-    assert(mainDoc(s).optimizationMode === 'need', 'F2 Demo: the finished demo plan becomes the saved project');
+    // S1: the finished demo plan is shown but never written over the saved project.
+    assert(s.getItem(PROJECT_STORAGE_KEY) === before, 'F2 Demo: the finished demo plan is not written over the saved project');
+    st().setMonthlyConsumption(2345); // the user keeps working on the demo plan
+    timers.runAll();
+    assert(mainDoc(s).optimizationMode === 'need' && mainDoc(s).demand.monthlyConsumptionKWh === 2345, 'F2 Demo: an edit after the demo is saved');
     assert(readProjectBackups(s).some((e) => e.raw === before && e.reason === 'before_demo'), 'F2 Demo: the project saved before the demo is kept as a backup');
     sess.stop();
   }
@@ -687,6 +691,9 @@ export async function runProjectPersistenceTests() {
     }
     st().setOptimizationMode('need');
     st().stopDemoTour();
+    timers.runAll();
+    assert(mainDoc(s).demand.monthlyConsumptionKWh === 1357, 'N7 Demo: the user\'s last edit is saved before the demo starts');
+    st().setMonthlyConsumption(2468); // S1: only an edit after the demo replaces the saved project
     timers.runAll();
     assert(readProjectBackups(s).some((e) => e.reason === 'before_demo' && JSON.parse(e.raw).demand.monthlyConsumptionKWh === 1357),
       'N7 Demo: the backup taken before the demo includes the user\'s last edit');

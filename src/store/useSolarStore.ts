@@ -478,6 +478,15 @@ function getAnalysisWorker(): Worker | null {
 let annualDayAccumulator: number | null = null;
 // True while a saved project is being applied (see applyRestoredProject).
 let applyingSavedProject = false;
+// The demo tour's scheduled steps and sun-path animation, so stopping the demo cancels them all.
+let demoTimeouts: ReturnType<typeof setTimeout>[] = [];
+let demoInterval: ReturnType<typeof setInterval> | null = null;
+function clearDemoSchedule() {
+  demoTimeouts.forEach((id) => clearTimeout(id));
+  demoTimeouts = [];
+  if (demoInterval !== null) clearInterval(demoInterval);
+  demoInterval = null;
+}
 
 export const useSolarStore = create<SolarStoreState>((set, get) => {
   const initialBuildings = INITIAL_BUILDINGS;
@@ -2177,6 +2186,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     resetToDefaultView: () => {
+      clearDemoSchedule(); // ends the demo, so its remaining steps must not run
       set((state) => ({
         selectedBuildingId: null,
         roofFocusRequest: null,
@@ -2189,6 +2199,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     startDemoTour: () => {
+      clearDemoSchedule();
       // Save the user's latest edit before the demo changes the project (it is backed up next).
       getProjectPersistence()?.flush();
       const state = get();
@@ -2200,27 +2211,31 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         isDemoPlaying: true,
         demoStep: 1,
       });
+      const later = (fn: () => void, ms: number) => {
+        demoTimeouts.push(setTimeout(fn, ms));
+      };
 
-      setTimeout(() => {
+      later(() => {
         set({ demoStep: 2 });
         let currentHour = 8;
-        const interval = setInterval(() => {
+        demoInterval = setInterval(() => {
           currentHour += 0.5;
           get().setTimeOfDay(currentHour);
           if (currentHour >= 16.5) {
-            clearInterval(interval);
+            if (demoInterval !== null) clearInterval(demoInterval);
+            demoInterval = null;
             get().setTimeOfDay(13.0);
           }
         }, 120);
       }, 1500);
 
-      setTimeout(async () => {
+      later(async () => {
         set({ demoStep: 3 });
         get().setShowHeatmap(true);
         await get().runAnalysisForSelectedBuilding();
       }, 4200);
 
-      setTimeout(() => {
+      later(() => {
         set({
           demoStep: 4,
         });
@@ -2228,13 +2243,14 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         get().setMonthlyConsumption(targetBldg.defaultMonthlyKWh);
       }, 6200);
 
-      setTimeout(async () => {
+      later(async () => {
         set({ demoStep: 5 });
         get().setOptimizationMode('need');
         await get().generateSolarLayout();
       }, 7800);
 
-      setTimeout(() => {
+      later(() => {
+        demoTimeouts = [];
         set({
           demoStep: 6,
           isDemoPlaying: false,
@@ -2243,6 +2259,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     stopDemoTour: () => {
+      // Remaining steps would otherwise keep changing the project after the user stopped the demo.
+      clearDemoSchedule();
       set({ isDemoPlaying: false, demoStep: 0 });
     },
 

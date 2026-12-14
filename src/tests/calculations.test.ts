@@ -35,12 +35,14 @@ import { runUiCleanlinessAndIconsTests } from '../../tests/uiCleanlinessAndIcons
 import { runCameraFocusTests } from '../../tests/cameraFocus.test';
 import { runPlannerTests } from '../../tests/planner.test';
 import { runDialogA11yTests } from '../../tests/dialogA11y.test';
+import { runSharedUiTests } from '../../tests/sharedUi.test';
 import { runOnboardingTests } from '../../tests/onboarding.test';
 import { runEconomicsTests } from '../../tests/economics.test';
 import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
 import { runProjectPersistenceTests } from '../../tests/projectPersistence.test';
+import { runProjectDataSafetyTests } from '../../tests/projectDataSafety.test';
 import { runSolarReferenceFixtureTests } from '../../tests/solarReferenceFixtures.test';
 
 async function runUnitTests() {
@@ -114,6 +116,11 @@ async function runUnitTests() {
     process.exit(1);
   }
 
+  const sharedUiResults = runSharedUiTests();
+  if (sharedUiResults.failed > 0) {
+    process.exit(1);
+  }
+
   const yieldModelResults = await runYieldModelTests();
   if (yieldModelResults.failed > 0) {
     process.exit(1);
@@ -171,6 +178,11 @@ async function runUnitTests() {
 
   const persistenceResults = await runProjectPersistenceTests();
   if (persistenceResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const dataSafetyResults = await runProjectDataSafetyTests();
+  if (dataSafetyResults.failed > 0) {
     process.exit(1);
   }
 

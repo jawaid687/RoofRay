@@ -15,7 +15,8 @@ import { useLanguage } from './i18n/useLanguage';
 import { useGuidanceStore } from './store/useGuidanceStore';
 import { shouldHandleGlobalShortcut } from './hooks/dialogFocus';
 import { useSolarStore } from './store/useSolarStore';
-import { getProjectPersistence, shouldApplyUrlBuilding } from './store/projectPersistence';
+import { getProjectPersistence, shouldApplyUrlBuilding, shouldApplyUrlCity } from './store/projectPersistence';
+import { SaveStatusNotice } from './components/ui/SaveStatusNotice';
 
 export function App() {
   const { t } = useLanguage();
@@ -51,7 +52,8 @@ export function App() {
         persistence.protectCurrent('opened_link');
       }
 
-      if (city) {
+      // S1: the city is project data, so a link never changes a restored project's location.
+      if (city && shouldApplyUrlCity(persistence?.report)) {
         setCityPreset(city);
       }
       if (date) {
@@ -195,6 +197,7 @@ export function App() {
 
           {/* Automated Hackathon Demo Banner */}
           <DemoTourOverlay />
+          <SaveStatusNotice />
 
           {/* Subtle Viewport Watermark & Controls Tooltip */}
           <div

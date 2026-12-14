@@ -16,8 +16,7 @@ import {
   Maximize2,
 } from 'lucide-react';
 import { TutorialSectionKey } from '../../config/tutorialContent';
-import { useDialogA11y } from '../../hooks/useDialogA11y';
-import { isBackdropClick } from '../../hooks/dialogFocus';
+import { Dialog } from './primitives/Dialog';
 
 interface GuideItem {
   id: 'start' | 'camera' | TutorialSectionKey;
@@ -35,7 +34,6 @@ export function GuideHelpModal() {
   const isSectionCompleted = useGuidanceStore((s) => s.isSectionCompleted);
 
   const { t } = useLanguage();
-  const dialogRef = useDialogA11y<HTMLDivElement>(isHelpModalOpen, closeHelpModal);
 
   if (!isHelpModalOpen) return null;
 
@@ -98,21 +96,13 @@ export function GuideHelpModal() {
   };
 
   return (
-    <div
+    <Dialog
       id="guide-help-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg/80 animate-fade-in"
-      onClick={(e) => {
-        if (isBackdropClick(e.target, e.currentTarget)) closeHelpModal();
-      }}
+      onClose={closeHelpModal}
+      labelledBy="guide-help-title"
+      backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg/80 animate-fade-in"
+      className="w-full max-w-xl glass-panel bg-surface-1 border border-strong/80 rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="guide-help-title"
-        tabIndex={-1}
-        className="w-full max-w-xl glass-panel bg-surface-1 border border-strong/80 rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
-      >
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-default flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -217,7 +207,6 @@ export function GuideHelpModal() {
             {t.guideHelp.close}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

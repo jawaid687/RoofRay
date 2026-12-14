@@ -7,6 +7,7 @@ import { RecommendationCard } from './RecommendationCard';
 import { ManualLayoutPanel } from './ManualLayoutPanel';
 import { AiAdvisorPanel } from './AiAdvisorPanel';
 import { useReportStore } from '../../store/useReportStore';
+import { Tabs, TabItem, tabId, tabPanelId } from '../ui/primitives/Tabs';
 import {
   Building2,
   Sparkles,
@@ -15,9 +16,12 @@ import {
   MousePointer,
 } from 'lucide-react';
 
+type WorkspaceTab = 'planner' | 'manual' | 'analytics' | 'advisor' | 'rationale';
+const TAB_PREFIX = 'workspace';
+
 export function ControlPanel() {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'planner' | 'manual' | 'analytics' | 'advisor' | 'rationale'>('planner');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('planner');
   const openReport = useReportStore((s) => s.openReport);
   const [isWide, setIsWide] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -44,7 +48,15 @@ export function ControlPanel() {
     }
   }, [activeTab]);
 
-  const handleTabChange = (tab: 'planner' | 'manual' | 'analytics' | 'advisor' | 'rationale') => {
+  const tabItems: ReadonlyArray<TabItem<WorkspaceTab>> = [
+    { id: 'planner', label: t.app.plannerTab, icon: <Building2 className="w-3.5 h-3.5" /> },
+    { id: 'manual', label: t.app.manualTab, icon: <MousePointer className="w-3.5 h-3.5" /> },
+    { id: 'analytics', label: t.app.analyticsTab, icon: <BarChart3 className="w-3.5 h-3.5" /> },
+    { id: 'advisor', label: t.app.aiAdvisorTab, icon: <Sparkles className="w-3.5 h-3.5 text-accent" /> },
+    { id: 'rationale', label: t.app.rationaleTab, icon: <HelpCircle className="w-3.5 h-3.5" /> },
+  ];
+
+  const handleTabChange = (tab: WorkspaceTab) => {
     setActiveTab(tab);
     notifyTabChange(tab);
     if (scrollContainerRef.current) {
@@ -55,71 +67,21 @@ export function ControlPanel() {
   return (
     <aside className={`workspace-panel ${isWide && activeTab === 'advisor' ? 'lg:w-[680px] xl:w-[780px] 2xl:w-[860px]' : 'lg:w-[440px] xl:w-[480px]'} glass-panel bg-bg/98 border-t lg:border-t-0 lg:border-l border-default flex flex-col z-10 overflow-hidden transition-all duration-300 ease-in-out`}>
       {/* Top Segmented Tab Switcher */}
-      <div className="flex border-b border-default bg-bg p-1.5 gap-1 shrink-0 overflow-x-auto">
-        <button
-          onClick={() => handleTabChange('planner')}
-          className={`flex-1 py-1.5 px-2 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${
-            activeTab === 'planner'
-              ? 'bg-surface-2 text-accent font-semibold border border-strong/80 shadow-sm'
-              : 'text-secondary hover:text-primary hover:bg-surface-1/60 border border-transparent font-medium'
-          }`}
-        >
-          <Building2 className="w-3.5 h-3.5" />
-          <span>{t.app.plannerTab}</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('manual')}
-          className={`flex-1 py-1.5 px-2 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${
-            activeTab === 'manual'
-              ? 'bg-surface-2 text-accent font-semibold border border-strong/80 shadow-sm'
-              : 'text-secondary hover:text-primary hover:bg-surface-1/60 border border-transparent font-medium'
-          }`}
-        >
-          <MousePointer className="w-3.5 h-3.5" />
-          <span>{t.app.manualTab}</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('analytics')}
-          className={`flex-1 py-1.5 px-2 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${
-            activeTab === 'analytics'
-              ? 'bg-surface-2 text-accent font-semibold border border-strong/80 shadow-sm'
-              : 'text-secondary hover:text-primary hover:bg-surface-1/60 border border-transparent font-medium'
-          }`}
-        >
-          <BarChart3 className="w-3.5 h-3.5" />
-          <span>{t.app.analyticsTab}</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('advisor')}
-          className={`flex-1 py-1.5 px-2 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${
-            activeTab === 'advisor'
-              ? 'bg-surface-2 text-accent font-semibold border border-strong/80 shadow-sm'
-              : 'text-secondary hover:text-primary hover:bg-surface-1/60 border border-transparent font-medium'
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5 text-accent" />
-          <span>{t.app.aiAdvisorTab}</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('rationale')}
-          className={`flex-1 py-1.5 px-2 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap ${
-            activeTab === 'rationale'
-              ? 'bg-surface-2 text-accent font-semibold border border-strong/80 shadow-sm'
-              : 'text-secondary hover:text-primary hover:bg-surface-1/60 border border-transparent font-medium'
-          }`}
-        >
-          <HelpCircle className="w-3.5 h-3.5" />
-          <span>{t.app.rationaleTab}</span>
-        </button>
-      </div>
+      <Tabs
+        items={tabItems}
+        value={activeTab}
+        onChange={handleTabChange}
+        label={t.app.workspaceTabs}
+        idPrefix={TAB_PREFIX}
+        className="flex border-b border-default bg-bg p-1.5 gap-1 shrink-0 overflow-x-auto"
+      />
 
       {/* Content Body with Guaranteed Scroll Reset */}
       <div
         ref={scrollContainerRef}
+        id={tabPanelId(TAB_PREFIX)}
+        role="tabpanel"
+        aria-labelledby={tabId(TAB_PREFIX, activeTab)}
         className={`flex-1 ${
           activeTab === 'advisor' || activeTab === 'planner'
             ? 'min-h-0 overflow-hidden flex flex-col p-0'

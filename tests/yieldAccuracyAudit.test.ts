@@ -139,7 +139,8 @@ export async function runYieldAccuracyAuditTests() {
   // Fails if the panel card or hover card go back to one decimal place.
   // ---------------------------------------------------------------------------------------
   assert(formatShadingLossPct(7.64) === '8%' && formatShadingLossPct(0.4) === '0%' && formatShadingLossPct(null) === '—', 'D2: shading loss formatted to whole percent');
-  for (const file of ['src/components/ui/PanelInspectCard.tsx', 'src/three/SolarPanelMesh.tsx']) {
+  // Both cards format their rows in panelDetailRows (U3) and render them through PanelDetails.
+  for (const file of ['src/components/ui/panelDetailRows.ts']) {
     const src = readFileSync(file, 'utf8');
     assert(src.includes('formatShadingLossPct(') && !/loss\.toFixed\(1\)/.test(src), `D2: ${file} uses the whole-percent format`);
   }

@@ -173,6 +173,7 @@ export interface TranslationSchema {
     analyticsTab: string;
     rationaleTab: string;
     aiAdvisorTab: string;
+    workspaceTabs: string;
     illustrativeNotice: string;
     weatherInformedBadge: string;
     clearSkyBadge: string;
@@ -1004,6 +1005,19 @@ export interface TranslationSchema {
     savingsShare: string;
     dayOfYear: string;
     dateSweepHint: string;
+    ghostInvalid: string;
+    ghostLowExposure: string;
+    ghostPortrait: string;
+    ghostLandscape: string;
+    ghostAnnualExposure: string;
+    ghostAnnualYield: string;
+    ghostSunlightNow: string;
+    ghostTapToPlace: string;
+    ghostClickToPlace: string;
+    ghostBlocked: string;
+    ghostSetbackRule: string;
+    ghostObstacleRule: string;
+    ghostOverlapRule: string;
   };
   heatmapLegend: {
     livePass: string;
@@ -1139,6 +1153,12 @@ export interface TranslationSchema {
     skip: string;
     finish: string;
     stepOf: string;
+  };
+  saveNotice: {
+    blocked: string;
+    otherTab: string;
+    loadLatest: string;
+    dismiss: string;
   };
   common: {
     kwhPerYear: string;
@@ -1315,6 +1335,7 @@ export const translations: Record<Language, TranslationSchema> = {
       analyticsTab: 'Economics',
       rationaleTab: 'Why Plan',
       aiAdvisorTab: 'AI Advisor',
+      workspaceTabs: 'Workspace sections',
       illustrativeNotice: 'Illustrative Archetypes: 3D buildings provide demonstration geometry for raycast testing. Choosing a city updates true sun coordinates.',
       weatherInformedBadge: 'NASA POWER Satellite Data',
       clearSkyBadge: 'Clear-Sky Raycasting',
@@ -2179,6 +2200,19 @@ export const translations: Record<Language, TranslationSchema> = {
       savingsShare: 'Savings share',
       dayOfYear: 'Day of year',
       dateSweepHint: 'Drag to sweep the date and watch the sun path and roof shadows change',
+      ghostInvalid: 'Invalid Placement',
+      ghostLowExposure: 'Low Exposure Warning',
+      ghostPortrait: 'portrait',
+      ghostLandscape: 'landscape',
+      ghostAnnualExposure: 'Annual Exposure:',
+      ghostAnnualYield: 'Annual Yield:',
+      ghostSunlightNow: 'Sunlight Now:',
+      ghostTapToPlace: 'Tap to place',
+      ghostClickToPlace: 'Click to place • Q / E rotate',
+      ghostBlocked: 'Placement blocked at this spot.',
+      ghostSetbackRule: 'Keep panels ≥ 0.8m from perimeter.',
+      ghostObstacleRule: 'Maintain ≥ 0.5m obstacle buffer.',
+      ghostOverlapRule: 'Overlaps existing solar panel.',
     },
     heatmapLegend: {
       livePass: 'Live Shading Pass',
@@ -2332,6 +2366,12 @@ export const translations: Record<Language, TranslationSchema> = {
       skip: 'Skip',
       finish: 'Finish',
       stepOf: 'Step',
+    },
+    saveNotice: {
+      blocked: 'Your changes are not being saved: browser storage is full or blocked. Your last saved version is unchanged.',
+      otherTab: 'This project changed in another tab. Changes here are not being saved; they are kept as a backup. Load the latest version to continue.',
+      loadLatest: 'Load latest',
+      dismiss: 'Dismiss',
     },
     common: {
       kwhPerYear: 'kWh/yr',
@@ -2506,6 +2546,7 @@ export const translations: Record<Language, TranslationSchema> = {
       analyticsTab: 'অর্থনীতি',
       rationaleTab: 'কেন প্ল্যান করবেন',
       aiAdvisorTab: 'এআই উপদেষ্টা',
+      workspaceTabs: 'কাজের বিভাগ',
       illustrativeNotice: 'দৃষ্টান্তমূলক মডেল: থ্রি-ডি ভবনগুলো রে-কাস্টিং পরীক্ষার জন্য সিমুলেটেড আর্কিটাইপ। শহর নির্বাচনে সূর্যের পথ ও রোদ আপডেট হয়।',
       weatherInformedBadge: 'নাসা পাওয়ার ওয়েদার ডেটা',
       clearSkyBadge: 'ক্লিয়ার-স্কাই রে-কাস্টিং',
@@ -3370,6 +3411,19 @@ export const translations: Record<Language, TranslationSchema> = {
       savingsShare: 'সাশ্রয়ের অংশ',
       dayOfYear: 'বছরের দিন',
       dateSweepHint: 'তারিখ পরিবর্তন করে সূর্যের পথ ও ছাদের ছায়া দেখতে টানুন',
+      ghostInvalid: 'এখানে বসানো যাবে না',
+      ghostLowExposure: 'সতর্কতা: কম রোদ',
+      ghostPortrait: 'লম্বালম্বি',
+      ghostLandscape: 'আড়াআড়ি',
+      ghostAnnualExposure: 'বার্ষিক রোদ:',
+      ghostAnnualYield: 'বার্ষিক উৎপাদন:',
+      ghostSunlightNow: 'এখন রোদ:',
+      ghostTapToPlace: 'বসাতে ট্যাপ করুন',
+      ghostClickToPlace: 'বসাতে ক্লিক করুন • Q / E ঘোরান',
+      ghostBlocked: 'এই জায়গায় প্যানেল বসানো যাবে না।',
+      ghostSetbackRule: 'ছাদের কিনারা থেকে প্যানেল ≥ 0.8m দূরে রাখুন।',
+      ghostObstacleRule: 'বাধা থেকে ≥ 0.5m দূরত্ব রাখুন।',
+      ghostOverlapRule: 'আগে বসানো প্যানেলের ওপর পড়ছে।',
     },
     heatmapLegend: {
       livePass: 'লাইভ ছায়া বিশ্লেষণ',
@@ -3523,6 +3577,12 @@ export const translations: Record<Language, TranslationSchema> = {
       skip: 'টিউটোরিয়াল বাদ দিন',
       finish: 'সম্পন্ন',
       stepOf: 'ধাপ',
+    },
+    saveNotice: {
+      blocked: 'আপনার পরিবর্তনগুলো সংরক্ষণ হচ্ছে না: ব্রাউজারের স্টোরেজ ভরে গেছে বা বন্ধ আছে। সর্বশেষ সংরক্ষিত সংস্করণটি অপরিবর্তিত আছে।',
+      otherTab: 'এই প্রকল্পটি অন্য একটি ট্যাবে বদলানো হয়েছে। এখানে করা পরিবর্তন সংরক্ষণ হচ্ছে না, তবে ব্যাকআপ হিসেবে রাখা হচ্ছে। চালিয়ে যেতে সর্বশেষ সংস্করণটি খুলুন।',
+      loadLatest: 'সর্বশেষ সংস্করণ খুলুন',
+      dismiss: 'বন্ধ করুন',
     },
     common: {
       kwhPerYear: 'কিলোওয়াট-ঘণ্টা/বছর',

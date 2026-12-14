@@ -16,8 +16,6 @@ import {
   getBestPanelKWh,
   getRelativeYield,
   getYieldOverlayMaterial,
-  getPanelShadingLossPct,
-  formatShadingLossPct,
   placeHoverCard,
 } from './panelYieldView';
 import { useLanguage } from '../i18n/useLanguage';
@@ -25,7 +23,8 @@ import { viewGesture } from './touchGesture';
 import { inspectPanel } from './panelInspect';
 
 type CalculatePosition = NonNullable<React.ComponentProps<typeof Html>['calculatePosition']>;
-import { formatCurrency } from '../utils/currency';
+import { PanelDetails } from '../components/ui/PanelDetails';
+import { panelDetailRows } from '../components/ui/panelDetailRows';
 
 interface SolarPanelMeshProps {
   panel: PlacedPanel;
@@ -213,24 +212,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
         >
           <div ref={hoverCardRef} className="min-w-[180px] whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950/90 px-2.5 py-2 text-xs text-primary shadow-xl backdrop-blur-md font-sans">
             <div className="mb-1 font-semibold text-primary">{t.panelYield.cardTitle}</div>
-            <div className="flex justify-between gap-3">
-              <span className="text-secondary">{t.panelYield.energy}</span>
-              <span className="font-mono">{panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} ${t.common.kwhPerYear}` : '—'}</span>
-            </div>
-            <div className="flex justify-between gap-3">
-              <span className="text-secondary">{t.panelYield.shadingLoss}</span>
-              <span className="font-mono">
-                {formatShadingLossPct(getPanelShadingLossPct(panel))}
-              </span>
-            </div>
-            <div className="flex justify-between gap-3">
-              <span className="text-secondary">{t.panelYield.savingsShare}</span>
-              <span className="font-mono">
-                {panel.annualKWh !== undefined && systemKWh > 0
-                  ? `${formatCurrency((systemSavings * panel.annualKWh) / systemKWh, currency)}/yr`
-                  : '—'}
-              </span>
-            </div>
+            <PanelDetails rows={panelDetailRows(panel, t, { systemSavings, systemKWh, currency })} variant="hover" />
           </div>
         </Html>
       )}

@@ -4,8 +4,8 @@ import { PANEL_TYPES } from '../../data/panelTypes';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { clearPanelSelection, usePanelInspect } from '../../three/panelInspect';
-import { formatShadingLossPct, getPanelShadingLossPct } from '../../three/panelYieldView';
-import { formatCurrency } from '../../utils/currency';
+import { PanelDetails } from './PanelDetails';
+import { panelDetailRows } from './panelDetailRows';
 
 /**
  * The touch counterpart of the panel hover card. On phones and tablets it is a one-line strip along
@@ -34,17 +34,7 @@ export function PanelInspectCard() {
   const model = PANEL_TYPES.find((type) => type.wattage === panel.wattage)?.name ?? `${t.panelYield.cardTitle} · ${rating}`;
   const orientation = panel.orientation === 'portrait' ? t.panelConfig.portrait : t.panelConfig.landscape;
 
-  const loss = getPanelShadingLossPct(panel);
-  const rows = [
-    [t.panelYield.energy, panel.annualKWh !== undefined ? `${Math.round(panel.annualKWh)} ${t.common.kwhPerYear}` : '—'],
-    [t.panelYield.shadingLoss, formatShadingLossPct(loss)],
-    [
-      t.panelYield.savingsShare,
-      panel.annualKWh !== undefined && systemKWh > 0
-        ? `${formatCurrency((systemSavings * panel.annualKWh) / systemKWh, currency)}/yr`
-        : '—',
-    ],
-  ];
+  const rows = panelDetailRows(panel, t, { systemSavings, systemKWh, currency });
 
   return (
     <section
@@ -72,14 +62,11 @@ export function PanelInspectCard() {
       >
         <X className="w-4 h-4" />
       </button>
-      <dl className="col-start-1 row-start-2 grid grid-cols-[repeat(3,auto)] justify-between gap-2 lg:col-span-2 lg:block lg:pr-3 lg:space-y-0.5">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex flex-col justify-between lg:flex-row lg:gap-3">
-            <dt className="text-secondary max-lg:leading-tight">{label}</dt>
-            <dd className="font-mono whitespace-nowrap max-lg:text-[15px] max-lg:font-semibold max-[389px]:text-[13px]">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <PanelDetails
+        rows={rows}
+        variant="inspect"
+        className="col-start-1 row-start-2 grid grid-cols-[repeat(3,auto)] justify-between gap-2 lg:col-span-2 lg:block lg:pr-3 lg:space-y-0.5"
+      />
     </section>
   );
 }

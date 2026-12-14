@@ -19,7 +19,7 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1207 tests pass (`npm test`), 57 worker tests, type check and build clean after U2.
+- 1281 tests pass (`npm test`), 57 worker tests, type check and build clean after S1+U3.
 
 ## Status
 | Task | State | Commit | Notes |
@@ -30,9 +30,9 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 | E3 D3 glass angle + temperature + 14% loss | DONE | f9b1f5f | Validation: Dhaka +2.3% annual, Phoenix +2.5% (nRMSE 3.1%), London +9.6% PENDING E4; loss chain within ±5% everywhere; IAM within 0.4 pt of PVGIS l_aoi |
 | E4 D2 diffuse split + sky view | DONE | 8d2d394 | vs PVGIS annual: Dhaka −0.8%, Phoenix +1.1% (nRMSE 2.9%), London +2.7% (nRMSE 3.6%) — all bands pass. SVF 24×16 rays, analytic error ≤0.014; bldg-1 analysis 189→242 ms. Dhaka demo shading losses rise (bldg-3 14.3→18.7%, beside 26 m bldg-2) |
 | E5 docs and advisor wording | DONE | 22f8ab5 | EN/BN docs, docsData, report disclosure + basis, advisor basis wording, analysis card uses model POA. Per-panel basis/temperature flags not shown in UI yet (U8) |
-| U2 quick fixes | DONE | see git log | Single report mount (useReportStore); heatmap quick toggle labels live/annual/monthly; useDialogA11y (focus trap, Escape, focus return) on report + Guide; global shortcuts ignored while a modal or input has focus; fade/pulse keyframes with reduced motion; ~48 new EN/BN keys, 128 English fallbacks removed; report methodology follows yield basis. Browser-checked: Escape/focus return, Backspace in report keeps panels, BN labels |
-| U3 shared UI parts | NEXT | | |
-| U4 mobile layout | TODO | | |
+| U2 quick fixes | DONE | b1eb296 | Single report mount (useReportStore); heatmap quick toggle labels live/annual/monthly; useDialogA11y (focus trap, Escape, focus return) on report + Guide; global shortcuts ignored while a modal or input has focus; fade/pulse keyframes with reduced motion; ~48 new EN/BN keys, 128 English fallbacks removed; report methodology follows yield basis. Browser-checked: Escape/focus return, Backspace in report keeps panels, BN labels |
+| S1 data safety + U3 shared UI parts | DONE | see git log | S1: save-status notice (blocked / other tab, Load latest), demo never autosaved, demo stop cancels steps, other-tab pause, ?city= ignored on restored project, backup eviction keeps before_demo. U3: primitives Button/IconButton, Tabs (ControlPanel), Dialog (report, guide), Sheet (unmounted, for U4), PanelDetails shared rows; PanelGhost translated. Stat/OverlayLayer skipped. Browser-checked tabs + other-tab notice |
+| U4 mobile layout | NEXT | | |
 | U5 preferences + mode switch | TODO | | |
 | U6 Simple Mode | TODO | | |
 | U7 theme | TODO | | |
@@ -54,6 +54,11 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - U2: report header label "VALIDATED DIGITAL TWIN" left unchanged (wording is a product decision; it may overstate).
 - U2: still English in Bangla mode: PanelGhost hover card, AI advisor "Applied Tariff"/"N/A", generated text in recommendation.ts/optimizationEngine.ts.
 - E4: if NASA diffuse is missing, zero or above GHI for a month, that month uses the clear-sky model's diffuse share (labelled); monthly Erbs not implemented (coefficients unverified).
+- S1: save status (ok/blocked/paused_demo/paused_other_tab) on the persistence session; `SaveStatusNotice` (role=status) shows only for blocked/other tab. It offers no backup restore (blocked cannot write the safety copy; other-tab would overwrite that tab's project); `restoreLatestBackup()` exists (keeps current as `before_restore`, refused while paused) for a later recovery UI. `before_restore` copies are evicted first after tab copies. Wording provisional.
+- S1: the demo's plan is shown but never auto-saved; the next user edit saves it, with the pre-demo project kept as `before_demo`. Stop/Reset view cancel all remaining demo steps and the sun animation.
+- S1: another tab's newer save pauses saving in this tab (no auto-reload); this tab's edits go to backups (`edited_while_paused`, latest only; if that copy fails, status is blocked). The notice offers "Load latest" (restoreNow: loads the other tab's project, resumes saving); dismiss keeps the pause. Known LOW: if two tabs' storage events cross, both may pause; each recovers with Load latest.
+- S1: `?city=` is ignored when a project was restored (location/currency are project data); date/time/mode still apply.
+- S1: legacy 0.15 tariff stays as written and flagged unconfirmed (unchanged).
 
 ## Known facts
 - NASA climatology T2M_MAX is a record extreme, not a mean daily max; T2M_MAX_AVG is a mean of yearly
