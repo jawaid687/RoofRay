@@ -115,4 +115,4 @@ STOPPED: Phase 2B (trees, background buildings) needs owner approval.
   776 to 874, triangles 35304 to 39560, bundle 1933 to 1935 kB, no new downloads. Solar results identical.
   Browser scripts must use a freshly started dev server: after edits an old one serves a second copy of
   the store to imported scripts.
-- Next: owner review. No Phase 3 without approval.
+- Owner disliked the result: reverted in `f9fdb8a`. Next: wait for instructions.

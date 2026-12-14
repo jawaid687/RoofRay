@@ -12,8 +12,8 @@ Last checkpoint: 2026-12-15 (Asia/Dhaka).
   Deployment: not performed by this work; what is live online is unknown (REPORTED: `MISTAKES.md`
   on the docs branch names `https://roofray.roofray.workers.dev`).
 - **Active branch:** `feature/roofray-background-buildings`.
-- **Latest verified code commit:** `650ebfd`. Documentation commits (this file) sit on top of it.
-- **Next task:** PENDING owner review of the three scenery buildings' look. Do not start Phase 3.
+- **Latest verified code commit:** `f9fdb8a`. Documentation commits (this file) sit on top of it.
+- **Next task:** none approved. The owner removed the three outer buildings; wait for instructions.
 - **Priority (owner, 2026-12-15):** desktop/web first. Real-phone testing and mobile polish are
   deferred until the website is functionally and visually complete.
 
@@ -58,7 +58,7 @@ The branches are one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → 
 brings in everything above.
 
 ## D. Git state (VERIFIED 2026-12-15)
-- Branch `feature/roofray-background-buildings`: code `650ebfd` plus a documentation commit, pushed, clean.
+- Branch `feature/roofray-background-buildings`: code `f9fdb8a` plus a documentation commit, pushed, clean.
 - `main` = `origin/main` = `54ef52b`.
 - Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs`
   (`feature/roofray-live-docs`, `2d3df00`, clean). Never touch the docs worktree.
@@ -82,13 +82,9 @@ brings in everything above.
 ## E. Tasks, in the approved order
 - **Completed:** everything in C.
 - **In progress:** none.
-- **Phase 2C done (`650ebfd`, owner review PENDING):** three scenery buildings beside the ring road
-  (`src/three/backgroundBuildings.ts`, `SceneryMesh` in `BuildingMesh.tsx`), same facade, roof, parapet
-  and equipment as the eight. Not selectable, cast no shadow, not in the solar model. A test over all
-  16 city presets bounds them: new shade only with the sun below 8 degrees (highest 5.9) and under
-  0.01% of a roof's yearly sun (worst 0.0085%). Entered coordinates are not covered. Moving or raising
-  one can break the bound. A first try with custom Blender models looked disconnected and was dropped.
-  Later: shrubs, street furniture, antennas.
+- **Phase 2C removed (`f9fdb8a`):** three scenery buildings were built (`650ebfd`), and the owner disliked them
+  outside the ring road, both as custom Blender models and in the eight buildings' style. Reverted. Do not
+  add outer buildings again without a new request. Later: shrubs, street furniture, antennas.
 - **Blocked:** none.
 - **Deferred:** U7 light theme; real-phone testing and mobile polish.
 
@@ -108,7 +104,7 @@ Run: `npm test`, `npm run test:worker`, `npx tsc --noEmit -p .`, `npm run build`
 **Never run** `test:wrangler`, `test:integration`, `test:browser`, `test:gemini`, `test:all`, or anything
 that triggers the AI advisor (real Gemini credits). Never `npm run deploy` or `wrangler deploy`.
 
-VERIFIED on `650ebfd` (2026-12-15): 1456 app tests and 57 worker tests pass, type check and build clean.
+VERIFIED on `f9fdb8a` (2026-12-15): 1447 app tests and 57 worker tests pass, type check and build clean.
 Browser: headless installed Chrome at 1440 and 390 wide with `/api/ai/*` blocked; dev server
 `npx vite --port <free> --strictPort` (stop only the process you started). Playwright is not installed
 on the owner's PC.
@@ -146,7 +142,7 @@ Blender 5.3.1 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`), r
    `ROOFRAY_ROADMAP.md`, `ROOFRAY_COMPETITION_READINESS.md`, `MISTAKES.md` (past mistakes), `GEMINI.md`
    (older architecture notes; this file wins where they differ).
 2. `git fetch origin`, work on `feature/roofray-background-buildings` (or a new branch from it), confirm
-   `650ebfd` is an ancestor of HEAD and the tree is clean. If not, stop and report.
+   `f9fdb8a` is an ancestor of HEAD and the tree is clean. If not, stop and report.
 3. Do only the task the owner approves. Files for the last task: `src/three/Neighborhood.tsx`,
    `streetLayout.ts`, `assets/AssetModel.tsx`, `assets/manifest.ts`, `tests/assetPipeline.test.ts`,
    `tests/streetLayout.test.ts`.
@@ -157,7 +153,7 @@ Blender 5.3.1 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`), r
 ### Resume prompt (copy into a new Claude or ChatGPT session)
 > Continue the RoofRay project (GitHub `jawaid687/roofray`; on the owner's PC at `D:\Projects\RoofRay`).
 > Check out `feature/roofray-background-buildings` and read `ROOFRAY_HANDOFF.md` and `CLAUDE.md` before
-> anything else. Verify that `650ebfd` is in the history and the working tree is clean; report any
+> anything else. Verify that `f9fdb8a` is in the history and the working tree is clean; report any
 > difference. Desktop/web comes first; skip phone testing. Do not merge, deploy, force-push, touch
 > `main`, stashes or the docs worktree, or run Gemini test scripts. Do not repeat earlier audits. Tell me
 > the next pending task from the handoff and wait for my approval before building. Keep the handoff
