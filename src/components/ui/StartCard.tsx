@@ -23,8 +23,10 @@ const PRIMARY =
  * The one first-run introduction. It is not a dialog: nothing behind it is covered by a backdrop
  * and nothing has to be answered. It floats over the 3D view, so it takes no height from the view or
  * the Planner. On narrow screens it is a two-row strip and the explanations open on request.
+ * In the U4 phone and portrait-tablet layout (placement "sheet") the strip sits at the top of the
+ * bottom sheet, so it never covers the roof.
  */
-export function StartCard({ viewport }: { viewport: HTMLElement | null }) {
+export function StartCard({ viewport = null, placement = 'canvas' }: { viewport?: HTMLElement | null; placement?: 'canvas' | 'sheet' }) {
   const isWide = useWideScreen();
   const isOpen = useGuidanceStore((s) => s.isStartCardOpen);
   const index = useGuidanceStore((s) => s.startCardStep);
@@ -118,7 +120,11 @@ export function StartCard({ viewport }: { viewport: HTMLElement | null }) {
       onKeyDown={(e) => {
         if (e.key === 'Escape') close('dismissed');
       }}
-      className="start-card-enter absolute flex flex-col bg-surface-1 border-strong max-lg:top-2 max-lg:left-2 max-lg:right-2 max-lg:z-20 max-lg:max-w-md max-lg:max-h-[calc(100%-4rem)] max-lg:rounded-xl max-lg:border max-lg:shadow-2xl lg:right-4 lg:top-14 lg:z-20 lg:w-[min(380px,calc(100%-18.5rem))] lg:max-h-[calc(100%-4.5rem)] lg:rounded-2xl lg:border lg:shadow-2xl"
+      className={
+        placement === 'sheet'
+          ? 'start-card-enter relative shrink-0 mb-2 flex flex-col bg-surface-2/60 border border-strong rounded-xl max-h-[min(45dvh,22rem)]'
+          : 'start-card-enter absolute flex flex-col bg-surface-1 border-strong max-lg:top-2 max-lg:left-2 max-lg:right-2 max-lg:z-20 max-lg:max-w-md max-lg:max-h-[calc(100%-4rem)] max-lg:rounded-xl max-lg:border max-lg:shadow-2xl lg:right-4 lg:top-14 lg:z-20 lg:w-[min(380px,calc(100%-18.5rem))] lg:max-h-[calc(100%-4.5rem)] lg:rounded-2xl lg:border lg:shadow-2xl'
+      }
     >
       <div className="shrink-0 flex items-start justify-between gap-3 px-4 pt-3 max-lg:items-center max-lg:px-3 max-lg:pt-1 lg:px-5 lg:pt-4">
         <div>
@@ -225,5 +231,6 @@ export function StartCard({ viewport }: { viewport: HTMLElement | null }) {
     </section>
   );
 
+  if (placement === 'sheet') return card;
   return viewport ? createPortal(card, viewport) : null;
 }

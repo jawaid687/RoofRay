@@ -18,8 +18,62 @@ import {
   Compass as CompassIcon,
 } from 'lucide-react';
 
+/**
+ * Sun and time controls over the 3D view (side layouts). On a portrait phone or tablet (U4) the same
+ * body sits in a section of the bottom sheet instead, opened from the sheet's title row.
+ */
 export function ViewportControls() {
   const [isExpanded, setIsExpanded] = useState(false);
+
+  return (
+    <div
+      className={`absolute bottom-2 left-2 right-2 lg:bottom-5 lg:right-auto lg:left-5 pointer-events-none flex flex-col items-start justify-end gap-1 ${
+        isExpanded ? 'max-lg:top-2 z-30 lg:z-10' : 'z-10'
+      }`}
+    >
+      <div
+        id="sun-controls"
+        className={`glass-panel bg-surface-1/95 rounded-xl p-3 shadow-xl border border-default/90 max-w-xl w-full min-h-0 overflow-y-auto pointer-events-auto lg:block ${
+          isExpanded ? 'block' : 'hidden'
+        }`}
+      >
+        <SunControlsBody />
+      </div>
+
+      {/* Narrow screens: one button, so the controls never hide the roof unless asked for */}
+      <SunControlsToggle
+        expanded={isExpanded}
+        onToggle={() => setIsExpanded(!isExpanded)}
+        className="lg:hidden shadow-xl pointer-events-auto"
+      />
+    </div>
+  );
+}
+
+/** The time button that opens the sun controls (id sun-controls-toggle; one layout renders it at a time). */
+export function SunControlsToggle({ expanded, onToggle, className = '' }: { expanded: boolean; onToggle: () => void; className?: string }) {
+  const { t } = useLanguage();
+  const formattedTime = useSolarStore((s) => s.sunState.formattedTime);
+  return (
+    <button
+      type="button"
+      id="sun-controls-toggle"
+      onClick={onToggle}
+      aria-expanded={expanded}
+      aria-controls="sun-controls"
+      aria-label={t.viewportControls.noaaSunModel}
+      title={t.viewportControls.noaaSunModel}
+      className={`shrink-0 h-11 px-3 rounded-xl glass-panel bg-surface-1/95 border border-default flex items-center gap-2 text-xs font-mono font-bold text-accent ${className}`}
+    >
+      <Sun className="w-4 h-4" />
+      <span>{formattedTime}</span>
+      {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
+    </button>
+  );
+}
+
+/** Time, date, playback and scene toggles: the content of #sun-controls in every layout. */
+export function SunControlsBody() {
   const { t, language } = useLanguage();
   const dateTime = useSolarStore((s) => s.dateTime);
   const timeDecimal = useSolarStore((s) => s.dateTime.timeDecimal);
@@ -77,232 +131,204 @@ export function ViewportControls() {
   };
 
   return (
-    <div
-      className={`absolute bottom-2 left-2 right-2 lg:bottom-5 lg:right-auto lg:left-5 pointer-events-none flex flex-col items-start justify-end gap-1 ${
-        isExpanded ? 'max-lg:top-2 z-30 lg:z-10' : 'z-10'
-      }`}
-    >
-      <div
-        id="sun-controls"
-        className={`glass-panel bg-surface-1/95 rounded-xl p-3 shadow-xl border border-default/90 max-w-xl w-full min-h-0 overflow-y-auto pointer-events-auto lg:block ${
-          isExpanded ? 'block' : 'hidden'
-        }`}
-      >
-        <div className="flex flex-col gap-2.5">
-          {/* Header Row: Sun Time, Playback Controls & Coordinates */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2">
-              <Sun className="w-3.5 h-3.5 text-accent" />
-              <span className="font-semibold text-primary">{t.viewportControls.noaaSunModel}</span>
-              <span
-                className={`font-mono px-2 py-0.5 rounded text-xs font-medium border transition-colors ${
-                  isPlayingYear
-                    ? 'bg-sky-500/20 text-info border-sky-400/40 shadow-sm'
-                    : 'bg-surface-1/80 text-secondary border-strong/80'
-                }`}
-                title={`${vc.simulationDate}: ${formattedDate}`}
-              >
-                {formattedDate}
-              </span>
-              <span className="font-mono text-accent font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-xs">
-                {sunState.formattedTime}
-              </span>
-            </div>
+    <div className="flex flex-col gap-2.5">
+      {/* Header Row: Sun Time, Playback Controls & Coordinates */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2">
+          <Sun className="w-3.5 h-3.5 text-accent" />
+          <span className="font-semibold text-primary">{t.viewportControls.noaaSunModel}</span>
+          <span
+            className={`font-mono px-2 py-0.5 rounded text-xs font-medium border transition-colors ${
+              isPlayingYear
+                ? 'bg-sky-500/20 text-info border-sky-400/40 shadow-sm'
+                : 'bg-surface-1/80 text-secondary border-strong/80'
+            }`}
+            title={`${vc.simulationDate}: ${formattedDate}`}
+          >
+            {formattedDate}
+          </span>
+          <span className="font-mono text-accent font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-xs">
+            {sunState.formattedTime}
+          </span>
+        </div>
 
-            {/* Play Day & Play Year Animation Controls (FR-2.4) */}
-            <div data-tour="sun-simulation" className="flex items-center gap-1.5">
-              <button
-                onClick={togglePlayDay}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-                  isPlayingDay
-                    ? 'bg-accent text-slate-950 font-bold shadow-sm'
-                    : 'bg-surface-1/80 hover:bg-slate-800 text-secondary border border-strong/80'
-                }`}
-                title={isPlayingDay ? t.viewportControls.pause : t.viewportControls.playDay}
-              >
-                {isPlayingDay ? <Pause className="w-3 h-3 fill-current" /> : <Play className="w-3 h-3 fill-current" />}
-                <span>{isPlayingDay ? t.viewportControls.pause : t.viewportControls.playDay}</span>
-              </button>
+        {/* Play Day & Play Year Animation Controls (FR-2.4) */}
+        <div data-tour="sun-simulation" className="flex items-center gap-1.5">
+          <button
+            onClick={togglePlayDay}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+              isPlayingDay
+                ? 'bg-accent text-slate-950 font-bold shadow-sm'
+                : 'bg-surface-1/80 hover:bg-slate-800 text-secondary border border-strong/80'
+            }`}
+            title={isPlayingDay ? t.viewportControls.pause : t.viewportControls.playDay}
+          >
+            {isPlayingDay ? <Pause className="w-3 h-3 fill-current" /> : <Play className="w-3 h-3 fill-current" />}
+            <span>{isPlayingDay ? t.viewportControls.pause : t.viewportControls.playDay}</span>
+          </button>
 
-              <button
-                onClick={togglePlayYear}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
-                  isPlayingYear
-                    ? 'bg-sky-400 text-slate-950 font-bold shadow-sm'
-                    : 'bg-surface-1/80 hover:bg-slate-800 text-secondary border border-strong/80'
-                }`}
-                title={isPlayingYear ? t.viewportControls.pause : t.viewportControls.playYear}
-              >
-                {isPlayingYear ? <Pause className="w-3 h-3 fill-current" /> : <RotateCw className="w-3 h-3" />}
-                <span>{isPlayingYear ? t.viewportControls.pause : t.viewportControls.playYear}</span>
-              </button>
+          <button
+            onClick={togglePlayYear}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
+              isPlayingYear
+                ? 'bg-sky-400 text-slate-950 font-bold shadow-sm'
+                : 'bg-surface-1/80 hover:bg-slate-800 text-secondary border border-strong/80'
+            }`}
+            title={isPlayingYear ? t.viewportControls.pause : t.viewportControls.playYear}
+          >
+            {isPlayingYear ? <Pause className="w-3 h-3 fill-current" /> : <RotateCw className="w-3 h-3" />}
+            <span>{isPlayingYear ? t.viewportControls.pause : t.viewportControls.playYear}</span>
+          </button>
 
-              {/* Speed Multiplier */}
-              <SegmentedControl
-                label={t.locationTime.speed}
-                value={playSpeed}
-                onChange={setPlaySpeed}
-                options={[1, 2, 4].map((spd) => ({ value: spd, label: `${spd}x` }))}
-              />
-            </div>
+          {/* Speed Multiplier */}
+          <SegmentedControl
+            label={t.locationTime.speed}
+            value={playSpeed}
+            onChange={setPlaySpeed}
+            options={[1, 2, 4].map((spd) => ({ value: spd, label: `${spd}x` }))}
+          />
+        </div>
 
-            <div className="flex items-center gap-2.5 text-xs text-secondary font-mono">
-              <span title={vc.elevationTitle}>{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
-              <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
-            </div>
-          </div>
-
-          {/* Time Slider (00:00 to 24:00) */}
-          <div className="flex items-center gap-2.5">
-            <span className="text-xs font-mono text-secondary w-8">00:00</span>
-            <input
-              type="range"
-              min={0}
-              max={24}
-              step={0.1}
-              value={timeDecimal}
-              onChange={(e) => setTimeOfDay(parseFloat(e.target.value))}
-              className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-amber-400 hover:accent-amber-300"
-            />
-            <span className="text-xs font-mono text-secondary w-8 text-right">24:00</span>
-          </div>
-
-          {/* Date sweep: scrub the day of the year to watch the sun and roof shadows move */}
-          <DateSweepRow />
-
-          {/* Quick Sun Anchors & Scene Toggles */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-default/60">
-            {/* Quick Astronomical Solar Anchors */}
-            <div className="flex items-center gap-1.5 text-xs font-mono">
-              {sunState.sunrise && (
-                <button
-                  onClick={handleJumpSunrise}
-                  className="px-2 py-1 rounded-md bg-surface-1/60 hover:bg-slate-800 text-secondary flex items-center gap-1 border border-default text-xs"
-                  title={`${vc.jumpSunrise} (${sunState.sunrise.localTimeFormatted})`}
-                  aria-label={vc.jumpSunrise}
-                >
-                  <Sunrise className="w-3 h-3 text-accent" />
-                  <span>{sunState.sunrise.localTimeFormatted}</span>
-                </button>
-              )}
-
-              <button
-                onClick={() => {
-                  const parts = sunState.solarNoon.localTimeFormatted.split(':').map(Number);
-                  setTimeOfDay(parts[0] + parts[1] / 60);
-                }}
-                className="px-2 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-accent flex items-center gap-1 border border-amber-500/30 font-semibold text-xs"
-                title={`${vc.jumpNoon} (${sunState.solarNoon.localTimeFormatted})`}
-                aria-label={vc.jumpNoon}
-              >
-                <Sun className="w-3 h-3 text-accent" />
-                <span>{sunState.solarNoon.localTimeFormatted}</span>
-              </button>
-
-              {sunState.sunset && (
-                <button
-                  onClick={handleJumpSunset}
-                  className="px-2 py-1 rounded-md bg-surface-1/60 hover:bg-slate-800 text-secondary flex items-center gap-1 border border-default text-xs"
-                  title={`${vc.jumpSunset} (${sunState.sunset.localTimeFormatted})`}
-                  aria-label={vc.jumpSunset}
-                >
-                  <Sunset className="w-3 h-3 text-accent" />
-                  <span>{sunState.sunset.localTimeFormatted}</span>
-                </button>
-              )}
-            </div>
-
-            {/* Visual Toggles (Icon-First Clean Design) */}
-            <div data-tour="viz-controls" className="flex items-center gap-1">
-              {/* Heatmap Mode Quick Toggle */}
-              <button
-                onClick={() => setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode.current))}
-                className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
-                  heatmapMode === 'live'
-                    ? 'bg-surface-2 text-success border border-emerald-500/40'
-                    : 'bg-surface-2 text-accent border border-amber-500/40'
-                }`}
-                title={`${t.locationTime.heatmapModeTitle}: ${heatmapModeLabel}`}
-                aria-label={vc.toggleHeatmapMode}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${heatmapMode === 'live' ? 'bg-emerald-400' : 'bg-accent'}`} />
-                <span className="text-xs font-mono">{heatmapModeLabel}</span>
-              </button>
-
-              {/* Heatmap Visibility Toggle */}
-              <button
-                onClick={() => setShowHeatmap(!showHeatmap)}
-                className={`p-1.5 rounded-md text-xs transition-colors ${
-                  showHeatmap
-                    ? 'bg-surface-2 text-info border border-sky-500/40'
-                    : 'bg-surface-1/60 text-muted border border-default'
-                }`}
-                title={showHeatmap ? vc.hideHeatmapTitle : vc.showHeatmapTitle}
-                aria-label={vc.toggleHeatmap}
-              >
-                <Layers className="w-3.5 h-3.5" />
-              </button>
-
-              {/* Dynamic Shadows Toggle */}
-              <button
-                onClick={() => setShowShadows(!showShadows)}
-                className={`p-1.5 rounded-md text-xs transition-colors ${
-                  showShadows
-                    ? 'bg-surface-2 text-accent border border-amber-500/40'
-                    : 'bg-surface-1/60 text-muted border border-default'
-                }`}
-                title={showShadows ? vc.hideShadowsTitle : vc.showShadowsTitle}
-                aria-label={vc.toggleShadows}
-              >
-                {showShadows ? <Eye className="w-3.5 h-3.5 text-accent" /> : <EyeOff className="w-3.5 h-3.5 text-muted" />}
-              </button>
-
-              {/* 3D Sun Path Arc Toggle */}
-              <button
-                onClick={() => setShowSunPath(!showSunPath)}
-                className={`p-1.5 rounded-md text-xs transition-colors ${
-                  showSunPath
-                    ? 'bg-surface-2 text-accent border border-amber-500/40'
-                    : 'bg-surface-1/60 text-muted border border-default'
-                }`}
-                title={showSunPath ? vc.hideSunPathTitle : vc.showSunPathTitle}
-                aria-label={vc.toggleSunPath}
-              >
-                <Sun className="w-3.5 h-3.5 text-accent" />
-              </button>
-
-              {/* 3D North Compass Rose Toggle */}
-              <button
-                onClick={() => setShowCompass(!showCompass)}
-                className={`p-1.5 rounded-md text-xs transition-colors ${
-                  showCompass
-                    ? 'bg-surface-2 text-primary border border-slate-600'
-                    : 'bg-surface-1/60 text-muted border border-default'
-                }`}
-                title={showCompass ? vc.hideCompassTitle : vc.showCompassTitle}
-                aria-label={vc.toggleCompass}
-              >
-                <CompassIcon className="w-3.5 h-3.5 text-danger" />
-              </button>
-            </div>
-          </div>
+        <div className="flex items-center gap-2.5 text-xs text-secondary font-mono">
+          <span title={vc.elevationTitle}>{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
+          <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
         </div>
       </div>
 
-      {/* Narrow screens: one button, so the controls never hide the roof unless asked for */}
-      <button
-        type="button"
-        id="sun-controls-toggle"
-        onClick={() => setIsExpanded(!isExpanded)}
-        aria-expanded={isExpanded}
-        aria-controls="sun-controls"
-        aria-label={t.viewportControls.noaaSunModel}
-        className="lg:hidden shrink-0 h-11 px-3 rounded-xl glass-panel bg-surface-1/95 border border-default shadow-xl flex items-center gap-2 text-xs font-mono font-bold text-accent pointer-events-auto"
-      >
-        <Sun className="w-4 h-4" />
-        <span>{sunState.formattedTime}</span>
-        {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
-      </button>
+      {/* Time Slider (00:00 to 24:00) */}
+      <div className="flex items-center gap-2.5">
+        <span className="text-xs font-mono text-secondary w-8">00:00</span>
+        <input
+          type="range"
+          min={0}
+          max={24}
+          step={0.1}
+          value={timeDecimal}
+          onChange={(e) => setTimeOfDay(parseFloat(e.target.value))}
+          className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-amber-400 hover:accent-amber-300"
+        />
+        <span className="text-xs font-mono text-secondary w-8 text-right">24:00</span>
+      </div>
+
+      {/* Date sweep: scrub the day of the year to watch the sun and roof shadows move */}
+      <DateSweepRow />
+
+      {/* Quick Sun Anchors & Scene Toggles */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-default/60">
+        {/* Quick Astronomical Solar Anchors */}
+        <div className="flex items-center gap-1.5 text-xs font-mono">
+          {sunState.sunrise && (
+            <button
+              onClick={handleJumpSunrise}
+              className="px-2 py-1 rounded-md bg-surface-1/60 hover:bg-slate-800 text-secondary flex items-center gap-1 border border-default text-xs"
+              title={`${vc.jumpSunrise} (${sunState.sunrise.localTimeFormatted})`}
+              aria-label={vc.jumpSunrise}
+            >
+              <Sunrise className="w-3 h-3 text-accent" />
+              <span>{sunState.sunrise.localTimeFormatted}</span>
+            </button>
+          )}
+
+          <button
+            onClick={() => {
+              const parts = sunState.solarNoon.localTimeFormatted.split(':').map(Number);
+              setTimeOfDay(parts[0] + parts[1] / 60);
+            }}
+            className="px-2 py-1 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-accent flex items-center gap-1 border border-amber-500/30 font-semibold text-xs"
+            title={`${vc.jumpNoon} (${sunState.solarNoon.localTimeFormatted})`}
+            aria-label={vc.jumpNoon}
+          >
+            <Sun className="w-3 h-3 text-accent" />
+            <span>{sunState.solarNoon.localTimeFormatted}</span>
+          </button>
+
+          {sunState.sunset && (
+            <button
+              onClick={handleJumpSunset}
+              className="px-2 py-1 rounded-md bg-surface-1/60 hover:bg-slate-800 text-secondary flex items-center gap-1 border border-default text-xs"
+              title={`${vc.jumpSunset} (${sunState.sunset.localTimeFormatted})`}
+              aria-label={vc.jumpSunset}
+            >
+              <Sunset className="w-3 h-3 text-accent" />
+              <span>{sunState.sunset.localTimeFormatted}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Visual Toggles (Icon-First Clean Design) */}
+        <div data-tour="viz-controls" className="flex items-center gap-1">
+          {/* Heatmap Mode Quick Toggle */}
+          <button
+            onClick={() => setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode.current))}
+            className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
+              heatmapMode === 'live'
+                ? 'bg-surface-2 text-success border border-emerald-500/40'
+                : 'bg-surface-2 text-accent border border-amber-500/40'
+            }`}
+            title={`${t.locationTime.heatmapModeTitle}: ${heatmapModeLabel}`}
+            aria-label={vc.toggleHeatmapMode}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${heatmapMode === 'live' ? 'bg-emerald-400' : 'bg-accent'}`} />
+            <span className="text-xs font-mono">{heatmapModeLabel}</span>
+          </button>
+
+          {/* Heatmap Visibility Toggle */}
+          <button
+            onClick={() => setShowHeatmap(!showHeatmap)}
+            className={`p-1.5 rounded-md text-xs transition-colors ${
+              showHeatmap
+                ? 'bg-surface-2 text-info border border-sky-500/40'
+                : 'bg-surface-1/60 text-muted border border-default'
+            }`}
+            title={showHeatmap ? vc.hideHeatmapTitle : vc.showHeatmapTitle}
+            aria-label={vc.toggleHeatmap}
+          >
+            <Layers className="w-3.5 h-3.5" />
+          </button>
+
+          {/* Dynamic Shadows Toggle */}
+          <button
+            onClick={() => setShowShadows(!showShadows)}
+            className={`p-1.5 rounded-md text-xs transition-colors ${
+              showShadows
+                ? 'bg-surface-2 text-accent border border-amber-500/40'
+                : 'bg-surface-1/60 text-muted border border-default'
+            }`}
+            title={showShadows ? vc.hideShadowsTitle : vc.showShadowsTitle}
+            aria-label={vc.toggleShadows}
+          >
+            {showShadows ? <Eye className="w-3.5 h-3.5 text-accent" /> : <EyeOff className="w-3.5 h-3.5 text-muted" />}
+          </button>
+
+          {/* 3D Sun Path Arc Toggle */}
+          <button
+            onClick={() => setShowSunPath(!showSunPath)}
+            className={`p-1.5 rounded-md text-xs transition-colors ${
+              showSunPath
+                ? 'bg-surface-2 text-accent border border-amber-500/40'
+                : 'bg-surface-1/60 text-muted border border-default'
+            }`}
+            title={showSunPath ? vc.hideSunPathTitle : vc.showSunPathTitle}
+            aria-label={vc.toggleSunPath}
+          >
+            <Sun className="w-3.5 h-3.5 text-accent" />
+          </button>
+
+          {/* 3D North Compass Rose Toggle */}
+          <button
+            onClick={() => setShowCompass(!showCompass)}
+            className={`p-1.5 rounded-md text-xs transition-colors ${
+              showCompass
+                ? 'bg-surface-2 text-primary border border-slate-600'
+                : 'bg-surface-1/60 text-muted border border-default'
+            }`}
+            title={showCompass ? vc.hideCompassTitle : vc.showCompassTitle}
+            aria-label={vc.toggleCompass}
+          >
+            <CompassIcon className="w-3.5 h-3.5 text-danger" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

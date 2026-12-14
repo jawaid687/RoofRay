@@ -10,6 +10,7 @@ import { Compass } from './Compass';
 import { SolarAnimator } from './SolarAnimator';
 import { useSolarStore } from '../store/useSolarStore';
 import { TouchGestureLayer } from './TouchGestureLayer';
+import { SheetViewOffset } from './SheetViewOffset';
 import { viewGesture } from './touchGesture';
 import { clearPanelSelection } from './panelInspect';
 
@@ -59,6 +60,9 @@ export function Scene() {
 
         {/* Smooth Camera Interpolation when selecting buildings or demoing */}
         <CameraController controlsRef={controlsRef} />
+
+        {/* Phone sheet: keeps the scene centre in the part of the view the sheet leaves visible */}
+        <SheetViewOffset />
 
         {/* Tells a finger tap from an orbit or pinch */}
         <TouchGestureLayer />

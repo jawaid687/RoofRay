@@ -10,9 +10,10 @@ import { panelDetailRows } from './panelDetailRows';
 /**
  * The touch counterpart of the panel hover card. On phones and tablets it is a one-line strip along
  * the bottom of the 3D view so the roof stays visible; wide screens have room for the full card. It
- * stays until another panel is tapped or it is dismissed.
+ * stays until another panel is tapped or it is dismissed. In the U4 phone and portrait-tablet layout
+ * (placement "sheet") the same strip sits at the top of the bottom sheet instead of over the roof.
  */
-export function PanelInspectCard() {
+export function PanelInspectCard({ placement = 'canvas' }: { placement?: 'canvas' | 'sheet' }) {
   const { t } = useLanguage();
   const panelId = usePanelInspect((s) => s.panelId);
   const panel = useSolarStore((s) =>
@@ -41,7 +42,11 @@ export function PanelInspectCard() {
       id="panel-inspect"
       aria-live="polite"
       aria-labelledby="panel-inspect-title"
-      className="absolute bottom-2 left-2 right-2 max-w-md lg:bottom-auto lg:top-16 lg:left-4 lg:right-auto lg:w-72 z-30 grid grid-cols-[1fr_auto] items-center glass-panel bg-surface-1/95 rounded-xl border border-sky-500/50 shadow-xl text-xs text-primary pl-3 py-1 lg:pt-0 lg:pb-2"
+      className={`${
+        placement === 'sheet'
+          ? 'relative shrink-0 mb-2 bg-surface-2/60'
+          : 'absolute bottom-2 left-2 right-2 max-w-md lg:bottom-auto lg:top-16 lg:left-4 lg:right-auto lg:w-72 z-30 glass-panel bg-surface-1/95 shadow-xl'
+      } grid grid-cols-[1fr_auto] items-center rounded-xl border border-sky-500/50 text-xs text-primary pl-3 py-1 lg:pt-0 lg:pb-2`}
     >
       <h2 id="panel-inspect-title" className="col-start-1 row-start-1 min-w-0 font-semibold">
         <span className="block truncate lg:hidden">{model}</span>

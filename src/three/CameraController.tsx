@@ -4,6 +4,8 @@ import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { useSolarStore } from '../store/useSolarStore';
 import { CameraView, computeRoofFocus, getFlightProgress, interpolateView } from './cameraFraming';
+import { visibleFrame } from '../components/layout/workspaceLayout';
+import { useSheetViewShift } from '../components/layout/useWorkspaceLayout';
 
 interface CameraControllerProps {
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
@@ -45,8 +47,8 @@ export function CameraController({ controlsRef }: CameraControllerProps) {
         buildings: state.buildings,
         panels: state.placedPanels,
         current: { position: camera.position.toArray(), target: controls.target.toArray() },
-        fovDeg: (camera as THREE.PerspectiveCamera).fov,
-        aspect: size.width / Math.max(1, size.height),
+        // U4: above a phone sheet, frame the roof for the part of the view the sheet leaves visible
+        ...visibleFrame((camera as THREE.PerspectiveCamera).fov, size.width, size.height, useSheetViewShift.getState().shiftPx),
       });
       if (view) flight.current = { to: view, from: null, elapsed: 0 };
     }

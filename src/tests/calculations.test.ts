@@ -39,6 +39,7 @@ import { runSharedUiTests } from '../../tests/sharedUi.test';
 import { runOnboardingTests } from '../../tests/onboarding.test';
 import { runEconomicsTests } from '../../tests/economics.test';
 import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
+import { runWorkspaceLayoutTests } from '../../tests/workspaceLayout.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
 import { runProjectPersistenceTests } from '../../tests/projectPersistence.test';
@@ -193,6 +194,11 @@ async function runUnitTests() {
 
   const mobileLayoutResults = runMobileLayoutTests();
   if (mobileLayoutResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const workspaceLayoutResults = runWorkspaceLayoutTests();
+  if (workspaceLayoutResults.failed > 0) {
     process.exit(1);
   }
 

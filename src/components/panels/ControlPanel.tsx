@@ -19,9 +19,14 @@ import {
 type WorkspaceTab = 'planner' | 'manual' | 'analytics' | 'advisor' | 'rationale';
 const TAB_PREFIX = 'workspace';
 
-export function ControlPanel() {
+/**
+ * The workspace tabs and their content. "side": the panel beside the 3D view (desktop, landscape).
+ * "sheet": the same content inside the U4 bottom sheet, tabs row first. Switching layout remounts the
+ * panel, so the open tab is read back from the guidance store instead of resetting to the Planner.
+ */
+export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' }) {
   const { t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('planner');
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => useGuidanceStore.getState().activeSectionTab ?? 'planner');
   const openReport = useReportStore((s) => s.openReport);
   const [isWide, setIsWide] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -36,9 +41,9 @@ export function ControlPanel() {
     }
   }, [activeSectionTab, activeTab]);
 
-  // Initial tab notification on mount
+  // Initial tab notification on mount (the Planner on first load; the open tab after a layout switch)
   useEffect(() => {
-    notifyTabChange('planner');
+    notifyTabChange(useGuidanceStore.getState().activeSectionTab ?? 'planner');
   }, [notifyTabChange]);
 
   // Reset scroll container to top whenever active tab changes
@@ -65,7 +70,13 @@ export function ControlPanel() {
   };
 
   return (
-    <aside className={`workspace-panel ${isWide && activeTab === 'advisor' ? 'lg:w-[680px] xl:w-[780px] 2xl:w-[860px]' : 'lg:w-[440px] xl:w-[480px]'} glass-panel bg-bg/98 border-t lg:border-t-0 lg:border-l border-default flex flex-col z-10 overflow-hidden transition-all duration-300 ease-in-out`}>
+    <aside
+      className={`workspace-panel ${
+        variant === 'sheet'
+          ? 'flex-1 min-h-0'
+          : `${isWide && activeTab === 'advisor' ? 'lg:w-[680px] xl:w-[780px] 2xl:w-[860px]' : 'lg:w-[440px] xl:w-[480px]'} glass-panel bg-bg/98 border-l border-default z-10 transition-all duration-300 ease-in-out`
+      } flex flex-col overflow-hidden`}
+    >
       {/* Top Segmented Tab Switcher */}
       <Tabs
         items={tabItems}

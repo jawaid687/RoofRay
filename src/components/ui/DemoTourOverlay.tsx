@@ -2,7 +2,11 @@ import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { Play, CheckCircle2, X } from 'lucide-react';
 
-export function DemoTourOverlay() {
+/**
+ * Demo banner. Over the 3D view in side layouts; in the U4 phone sheet (placement "sheet") it is the
+ * sheet's title row while the demo runs.
+ */
+export function DemoTourOverlay({ placement = 'canvas' }: { placement?: 'canvas' | 'sheet' }) {
   const { t } = useLanguage();
   const isDemoPlaying = useSolarStore((s) => s.isDemoPlaying);
   const demoStep = useSolarStore((s) => s.demoStep);
@@ -23,6 +27,31 @@ export function DemoTourOverlay() {
     d.step5,
     d.step6,
   ][demoStep] ?? '';
+
+  if (placement === 'sheet') {
+    return (
+      <div id="demo-banner" className="flex items-center gap-2 min-w-0">
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-primary flex items-center gap-2">
+            <span className="truncate">{t.demoTour.title}</span>
+            <span className="shrink-0 text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent font-mono">
+              {t.demoTour.step} {demoStep}/6
+            </span>
+          </div>
+          <div className="text-xs font-normal text-secondary font-mono mt-0.5 line-clamp-2">{demoStatusText}</div>
+        </div>
+        <button
+          type="button"
+          onClick={stopDemoTour}
+          className="shrink-0 w-11 h-11 flex items-center justify-center rounded-lg text-secondary hover:text-primary hover:bg-surface-2 transition-colors"
+          title={t.demoTour.closeBanner}
+          aria-label={t.demoTour.closeBanner}
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div id="demo-banner" className="absolute top-2 lg:top-20 left-1/2 -translate-x-1/2 max-lg:w-[calc(100%-1rem)] xl:w-max xl:max-w-[calc(100%-36rem)] z-20 pointer-events-auto">

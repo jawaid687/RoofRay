@@ -174,6 +174,10 @@ export interface TranslationSchema {
     rationaleTab: string;
     aiAdvisorTab: string;
     workspaceTabs: string;
+    /** U4 phone layout: the sheet's handle, the header menu button and the map-key chip. */
+    sheetHandle: string;
+    moreActions: string;
+    legendChip: string;
     illustrativeNotice: string;
     weatherInformedBadge: string;
     clearSkyBadge: string;
@@ -1336,6 +1340,9 @@ export const translations: Record<Language, TranslationSchema> = {
       rationaleTab: 'Why Plan',
       aiAdvisorTab: 'AI Advisor',
       workspaceTabs: 'Workspace sections',
+      sheetHandle: 'Resize panel',
+      moreActions: 'More actions',
+      legendChip: 'Colour key',
       illustrativeNotice: 'Illustrative Archetypes: 3D buildings provide demonstration geometry for raycast testing. Choosing a city updates true sun coordinates.',
       weatherInformedBadge: 'NASA POWER Satellite Data',
       clearSkyBadge: 'Clear-Sky Raycasting',
@@ -2547,6 +2554,9 @@ export const translations: Record<Language, TranslationSchema> = {
       rationaleTab: 'কেন প্ল্যান করবেন',
       aiAdvisorTab: 'এআই উপদেষ্টা',
       workspaceTabs: 'কাজের বিভাগ',
+      sheetHandle: 'প্যানেলের উচ্চতা বদলান',
+      moreActions: 'আরও কাজ',
+      legendChip: 'রঙের অর্থ',
       illustrativeNotice: 'দৃষ্টান্তমূলক মডেল: থ্রি-ডি ভবনগুলো রে-কাস্টিং পরীক্ষার জন্য সিমুলেটেড আর্কিটাইপ। শহর নির্বাচনে সূর্যের পথ ও রোদ আপডেট হয়।',
       weatherInformedBadge: 'নাসা পাওয়ার ওয়েদার ডেটা',
       clearSkyBadge: 'ক্লিয়ার-স্কাই রে-কাস্টিং',

@@ -221,8 +221,10 @@ body.app-mode {
   }
 }
 
-/* Planner workspace. Below 1024px the 3D view sits on top of the control panel; side by side from
-   1024px up, and on short landscape screens where stacking would leave neither half usable. */
+/* Planner workspace (U4). App.tsx sets data-layout on .workspace from the window size:
+   "sheet" on portrait screens below 1024px (phones, portrait tablets): the 3D view fills the area under
+   the header and the bottom sheet (Sheet.tsx, position fixed) overlays it, so moving the sheet never
+   resizes the canvas. "side" from 1024px and on landscape screens: the panel sits beside the view. */
 .app-shell {
   height: 100vh;
   height: 100dvh;
@@ -236,34 +238,40 @@ body.app-mode {
 }
 
 .workspace-viewport {
-  flex: 0 1 40%;
   min-width: 0;
-  min-height: min(6rem, 25%);
 }
 
-.workspace-panel {
+.workspace[data-layout='sheet'] > .workspace-viewport {
+  position: absolute;
+  inset: 0;
+}
+
+.workspace[data-layout='side'] {
+  flex-direction: row;
+}
+
+.workspace[data-layout='side'] > .workspace-viewport {
   flex: 1 1 0%;
-  min-height: min(16rem, 75%);
-  padding-bottom: env(safe-area-inset-bottom);
+  height: 100%;
+  min-height: 0;
+}
+
+.workspace[data-layout='side'] .workspace-panel {
+  flex: 0 0 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The panel is the row's flex item through WorkspaceSheet's display: contents wrappers, hence the
+   descendant selector. Landscape phones and tablets: the side panel takes a bounded share of the row. */
+@media (max-width: 1023px) {
+  .workspace[data-layout='side'] .workspace-panel {
+    flex: 0 0 clamp(17rem, 46%, 24rem);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
 }
 
 @media (orientation: landscape) and (max-width: 1023px) and (max-height: 600px) {
-  .workspace {
-    flex-direction: row;
-  }
-
-  .workspace-viewport {
-    flex: 1 1 0%;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .workspace-panel {
-    flex: 0 0 clamp(17rem, 46%, 24rem);
-    height: 100%;
-    min-height: 0;
-  }
-
   /* Tighter first-run card where height is scarce. */
   #start-card {
     top: 0.25rem;
@@ -292,25 +300,6 @@ body.app-mode {
 
   .workspace-viewport:has(> #start-card, > #demo-banner) #yield-legend > div {
     display: none;
-  }
-}
-
-@media (min-width: 1024px) {
-  .workspace {
-    flex-direction: row;
-  }
-
-  .workspace-viewport {
-    flex: 1 1 0%;
-    height: 100%;
-    min-height: 0;
-  }
-
-  .workspace-panel {
-    flex: 0 0 auto;
-    height: 100%;
-    min-height: 0;
-    padding-bottom: 0;
   }
 }
 
@@ -611,6 +600,21 @@ body.app-mode {
   [data-testid='plan-summary'] dl button {
     min-width: 2.75rem;
     margin-block: -0.5rem;
+  }
+}
+
+/* U4: in the phone sheet the first-run card has room for real 44px buttons (no invisible margin needed) */
+@media (pointer: coarse) {
+  #workspace-sheet #start-card button {
+    min-height: 2.75rem;
+  }
+}
+
+/* U4 header menu items: full-width rows with the icon first, not centred like the header's icon buttons */
+@media (pointer: coarse) {
+  .app-shell > header [role='menu'] button {
+    display: flex;
+    justify-content: flex-start;
   }
 }
 

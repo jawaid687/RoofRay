@@ -13,13 +13,16 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
    file name → push → update this file (commit + push it with the task).
 
 ## Current run
+- 2026-12-14: stopped after U4 because the owner's usage limit (weekly too) was nearly used up. Resume at U5.
+  Browser checks: Playwright is not installed on the owner's PC; drive the installed Chrome or the app's
+  built-in browser. Run `npx vite --port <free port> --strictPort` and stop only that process by its PID.
 - 2026-12-14 06:16 UTC: master autonomous run authorized (E3→E5, then UI branch feature/roofray-dual-mode-ux, U2→U8).
 - E3 inputs (Report A): Faiman T_mod = T_a + G_POA/(U0 + U1·v), U0 26.9 W/m²K, U1 6.2 W·s/m³K
   (free-standing c-Si; roof sensitivity U0 20.0, U1 3.2); f_T = 1 + γ(T_mod − 25); T_a from T2M and
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1281 tests pass (`npm test`), 57 worker tests, type check and build clean after S1+U3.
+- 1311 tests pass (`npm test`), 57 worker tests, type check and build clean after U4.
 
 ## Status
 | Task | State | Commit | Notes |
@@ -32,8 +35,8 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 | E5 docs and advisor wording | DONE | 22f8ab5 | EN/BN docs, docsData, report disclosure + basis, advisor basis wording, analysis card uses model POA. Per-panel basis/temperature flags not shown in UI yet (U8) |
 | U2 quick fixes | DONE | b1eb296 | Single report mount (useReportStore); heatmap quick toggle labels live/annual/monthly; useDialogA11y (focus trap, Escape, focus return) on report + Guide; global shortcuts ignored while a modal or input has focus; fade/pulse keyframes with reduced motion; ~48 new EN/BN keys, 128 English fallbacks removed; report methodology follows yield basis. Browser-checked: Escape/focus return, Backspace in report keeps panels, BN labels |
 | S1 data safety + U3 shared UI parts | DONE | see git log | S1: save-status notice (blocked / other tab, Load latest), demo never autosaved, demo stop cancels steps, other-tab pause, ?city= ignored on restored project, backup eviction keeps before_demo. U3: primitives Button/IconButton, Tabs (ControlPanel), Dialog (report, guide), Sheet (unmounted, for U4), PanelDetails shared rows; PanelGhost translated. Stat/OverlayLayer skipped. Browser-checked tabs + other-tab notice |
-| U4 mobile layout | NEXT | | |
-| U5 preferences + mode switch | TODO | | |
+| U4 mobile layout | DONE | see git log | data-layout sheet/side from window size (portrait <1024 = sheet). Sheet overlays a full-height canvas; picture shifted by camera view offset (half of the half-snap height, constant per screen), roof framing uses the visible part. Sheet: title row (tab name or demo banner, sun button), panel card, sun controls, start card, then tabs. Phone header menu <640. Roof chips: colour key popover + camera reset. Peek 168 px (title row holds a 44 px button). OverlayLayer not built: :has() rules kept for side layouts <1024, inert in the sheet. Browser-checked 360/390/768/844×390/1440 + P2.6.2 touch script. Reviewed and fixed: header menu above the sheet; one ControlPanel instance kept across rotation; primary pointer only drags the sheet |
+| U5 preferences + mode switch | NEXT | | Not started. Report B "Proposed navigation" and "Simple/Advanced classification": new preferences store with its own localStorage key, header Simple/Advanced switch (header menu on phones), never reset project data; URL param must not reuse `mode` |
 | U6 Simple Mode | TODO | | |
 | U7 theme | TODO | | |
 | U8 Advanced Studio detail views | TODO | | |
@@ -59,6 +62,8 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - S1: another tab's newer save pauses saving in this tab (no auto-reload); this tab's edits go to backups (`edited_while_paused`, latest only; if that copy fails, status is blocked). The notice offers "Load latest" (restoreNow: loads the other tab's project, resumes saving); dismiss keeps the pause. Known LOW: if two tabs' storage events cross, both may pause; each recovers with Load latest.
 - S1: `?city=` is ignored when a project was restored (location/currency are project data); date/time/mode still apply.
 - S1: legacy 0.15 tariff stays as written and flagged unconfirmed (unchanged).
+
+- U4 (provisional wording): "Colour key" / "রঙের অর্থ" (map-key chip), "More actions" / "আরও কাজ" (header menu), "Resize panel" / "প্যানেলের উচ্চতা বদলান" (sheet handle). Portrait tablets 640–1023 show both the header reset button and the roof reset chip.
 
 ## Known facts
 - NASA climatology T2M_MAX is a record extreme, not a mean daily max; T2M_MAX_AVG is a mean of yearly

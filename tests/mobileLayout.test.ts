@@ -25,23 +25,26 @@ export function runMobileLayoutTests() {
   const panel = read('src/components/panels/ControlPanel.tsx');
   const css = read('src/index.css');
 
-  const workspace = css.slice(css.indexOf('/* Planner workspace.'));
-  const [narrow, rest = ''] = workspace.split('@media (orientation: landscape)');
-  const [landscape, wide = ''] = rest.split('@media (min-width: 1024px)');
-  const rule = (block: string, selector: string) => block.split(`${selector} {`)[1]?.split('}')[0] ?? '';
+  // U4 replaced the stacked 40% view with data-layout: "sheet" (portrait below 1024px) or "side".
+  const workspace = css.slice(css.indexOf('/* Planner workspace'));
+  const rule = (selector: string, block = workspace) => block.split(`${selector} {`)[1]?.split('}')[0] ?? '';
+  const rules = (selector: string, block = workspace) => block.split(`${selector} {`).slice(1).map((r) => r.split('}')[0]);
+  const asideClasses = panel.slice(panel.indexOf('<aside'), panel.indexOf('>', panel.indexOf('<aside')));
 
   assert(app.includes('<main className="workspace ') && app.includes('workspace-viewport') && /className=\{`workspace-panel /.test(panel), 'The app uses the workspace layout classes');
-  assert(rule(narrow, '.workspace').includes('flex-direction: column'), 'Narrow screens stack the workspace vertically');
-  assert(!/\bw-full\b|\bshrink-0 z-10\b/.test(panel.split('<aside className=')[1].split('\n')[0]), 'The panel no longer claims the whole row or refuses to shrink');
-  assert(/flex: 0 1 40%/.test(rule(narrow, '.workspace-viewport')), 'The 3D view takes a share of the height');
-  assert(/min-height: min\(6rem, 25%\)/.test(rule(narrow, '.workspace-viewport')), 'The 3D view has a minimum height and cannot collapse');
-  assert(/flex: 1 1 0%/.test(rule(narrow, '.workspace-panel')) && /min-height: min\(16rem, 75%\)/.test(rule(narrow, '.workspace-panel')), 'The panel takes the rest, with room for its pinned footer');
+  assert(/position: absolute;\s*inset: 0;/.test(rule(".workspace[data-layout='sheet'] > .workspace-viewport")), 'Portrait phones and tablets: the 3D view fills the area under the header');
+  assert(!/flex: 0 1 40%/.test(css), 'The 3D view no longer gets a 40% share of the height');
+  assert(read('src/components/ui/primitives/Sheet.tsx').includes('fixed inset-x-0 bottom-0'), 'The sheet overlays the view instead of taking layout height');
   assert(panel.includes('min-h-0 overflow-hidden flex flex-col') && panel.includes('overflow-y-auto'), 'The panel body still scrolls on its own');
-  assert(rule(landscape, '.workspace').includes('flex-direction: row') && /clamp\(/.test(rule(landscape, '.workspace-panel')), 'Short landscape screens sit side by side');
+  assert(!/\bw-full\b|\bshrink-0 z-10\b/.test(asideClasses), 'The panel no longer claims the whole row or refuses to shrink');
   assert(
-    rule(wide, '.workspace').includes('flex-direction: row') &&
-      rule(wide, '.workspace-viewport').includes('flex: 1 1 0%') &&
-      rule(wide, '.workspace-panel').includes('flex: 0 0 auto') &&
+    rule(".workspace[data-layout='side']").includes('flex-direction: row') &&
+      rules(".workspace[data-layout='side'] .workspace-panel").some((r) => /flex: 0 0 clamp\(17rem, 46%, 24rem\)/.test(r)),
+    'Landscape screens sit side by side with a bounded panel'
+  );
+  assert(
+    rule(".workspace[data-layout='side'] > .workspace-viewport").includes('flex: 1 1 0%') &&
+      rule(".workspace[data-layout='side'] .workspace-panel").includes('flex: 0 0 auto') &&
       panel.includes("'lg:w-[440px] xl:w-[480px]'"),
     'From 1024px the viewport fills the row beside a panel of the same widths as before'
   );

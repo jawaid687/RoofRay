@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Header } from './components/layout/Header';
 import { Scene } from './three/Scene';
-import { ControlPanel } from './components/panels/ControlPanel';
 import { ViewportControls } from './components/layout/ViewportControls';
 import { PanelInspectCard } from './components/ui/PanelInspectCard';
-import { HeatmapLegend } from './components/ui/HeatmapLegend';
+import { CameraResetChip, HeatmapLegend, LegendChip } from './components/ui/HeatmapLegend';
 import { DemoTourOverlay } from './components/ui/DemoTourOverlay';
 import { StartCard } from './components/ui/StartCard';
 import { SpotlightTutorial } from './components/ui/SpotlightTutorial';
@@ -17,10 +16,16 @@ import { shouldHandleGlobalShortcut } from './hooks/dialogFocus';
 import { useSolarStore } from './store/useSolarStore';
 import { getProjectPersistence, shouldApplyUrlBuilding, shouldApplyUrlCity } from './store/projectPersistence';
 import { SaveStatusNotice } from './components/ui/SaveStatusNotice';
+import { WorkspaceSheet } from './components/layout/WorkspaceSheet';
+import { useWorkspaceLayout } from './components/layout/useWorkspaceLayout';
+import { getOverlayPlan } from './components/layout/workspaceLayout';
 
 export function App() {
   const { t } = useLanguage();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  // U4: portrait screens below 1024px get the full-height 3D view and one bottom sheet
+  const layout = useWorkspaceLayout();
+  const overlays = getOverlayPlan(layout);
   const resetToDefaultView = useSolarStore((s) => s.resetToDefaultView);
   const showHeatmap = useSolarStore((s) => s.showHeatmap);
   const setShowHeatmap = useSolarStore((s) => s.setShowHeatmap);
@@ -176,44 +181,47 @@ export function App() {
       {/* Top Application Navigation Bar */}
       <Header />
 
-      {/* First-run introduction: non-blocking, floats over the 3D view */}
-      <StartCard viewport={viewport} />
+      {/* First-run introduction: non-blocking, floats over the 3D view (in the sheet on phones) */}
+      {overlays.startCard === 'canvas' && <StartCard viewport={viewport} />}
 
-      {/* Main Workspace Body */}
-      <main className="workspace flex-1 min-h-0 w-full relative overflow-hidden">
-        {/* 3D Interactive Viewport: left on wide screens, on top on narrow ones (see index.css) */}
+      {/* Main Workspace Body. data-layout: "side" (panel beside the view) or "sheet" (view fills, sheet over it) */}
+      <main className="workspace flex-1 min-h-0 w-full relative overflow-hidden" data-layout={layout}>
+        {/* 3D Interactive Viewport: left on wide and landscape screens, full size under the sheet on portrait ones */}
         <div ref={setViewport} className="workspace-viewport relative overflow-hidden bg-bg">
           {/* Three.js R3F 3D Canvas */}
           <Scene />
 
-          {/* Floating Exposure Heatmap Legend */}
-          <HeatmapLegend />
+          {/* Legends: floating in side layouts; one key chip on phones */}
+          {overlays.legend === 'floating' ? <HeatmapLegend /> : <LegendChip />}
+          {overlays.cameraReset === 'chip' && <CameraResetChip />}
 
           {/* Tapped panel details (touch) */}
-          <PanelInspectCard />
+          {overlays.panelInspect === 'canvas' && <PanelInspectCard />}
 
           {/* Floating Time of Day & Diurnal Lighting Controls */}
-          <ViewportControls />
+          {overlays.sunControls === 'canvas' && <ViewportControls />}
 
           {/* Automated Hackathon Demo Banner */}
-          <DemoTourOverlay />
+          {overlays.demoBanner === 'canvas' && <DemoTourOverlay />}
           <SaveStatusNotice />
 
           {/* Subtle Viewport Watermark & Controls Tooltip */}
-          <div
-            data-tour="camera-controls"
-            className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs font-mono text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
-          >
-            <span>{t.viewportControls.mouseRotate}</span>
-            <span>•</span>
-            <span>{t.viewportControls.mousePan}</span>
-            <span>•</span>
-            <span>{t.viewportControls.mouseZoom}</span>
-          </div>
+          {overlays.mouseHint && (
+            <div
+              data-tour="camera-controls"
+              className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs font-mono text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
+            >
+              <span>{t.viewportControls.mouseRotate}</span>
+              <span>•</span>
+              <span>{t.viewportControls.mousePan}</span>
+              <span>•</span>
+              <span>{t.viewportControls.mouseZoom}</span>
+            </div>
+          )}
         </div>
 
-        {/* Right Analysis, Optimization & Economics Panel */}
-        <ControlPanel />
+        {/* Analysis, Optimization & Economics Panel: in the bottom sheet, or beside the view (same instance) */}
+        <WorkspaceSheet layout={layout} />
       </main>
 
       {/* Optional section guides, opened from Guide & Help */}
