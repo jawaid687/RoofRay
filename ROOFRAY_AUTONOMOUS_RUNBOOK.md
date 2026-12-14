@@ -22,7 +22,7 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
   T2M_RANGE; Martin–Ruiz a_r 0.16; 14% system loss replaces PR 0.82; γ per panel type from datasheets.
 
 ## Baseline
-- 1324 tests pass (`npm test`), 57 worker tests, type check and build clean after U5.
+- 1336 tests pass (`npm test`), 57 worker tests, type check and build clean after U6.
 
 ## Status
 | Task | State | Commit | Notes |
@@ -37,8 +37,8 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 | S1 data safety + U3 shared UI parts | DONE | see git log | S1: save-status notice (blocked / other tab, Load latest), demo never autosaved, demo stop cancels steps, other-tab pause, ?city= ignored on restored project, backup eviction keeps before_demo. U3: primitives Button/IconButton, Tabs (ControlPanel), Dialog (report, guide), Sheet (unmounted, for U4), PanelDetails shared rows; PanelGhost translated. Stat/OverlayLayer skipped. Browser-checked tabs + other-tab notice |
 | U4 mobile layout | DONE | see git log | data-layout sheet/side from window size (portrait <1024 = sheet). Sheet overlays a full-height canvas; picture shifted by camera view offset (half of the half-snap height, constant per screen), roof framing uses the visible part. Sheet: title row (tab name or demo banner, sun button), panel card, sun controls, start card, then tabs. Phone header menu <640. Roof chips: colour key popover + camera reset. Peek 168 px (title row holds a 44 px button). OverlayLayer not built: :has() rules kept for side layouts <1024, inert in the sheet. Browser-checked 360/390/768/844×390/1440 + P2.6.2 touch script. Reviewed and fixed: header menu above the sheet; one ControlPanel instance kept across rotation; primary pointer only drags the sheet |
 | U5 preferences + mode switch | DONE | see git log | `usePreferencesStore` (key `roofray_ui_preferences`, `?ui=`), `store/uiMode.ts`, header switch (phone menu). Simple hides Manual Studio, planner Advanced settings and the Manual guide; switching never changes project data. Self-reviewed + browser-checked 360/640/1024; independent review to run together with U6 |
-| U6 Simple Mode | NEXT | | |
-| U7 theme | TODO | | |
+| U6 Simple Mode | DONE | see git log | `planner/SimpleFlow.tsx` + `store/simpleFlow.ts`: Discover, Analyze (auto-runs), Design, Understand over the planner data; wording provisional. Browser-checked 390 and 1440, EN/BN heading |
+| U7 theme | NEXT | | |
 | U8 Advanced Studio detail views | TODO | | |
 
 ## Open decisions for the user (do not guess)
@@ -66,6 +66,8 @@ Live state. Update after every milestone. Rules: `CLAUDE.md`. Order: `ROOFRAY_RO
 - U4 (provisional wording): "Colour key" / "রঙের অর্থ" (map-key chip), "More actions" / "আরও কাজ" (header menu), "Resize panel" / "প্যানেলের উচ্চতা বদলান" (sheet handle). Portrait tablets 640–1023 show both the header reset button and the roof reset chip.
 
 - U5 (provisional): Simple is the default for everyone, including people who already use the app; labels "Simple"/"Advanced" (BN সহজ/উন্নত). At 640–767 px the header hides Home (logo goes home) and the demo button text.
+
+- U6 (provisional): no Good/Fair/Poor roof grade (no agreed thresholds; the usable area and percent are shown instead) and no "Play a day of sun" button yet (the sun controls already do it).
 
 ## Known facts
 - NASA climatology T2M_MAX is a record extreme, not a mean daily max; T2M_MAX_AVG is a mean of yearly

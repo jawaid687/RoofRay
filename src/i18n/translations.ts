@@ -482,6 +482,27 @@ export interface TranslationSchema {
     layoutGeneratedSuccess: string;
     needTargetExceedsRoof: string;
   };
+  simple: {
+    discover: { title: string; description: string };
+    analyze: { title: string; description: string };
+    design: { title: string; description: string };
+    understand: { title: string; description: string };
+    savingsPerYear: string;
+    payback: string;
+    lifetimeSavings: string;
+    co2PerYear: string;
+    kgValue: string;
+    systemLine: string;
+    usableRoof: string;
+    sunKey: string;
+    checking: string;
+    tryAgain: string;
+    panelLine: string;
+    savePlan: string;
+    askAboutPlan: string;
+    customInUse: string;
+    editAssumptions: string;
+  };
   planner: {
     stepOf: string;
     completed: string;
@@ -1655,6 +1676,27 @@ export const translations: Record<Language, TranslationSchema> = {
       outdatedDesc: 'Settings changed. Re-run optimization to update layout.',
       layoutGeneratedSuccess: 'Optimized Layout Active',
       needTargetExceedsRoof: 'Demand not fully met: the whole usable roof produces {projected} of {target} kWh/yr ({pct}%).',
+    },
+    simple: {
+      discover: { title: 'Discover', description: 'Choose your city and building.' },
+      analyze: { title: 'Analyze', description: 'See how much of the roof suits solar.' },
+      design: { title: 'Design', description: 'Tell us your monthly electricity use, then design your system.' },
+      understand: { title: 'Understand', description: 'What the system could produce and save.' },
+      savingsPerYear: 'Savings per year',
+      payback: 'Pays for itself in',
+      lifetimeSavings: 'Savings over 20 years',
+      co2PerYear: 'CO₂ avoided per year',
+      kgValue: '{kg} kg',
+      systemLine: '{panels} panels, about {kwh} kWh of electricity a year.',
+      usableRoof: '{area} m² of this roof is usable for solar ({percent}%).',
+      sunKey: 'On the roof, brighter areas get more sun over a year.',
+      checking: 'Checking your roof… {progress}%',
+      tryAgain: 'Try again',
+      panelLine: 'Uses {watts} W panels. Advanced Studio has other sizes.',
+      savePlan: 'Save or print my plan',
+      askAboutPlan: 'Ask about my plan',
+      customInUse: 'Custom settings from Advanced Studio are in use.',
+      editAssumptions: 'Edit assumptions in Advanced Studio',
     },
     planner: {
       stepOf: 'Step {current} of {total}',
@@ -2874,6 +2916,27 @@ export const translations: Record<Language, TranslationSchema> = {
       outdatedDesc: 'প্যারামিটার পরিবর্তিত হয়েছে। বিন্যাস আপডেট করতে পুনরায় অপ্টিমাইজ করুন।',
       layoutGeneratedSuccess: 'অপ্টিমাইজড বিন্যাস কার্যকর',
       needTargetExceedsRoof: 'চাহিদা পুরোপুরি মেটানো যায়নি: পুরো ব্যবহারযোগ্য ছাদ বছরে {target} কিলোওয়াট-ঘণ্টার মধ্যে {projected} কিলোওয়াট-ঘণ্টা ({pct}%) উৎপাদন করে।',
+    },
+    simple: {
+      discover: { title: 'খুঁজুন', description: 'আপনার শহর ও ভবন বেছে নিন।' },
+      analyze: { title: 'বিশ্লেষণ', description: 'ছাদের কতটা অংশ সোলারের উপযোগী দেখুন।' },
+      design: { title: 'ডিজাইন', description: 'মাসিক বিদ্যুৎ ব্যবহার জানান, তারপর সিস্টেম ডিজাইন করুন।' },
+      understand: { title: 'ফলাফল', description: 'সিস্টেমটি কত বিদ্যুৎ দিতে ও সাশ্রয় করতে পারে।' },
+      savingsPerYear: 'বছরে সাশ্রয়',
+      payback: 'খরচ উঠে আসবে',
+      lifetimeSavings: '২০ বছরে সাশ্রয়',
+      co2PerYear: 'বছরে কম CO₂',
+      kgValue: '{kg} কেজি',
+      systemLine: '{panels}টি প্যানেল, বছরে আনুমানিক {kwh} কিলোওয়াট-ঘণ্টা বিদ্যুৎ।',
+      usableRoof: 'এই ছাদের {area} বর্গমিটার সোলারের উপযোগী ({percent}%)।',
+      sunKey: 'ছাদের উজ্জ্বল অংশে বছরে বেশি রোদ পড়ে।',
+      checking: 'আপনার ছাদ পরীক্ষা হচ্ছে… {progress}%',
+      tryAgain: 'আবার চেষ্টা করুন',
+      panelLine: '{watts} ওয়াটের প্যানেল ব্যবহৃত হচ্ছে। অন্য মাপ অ্যাডভান্সড স্টুডিওতে আছে।',
+      savePlan: 'পরিকল্পনা সংরক্ষণ বা প্রিন্ট করুন',
+      askAboutPlan: 'পরিকল্পনা নিয়ে প্রশ্ন করুন',
+      customInUse: 'অ্যাডভান্সড স্টুডিওর নিজস্ব সেটিং ব্যবহৃত হচ্ছে।',
+      editAssumptions: 'অ্যাডভান্সড স্টুডিওতে অনুমানগুলো বদলান',
     },
     planner: {
       stepOf: 'ধাপ {current} / {total}',

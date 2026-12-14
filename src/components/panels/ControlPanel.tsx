@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { SolarPlanner } from '../planner/SolarPlanner';
+import { SimpleFlow } from '../planner/SimpleFlow';
 import { FinancialSummary } from './FinancialSummary';
 import { RecommendationCard } from './RecommendationCard';
 import { ManualLayoutPanel } from './ManualLayoutPanel';
@@ -102,7 +103,7 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
             : 'overflow-y-auto p-3.5 space-y-3'
         }`}
       >
-        {activeTab === 'planner' && <SolarPlanner />}
+        {activeTab === 'planner' && (uiMode === 'simple' ? <SimpleFlow /> : <SolarPlanner />)}
 
         {activeTab === 'manual' && (
           <div className="space-y-4">
