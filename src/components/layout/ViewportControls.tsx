@@ -1,8 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { SegmentedControl } from '../ui/SegmentedControl';
-import { nextQuickHeatmapMode, rememberStaticMode } from './heatmapToggle';
+import { nextQuickHeatmapMode, trackStaticMode } from './heatmapToggle';
 import {
   ChevronDown,
   ChevronUp,
@@ -90,8 +90,7 @@ export function SunControlsBody() {
   const heatmapMode = useSolarStore((s) => s.heatmapMode);
   const setHeatmapMode = useSolarStore((s) => s.setHeatmapMode);
   // Last static view (Annual or Monthly), so the quick toggle returns to it instead of dropping Monthly.
-  const lastStaticMode = useRef<'annual' | 'monthly'>('annual');
-  lastStaticMode.current = rememberStaticMode(heatmapMode, lastStaticMode.current);
+  const lastStaticMode = trackStaticMode(heatmapMode);
   const heatmapModeLabel = {
     live: t.locationTime.liveMode,
     annual: t.locationTime.annualMode,
@@ -259,7 +258,7 @@ export function SunControlsBody() {
         <div data-tour="viz-controls" className="flex items-center gap-1">
           {/* Heatmap Mode Quick Toggle */}
           <button
-            onClick={() => setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode.current))}
+            onClick={() => setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode))}
             className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
               heatmapMode === 'live'
                 ? 'bg-surface-2 text-success border border-emerald-500/40'

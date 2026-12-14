@@ -11,8 +11,9 @@ import { useLanguage } from '../../i18n/useLanguage';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { usePanelInspect } from '../../three/panelInspect';
-import { WORKSPACE_SHEET_PEEK_PX, getInitialSheetSnap, sheetSnapAfterInspect, sheetSnapForSunControls, sheetViewShiftPx } from './workspaceLayout';
+import { WORKSPACE_SHEET_PEEK_PX, getInitialSheetSnap, guideNeedsSunControls, sheetSnapAfterInspect, sheetSnapForGuide, sheetSnapForSunControls, sheetViewShiftPx } from './workspaceLayout';
 import { useSheetViewShift } from './useWorkspaceLayout';
+import { getTutorialSteps } from '../../config/tutorialContent';
 
 /** Matches the header's h-header (56 px); the full snap stops below it. */
 const HEADER_PX = 56;
@@ -55,6 +56,20 @@ export function WorkspaceSheet({ layout }: { layout: WorkspaceLayout }) {
     if (demoShowing && !wasDemo.current) setSnap('peek');
     wasDemo.current = demoShowing;
   }, [demoShowing]);
+
+  // A guide or the reopened start card must be in view: lift the sheet, and open the sun controls
+  // for the steps that point at them.
+  const guideSection = useGuidanceStore((s) => s.activeTutorial);
+  const guideStep = useGuidanceStore((s) => s.tutorialStepIndex);
+  const startCardOpen = useGuidanceStore((s) => s.isStartCardOpen);
+  const wasStartCardOpen = useRef(startCardOpen);
+  useEffect(() => {
+    const reopened = startCardOpen && !wasStartCardOpen.current;
+    wasStartCardOpen.current = startCardOpen;
+    if (!isSheet || (!guideSection && !reopened)) return;
+    setSnap((s) => sheetSnapForGuide(s));
+    if (guideSection && guideNeedsSunControls(getTutorialSteps(guideSection, 'en')[guideStep]?.targetSelector)) setSunOpen(true);
+  }, [guideSection, guideStep, startCardOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tabLabel: Record<string, string> = {
     planner: t.app.plannerTab,

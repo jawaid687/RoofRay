@@ -23,8 +23,8 @@ const TAB_PREFIX = 'workspace';
 
 /**
  * The workspace tabs and their content. "side": the panel beside the 3D view (desktop, landscape).
- * "sheet": the same content inside the U4 bottom sheet, tabs row first. Switching layout remounts the
- * panel, so the open tab is read back from the guidance store instead of resetting to the Planner.
+ * "sheet": the same content inside the U4 bottom sheet, tabs row first. A rotation keeps this panel mounted
+ * (see WorkspaceSheet); the open tab is also kept in the guidance store.
  */
 export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' }) {
   const { t } = useLanguage();

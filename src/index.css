@@ -455,7 +455,7 @@ body.app-mode {
 
 /* The smallest phones: the yield toggle and its colour bar sit beside the sun button, off the roof. */
 @media (max-width: 599px) and (max-height: 600px) {
-  .workspace-viewport #yield-legend {
+  .workspace-viewport > #yield-legend {
     top: auto;
     bottom: 0.5rem;
     width: auto;
@@ -463,11 +463,11 @@ body.app-mode {
     padding: 0.25rem 0.75rem 0.5rem;
   }
 
-  .workspace-viewport #yield-legend > div {
+  .workspace-viewport > #yield-legend > div {
     margin-top: 0;
   }
 
-  .workspace-viewport #yield-legend > div > div:not(:first-child) {
+  .workspace-viewport > #yield-legend > div > div:not(:first-child) {
     display: none;
   }
 }
@@ -539,21 +539,21 @@ body.app-mode {
   }
 
   /* Yield toggle and colour bar only: the figures are one tap away on each panel */
-  .workspace-viewport #yield-legend {
+  .workspace-viewport > #yield-legend {
     padding: 0 0.625rem;
     width: 12.5rem;
   }
 
-  .workspace-viewport #yield-legend > div {
+  .workspace-viewport > #yield-legend > div {
     margin: 0;
     padding-bottom: 0.375rem;
   }
 
-  .workspace-viewport #yield-legend > div > * + * {
+  .workspace-viewport > #yield-legend > div > * + * {
     margin-top: 0.125rem;
   }
 
-  .workspace-viewport #yield-legend > div > div:first-child {
+  .workspace-viewport > #yield-legend > div > div:first-child {
     height: 0.375rem;
   }
 
@@ -563,7 +563,7 @@ body.app-mode {
     display: none;
   }
 
-  .workspace-viewport > [data-tour='heatmap-legend'] {
+  .workspace-viewport > [data-tour='heatmap-legend'].glass-panel {
     padding: 0.5rem 0.625rem;
     max-height: calc(100% - 7.75rem);
   }

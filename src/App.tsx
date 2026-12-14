@@ -19,6 +19,8 @@ import { SaveStatusNotice } from './components/ui/SaveStatusNotice';
 import { WorkspaceSheet } from './components/layout/WorkspaceSheet';
 import { useWorkspaceLayout } from './components/layout/useWorkspaceLayout';
 import { getOverlayPlan } from './components/layout/workspaceLayout';
+import { editingShortcutsEnabled } from './store/uiMode';
+import { usePreferencesStore } from './store/usePreferencesStore';
 
 export function App() {
   const { t } = useLanguage();
@@ -129,8 +131,11 @@ export function App() {
         return;
       }
 
+      // Simple Mode has no hand editing, so its keys do nothing there
+      const canEdit = editingShortcutsEnabled(usePreferencesStore.getState().uiMode);
+
       // Select All panels
-      if ((e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
+      if (canEdit && (e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
         if (placedPanels.length > 0) {
           e.preventDefault();
           setSelectedPanelIds(placedPanels.map((p) => p.id));
@@ -139,13 +144,13 @@ export function App() {
       }
 
       // Rotate / orientation toggle
-      if (e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E' || e.key === 't' || e.key === 'T') {
+      if (canEdit && (e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E' || e.key === 't' || e.key === 'T')) {
         togglePanelOrientation();
         return;
       }
 
       // Delete selected panels
-      if (e.key === 'Delete' || e.key === 'Backspace') {
+      if (canEdit && (e.key === 'Delete' || e.key === 'Backspace')) {
         deleteSelectedPanels();
         return;
       }

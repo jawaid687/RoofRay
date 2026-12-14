@@ -137,3 +137,13 @@ export function headerMenuKeyAction(key: string, current: number, count: number)
       return { type: 'none' };
   }
 }
+
+/** A guide points at controls inside the sheet or above it, so a peeking sheet lifts to half. */
+export function sheetSnapForGuide(current: SheetSnap): SheetSnap {
+  return current === 'peek' ? 'half' : current;
+}
+
+/** Guide steps whose target only exists while the sheet's sun controls are open. */
+export function guideNeedsSunControls(targetSelector: string | undefined): boolean {
+  return !!targetSelector && /sun-simulation|viz-controls/.test(targetSelector);
+}

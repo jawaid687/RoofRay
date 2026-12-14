@@ -167,7 +167,10 @@ export function Sheet({
       id={inline ? undefined : id}
       aria-labelledby={inline ? undefined : titleId}
       data-snap={inline ? undefined : snap}
-      style={inline ? undefined : { height }}
+      style={inline ? undefined : {
+        // Peek adds the home-indicator inset, which the spacer below would otherwise take from the content
+        height: snap === 'peek' && dragHeight === null ? `calc(${height}px + env(safe-area-inset-bottom))` : height,
+      }}
       className={
         inline
           ? 'contents'
