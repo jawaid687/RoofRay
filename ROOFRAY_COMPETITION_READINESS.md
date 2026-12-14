@@ -6,7 +6,7 @@ critical or high defect in the app itself.
 ## Commits
 | Branch | Head | Pushed |
 |---|---|---|
-| `feature/roofray-dual-mode-ux` (app design) | latest code `e211a6c`; the branch head is the later commit that holds this report | yes |
+| `feature/roofray-dual-mode-ux` (app design) | latest code and pitch `431ce81`; the branch head is the later commit that holds this report | yes |
 | `feature/roofray-pre-docs-cleanup` (engine) | `22f8ab5` | yes, local = GitHub |
 | `main` | `54ef52b`, untouched | |
 
@@ -15,8 +15,8 @@ U5 `938d990`, U6 `c23b734`, review fixes `ae58fd4` `73c6f30`, U8 `5b71607` `0de7
 claim corrections `e211a6c`.
 **U7 (light theme): DEFERRED, not done.** Existing theme tokens are untouched. Nothing merged or deployed.
 
-## Test results (at `e211a6c`)
-- `npm test`: 1366 passed, 0 failed. Worker tests: 57 passed. Type check, production build, diff check: clean.
+## Test results (at `431ce81`)
+- `npm test`: 1373 passed, 0 failed. Worker tests: 57 passed. Type check, production build, diff check: clean.
 - Not run: integration, Wrangler, browser and Gemini test scripts (they can spend Gemini credits).
 
 ## PVGIS comparison (model-to-model annual, not real-world validation)
@@ -56,11 +56,17 @@ Unverified financial assumptions (none re-checked against a source; payback and 
 - Grid emission factors 0.62 (Bangladesh) and 0.42 (elsewhere) kg CO₂/kWh.
 - The code labels some of these as SREDA, BPDB or NREL figures; those labels are unverified too.
 
-Presentation material that may contradict the app (not edited)
-- The pitch script and some documents say 0.637 kg CO₂/kWh; the app uses 0.62.
-- The pitch quotes "222 passing tests" (now 1366) and demo figures (22 panels, 8.8 kW, 6.6-year payback)
-  that were not re-checked.
-- Some documents still give the superseded 70% sanctioned-load limit.
+Pitch script (corrected)
+- Its demo figures are reproducible: choose Dhaka, click Run Demo, default building. 21 panels of 450 W,
+  9.45 kW, about 11,400 kWh a year, 6.9-year simple payback at ৳10.50/kWh. A test checks them against the
+  engine on recorded NASA POWER data. The browser gave the same with live data.
+- No emission factor figure and no internal test counts.
+- Its opening problem statement (two-week survey, over $1,000, 30% to 50% shading loss) has no source here.
+  Check or cut it before presenting.
+
+Other material that may contradict the app (not edited)
+- Some documents say 0.637 kg CO₂/kWh; the app assumes 0.62, which is not independently verified.
+- Some documents still give the superseded 70% sanctioned-load limit and old test counts.
 - The in-app tutorial says advisor citations are "verified" and include IEEE; not checked.
 
 Software
