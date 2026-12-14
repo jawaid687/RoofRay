@@ -482,6 +482,36 @@ export interface TranslationSchema {
     layoutGeneratedSuccess: string;
     needTargetExceedsRoof: string;
   };
+  details: {
+    titles: { monthly: string; panels: string; roof: string; cashFlow: string; assumptions: string; };
+    month: string;
+    sun: string;
+    cloudLoss: string;
+    cellTemp: string;
+    energy: string;
+    shadeLoss: string;
+    monthlyNote: string;
+    clearSkyNote: string;
+    diffuseNote: string;
+    panel: string;
+    energyPerYear: string;
+    roofPart: string;
+    area: string;
+    areaExcellent: string;
+    areaGood: string;
+    areaLowSun: string;
+    areaObstacle: string;
+    areaTotal: string;
+    roofNote: string;
+    year: string;
+    savings: string;
+    upkeep: string;
+    cumulative: string;
+    cashFlowNote: string;
+    source: string;
+    co2Source: string;
+    assumptions: string[];
+  };
   simple: {
     discover: { title: string; description: string };
     analyze: { title: string; description: string };
@@ -1676,6 +1706,45 @@ export const translations: Record<Language, TranslationSchema> = {
       outdatedDesc: 'Settings changed. Re-run optimization to update layout.',
       layoutGeneratedSuccess: 'Optimized Layout Active',
       needTargetExceedsRoof: 'Demand not fully met: the whole usable roof produces {projected} of {target} kWh/yr ({pct}%).',
+    },
+    details: {
+      titles: { monthly: 'Month by month', panels: 'Energy per panel', roof: 'Which parts of the roof are used', cashFlow: '20-year cash flow', assumptions: 'Assumptions and sources' },
+      month: 'Month',
+      sun: 'Sun kWh/m²',
+      cloudLoss: 'Cloud loss %',
+      cellTemp: 'Cell °C',
+      energy: 'Energy kWh',
+      shadeLoss: 'Shade loss %',
+      monthlyNote: 'Sun is sunlight on flat ground. Weather values are long-term monthly averages, not a forecast.',
+      clearSkyNote: 'No weather data: these are clear-sky model values without clouds or temperature, so energy is an upper estimate.',
+      diffuseNote: '* The split between direct and scattered light comes from the clear-sky model for this month.',
+      panel: 'Panel',
+      energyPerYear: 'kWh a year',
+      roofPart: 'Roof area',
+      area: 'm²',
+      areaExcellent: 'Excellent sun',
+      areaGood: 'Good sun',
+      areaLowSun: 'Low sun (not used)',
+      areaObstacle: 'Covered by obstacles (not used)',
+      areaTotal: 'Whole roof',
+      roofNote: 'Good sun means at least {good}% of unshaded sunlight, excellent at least {excellent}%. Panels also keep {margin} m from the roof edge and {buffer} m from obstacles.',
+      year: 'Year',
+      savings: 'Savings',
+      upkeep: 'Upkeep',
+      cumulative: 'Running total',
+      cashFlowNote: 'The running total starts below zero by the installation cost. Prices are held constant.',
+      source: 'Sunlight data: {source}',
+      co2Source: 'Grid CO₂ factor source: {source}',
+      assumptions: [
+        '{loss}% system loss: inverter, wiring, mismatch, dirt and ageing',
+        'Panels tilted {tilt}° towards the equator',
+        'Glass-angle loss coefficient {iam} (provisional)',
+        'Cell temperature from the Faiman model (U0 {u0}, U1 {u1})',
+        'Electricity price {tariff} per kWh; exported energy credited at {export}%',
+        'Panels lose {degradation}% output a year; upkeep 1% of cost a year; inverter 12% of cost in year 10',
+        'CO₂ avoided: {co2} kg per kWh',
+        'Costs and prices are default estimates unless you changed them. Get an installer quote before deciding.',
+      ],
     },
     simple: {
       discover: { title: 'Discover', description: 'Choose your city and building.' },
@@ -2916,6 +2985,45 @@ export const translations: Record<Language, TranslationSchema> = {
       outdatedDesc: 'প্যারামিটার পরিবর্তিত হয়েছে। বিন্যাস আপডেট করতে পুনরায় অপ্টিমাইজ করুন।',
       layoutGeneratedSuccess: 'অপ্টিমাইজড বিন্যাস কার্যকর',
       needTargetExceedsRoof: 'চাহিদা পুরোপুরি মেটানো যায়নি: পুরো ব্যবহারযোগ্য ছাদ বছরে {target} কিলোওয়াট-ঘণ্টার মধ্যে {projected} কিলোওয়াট-ঘণ্টা ({pct}%) উৎপাদন করে।',
+    },
+    details: {
+      titles: { monthly: 'মাসভিত্তিক হিসাব', panels: 'প্রতি প্যানেলের বিদ্যুৎ', roof: 'ছাদের কোন অংশ ব্যবহৃত হচ্ছে', cashFlow: '২০ বছরের আয়-ব্যয়', assumptions: 'অনুমান ও তথ্যসূত্র' },
+      month: 'মাস',
+      sun: 'রোদ kWh/m²',
+      cloudLoss: 'মেঘে ক্ষতি %',
+      cellTemp: 'সেল °C',
+      energy: 'বিদ্যুৎ kWh',
+      shadeLoss: 'ছায়ায় ক্ষতি %',
+      monthlyNote: 'রোদ হলো সমতল জমিতে পড়া সূর্যালোক। আবহাওয়ার মান দীর্ঘমেয়াদি মাসিক গড়, পূর্বাভাস নয়।',
+      clearSkyNote: 'আবহাওয়ার তথ্য নেই: এগুলো মেঘ ও তাপমাত্রা ছাড়া পরিষ্কার আকাশের মডেলের মান, তাই বিদ্যুতের হিসাব সর্বোচ্চ সীমা।',
+      diffuseNote: '* এই মাসে সরাসরি ও বিচ্ছুরিত আলোর ভাগ পরিষ্কার আকাশের মডেল থেকে নেওয়া।',
+      panel: 'প্যানেল',
+      energyPerYear: 'বছরে kWh',
+      roofPart: 'ছাদের অংশ',
+      area: 'm²',
+      areaExcellent: 'চমৎকার রোদ',
+      areaGood: 'ভালো রোদ',
+      areaLowSun: 'কম রোদ (ব্যবহৃত নয়)',
+      areaObstacle: 'বাধায় ঢাকা (ব্যবহৃত নয়)',
+      areaTotal: 'পুরো ছাদ',
+      roofNote: 'ভালো রোদ মানে ছায়াহীন রোদের অন্তত {good}%, চমৎকার অন্তত {excellent}%। প্যানেল ছাদের কিনারা থেকে {margin} মিটার ও বাধা থেকে {buffer} মিটার দূরে থাকে।',
+      year: 'বছর',
+      savings: 'সাশ্রয়',
+      upkeep: 'রক্ষণাবেক্ষণ',
+      cumulative: 'মোট হিসাব',
+      cashFlowNote: 'মোট হিসাব শুরু হয় স্থাপন খরচের সমান ঋণাত্মক থেকে। দাম অপরিবর্তিত ধরা হয়েছে।',
+      source: 'সূর্যালোকের তথ্য: {source}',
+      co2Source: 'গ্রিড CO₂ গুণকের সূত্র: {source}',
+      assumptions: [
+        '{loss}% সিস্টেম ক্ষতি: ইনভার্টার, তার, অমিল, ধুলো ও বয়স',
+        'প্যানেল বিষুবরেখার দিকে {tilt}° হেলানো',
+        'কাচের কোণজনিত ক্ষতির গুণক {iam} (অস্থায়ী)',
+        'ফাইমান মডেল থেকে সেলের তাপমাত্রা (U0 {u0}, U1 {u1})',
+        'প্রতি kWh বিদ্যুতের দাম {tariff}; গ্রিডে পাঠানো বিদ্যুতের মূল্য {export}%',
+        'প্যানেলের উৎপাদন বছরে {degradation}% কমে; রক্ষণাবেক্ষণ বছরে খরচের ১%; ১০ম বছরে ইনভার্টার খরচের ১২%',
+        'কম CO₂: প্রতি kWh-এ {co2} কেজি',
+        'আপনি না বদলালে খরচ ও দাম আনুমানিক ডিফল্ট মান। সিদ্ধান্তের আগে ইনস্টলারের কোটেশন নিন।',
+      ],
     },
     simple: {
       discover: { title: 'খুঁজুন', description: 'আপনার শহর ও ভবন বেছে নিন।' },

@@ -1,4 +1,4 @@
-import { FinancialResult, PanelType, FinancialCustomInputs } from '../types';
+import { CashFlowYear, FinancialResult, PanelType, FinancialCustomInputs } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { formatCurrency } from '../utils/currency';
 
@@ -110,6 +110,7 @@ export function calculateFinancials(
 
   let cumulativeGrossSavings = 0;
   let cumulativeNetSavings = 0;
+  const cashFlow: CashFlowYear[] = [];
 
   for (let year = 1; year <= 20; year++) {
     const degradationFactor = Math.pow(1 - degradationRate, year - 1);
@@ -124,6 +125,13 @@ export function calculateFinancials(
       yrNet -= inverterReplacementCost;
     }
     cumulativeNetSavings += yrNet;
+    cashFlow.push({
+      year,
+      generationKWh: Math.round(yrGen),
+      savings: Math.round(yrGrossSavings),
+      upkeep: annualOMCost + (year === 10 ? inverterReplacementCost : 0),
+      cumulative: Math.round(cumulativeNetSavings - totalSystemCost),
+    });
   }
 
   const twentyYearGrossSavings = Math.round(cumulativeGrossSavings);
@@ -152,5 +160,6 @@ export function calculateFinancials(
     inverterReplacementCost,
     degradationRatePercent: 0.5,
     twentyYearGrossSavings,
+    cashFlow,
   };
 }

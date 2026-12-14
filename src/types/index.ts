@@ -146,6 +146,7 @@ export interface PlacedPanel {
   annualKWh?: number;    // per-panel estimated annual generation in kWh (FR-7.8), canonical yield model
   monthlyKWh?: number[]; // 12 monthly generation values (Jan..Dec) in kWh, canonical yield model
   unshadedAnnualKWh?: number; // same panel with no shading (reference for shading loss), kWh
+  unshadedMonthlyKWh?: number[]; // the no-shading reference by month, kWh
   yieldBasis?: IrradianceBasis; // irradiance basis behind annualKWh
   yieldModelVersion?: number; // YIELD_MODEL_VERSION of the model that produced annualKWh
 }
@@ -218,6 +219,15 @@ export interface FinancialResult {
   inverterReplacementCost?: number;
   degradationRatePercent?: number;
   twentyYearGrossSavings?: number;
+  cashFlow?: CashFlowYear[];
+}
+
+export interface CashFlowYear {
+  year: number;
+  generationKWh: number;
+  savings: number;    // bill savings and export credit
+  upkeep: number;     // maintenance, plus the inverter in year 10
+  cumulative: number; // savings − upkeep − installation cost, up to this year
 }
 
 export interface EnvironmentalResult {

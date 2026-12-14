@@ -104,7 +104,7 @@ function getYieldContextFromState(state: {
  */
 function applyCanonicalYields(panels: readonly PlacedPanel[], ctx: PanelYieldContext | null): PlacedPanel[] {
   return panels.map((p) => {
-    const { annualKWh, monthlyKWh, unshadedAnnualKWh, yieldBasis, yieldModelVersion, ...rest } = p;
+    const { annualKWh, monthlyKWh, unshadedAnnualKWh, unshadedMonthlyKWh, yieldBasis, yieldModelVersion, ...rest } = p;
     const result = ctx
       ? estimatePanelYield(
           {
@@ -121,6 +121,7 @@ function applyCanonicalYields(panels: readonly PlacedPanel[], ctx: PanelYieldCon
       annualKWh: result.annualKWh,
       monthlyKWh: result.monthlyKWh,
       unshadedAnnualKWh: result.unshadedAnnualKWh,
+      unshadedMonthlyKWh: result.unshadedMonthlyKWh,
       yieldBasis: result.basis,
       yieldModelVersion: result.yieldModelVersion,
     };

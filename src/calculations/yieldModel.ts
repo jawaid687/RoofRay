@@ -178,6 +178,7 @@ export interface PanelYieldResult {
   annualKWh: number;            // rounded to whole kWh
   monthlyKWh: number[];         // 12 values, rounded to 0.1 kWh
   unshadedAnnualKWh: number;    // same panel without shading, rounded to whole kWh
+  unshadedMonthlyKWh: number[]; // the same by month, rounded to 0.1 kWh
   basis: IrradianceBasis;
   yieldModelVersion: number;    // YIELD_MODEL_VERSION
   /** Glass-angle factor IAM_m applied to the footprint's POA each month. */
@@ -703,6 +704,7 @@ export function estimatePanelYield(
     annualKWh: Math.round(annual),
     monthlyKWh: monthly.map((v) => Math.round(v * 10) / 10),
     unshadedAnnualKWh: Math.round(unshadedAnnual),
+    unshadedMonthlyKWh: unshaded.map((v) => Math.round(v * 10) / 10),
     basis: weather.basis,
     yieldModelVersion: YIELD_MODEL_VERSION,
     monthlyIamFactors: iam,

@@ -42,6 +42,7 @@ import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
 import { runWorkspaceLayoutTests } from '../../tests/workspaceLayout.test';
 import { runUiModeTests } from '../../tests/uiMode.test';
 import { runSimpleFlowTests } from '../../tests/simpleFlow.test';
+import { runDetailViewTests } from '../../tests/detailView.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
 import { runProjectPersistenceTests } from '../../tests/projectPersistence.test';
@@ -211,6 +212,11 @@ async function runUnitTests() {
 
   const simpleFlowResults = runSimpleFlowTests();
   if (simpleFlowResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const detailResults = runDetailViewTests();
+  if (detailResults.failed > 0) {
     process.exit(1);
   }
 

@@ -280,6 +280,7 @@ export function placeSolarPanels(
             annualKWh: yieldResult.annualKWh,
             monthlyKWh: yieldResult.monthlyKWh,
             unshadedAnnualKWh: yieldResult.unshadedAnnualKWh,
+            unshadedMonthlyKWh: yieldResult.unshadedMonthlyKWh,
             yieldBasis: yieldResult.basis,
             yieldModelVersion: yieldResult.yieldModelVersion,
           }

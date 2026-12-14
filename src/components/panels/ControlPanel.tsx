@@ -3,6 +3,7 @@ import { useLanguage } from '../../i18n/useLanguage';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { SolarPlanner } from '../planner/SolarPlanner';
 import { SimpleFlow } from '../planner/SimpleFlow';
+import { DetailViews } from '../analytics/DetailViews';
 import { FinancialSummary } from './FinancialSummary';
 import { RecommendationCard } from './RecommendationCard';
 import { ManualLayoutPanel } from './ManualLayoutPanel';
@@ -114,6 +115,7 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
         {activeTab === 'analytics' && (
           <div className="space-y-3">
             <FinancialSummary onNavigateToPlanner={() => handleTabChange('planner')} />
+            {uiMode === 'advanced' && <DetailViews />}
             <div className="p-2.5 rounded-lg bg-surface-1 border border-default/80 text-xs text-secondary flex items-center justify-between">
               <span className="font-medium text-secondary">{t.controlPanel.engineeringAssumptions}</span>
               <span className="font-mono text-info">NREL • SREDA • NOAA</span>
