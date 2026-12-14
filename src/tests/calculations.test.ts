@@ -45,7 +45,6 @@ import { runSimpleFlowTests } from '../../tests/simpleFlow.test';
 import { runDetailViewTests } from '../../tests/detailView.test';
 import { runStreetLayoutTests } from '../../tests/streetLayout.test';
 import { runAssetPipelineTests } from '../../tests/assetPipeline.test';
-import { runBackgroundBuildingTests } from '../../tests/backgroundBuildings.test';
 import { runPublicClaimsTests } from '../../tests/publicClaims.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
@@ -226,11 +225,6 @@ async function runUnitTests() {
 
   const streetResults = runStreetLayoutTests();
   if (streetResults.failed > 0) {
-    process.exit(1);
-  }
-
-  const backgroundResults = runBackgroundBuildingTests();
-  if (backgroundResults.failed > 0) {
     process.exit(1);
   }
 

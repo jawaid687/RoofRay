@@ -413,55 +413,6 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
 }
 
 /**
- * A building that is only scenery: the same facade, roof, parapet and equipment as the others, with
- * nothing to select. The building itself casts no shadow, because the solar model leaves it out
- * (its equipment shades only its own roof). It stops the pointer, so a click cannot reach a building
- * hidden behind it.
- */
-export function SceneryMesh({ building }: { building: Building }) {
-  const { width, length, height, position, color, roofObstacles } = building;
-  const storeys = Math.max(1, Math.round(height / FACADE_STOREY_HEIGHT_M));
-  const facadeX = useTiledTexture(getFacadeBayTexture(), Math.max(1, Math.round(length / FACADE_BAY_WIDTH_M)), storeys);
-  const facadeZ = useTiledTexture(getFacadeBayTexture(), Math.max(1, Math.round(width / FACADE_BAY_WIDTH_M)), storeys);
-  const roofMembrane = useTiledTexture(getRoofMembraneTexture(), Math.round(width), Math.round(length));
-
-  return (
-    <group position={[position[0], position[1], position[2]]}>
-      <mesh
-        position={[0, height / 2, 0]}
-        receiveShadow
-        onClick={(e) => e.stopPropagation()}
-        onPointerOver={(e) => e.stopPropagation()}
-      >
-        <boxGeometry args={[width, height, length]} />
-        {[0, 1, 4, 5].map((i) => (
-          <meshStandardMaterial key={i} attach={`material-${i}`} map={i < 2 ? facadeX : facadeZ} color={color} roughness={0.7} metalness={0.08} />
-        ))}
-        <meshStandardMaterial attach="material-2" color="#3f5066" roughness={0.85} />
-        <meshStandardMaterial attach="material-3" color="#1e293b" roughness={0.9} />
-      </mesh>
-      <mesh position={[0, 0.45, 0]} receiveShadow>
-        <boxGeometry args={[width + 0.08, 0.9, length + 0.08]} />
-        <meshStandardMaterial color="#3a4352" roughness={0.9} metalness={0.05} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, height + 0.01, 0]} receiveShadow>
-        <planeGeometry args={[width, length]} />
-        <meshStandardMaterial map={roofMembrane} color="#8d99a8" roughness={0.9} metalness={0.02} />
-      </mesh>
-      {getParapetWalls(building).map((wall) => (
-        <mesh key={wall.side} position={[wall.centerX, height + wall.sizeY / 2, wall.centerZ]} receiveShadow>
-          <boxGeometry args={[wall.sizeX, wall.sizeY, wall.sizeZ]} />
-          <meshStandardMaterial {...PARAPET_COPING_MATERIAL_PROPS} />
-        </mesh>
-      ))}
-      {roofObstacles.map((obs) => (
-        <ObstacleMesh key={obs.id} obstacle={obs} roofHeight={height} />
-      ))}
-    </group>
-  );
-}
-
-/**
  * Rooftop equipment: the Blender model, fitted to the obstacle's shading box. The simple shape
  * below is drawn while it loads or if it cannot be loaded.
  */
