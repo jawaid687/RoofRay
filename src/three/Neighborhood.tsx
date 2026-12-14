@@ -1,9 +1,10 @@
 import { useMemo, type ReactNode } from 'react';
 import { useSolarStore } from '../store/useSolarStore';
 import * as THREE from 'three';
-import { BuildingMesh } from './BuildingMesh';
+import { BuildingMesh, SceneryMesh } from './BuildingMesh';
 import { buildStreetLayout, TREE_TRUNK_RADIUS, type Rect, type Tree } from './streetLayout';
 import { TreeModels } from './assets/AssetModel';
+import { BACKGROUND_BUILDINGS } from './backgroundBuildings';
 import { TREE_VARIANTS } from './assets/manifest';
 
 // Decorative trees share one geometry/material set (no per-tree GPU resources)
@@ -82,6 +83,11 @@ export function Neighborhood() {
         const trees = streets.trees.filter((t) => t.variant === variant);
         return <TreeModels key={id} id={id} trees={trees} fallback={<SimpleTrees trees={trees} />} />;
       })}
+
+      {/* Scenery buildings beyond the ring road. Not selectable and not in the solar model. */}
+      {BACKGROUND_BUILDINGS.map((bldg) => (
+        <SceneryMesh key={bldg.id} building={bldg} />
+      ))}
 
       {/* Render All Neighborhood Buildings */}
       {buildings.map((bldg) => (
