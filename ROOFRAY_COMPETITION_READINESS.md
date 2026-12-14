@@ -57,8 +57,8 @@ Unverified financial assumptions (none re-checked against a source; payback and 
 - The code labels some of these as SREDA, BPDB or NREL figures; those labels are unverified too.
 
 Pitch script (corrected)
-- Its demo figures are reproducible: choose Dhaka, click Run Demo, default building. 21 panels of 450 W,
-  9.45 kW, about 11,400 kWh a year, 6.9-year simple payback at ৳10.50/kWh. A test checks them against the
+- Its demo figures are reproducible: choose Dhaka, click Run Demo, default building. 22 panels of 450 W,
+  9.9 kW, about 11,500 kWh a year, 7.2-year simple payback at ৳10.50/kWh. A test checks them against the
   engine on recorded NASA POWER data. The browser gave the same with live data.
 - No emission factor figure and no internal test counts.
 - Its opening problem statement (two-week survey, over $1,000, 30% to 50% shading loss) has no source here.

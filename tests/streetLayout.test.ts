@@ -66,7 +66,7 @@ export function runStreetLayoutTests() {
 
   assert(
     JSON.stringify(INITIAL_BUILDINGS.map((b) => [b.id, ...b.position, b.width, b.length, b.height])) ===
-      '[["bldg-3",-16,0,-6,15,18,10],["bldg-2",-16,0,16,14,15,26],["bldg-1",16,0,-8,18,20,11],["bldg-4",18,0,18,20,16,13],["bldg-5",0,0,-22,16,14,8],["bldg-6",0,0,32,14,15,15],["bldg-7",-36,0,-2,15,13,9],["bldg-8",36,0,4,13,15,7.5]]',
+      '[["bldg-3",-16,0,-6,15,18,10],["bldg-2",-16,0,13,14,15,26],["bldg-1",18,0,-2,18,20,11],["bldg-4",18,0,18,20,16,13],["bldg-5",1.5,0,-22,16,14,8],["bldg-6",-1,0,32,14,15,15],["bldg-7",-36,0,-2,15,13,9],["bldg-8",36,0,1,13,15,7.5]]',
     'Streets: building positions and sizes are unchanged',
   );
   const boxes = buildNeighborhoodOccluders(INITIAL_BUILDINGS, 'bldg-3');

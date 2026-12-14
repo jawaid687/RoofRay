@@ -47,7 +47,7 @@ export function runFixedBuildingsTests(): { passed: number; failed: number } {
 
   // =========================================================================
   // Test 2: Live Shading Raycaster Tests (FR-5.1)
-  // Apex Lofts (-16, 0, -6) sits northwest of the 26m Meridian Tower (-16, 0, 16).
+  // Apex Lofts (-16, 0, -6) sits northwest of the 26m Meridian Tower (-16, 0, 13).
   // When sun is in the south (e.g. azimuth 180° / South), Meridian Tower casts shadow northward.
   // =========================================================================
   const grid = generateRoofGrid(testBldg);
