@@ -4,6 +4,7 @@ import { useLanguage } from '../../i18n/useLanguage';
 import { PANEL_TYPES } from '../../data/panelTypes';
 import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { formatCurrency } from '../../utils/currency';
+import { getYieldBasisNote } from '../../calculations/yieldModel';
 import { RoofRayLogo } from './RoofRayLogo';
 import {
   Printer,
@@ -37,6 +38,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
   const selectedPanelTypeId = useSolarStore((s) => s.selectedPanelTypeId);
   const currency = useSolarStore((s) => s.currency);
   const recommendation = useSolarStore((s) => s.solarRecommendation);
+  const fallbackReason = useSolarStore((s) => s.getPanelYieldContext()?.weather.fallbackReason);
 
   const building = buildings.find((b) => b.id === selectedBuildingId);
   const panelType = PANEL_TYPES.find((p) => p.id === selectedPanelTypeId) || PANEL_TYPES[0];
@@ -55,6 +57,15 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
   }, [isOpen, onClose]);
 
   if (!isOpen || !building) return null;
+
+  // Weather basis of the generation figure, worded like the Economics panel.
+  const yieldBasisText = {
+    weatherAdjusted: t.financialSummary.yieldBasisWeatherAdjusted,
+    clearSkyLoading: t.financialSummary.yieldBasisClearSkyLoading,
+    clearSky: t.financialSummary.yieldBasisClearSky,
+    mixed: t.financialSummary.yieldBasisMixed,
+    unavailable: t.financialSummary.yieldBasisUnavailable,
+  }[getYieldBasisNote(energy.yieldBasis, fallbackReason)];
 
   const reportDate = new Date().toLocaleDateString(language === 'bn' ? 'bn-BD' : 'en-US', {
     year: 'numeric',
@@ -249,6 +260,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
                 <div className="mt-3 pt-2.5 border-t border-slate-800/80 report-border text-xs text-slate-400 report-text-muted">
                   <div className="font-semibold text-slate-200 report-text-dark">{specificYield} kWh/kWp/yr</div>
                   <div>{energy.solarCoveragePercent}% demand offset</div>
+                  <div className="mt-1" data-testid="report-yield-basis">{yieldBasisText}</div>
                 </div>
               </div>
 
@@ -484,7 +496,10 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             </div>
             
             <p>
-              • <strong>Methodology Standards:</strong> Astronomical ephemeris computed using NOAA Solar Position algorithms (Jean Meeus). Shading geometry resolved via 3D AABB raycasting across 0.8m discretized rooftop cells. Solar insolation modeled via Bird Clear Sky formulation.
+              • <strong>Methodology Standards:</strong> Astronomical ephemeris computed using NOAA Solar Position algorithms (Jean Meeus). Shading geometry resolved via 3D AABB raycasting across 0.8m discretized rooftop cells.
+            </p>
+            <p data-testid="report-energy-model">
+              • <strong>{t.solarReportModal.yieldBasisLabel}</strong> {yieldBasisText} {t.solarReportModal.energyModelDisclosure}
             </p>
             <p>
               • <strong>Regulatory Context:</strong> Financial models conform to regional net metering standards (SREDA Bangladesh Net Metering Guidelines 2025 / IEEE 1547 Interconnection). Actual utility interconnection capacity is subject to distribution transformer ratings and local substation permits.

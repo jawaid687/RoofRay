@@ -7,7 +7,7 @@ import { MetricCard } from '../ui/MetricCard';
 import { Disclosure } from '../ui/Disclosure';
 import { usePlannerStore } from '../../store/usePlannerStore';
 import { getSolarResourceKey } from '../../services/solarResourceService';
-import { buildWeatherCorrection } from '../../calculations/yieldModel';
+import { buildWeatherCorrection, getRoofMeanPoaKWhPerM2 } from '../../calculations/yieldModel';
 
 
 export function SolarAnalysisCard() {
@@ -42,7 +42,7 @@ export function SolarAnalysisCard() {
   const toggle = usePlannerStore((s) => s.toggle);
 
   // Fetch NASA POWER climatology into the store whenever coordinates change. The same data
-  // feeds the canonical yield model, so the card and the energy totals always agree.
+  // feeds the canonical yield model; the roof irradiation below is computed from the same model.
   useEffect(() => {
     let isCurrent = true;
     setLoadingNasa(true);
@@ -55,17 +55,15 @@ export function SolarAnalysisCard() {
     };
   }, [location.latitude, location.longitude, loadSolarResource]);
 
-  // Roof-average weather-adjusted irradiation using the yield model's monthly factors
-  const weatherAdjustedRoofKWhPerM2 = useMemo(() => {
+  // Roof-average plane-of-array irradiation from the same POA components as the energy model
+  // (NASA beam/diffuse, per-cell shading and sky view; getRoofMeanPoaKWhPerM2). On the clear-sky
+  // fallback it is the clear-sky model's value, labelled as such.
+  const roofIrradiation = useMemo(() => {
     if (!annualAnalysisResult || !nasaData) return null;
     const correction = buildWeatherCorrection(nasaData, annualAnalysisResult);
-    if (correction.basis !== 'nasa_power_weather_adjusted') return null;
-    return Math.round(
-      annualAnalysisResult.monthlyAveragesKWhPerM2.reduce(
-        (sum, kwh, m) => sum + kwh * correction.monthlyFactors[m],
-        0
-      )
-    );
+    const roof = getRoofMeanPoaKWhPerM2(annualAnalysisResult, correction);
+    if (!roof) return null;
+    return { kWhPerM2: Math.round(roof.annual), weatherAdjusted: correction.basis === 'nasa_power_weather_adjusted' };
   }, [annualAnalysisResult, nasaData]);
 
   const building = buildings.find((b) => b.id === selectedBuildingId);
@@ -384,16 +382,20 @@ export function SolarAnalysisCard() {
                       </div>
                     </div>
 
-                    {annualAnalysisResult && weatherAdjustedRoofKWhPerM2 !== null && (
+                    {annualAnalysisResult && roofIrradiation !== null && (
                       <div className="p-2.5 rounded-lg bg-sky-950/30 border border-sky-800/50 space-y-1 text-xs">
                         <div className="flex justify-between items-center text-primary">
-                          <span className="font-semibold text-info">{t.solarAnalysis.weatherInformedYield}</span>
+                          <span className="font-semibold text-info">
+                            {roofIrradiation.weatherAdjusted ? t.solarAnalysis.weatherInformedYield : t.solarAnalysis.clearSkyEstimate}
+                          </span>
                           <span className="font-mono font-bold text-accent">
-                            {weatherAdjustedRoofKWhPerM2} kWh/m²/yr
+                            {roofIrradiation.kWhPerM2} kWh/m²/yr
                           </span>
                         </div>
                         <p className="text-xs text-secondary">
-                          {t.solarAnalysis.weatherAdjustedMethodNote} ({annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr {t.planner.expert.clearSky})
+                          {roofIrradiation.weatherAdjusted
+                            ? `${t.solarAnalysis.weatherAdjustedMethodNote} (${annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr ${t.planner.expert.clearSky})`
+                            : t.solarAnalysis.roofIrradiationClearSkyNote}
                         </p>
                       </div>
                     )}

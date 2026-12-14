@@ -75,8 +75,8 @@
  *
  * ── monthlyFactors (display only since version 3) ─────────────────────────────────────────
  *   MonthlyWeatherCorrection.monthlyFactors is still H_allsky,NASA,m / H_clearsky,model,m (a
- *   horizontal ratio). The energy chain no longer uses it; it remains for the roof-average
- *   irradiation shown in SolarAnalysisCard until E5/U8 revisit that figure.
+ *   horizontal ratio). The energy chain does not use it. The roof-average irradiation of
+ *   SolarAnalysisCard comes from getRoofMeanPoaKWhPerM2 (the same POA components as the energy).
  */
 
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
@@ -560,6 +560,35 @@ export function getMonthlyPoaComponents(
 /** Unshaded (s = 1, SVF = 1) components per month for the analysis location. */
 export function getUnshadedMonthlyPoaComponents(analysis: AnnualAnalysisOutput, weather: MonthlyWeatherCorrection): MonthlyPoaComponents {
   return getMonthlyPoaComponents(analysis, weather, UNSHADED_FOOTPRINT);
+}
+
+/**
+ * Roof-average incident POA per month (kWh/m²/month, before the glass-angle factor) over the
+ * non-obstacle cells, from the same components as panel energy (getMonthlyPoaComponents with the
+ * mean beam fraction and mean sky-view factor of those cells; the terms are linear in both).
+ * Null when the analysis lacks the model inputs or has no usable cell. Display figure.
+ */
+export function getRoofMeanPoaKWhPerM2(
+  analysis: AnnualAnalysisOutput,
+  weather: MonthlyWeatherCorrection
+): { monthly: number[]; annual: number } | null {
+  if (!hasYieldModelInputs(analysis)) return null;
+  const s = new Array(12).fill(0);
+  let svf = 0;
+  let count = 0;
+  for (const cell of analysis.cells) {
+    if (cell.isObstacle) continue;
+    const bf = cell.monthlyBeamFraction;
+    const v = cell.skyViewFactor;
+    if (!Array.isArray(bf) || bf.length !== 12 || typeof v !== 'number' || !Number.isFinite(v)) return null;
+    count++;
+    svf += Math.min(1, Math.max(0, v));
+    for (let m = 0; m < 12; m++) s[m] += Number.isFinite(bf[m]) ? Math.min(1, Math.max(0, bf[m])) : 0;
+  }
+  if (count === 0) return null;
+  const shading: FootprintShading = { monthlyBeamFraction: s.map((x) => x / count), skyViewFactor: svf / count, cellCount: count };
+  const monthly = sumPoaComponents(getMonthlyPoaComponents(analysis, weather, shading));
+  return { monthly, annual: monthly.reduce((a, b) => a + b, 0) };
 }
 
 /** Total incident POA per month. */

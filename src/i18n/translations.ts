@@ -355,6 +355,7 @@ export interface TranslationSchema {
     cloudAttenuation: string;
     weatherInformedYield: string;
     weatherAdjustedMethodNote: string;
+    roofIrradiationClearSkyNote: string;
     sourceDistinctionNotice: string;
     bestContiguousZone: string;
     excShort: string;
@@ -908,6 +909,8 @@ export interface TranslationSchema {
     engineeringNoteLabel: string;
     statutoryDisclaimersTitle: string;
     disclaimerFullText: string;
+    yieldBasisLabel: string;
+    energyModelDisclosure: string;
     simulationEstimate: string;
     copied: string;
     systemSize: string;
@@ -1441,7 +1444,8 @@ export const translations: Record<Language, TranslationSchema> = {
       allSkyInsolation: 'All-Sky Solar Irradiance',
       cloudAttenuation: 'Cloud Cover Attenuation',
       weatherInformedYield: 'Weather-Informed Yield Estimate',
-      weatherAdjustedMethodNote: 'Clear-sky potential scaled month by month to NASA POWER all-sky irradiation (approximation; the same monthly factors drive panel yield).',
+      weatherAdjustedMethodNote: "Roof average of the plane-of-array light the energy model uses: NASA POWER direct and diffuse sunlight, reduced by each cell's shading and sky view (module losses not applied).",
+      roofIrradiationClearSkyNote: "Clear-sky model only, NASA POWER weather data not used. Roof average of the plane-of-array light, reduced by each cell's shading and sky view.",
       sourceDistinctionNotice: 'Source & Methodology Notice:',
       bestContiguousZone: 'Best Contiguous Installation Zone',
       excShort: 'Exc',
@@ -1858,7 +1862,7 @@ export const translations: Record<Language, TranslationSchema> = {
       simulationEstimateDisclosure: 'Simulation Estimate: Financial projections are indicative planning models and do not represent guaranteed cash flows.',
       sourcePrefix: 'Source:',
       engineeringAssumptionsTitle: 'Engineering Assumptions',
-      engineeringAssumptionsText: 'Calculated assuming peak sun-hours, verified system performance ratio, applicable grid tariff, and turnkey installation benchmark. Self-consumed electricity offsets retail utility tariffs directly.',
+      engineeringAssumptionsText: 'Calculated from NASA POWER monthly sunlight (a labelled clear-sky estimate when NASA data is unavailable) with shading, glass-angle and module-temperature losses and a 14% system loss, the applicable grid tariff, and a turnkey installation benchmark. Self-consumed electricity offsets retail utility tariffs directly.',
       emptyTitle: 'Economics Pending',
       emptyDesc: 'Generate or manually place solar panels on the rooftop to calculate turnkey capital expenditure, annual savings, and payback period.',
       outdatedTitle: 'Projections Need Refresh',
@@ -2024,6 +2028,8 @@ export const translations: Record<Language, TranslationSchema> = {
       engineeringNoteLabel: 'Engineering Note:',
       statutoryDisclaimersTitle: 'Statutory & Technical Disclaimers',
       disclaimerFullText: 'Calculations represent deterministic 3D raycast modeling and annualized flat-tariff projections. They do not constitute guaranteed commercial power delivery or binding EPC proposals.',
+      yieldBasisLabel: 'Energy basis:',
+      energyModelDisclosure: "Energy model: the sunlight on each panel comes from NASA POWER monthly all-sky data, split into direct and diffuse light, reduced by each roof cell's shading and sky view, plus a small ground-reflected part. Glass-angle loss uses the Martin–Ruiz model. Module temperature uses the Faiman model with NASA POWER air temperature, daily temperature range and wind, and the panel's temperature coefficient. A 14% system loss covers inverter, cables, mismatch, soiling and ageing. If NASA POWER data is missing, a clear-sky estimate is used and labelled as such, without the ground-reflected part, and temperature is not modelled. A month without valid NASA diffuse data uses the clear-sky model's diffuse share. Not modelled: spectral effects, low-light losses, reflections off walls, bifacial gain.",
       simulationEstimate: '',
       copied: 'Copied',
       systemSize: 'System Capacity',
@@ -2573,7 +2579,8 @@ export const translations: Record<Language, TranslationSchema> = {
       allSkyInsolation: 'অল-স্কাই সৌর বিকিরণ',
       cloudAttenuation: 'মেঘের বাধা (হ্রাস)',
       weatherInformedYield: 'আবহাওয়া-নির্ভর উৎপাদন অনুমান',
-      weatherAdjustedMethodNote: 'পরিষ্কার আকাশের সম্ভাব্য বিকিরণকে প্রতি মাসে নাসা পাওয়ার-এর সর্ব-আকাশ (মেঘসহ) বিকিরণের সাথে সমন্বয় করা হয়েছে (আনুমানিক; প্যানেলের উৎপাদন হিসাবেও একই মাসিক গুণক ব্যবহৃত হয়)।',
+      weatherAdjustedMethodNote: 'প্যানেলের তলে পড়া আলোর ছাদ-গড়, যা বিদ্যুৎ উৎপাদন মডেলে ব্যবহৃত হয়: নাসা পাওয়ার-এর সরাসরি ও বিক্ষিপ্ত সূর্যালোক, প্রতিটি কোষের ছায়া ও আকাশ-দৃশ্যমানতা অনুযায়ী কমানো (মডিউলের ক্ষতি ধরা হয়নি)।',
+      roofIrradiationClearSkyNote: 'শুধু পরিষ্কার আকাশের মডেল, নাসা পাওয়ার-এর আবহাওয়া উপাত্ত ব্যবহৃত হয়নি। প্যানেলের তলে পড়া আলোর ছাদ-গড়, প্রতিটি কোষের ছায়া ও আকাশ-দৃশ্যমানতা অনুযায়ী কমানো।',
       sourceDistinctionNotice: 'উৎস ও পার্থক্য বিজ্ঞপ্তি:',
       bestContiguousZone: 'সেরা অবিচ্ছিন্ন স্থাপন অঞ্চল',
       excShort: 'চমৎকার',
@@ -2990,7 +2997,7 @@ export const translations: Record<Language, TranslationSchema> = {
       simulationEstimateDisclosure: 'সিমুলেশন প্রাক্কলন: আর্থিক হিসাবগুলো আনুমানিক এবং নিশ্চিত আর্থিক রিটার্ন নির্দেশ করে না।',
       sourcePrefix: 'তথ্যসূত্র:',
       engineeringAssumptionsTitle: 'হিসাবের ভিত্তি ও প্রকৌশলীয় শর্তাবলী',
-      engineeringAssumptionsText: 'দৈনিক গড় পিক সান আওয়ার, সিস্টেমের কার্যকারিতা অনুপাত, গ্রিড ট্যারিফ এবং টার্নকি খরচের ভিত্তিতে হিসাব করা হয়েছে। উৎপাদিত সৌরবিদ্যুৎ সরাসরি বিদ্যুৎ বিল কমায়।',
+      engineeringAssumptionsText: 'নাসা পাওয়ার-এর মাসিক সূর্যালোক (নাসা উপাত্ত না থাকলে চিহ্নিত পরিষ্কার-আকাশ অনুমান), ছায়া, কাচের কোণ ও মডিউলের তাপমাত্রাজনিত ক্ষতি এবং ১৪% সিস্টেম ক্ষতি, প্রযোজ্য গ্রিড ট্যারিফ ও টার্নকি খরচের ভিত্তিতে হিসাব করা হয়েছে। উৎপাদিত সৌরবিদ্যুৎ সরাসরি বিদ্যুৎ বিল কমায়।',
       emptyTitle: 'অর্থনৈতিক হিসাব অপেক্ষমাণ',
       emptyDesc: 'টার্নকি স্থাপন ব্যয়, বার্ষিক সাশ্রয় এবং বিনিয়োগ ফেরতের সময় হিসাব করতে ছাদে প্যানেল স্থাপন করুন।',
       outdatedTitle: 'প্রাক্কলন নবায়ন প্রয়োজন',
@@ -3156,6 +3163,8 @@ export const translations: Record<Language, TranslationSchema> = {
       engineeringNoteLabel: 'প্রকৌশলীয় নোট:',
       statutoryDisclaimersTitle: 'আইনগত ও কারিগরি শর্তাবলী',
       disclaimerFullText: 'এই হিসাবগুলো গাণিতিক ৩ডি রে-কাস্ট মডেলিং ও ফ্ল্যাট ট্যারিফের ভিত্তিতে তৈরি। এগুলো বাণিজ্যিক গ্যারান্টি বা বাধ্যতামূলক ঠিকাদারি চুক্তি নয়।',
+      yieldBasisLabel: 'উৎপাদন হিসাবের ভিত্তি:',
+      energyModelDisclosure: 'বিদ্যুৎ উৎপাদন মডেল: প্রতিটি প্যানেলে পড়া সূর্যালোক নেওয়া হয় নাসা পাওয়ার-এর মাসিক সর্ব-আকাশ (all-sky) উপাত্ত থেকে, যা সরাসরি ও বিক্ষিপ্ত আলোয় ভাগ করা। প্রতিটি ছাদ-কোষের ছায়া ও আকাশ-দৃশ্যমানতা অনুযায়ী তা কমানো হয় এবং মাটি থেকে প্রতিফলিত সামান্য আলো যোগ হয়। কাচের কোণজনিত ক্ষতির জন্য Martin–Ruiz মডেল ব্যবহৃত হয়। মডিউলের তাপমাত্রার জন্য Faiman মডেল ব্যবহৃত হয়, যেখানে নাসা পাওয়ার-এর বাতাসের তাপমাত্রা, দৈনিক তাপমাত্রার ব্যবধান ও বাতাসের গতি এবং প্যানেলের তাপমাত্রা সহগ কাজে লাগে। ইনভার্টার, তার, মিসম্যাচ, ধুলা ও বয়সজনিত ক্ষতি মিলিয়ে ১৪% সিস্টেম ক্ষতি ধরা হয়। নাসা পাওয়ার উপাত্ত না পাওয়া গেলে পরিষ্কার আকাশের অনুমান ব্যবহৃত হয় এবং সেভাবেই চিহ্নিত থাকে; তখন মাটি থেকে প্রতিফলিত আলো ও তাপমাত্রার প্রভাব হিসাব করা হয় না। কোনো মাসে নাসার বিক্ষিপ্ত আলোর বৈধ উপাত্ত না থাকলে সেই মাসে পরিষ্কার-আকাশ মডেলের বিক্ষিপ্ত অংশ ব্যবহৃত হয়। হিসাবে ধরা হয়নি: বর্ণালীজনিত প্রভাব, কম আলোয় দক্ষতা হ্রাস, দেয়াল থেকে প্রতিফলন, বাইফেসিয়াল লাভ।',
       simulationEstimate: '',
       copied: 'কপি হয়েছে!',
       systemSize: 'সিস্টেমের ক্ষমতা',

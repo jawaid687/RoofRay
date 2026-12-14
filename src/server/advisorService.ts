@@ -230,11 +230,11 @@ export const advisorCircuitBreaker = new CircuitBreaker(3, 30000);
 export function describeGenerationBasis(basis: unknown): string {
   switch (basis) {
     case 'nasa_power_weather_adjusted':
-      return 'modelled generation: raycast shading with NASA POWER monthly weather adjustment';
+      return 'modelled generation: NASA POWER monthly direct and diffuse sunlight reduced by raycast shading and sky view, with glass-angle and module-temperature losses and a 14% system loss';
     case 'clear_sky_unadjusted':
-      return 'clear-sky estimate with no weather adjustment, so real output will be lower';
+      return 'clear-sky estimate with no weather adjustment (module temperature not modelled, 14% system loss), so real output will be lower';
     case 'mixed':
-      return 'modelled generation on a mixed basis: some panels are not weather-adjusted or not estimated';
+      return 'modelled generation on a mixed basis: some panels are not weather-adjusted (NASA POWER) or not estimated';
     default:
       return 'modelled generation; weather basis not reported';
   }

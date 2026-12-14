@@ -89,7 +89,7 @@ flowchart TD
 
 ### D. Weather-Informed Climatology Provider (`src/services/`)
 - Communicates directly with the NASA Langley Research Center POWER API (`https://power.larc.nasa.gov`).
-- Queries multi-year satellite observations for horizontal irradiance (GHI) and compares all-sky vs. clear-sky potential.
+- Queries multi-year satellite observations: monthly all-sky and clear-sky horizontal irradiance, all-sky diffuse, air temperature, daily temperature range and 2 m wind. The yield model splits the all-sky light into beam and diffuse and uses the temperature and wind for the module-temperature loss.
 - Implements 7-day client-side caching to minimize redundant API calls.
 
 ### E. Backend AI Service & Security Gateway (`server/` and `src/server/`)

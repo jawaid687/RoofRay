@@ -41,7 +41,7 @@ RoofRay strictly adheres to the following responsible AI principles:
 RoofRay enforces clear visual and textual distinction between three levels of solar production truth:
 
 1. **Deterministic Clear-Sky Simulation:** Raytraced geometric line-of-sight calculations assuming clear atmospheric transmission. Reflects exact building heights, surrounding high-rises, and rooftop utility obstacles.
-2. **Weather-Informed Climatological Estimates:** Multi-year satellite observations (NASA POWER) adjusting clear-sky potential for historical cloud cover, seasonal monsoon rain, and ambient temperatures.
+2. **Weather-Informed Climatological Estimates:** Multi-year satellite observations (NASA POWER) giving monthly direct and diffuse sunlight, air temperature and wind that drive the plane-of-array light and the module-temperature loss. Without NASA data the estimate falls back to the clear-sky model and is labelled as such.
 3. **Actual Metered Energy Production:** Real-world electrical generation measured by physical on-site utility bi-directional meters and inverter sensors. *RoofRay explicitly reminds users that simulations are not metered production.*
 
 ---

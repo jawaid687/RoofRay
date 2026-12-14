@@ -108,7 +108,7 @@ Urban rooftop solar adoption faces significant bottlenecks:
   - *Live Shading Pass:* Real-time binary line-of-sight shadow testing at the selected sun elevation and azimuth.
   - *Annual Solar Insolation:* 12-month integrated daylight and exposure mapping executed asynchronously via background Web Workers.
 - **Monthly Insolation Breakdown:** Interactive 12-month bar chart displaying seasonal variance and peak solar months.
-- **NASA POWER Satellite Climatology:** Direct integration with the NASA Langley Research Center POWER API v2.0 for 30-year multi-year all-sky insolation and historical cloud attenuation derating.
+- **NASA POWER Satellite Climatology:** Direct integration with the NASA Langley Research Center POWER API v2.0 for 30-year monthly all-sky sunlight (split into direct and diffuse), air temperature, daily temperature range and wind, which feed the yield model (Faiman module temperature, Martin–Ruiz glass-angle loss, 14% system loss).
 
 ### 4. Automated Solar Panel Placement
 - **Four Optimization Strategies:**
@@ -195,7 +195,7 @@ Urban rooftop solar adoption faces significant bottlenecks:
 | **Local Runtime** | **Node.js** (v18+) & **TypeScript Execution (`tsx`)** | Local development, automated test suites, and offline headless verification |
 | **AI Synthesis** | **Google Gemini** (REST `generateContent` API) — Cloudflare Worker: `gemini-2.5-flash` (`vars.GEMINI_MODEL` in `wrangler.jsonc`); local Node/Vite default: `gemini-3.5-flash-lite` (`DEFAULT_GEMINI_MODEL`, overridable with the `GEMINI_MODEL` env var) | Cost-effective, low-latency, physics-grounded engineering advisory synthesis |
 | **Information Retrieval**| **BM25 Lexical RAG** | Deterministic term-frequency ranking over verified regulatory standards |
-| **Satellite Climatology**| **NASA POWER API v2.0** | 30-year historical solar irradiance and cloud cover derating factors |
+| **Satellite Climatology**| **NASA POWER API v2.0** | 30-year monthly all-sky sunlight (direct and diffuse), air temperature and wind |
 
 ---
 
@@ -480,7 +480,7 @@ npm run test:gemini
 ## ⚖️ Engineering Assumptions & Limitations
 
 1. **Deterministic Clear-Sky Raycasting:** Solar exposure scores represent deterministic geometric line-of-sight calculations using NOAA ephemeris. While highly accurate for physical shading from parapets, water tanks, and towers, actual solar generation is influenced by atmospheric turbidity, cloud cover, and ambient temperature derating.
-2. **Satellite Climatology Integration:** Weather-informed estimates incorporate historical multi-year satellite data from the NASA POWER database. These figures represent historical statistical averages rather than predictive real-time weather forecasts.
+2. **Satellite Climatology Integration:** Weather-informed estimates incorporate historical multi-year satellite data from the NASA POWER database. These figures represent historical statistical averages rather than predictive real-time weather forecasts. Panel energy is checked against PVGIS 5.3 for three recorded cities (annual difference −0.8% to +2.7% for 1 kWp, 10° south, unshaded). Not modelled: spectral effects, low-light losses, circumsolar diffuse, wall reflections and bifacial gain. Without NASA POWER data the estimate falls back to the clear-sky model and is labelled as such.
 3. **Financial Projections:** Payback periods and lifetime savings are based on annualized flat-tariff models and user-configured electricity rates. Projections do not model utility time-of-use (TOU) tier switching, loan financing interest, or inflation indexing.
 4. **Professional Structural Verification:** RoofRay provides preliminary engineering feasibility estimates. Formal solar installations require certified structural roof load assessments, electrical distribution inspections, and formal utility net-metering interconnection approval from relevant regulatory authorities (e.g., BPDB, DESCO, DPDC, PG&E) prior to hardware procurement.
 

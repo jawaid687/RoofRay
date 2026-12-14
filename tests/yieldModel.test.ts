@@ -19,6 +19,7 @@ import {
   PanelYieldContext,
   getComponentIamFactors,
   getMonthlyTemperatureFactors,
+  getRoofMeanPoaKWhPerM2,
   getUnshadedMonthlyPoaComponents,
   sumPoaComponents,
   YIELD_MODEL_VERSION,
@@ -175,6 +176,18 @@ export async function runYieldModelTests() {
     synthClear.monthlyPoaComponents.ground.every((v) => v === 0) && synthClear.annualKWh === 406 && synthClear.unshadedAnnualKWh === 588,
     `Golden: clear-sky fallback = B_clear × s + D_clear × SVF (406 kWh, unshaded 588) (got ${synthClear.annualKWh}, ${synthClear.unshadedAnnualKWh})`);
   assert(synthClear.diffuseSourceMonths === null, 'Fallback: no diffuse source on the clear-sky basis');
+  // E5: the roof-average irradiation shown in the analysis card uses the same POA components as the
+  // energy (shading, sky view, NASA diffuse, ground term), over non-obstacle cells only. Here every
+  // cell has mean s = 2/3 and SVF = 0.9, so the roof mean equals the footprint components (Jan 80.451).
+  const roofMean = getRoofMeanPoaKWhPerM2(synthAnalysis, synthWeather)!;
+  assert(near(roofMean.monthly[0], janBeam + janSky + janGround, 1e-9) && near(roofMean.annual, sumPoaComponents(comp).reduce((a, b) => a + b, 0), 1e-9),
+    `Roof mean POA = same components as panel energy (Jan ${roofMean.monthly[0].toFixed(3)}), not clear-sky cells × horizontal factors`);
+  const withObstacle: AnnualAnalysisOutput = { ...synthAnalysis, cells: [...synthAnalysis.cells, { ...synthCell(1, 1, 0, 0, 0), isObstacle: true, classification: 'obstacle' }] };
+  assert(near(getRoofMeanPoaKWhPerM2(withObstacle, synthWeather)!.annual, roofMean.annual, 1e-9), 'Roof mean POA excludes obstacle cells');
+  const roofClear = getRoofMeanPoaKWhPerM2(synthAnalysis, buildWeatherCorrection(null, synthAnalysis))!;
+  assert(near(roofClear.annual, 12 * 103.5, 1e-9), 'Roof mean POA on the clear-sky fallback = B_clear × s + D_clear × SVF (103.5 per month)');
+  assert(getRoofMeanPoaKWhPerM2({ ...synthAnalysis, cells: [] }, synthWeather) === null, 'Roof mean POA is null without usable cells');
+
   // Diffuse fallback per month: without NASA diffuse in March, D = H × clear-sky diffuse share (20/200).
   const noMarchDiff: SolarResourceData = { ...synthResource, monthly: synthResource.monthly.map((e) => (e.month === 3 ? { ...e, diffuseIrradianceKWhM2Day: undefined } : e)) };
   const marchWeather = buildWeatherCorrection(noMarchDiff, synthAnalysis);

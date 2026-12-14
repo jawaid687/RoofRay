@@ -603,7 +603,7 @@ export const DOCS_DATA_EN: DocsData = {
       {
         domain: 'Satellite Climatology',
         authority: 'NASA Langley Research Center',
-        param: '30-Year Monthly GHI, Cloud Attenuation Factor',
+        param: 'Monthly all-sky sunlight (direct and diffuse), air temperature, daily temperature range, wind (30-year climatology)',
         linkText: 'NASA POWER API',
         url: 'https://power.larc.nasa.gov/',
       },
@@ -631,9 +631,16 @@ export const DOCS_DATA_EN: DocsData = {
       {
         domain: 'PV Fundamentals (PVWatts)',
         authority: 'NREL (USA)',
-        param: 'Fixed tilt rules, 82% performance ratio (temperature, inverter, wiring and soiling losses together; no separate temperature model)',
+        param: 'Fixed tilt rules, 14% system loss (inverter, cables, mismatch, soiling, ageing; temperature, glass-angle and shading losses are modelled separately)',
         linkText: 'NREL PVWatts',
         url: 'https://pvwatts.nrel.gov/',
+      },
+      {
+        domain: 'Module Loss Models',
+        authority: 'PVGIS (EU JRC), pvlib',
+        param: 'Faiman module temperature (U0 26.9, U1 6.2, free-standing c-Si), Martin–Ruiz glass-angle loss (a_r 0.16, provisional)',
+        linkText: 'PVGIS',
+        url: 'https://re.jrc.ec.europa.eu/pvg_tools/en/',
       },
     ],
   },
@@ -1159,7 +1166,7 @@ export const DOCS_DATA_BN: DocsData = {
       {
         domain: 'স্যাটেলাইট আবহাওয়াতত্ত্ব',
         authority: 'নাসা ল্যাংলি রিসার্চ সেন্টার',
-        param: '৩০ বছরের মাসিক জিএইচআই (GHI), মেঘের তীব্রতা ফ্যাক্টর',
+        param: 'মাসিক সর্ব-আকাশ সূর্যালোক (সরাসরি ও বিক্ষিপ্ত), বাতাসের তাপমাত্রা, দৈনিক তাপমাত্রার ব্যবধান, বাতাসের গতি (৩০ বছরের জলবায়ু উপাত্ত)',
         linkText: 'NASA POWER API',
         url: 'https://power.larc.nasa.gov/',
       },
@@ -1187,9 +1194,16 @@ export const DOCS_DATA_BN: DocsData = {
       {
         domain: 'সোলার পিভি মূলনীতি (PVWatts)',
         authority: 'এনআরইএল (NREL, যুক্তরাষ্ট্র)',
-        param: 'ফিক্সড টিল্ট নিয়ম, ৮২% পারফরম্যান্স রেশিও (তাপমাত্রা, ইনভার্টার, তার ও ধুলার ক্ষতি একসাথে; আলাদা তাপমাত্রা মডেল নেই)',
+        param: 'ফিক্সড টিল্ট নিয়ম, ১৪% সিস্টেম ক্ষতি (ইনভার্টার, তার, মিসম্যাচ, ধুলা ও বয়সজনিত ক্ষতি; তাপমাত্রা, কাচের কোণ ও ছায়ার ক্ষতি আলাদাভাবে হিসাব করা হয়)',
         linkText: 'NREL PVWatts',
         url: 'https://pvwatts.nrel.gov/',
+      },
+      {
+        domain: 'মডিউল ক্ষতির মডেল',
+        authority: 'PVGIS (ইইউ জেআরসি), pvlib',
+        param: 'Faiman মডিউল তাপমাত্রা মডেল (U0 26.9, U1 6.2, মুক্ত-দাঁড়ানো c-Si), Martin–Ruiz কাচের কোণজনিত ক্ষতি (a_r 0.16, সাময়িক মান)',
+        linkText: 'PVGIS',
+        url: 'https://re.jrc.ec.europa.eu/pvg_tools/en/',
       },
     ],
   },

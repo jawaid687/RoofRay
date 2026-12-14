@@ -29,7 +29,7 @@ RoofRay v2 turns it into a physically grounded planner:
 
 - Real-world address lookup, 3D map tiles or drone import.
 - Pitched roofs, battery storage, time-of-use tariffs, CAD or PDF export.
-- Weather-exact yield forecasts. Irradiance is a clear-sky model and must be labelled that way.
+- Weather-exact yield forecasts. Shading is computed with a clear-sky model; energy uses NASA POWER monthly climatology when available (weather-adjusted) and otherwise the clear-sky estimate. Each figure is labelled with its basis.
 
 ## 3. Users
 
@@ -188,7 +188,7 @@ Add: `location`, `dateTime`, `sun` (derived), `liveShading`, `annualAnalysis` (w
 
 - **Annual analysis speed:** mitigated by the worker, typed arrays and caching.
 - **Sun convention mistakes (mirrored east and west):** mitigated by tests and a visible compass.
-- **Clear-sky vs real weather:** mitigated by clear labels and an adjustable clearness factor.
+- **Clear-sky vs real weather:** mitigated by clear basis labels (weather-adjusted, clear-sky fallback, loading, mixed, unavailable) and NASA POWER monthly climatology for energy.
 - **Timezone and DST bugs:** mitigated by IANA zone handling and explicit tests.
 - **Scope creep:** keep non-goals out of v2.
 

@@ -121,6 +121,17 @@ export async function runYieldAccuracyAuditTests() {
   assert(!/clear-sky/i.test(describeGenerationBasis(undefined)) && !/clear-sky/i.test(describeGenerationBasis('bogus')), 'D7: unknown basis is not described as clear-sky');
   const advisorSrc = readFileSync('src/components/panels/AiAdvisorPanel.tsx', 'utf8');
   assert(/yieldBasis:\s*energy\.yieldBasis/.test(advisorSrc), 'D7: advisor request sends the yield basis');
+  // E5: the report discloses the model and basis in both languages; no user-facing text still cites the old 82% performance ratio.
+  const reportSrc = readFileSync('src/components/ui/SolarReportModal.tsx', 'utf8');
+  assert(/report-yield-basis/.test(reportSrc) && /energyModelDisclosure/.test(reportSrc) && !/Bird Clear Sky/.test(reportSrc), 'E5: report shows the yield basis and the energy-model disclosure');
+  for (const lang of ['en', 'bn'] as const) {
+    const rm = (translations as any)[lang].solarReportModal;
+    assert(/14|১৪/.test(rm.energyModelDisclosure) && /Faiman/.test(rm.energyModelDisclosure) && /Martin–Ruiz/.test(rm.energyModelDisclosure) && /NASA POWER|নাসা পাওয়ার/.test(rm.energyModelDisclosure), `E5: ${lang} report disclosure names the model parts`);
+  }
+  const docsDataSrc = readFileSync('src/pages/docsData.ts', 'utf8');
+  assert(!/82% performance ratio|৮২% পারফরম্যান্স/.test(docsDataSrc) && !/no separate temperature model/.test(docsDataSrc), 'E5: docs page no longer cites the 82% performance ratio');
+  const cardSrc = readFileSync('src/components/panels/SolarAnalysisCard.tsx', 'utf8');
+  assert(/getRoofMeanPoaKWhPerM2/.test(cardSrc) && !/monthlyFactors/.test(cardSrc), 'E5: analysis card irradiation comes from the yield model POA components');
 
   // ---------------------------------------------------------------------------------------
   // D2: shading loss is shown to whole percent. E4 uses NASA's diffuse share and a per-cell sky
