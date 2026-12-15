@@ -16,7 +16,13 @@ async function runPitchedDemo() {
     s().setSolarResource(parseNasaPowerPayload(toNasaPayload(REFERENCE_LOCATIONS.dhaka), s().location.latitude, s().location.longitude));
     s().startDemoTour();
     for (let i = 0; i < 300 && (s().demoStep !== 6 || s().layoutStatus === 'generating'); i++) await new Promise((r) => setTimeout(r, 100));
-    return { panels: s().placedPanels.length, energy: s().energyProfile, financial: s().financialResult };
+    const estimate = () => ({
+      environmental: s().environmentalResult,
+      highlights: s().solarRecommendation?.technicalHighlights ?? [],
+    });
+    const demo = { panels: s().placedPanels.length, energy: s().energyProfile, financial: s().financialResult, ...estimate() };
+    s().setCustomFinancials({ emissionFactor: 0.7 });
+    return { ...demo, customEmissions: estimate() };
   } finally {
     s().stopDemoTour();
     s().setCurrency(before.currency); // the store also keeps the currency outside its state
@@ -61,6 +67,11 @@ export async function runPublicClaimsTests() {
 
   const pitch = readFileSync('docs/three-minute-pitch.md', 'utf8');
   const demo = await runPitchedDemo();
+  for (const [label, result] of [['Dhaka grid', demo], ['custom grid factor', demo.customEmissions]] as const) {
+    const { annualCO2ReductionKg, equivalentTreesPlanted } = result.environmental;
+    assert(result.highlights.some((item) => item.includes(`${annualCO2ReductionKg} kg CO₂`) &&
+      item.includes(`${equivalentTreesPlanted} trees`)), `Why Plan: ${label} matches the canonical CO₂ and tree estimates`);
+  }
   const spoken = [
     `${demo.panels} panels`,
     `${demo.energy.installedCapacityKW} kilowatts`,

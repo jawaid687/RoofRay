@@ -15,6 +15,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
   const analysisResults = useSolarStore((s) => s.analysisResults);
   const energy = useSolarStore((s) => s.energyProfile);
   const financial = useSolarStore((s) => s.financialResult);
+  const environmental = useSolarStore((s) => s.environmentalResult);
   // selectedPanelTypeId is read via getCurrentPanelType() below
   const getCurrentPanelType = useSolarStore((s) => s.getCurrentPanelType);
   const optimizationMode = useSolarStore((s) => s.optimizationMode);
@@ -34,6 +35,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
         analysis,
         energy,
         financial,
+        environmental,
         panelType,
         optimizationMode,
         maxPossiblePanels,
@@ -42,7 +44,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
       );
     }
     return null;
-  }, [bldg, analysis, energy, financial, panelType, optimizationMode, maxPossiblePanels, placedPanels, language]);
+  }, [bldg, analysis, energy, financial, environmental, panelType, optimizationMode, maxPossiblePanels, placedPanels, language]);
 
   const hasPanels = placedPanels.length > 0 && !!recommendation && analysisStatus === 'analyzed';
   const isOutdated = layoutStatus === 'outdated';

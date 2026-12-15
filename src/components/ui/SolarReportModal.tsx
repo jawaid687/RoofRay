@@ -64,7 +64,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
   const analysis = analysisResults[building.id];
   const recommendation =
     storedRecommendation && analysis && placedPanels.length > 0
-      ? generateSolarRecommendation(building, analysis, energy, financialResult, panelType, optimizationMode, maxPossiblePanels, placedPanels, language)
+      ? generateSolarRecommendation(building, analysis, energy, financialResult, environmental, panelType, optimizationMode, maxPossiblePanels, placedPanels, language)
       : storedRecommendation;
 
   // Weather basis of the generation figure, worded like the Economics panel.

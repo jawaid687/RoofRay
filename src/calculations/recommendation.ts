@@ -3,6 +3,7 @@ import {
   SolarAnalysisResult,
   OptimizationMode,
   EnergyResult,
+  EnvironmentalResult,
   FinancialResult,
   PanelType,
   PlacedPanel,
@@ -15,6 +16,7 @@ export function generateSolarRecommendation(
   analysis: SolarAnalysisResult,
   energy: EnergyResult,
   financial: FinancialResult,
+  environmental: EnvironmentalResult,
   panelType: PanelType,
   mode: OptimizationMode,
   maxPossiblePanels: number,
@@ -147,12 +149,12 @@ export function generateSolarRecommendation(
     ? [
         `মডিউল স্পেসিফিকেশন: ${panelType.name} (${panelType.efficiencyPercent}% কার্যক্ষমতা, ${panelType.wattage}W রেটেড ক্ষমতা)।`,
         `সেটব্যাক ও অগ্নিনির্বাপক সুরক্ষা: সীমানা ঘেঁষে ০.৮ মিটার অগ্নিনির্বাপক সেটব্যাক এবং সারির মাঝে ০.২৫ মিটার করিডোর নিশ্চিত করা হয়েছে।`,
-        `কার্বন নিঃসরণ হ্রাস: বার্ষিক প্রায় ${(energy.annualGenerationKWh * 0.42).toFixed(0)} কেজি CO₂ গ্যাস নিঃসরণ হ্রাস করবে (যা প্রায় ${Math.round(energy.annualGenerationKWh * 0.42 / 1000 * 45)}টি বৃক্ষরোপণের সমতুল্য)।`,
+        `কার্বন নিঃসরণ হ্রাস: বার্ষিক প্রায় ${environmental.annualCO2ReductionKg} কেজি CO₂ গ্যাস নিঃসরণ হ্রাস করবে (যা প্রায় ${environmental.equivalentTreesPlanted}টি বৃক্ষরোপণের সমতুল্য)।`,
       ]
     : [
         `Module Specifications: ${panelType.name} (${panelType.efficiencyPercent}% efficiency, ${panelType.wattage}W rated output).`,
         `Setbacks & Safety: 0.8m perimeter firefighting setback and 0.25m inter-row maintenance corridors strictly enforced.`,
-        `Carbon Abatement: Displaces an estimated ${(energy.annualGenerationKWh * 0.42).toFixed(0)} kg CO₂ per annum (equivalent to ${Math.round(energy.annualGenerationKWh * 0.42 / 1000 * 45)} trees).`,
+        `Carbon Abatement: Displaces an estimated ${environmental.annualCO2ReductionKg} kg CO₂ per annum (equivalent to ${environmental.equivalentTreesPlanted} trees).`,
       ];
 
   if (energy.panelCount > 0) {

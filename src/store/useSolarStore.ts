@@ -444,6 +444,7 @@ function computeDerivedSnapshots(
           analysis,
           energyProfile,
           financialResult,
+          environmentalResult,
           panelType,
           optimizationMode,
           maxPossiblePanels,

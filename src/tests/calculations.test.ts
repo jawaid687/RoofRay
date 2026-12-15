@@ -366,7 +366,7 @@ async function runUnitTests() {
   assert(optBal.placedPanels.length > 0, 'Optimization: Balanced mode placed panels');
 
   // Test 9: Recommendation Narrative
-  const rec = generateSolarRecommendation(testBldg, metrics, energy, financial, panelType, 'balanced', placement.maxPossiblePanels, placement.panels);
+  const rec = generateSolarRecommendation(testBldg, metrics, energy, financial, emissions, panelType, 'balanced', placement.maxPossiblePanels, placement.panels);
   assert(rec.headline.includes('kW System Recommended'), 'Recommendation: Headline formatted correctly');
   assert(rec.narrative.length > 50, 'Recommendation: Narrative contains substantive explanation');
   assert(rec.keyPoints.length >= 3, 'Recommendation: Key points provide explainability');
