@@ -18,6 +18,16 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+- 2026-12-15: L1 complete at `fb82677` on `codex/roofray-l1-save-notice`, from M2 checkpoint `e3a5b4b`.
+  The save banner distinguishes restore outcomes in English and Bangla. An unreadable startup save
+  holds autosave until storage can be checked. Dismissal survives workspace remounts in the same session.
+- Failing restore-notice tests preceded the fix. The independent review caught an archive read failure
+  that could overwrite older rejected entries and a partial fallback that obscured the older source.
+  Both have passing regressions.
+- Fresh Chrome 1440×900 verified corrupted, unsupported, invalid, partial and older fallback saves,
+  unreadable and empty storage, Bangla, dismissal, and explicit backup recovery. Both M1 switch actions
+  passed, and the pending edit survived. Full app passed (123 persistence, 63 data safety), worker
+  57/57, TypeScript, build and diff checks passed. L1 is a separate branch. Await owner approval.
 - 2026-12-15: M2 complete at `224357a` on `codex/roofray-m2-camera-framing`, from skills commit `8b1bde2`.
   The fixed startup and selection offsets approached Apex from Meridian's side. The fix turns both Apex
   views horizontally while retaining their targets, height, distance and the site overview reset.

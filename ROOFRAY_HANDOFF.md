@@ -10,19 +10,20 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
   neighbourhood: sun and shade simulation, panel layout, energy, money and CO₂ estimates, a printable
   report, and an optional Gemini advisor. The 8 buildings are samples, not real addresses.
 - **Repository:** GitHub `jawaid687/roofray`; owner's PC `D:\Projects\RoofRay`.
-- **Active branch:** `codex/roofray-m2-camera-framing`, from the verified skills commit `8b1bde2`.
-  Latest code commit `224357a` (M2). The application branch still ends at the M1 checkpoint `3e8e2c0`.
+- **Active branch:** `codex/roofray-l1-save-notice`, from the M2 checkpoint `e3a5b4b`.
+  Latest code commit `fb82677` (L1). The application branch still ends at the M1 checkpoint `3e8e2c0`.
 - **Live site:** unknown. REPORTED: `MISTAKES.md` on the docs branch names `https://roofray.roofray.workers.dev`.
 - **Priority (owner):** desktop/web first. Real-phone testing and mobile polish are deferred.
-- **Next task:** M2 is complete on its dedicated branch. Wait for the owner's approval before further work.
+- **Next task:** L1 is complete on its dedicated branch. Wait for the owner's approval before further work.
 
 ## B. Git state (VERIFIED 2026-12-15, before this checkpoint commit)
-- `codex/roofray-m2-camera-framing` at `224357a` = `origin`, clean working tree.
+- `codex/roofray-l1-save-notice` at `fb82677` = `origin`, clean working tree.
+- `codex/roofray-m2-camera-framing` at checkpoint `e3a5b4b`.
 - `codex/roofray-engineering-workflow` at `8b1bde2` and `feature/roofray-background-buildings` at `3e8e2c0`.
 - `main` = `origin/main` = `54ef52b`. A `master` branch also exists locally; do not touch either.
 - Branch chain, one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → `dual-mode-ux` (0f0ba83) →
   `road-layout` (7b8a2e5) → `blender-assets-poc` (b67f3ca) → `asset-integration` (e499ab6) →
-  `tree-instancing` (4723053) → `background-buildings`, followed by the separate skills and M2 branches.
+  `tree-instancing` (4723053) → `background-buildings`, followed by the separate skills, M2 and L1 branches.
 - Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs` (`feature/roofray-live-docs`,
   `2d3df00`, pushed). Never touch the docs worktree. Its 3 commits are not merged into the active branch.
 - **Only on the owner's PC (not on GitHub):** `.env`, `.dev.vars` and two stashes. Never pop, drop,
@@ -103,7 +104,7 @@ PASS means exercised in the browser with the result checked. "Tests" means cover
 | Panel inspect card | `PanelInspectCard.tsx`, `panelInspect.ts` | PASS |
 | Autosave, reload restore, share link `?city=&building=&date=&time=` | `projectPersistence.ts`, `App.tsx` | PASS |
 | Safe building switch (M1) | `useBuildingSwitch.ts`, `projectPersistence.ts` | PASS at `28b005f`. Header, Planner and 3D selection share the confirmation. Storage failures and cross-tab conflicts leave the layout open. |
-| Backups and damaged-save handling | `projectPersistence.ts` | Damaged save kept in `_rejected` without a notice (L1). Backup recovery uses `restoreLatestBackup()`. |
+| Backups and damaged-save handling | `projectPersistence.ts`, `SaveStatusNotice.tsx` | PASS at `fb82677`. English and Bangla notices distinguish rejected, partial, older fallback and unavailable saves. Backup recovery uses `restoreLatestBackup()`. |
 | Simple mode (Discover, Analyze, Design, Understand) and Advanced Studio, switching keeps the layout | `SimpleFlow.tsx`, `uiMode.ts` | PASS |
 | Tabs Planner, Manual Studio, Economics, AI Advisor, Why Plan; help dialog; onboarding | `ControlPanel.tsx`, `GuideHelpModal.tsx`, `StartCard.tsx` | PASS |
 | Report modal: Print/Save PDF, Copy Audit JSON, Escape closes | `SolarReportModal.tsx` | PASS (print call and JSON checked; saved PDF not inspected) |
@@ -133,10 +134,15 @@ Meridian in either view. The former obstructed point hit the Apex roof, and desk
 orbit, pan, zoom and R reset passed. Recorded live shading, layout and annual yield matched the
 pre-fix run. Camera tests 52/52, full app and 57 worker tests, TypeScript, build and diff checks passed.
 
+**L1 verification (`fb82677`):** Fresh Chrome 1440×900 verified corrupt, unsupported, invalid, partial,
+older and partially restored older saves, unreadable storage, an empty workspace, and Bangla copy.
+Dismissal survived a workspace remount. Backup recovery cleared the visible notice and retained the
+rejected original. M1 Stay Here and Save & Switch passed, including a pending edit.
+Full app passed with 123 persistence and 63 data-safety checks. Worker 57/57, TypeScript, build and
+diff checks passed.
+
 ## F. Unresolved issues (do not mark fixed without a test and a browser check)
 **Low**
-- **L1** A damaged saved project opens a fresh project with no message (copy kept in `_rejected`).
-  `saveNoticeView` in `projectPersistence.ts` only shows blocked/other-tab states.
 - **L2** "Rotate Panel (Q/E/T)" toggles the orientation for the next placed panel, not the selected one
   (`togglePanelOrientation`). Either relabel or rotate the selection (owner decides).
 - **L3** Building names, PanelGhost hover card, some advisor and generated recommendation text stay English
@@ -153,7 +159,8 @@ pre-fix run. Camera tests 52/52, full app and 57 worker tests, TypeScript, build
 
 **Persistence limit:** Retention is bounded to five backups. Local storage has no atomic cross-tab
 compare-and-write. The M1 path checks the active save before and after writing and keeps the layout open
-when it detects a conflict.
+when it detects a conflict. If startup cannot read storage, saving waits for a successful restore or a
+reload with accessible storage. Dismissal lasts for the persistence session.
 
 **Camera limit:** The fixed-distance selection can still clip the roof on very narrow canvases.
 The reset overview intentionally has the original site-wide viewpoint.
@@ -189,11 +196,10 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 8. Ask the owner before product decisions (wording, numbers shown to users, UX flows). Record open ones in I.
 
 ## H. Next priorities (in this order; each needs the owner's go-ahead)
-1. L1: show a notice when a damaged save was set aside.
-2. L2–L4: rotation behaviour or label, Bangla building names, tab overflow at 1024 px.
-3. Finish unverified checks: saved PDF, simultaneous tab writes, sky-view and per-panel values in the browser (AI advisor
+1. L2–L4: rotation behaviour or label, Bangla building names, tab overflow at 1024 px.
+2. Finish unverified checks: saved PDF, simultaneous tab writes, sky-view and per-panel values in the browser (AI advisor
    only with the owner's permission).
-4. Final desktop QA and polish.
+3. Final desktop QA and polish.
 
 ## I. Owner decisions
 - **Approved:** balanced environment, modern mixed-use, realistic low-poly; ring road and the 8 buildings;
@@ -201,6 +207,7 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
   new demo figures (2026-12-14).
 - **M1 approved and complete:** populated-roof switches offer **Save & Switch** and **Stay Here**.
 - **M2 approved and complete:** Apex startup and selection framing were corrected on the dedicated M2 branch.
+- **L1 approved and complete:** restore warnings use the existing dismissible save banner.
 - **Deferred:** U7 light theme; real-phone testing and mobile polish; outer scenery buildings.
 - **Awaiting:** merging and deploying.
 - **Open questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether the demo plan
@@ -217,7 +224,7 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 
 ### Resume prompt
 > Continue RoofRay (GitHub `jawaid687/roofray`, local `D:\Projects\RoofRay`). Check out
-> `codex/roofray-m2-camera-framing`, read `AGENTS.md` and `ROOFRAY_HANDOFF.md` first, confirm `224357a`
+> `codex/roofray-l1-save-notice`, read `AGENTS.md` and `ROOFRAY_HANDOFF.md` first, confirm `fb82677`
 > is in the history and the tree is clean, and report any difference. Desktop/web first. Do not merge,
 > deploy, force-push, touch `main`, stashes or the docs worktree, or run Gemini scripts. Tell me the next
 > task from section H and wait for my approval.
