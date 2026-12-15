@@ -1,6 +1,6 @@
 # RoofRay: rules for Codex and other agents
 
-Working repo `D:\Projects\RoofRay`, branch `release/roofray-desktop-v3.4-rc1`.
+Working repo `D:\Projects\RoofRay`, branch `main` (create a task branch from it; never commit to `main` without approval).
 
 ## Start
 1. Read `ROOFRAY_HANDOFF.md` first (state, architecture, open issues, next task), then `ROOFRAY_ROADMAP.md`.

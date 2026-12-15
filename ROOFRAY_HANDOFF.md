@@ -10,11 +10,11 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
   neighbourhood: sun and shade simulation, panel layout, energy, money and CO₂ estimates, a printable
   report, and an optional Gemini advisor. The 8 buildings are samples, not real addresses.
 - **Repository:** GitHub `jawaid687/roofray`; owner's PC `D:\Projects\RoofRay`.
-- **Active branch:** `release/roofray-desktop-v3.4-rc1`, cut directly from verified baseline
-  `codex/roofray-essential-desktop-qa` (`d5a21f7`). Latest application code commit `d17feb9` (canonical recommendation emissions).
+- **Active branch:** `main` (promoted 2026-12-15 by fast-forward from `release/roofray-desktop-v3.4-rc1`, which was cut directly from verified baseline
+  `codex/roofray-essential-desktop-qa` (`d5a21f7`)). Latest application code commit `d17feb9` (canonical recommendation emissions).
 - **Live site:** unknown. REPORTED: `MISTAKES.md` on the docs branch names `https://roofray.roofray.workers.dev`.
 - **Priority (owner):** desktop/web first. Real-phone testing and mobile polish are deferred.
-- **Next decision:** Desktop Release Candidate `release/roofray-desktop-v3.4-rc1` is verified and pushed. Main promotion and release claim follow-up await explicit owner approval.
+- **Next decision:** Desktop Release Candidate `release/roofray-desktop-v3.4-rc1` is verified and pushed. Main promotion is done; release claim follow-up and deployment await explicit owner approval.
 
 ## B. Git state (VERIFIED 2026-12-15, before this release-candidate checkpoint commit)
 - `release/roofray-desktop-v3.4-rc1` branched directly from `codex/roofray-essential-desktop-qa` (`d5a21f7` = `origin/codex/roofray-essential-desktop-qa`).
@@ -23,7 +23,7 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
 - `codex/roofray-l1-save-notice` at checkpoint `b925794`.
 - `codex/roofray-m2-camera-framing` at checkpoint `e3a5b4b`.
 - `codex/roofray-engineering-workflow` at `8b1bde2` and `feature/roofray-background-buildings` at `3e8e2c0`.
-- `main` = `origin/main` = `54ef52b`. A `master` branch (`7061915`) also exists locally; do not touch either.
+- `main` = `origin/main` = the release candidate head (fast-forwarded from `54ef52b`, the old main, on 2026-12-15). A `master` branch (`7061915`) also exists locally; do not touch either.
 - **Unbroken single-parent linear commit chain (not separate sibling branches):**
   `main` (`54ef52b`) → `pre-docs-cleanup` (`22f8ab5`) → `dual-mode-ux` (`0f0ba83`) → `road-layout` (`7b8a2e5`) →
   `blender-assets-poc` (`b67f3ca`) → `asset-integration` (`e499ab6`) → `tree-instancing` (`4723053`) →
@@ -34,7 +34,7 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
   All 22 approved ancestor branches are linearly included in `d5a21f7` with zero missing commits.
 - Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs` (`feature/roofray-live-docs`,
   `2d3df00`, pushed). Never touch the docs worktree. `feature/roofray-live-docs` is the sole non-ancestor branch
-  and remains excluded: its 3 Nov 21 commits are superseded duplicates (`d2721ca`, `cee1ec6`, `195a37f`, `22f8ab5`, `e211a6c`)
+  (only its original docs-portal commit `d3bd2d3` is in history, via `pre-docs-cleanup`) and its other 3 Nov 21 commits remain excluded: their commits are superseded duplicates (`d2721ca`, `cee1ec6`, `195a37f`, `22f8ab5`, `e211a6c`)
   and conflict on `MISTAKES.md`, `src/pages/DocsPage.tsx` and `src/pages/docsData.ts`.
 - **Only on the owner's PC (not on GitHub):** `.env`, `.dev.vars` and two stashes. Never pop, drop,
   apply or print them.
@@ -253,7 +253,7 @@ Bangla visibly renders, but the root HTML language stays English.
 8. Ask the owner before product decisions (wording, numbers shown to users, UX flows). Record open ones in I.
 
 ## H. Next priorities (in this order; each needs the owner's go-ahead)
-1. Owner decision on promoting `release/roofray-desktop-v3.4-rc1` to `main` and resolving unrestricted-release conditions (confirming financial assumptions and sourcing or cutting unsupported opening pitch claims).
+1. Owner decision on resolving unrestricted-release conditions (confirming financial assumptions and sourcing or cutting unsupported opening pitch claims).
 2. Finish unverified saved PDF, simultaneous tab writes and sky-view checks as approved. Run the AI advisor only with
    the owner's permission.
 3. L3–L4 remain pending approval: Bangla building names and tab overflow at 1024 px.
@@ -273,7 +273,7 @@ Bangla visibly renders, but the root HTML language stays English.
   (`codex/roofray-essential-desktop-qa`); `feature/roofray-live-docs` (`2d3df00`) excluded as superseded/conflicting;
   the Dec 15 Antigravity UI redesign experiment was rejected and deleted.
 - **Deferred:** U7 light theme; real-phone testing and mobile polish; outer scenery buildings.
-- **Awaiting:** explicit owner approval before merging to `main` or deploying.
+- **Awaiting:** explicit owner approval before deploying. `main` promotion was approved and done (2026-12-15).
 - **Open questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether the demo plan
   should replace the saved project; provisional wording in U4–U6.
 
@@ -290,8 +290,8 @@ Bangla visibly renders, but the root HTML language stays English.
 > Continue RoofRay (GitHub `jawaid687/roofray`, local `D:\Projects\RoofRay`). Check out
 > `release/roofray-desktop-v3.4-rc1`, read `AGENTS.md`, this handoff and the runbook, and confirm
 > baseline `d5a21f7` (with repair `d17feb9`) is in history and the tree is clean. The Desktop Release Candidate
-> is CONDITIONALLY READY for a supervised desktop demo. Wait for an explicit owner decision before promoting
-> `main` or release follow-up. Desktop/web first. Do not merge, deploy, force-push, touch `main`, stashes or
+> is CONDITIONALLY READY for a supervised desktop demo. Wait for an explicit owner decision before deployment or
+> release follow-up. Desktop/web first. Do not merge, deploy, force-push, touch `main`, stashes or
 > the docs worktree, or run Gemini scripts. Tell me the next task from section H and wait for my approval.
 
 ## Checkpoint rule
