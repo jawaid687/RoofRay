@@ -47,6 +47,7 @@ import {
   evaluatePanelSolarPotential,
   CandidateSlot,
   PanelBounds,
+  ValidationResult,
 } from '../optimization/manualPlacement';
 import {
   createPanelYieldContext,
@@ -307,6 +308,12 @@ export interface SolarStoreState {
   suggestNextManualPanel: () => void;
   fillAreaManual: (bounds: PanelBounds) => void;
   convertAutoLayoutToManual: () => void;
+  previewPanelMove: (id: string, localX: number, localZ: number) => {
+    localX: number;
+    localZ: number;
+    isOrigin: boolean;
+    validation: ValidationResult;
+  } | null;
   movePanel: (id: string, newLocalX: number, newLocalZ: number) => boolean;
 
   fitFullModel: () => void;
@@ -2132,50 +2139,43 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       set({ placementMode: 'select' });
     },
 
-    movePanel: (id: string, newLocalX: number, newLocalZ: number) => {
+    previewPanelMove: (id, localX, localZ) => {
+      if (!Number.isFinite(localX) || !Number.isFinite(localZ)) return null;
       const state = get();
       const bldg = state.getSelectedBuilding();
-      if (!bldg) return false;
-
       const panel = state.placedPanels.find((p) => p.id === id);
-      if (!panel) return false;
+      if (!bldg || !panel) return null;
 
-      const snappedX = snapToGrid(newLocalX);
-      const snappedZ = snapToGrid(newLocalZ);
-      const cells = getRoofGridForBuilding(bldg).cells;
-      const liveShadingCells = state.liveShading?.cellShading;
-
+      const snappedX = snapToGrid(localX);
+      const snappedZ = snapToGrid(localZ);
+      const isOrigin = snappedX === snapToGrid(panel.localX) && snappedZ === snapToGrid(panel.localZ);
+      const destination = {
+        localX: isOrigin ? panel.localX : snappedX,
+        localZ: isOrigin ? panel.localZ : snappedZ,
+      };
       const validation = validatePanelPlacement(
-        { localX: snappedX, localZ: snappedZ, width: panel.width, length: panel.length, id },
+        { ...destination, width: panel.width, length: panel.length, id },
         bldg,
         state.placedPanels,
-        cells,
+        getRoofGridForBuilding(bldg).cells,
         getYieldContextFromState(state),
-        liveShadingCells
+        state.liveShading?.cellShading
       );
+      return { ...destination, isOrigin, validation };
+    },
 
-      if (!validation.isValid) return false;
-
-      const bounds = getPanelBounds(snappedX, snappedZ, panel.width, panel.length);
-      const potential = evaluatePanelSolarPotential(
-        bounds,
-        cells,
-        getYieldContextFromState(state),
-        liveShadingCells
-      );
+    movePanel: (id, newLocalX, newLocalZ) => {
+      const state = get();
+      const panel = state.placedPanels.find((p) => p.id === id);
+      const preview = state.previewPanelMove(id, newLocalX, newLocalZ);
+      if (!panel || !preview?.validation.isValid || preview.isOrigin) return false;
+      const { localX, localZ, validation } = preview;
 
       const updatedPanels = state.placedPanels.map((p) => {
         if (p.id !== id) return p;
-        return {
-          ...p,
-          localX: snappedX,
-          localZ: snappedZ,
-          exposureScore: potential.exposureScore,
-        };
+        return { ...p, localX, localZ, exposureScore: validation.exposureScore };
       });
-
-      // setPlacedPanelsWithHistory re-evaluates yields with the canonical model
-      state.setPlacedPanelsWithHistory(updatedPanels);
+      state.setPlacedPanelsWithHistory(updatedPanels, new Set([id]));
       return true;
     },
 

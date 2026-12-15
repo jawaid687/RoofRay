@@ -639,6 +639,10 @@ export interface TranslationSchema {
     collisionWarning: string;
     setbackWarning: string;
     selectMove: string;
+    moveReady: string;
+    moveOriginalSlot: string;
+    moveCancelHint: string;
+    moveCancelled: string;
     placePanel: string;
     gridSnapBadge: string;
     delButton: string;
@@ -1956,6 +1960,10 @@ export const translations: Record<Language, TranslationSchema> = {
       collisionWarning: 'Panel overlaps an obstacle or another module.',
       setbackWarning: 'Panel violates the 0.8m perimeter safety setback.',
       selectMove: 'Select / Move',
+      moveReady: 'Release to move. Esc to cancel.',
+      moveOriginalSlot: 'Original position. No change.',
+      moveCancelHint: 'Esc to cancel.',
+      moveCancelled: 'Move canceled.',
       placePanel: 'Place Panel',
       gridSnapBadge: '0.5m grid snap',
       delButton: 'Del',
@@ -3289,6 +3297,10 @@ export const translations: Record<Language, TranslationSchema> = {
       collisionWarning: 'প্যানেল অন্য প্যানেল বা ছাদের বাধার উপর পড়েছে।',
       setbackWarning: 'প্যানেল ০.৮ মিটার ফায়ার সেফটি সীমানা অতিক্রম করেছে।',
       selectMove: 'নির্বাচন / সরানো',
+      moveReady: 'সরাতে ছেড়ে দিন। বাতিল করতে Esc চাপুন।',
+      moveOriginalSlot: 'আগের অবস্থান। কোনো পরিবর্তন নেই।',
+      moveCancelHint: 'বাতিল করতে Esc চাপুন।',
+      moveCancelled: 'সরানো বাতিল হয়েছে।',
       placePanel: 'প্যানেল বসান',
       gridSnapBadge: '০.৫ মিটার গ্রিড স্ন্যাপ',
       delButton: 'মুছুন',

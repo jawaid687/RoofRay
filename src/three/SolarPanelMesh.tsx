@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef } from 'react';
+import type { ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { PlacedPanel } from '../types';
@@ -25,8 +26,7 @@ import { inspectPanel } from './panelInspect';
 type CalculatePosition = NonNullable<React.ComponentProps<typeof Html>['calculatePosition']>;
 import { PanelDetails } from '../components/ui/PanelDetails';
 import { panelDetailRows } from '../components/ui/panelDetailRows';
-import { manualEditingEnabled } from '../store/uiMode';
-import { usePreferencesStore } from '../store/usePreferencesStore';
+import { usePanelMove } from './usePanelMove';
 
 interface SolarPanelMeshProps {
   panel: PlacedPanel;
@@ -40,7 +40,6 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const selectedPanelIds = useSolarStore((s) => s.selectedPanelIds);
   const setSelectedPanelIds = useSolarStore((s) => s.setSelectedPanelIds);
   const placementMode = useSolarStore((s) => s.placementMode);
-  const movePanel = useSolarStore((s) => s.movePanel);
   const latitude = useSolarStore((s) => s.location.latitude);
   const northOffsetDeg = useSolarStore((s) => s.location.northOffsetDeg || 0);
 
@@ -56,10 +55,23 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const isSelected = selectedPanelIds.includes(panel.id);
   const isLowExposure = panel.exposureScore < 0.60;
 
-  const [isDragging, setIsDragging] = useState(false);
-  const [dragOffset, setDragOffset] = useState<[number, number] | null>(null);
+  const { feedback, startMove } = usePanelMove(panel, roofHeight, buildingPosition);
   const { t } = useLanguage();
-  const dragStartPos = useRef<[number, number]>([panel.localX, panel.localZ]);
+  const preview = feedback && feedback.kind !== 'cancelled' ? feedback.preview : null;
+  const validation = preview?.validation;
+  let moveMessage = '';
+  if (feedback?.kind === 'cancelled') {
+    moveMessage = t.manualLayout.moveCancelled;
+  } else if (preview?.isOrigin) {
+    moveMessage = t.manualLayout.moveOriginalSlot;
+  } else if (feedback) {
+    switch (validation?.rejectionReason) {
+      case 'outside_setback': moveMessage = t.panelYield.ghostSetbackRule; break;
+      case 'obstacle_collision': moveMessage = t.panelYield.ghostObstacleRule; break;
+      case 'panel_collision': moveMessage = t.panelYield.ghostOverlapRule; break;
+      default: moveMessage = validation?.isValid ? t.manualLayout.moveReady : t.panelYield.ghostBlocked;
+    }
+  }
 
   // Hover card is positioned in screen space and kept fully inside the 3D viewport.
   const hoverCardRef = useRef<HTMLDivElement>(null);
@@ -82,10 +94,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const raisedEdgeZ = -getPanelFacingZSign(panel.tiltDegrees, azimuthDeg, northOffsetDeg);
   const frameHeight = 0.04;
 
-  const currentLocalX = dragOffset ? dragOffset[0] : panel.localX;
-  const currentLocalZ = dragOffset ? dragOffset[1] : panel.localZ;
-
-  const handlePointerDown = (e: any) => {
+  const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
     // A finger that starts on a panel may be starting an orbit, so touch selects on tap instead
     if (placementMode !== 'select' || viewGesture.isTouch()) return;
     e.stopPropagation();
@@ -103,36 +112,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
       }
     }
 
-    // Moving panels by hand belongs to Advanced Studio
-    if (!manualEditingEnabled(usePreferencesStore.getState().uiMode)) return;
-
-    setIsDragging(true);
-    dragStartPos.current = [panel.localX, panel.localZ];
-  };
-
-  const handlePointerMove = (e: any) => {
-    if (!isDragging || placementMode !== 'select') return;
-    e.stopPropagation();
-
-    const newX = e.point.x - buildingPosition[0];
-    const newZ = e.point.z - buildingPosition[2];
-    setDragOffset([newX, newZ]);
-  };
-
-  const handlePointerUp = (e: any) => {
-    if (!isDragging) return;
-    e.stopPropagation();
-    setIsDragging(false);
-
-    if (dragOffset) {
-      const moved = movePanel(panel.id, dragOffset[0], dragOffset[1]);
-      if (!moved) {
-        // Snap back if invalid
-        setDragOffset(null);
-      } else {
-        setDragOffset(null);
-      }
-    }
+    startMove(e);
   };
 
   const handleTap = (e: any) => {
@@ -142,13 +122,11 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
     if (viewGesture.wasTap()) inspectPanel(panel.id);
   };
 
-  return (
+  const renderedPanel = (
     <group
-      position={[currentLocalX, roofHeight + 0.14, currentLocalZ]}
+      position={[panel.localX, roofHeight + 0.14, panel.localZ]}
       quaternion={panelQuaternion}
       onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
       onClick={handleTap}
       onPointerOver={(e) => {
         if (viewGesture.isTouch()) return; // no hover on touch: it would leave a card stuck open
@@ -165,9 +143,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
         if (yieldViewEnabled && usePanelYieldView.getState().hoveredPanelId === panel.id) {
           setHoveredPanelId(null);
         }
-        if (!isDragging) {
-          document.body.style.cursor = 'default';
-        }
+        document.body.style.cursor = 'default';
       }}
     >
       {/* Photovoltaic glass with visible monocrystalline cell grid (visual only; same footprint as before) */}
@@ -208,7 +184,19 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
       )}
 
       {/* Hover card: kWh/yr, shading loss and this panel's share of the system's annual savings */}
-      {yieldViewEnabled && isHovered && (
+      {feedback && (
+        <Html calculatePosition={placeHoverCardInViewport} style={{ pointerEvents: 'none' }} zIndexRange={[40, 30]}>
+          <div ref={hoverCardRef} role="status" data-panel-move={feedback.kind}
+            className="max-w-[220px] rounded-lg border border-slate-700 bg-slate-950/95 px-2.5 py-2 text-xs text-white shadow-xl font-sans">
+            {moveMessage}
+            {feedback.kind === 'moving' && !validation?.isValid && (
+              <div className="mt-1 text-slate-300">{t.manualLayout.moveCancelHint}</div>
+            )}
+          </div>
+        </Html>
+      )}
+
+      {yieldViewEnabled && isHovered && !feedback && (
         <Html
           position={[0, 0, 0]}
           calculatePosition={placeHoverCardInViewport}
@@ -274,6 +262,26 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
         </mesh>
       </group>
     </group>
+  );
+
+  return (
+    <>
+      {renderedPanel}
+      {feedback?.kind === 'moving' && feedback.preview && (
+        <mesh
+          position={[feedback.preview.localX, roofHeight + 0.06, feedback.preview.localZ]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          renderOrder={3}
+          raycast={ignoreRaycast}
+        >
+          <planeGeometry args={[panel.width, panel.length]} />
+          <meshBasicMaterial
+            color={feedback.preview.isOrigin ? '#38bdf8' : feedback.preview.validation.isValid ? '#34d399' : '#fb7185'}
+            transparent opacity={0.64} depthTest={false} depthWrite={false}
+          />
+        </mesh>
+      )}
+    </>
   );
 }
 

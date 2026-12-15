@@ -943,6 +943,68 @@ export async function runProjectPersistenceTests() {
     reopened.stop();
   }
 
+  // A move previews the same snapped footprint it commits and changes one history entry.
+  {
+    reload();
+    const roof = INITIAL_BUILDINGS[0];
+    st().selectBuilding(roof.id);
+    await st().runAnalysisForSelectedBuilding();
+    const storage = new MemoryStorage();
+    const session = startProjectPersistence(useSolarStore, { storage, timers });
+    const model = PANEL_TYPES[0];
+    const panelAt = (id: string, localX: number, localZ: number): PlacedPanel => ({
+      id, localX, localZ, width: model.width, length: model.length, gridCol: 0, gridRow: 0,
+      wattage: model.wattage, tiltDegrees: 10, orientation: 'portrait', exposureScore: 0,
+    });
+    assert(st().addPlacedPanel(panelAt('move-test', 4, 6.4)) && st().addPlacedPanel(panelAt('move-neighbor', 6.1, -4.8)),
+      'Move setup: two panels have separate footprints');
+    const original = st().placedPanels;
+    const history = st().history;
+    const previewMove = (x: number, z: number) => st().previewPanelMove('move-test', x, z);
+    const preview = previewMove(4.13, -4.82);
+    assert(preview?.localX === 4 && preview.localZ === -5 && preview.validation.isValid &&
+      st().placedPanels === original && st().history === history,
+      'Move: a valid preview snaps without editing the layout or history');
+    const obstacle = roof.roofObstacles[0];
+    assert(previewMove(7, -4.8)?.validation.rejectionReason === 'outside_setback' &&
+      previewMove(obstacle.relX, obstacle.relZ)?.validation.rejectionReason === 'obstacle_collision' &&
+      previewMove(6.1, -4.8)?.validation.rejectionReason === 'panel_collision',
+      'Move: preview reports setback, obstacle and panel collision reasons');
+    const noChange = previewMove(4.13, 6.4);
+    assert(noChange?.isOrigin === true && noChange.localX === 4 && noChange.localZ === 6.4 &&
+      !st().movePanel('move-test', 4.13, 6.4) && st().history === history,
+      'Move: the original slot previews its true off-grid center and creates no undo entry');
+    assert(!st().movePanel('move-test', 7, -4.8) && st().placedPanels === original && st().history === history,
+      'Move: an invalid drop changes neither layout nor history');
+    assert(st().movePanel('move-test', 4.13, -4.82) && st().history.past.length === history.past.length + 1,
+      'Move: a valid drop commits one history entry');
+    const [moved, other] = st().placedPanels;
+    const context = st().getPanelYieldContext()!;
+    const expected = estimatePanelYield({
+      footprint: getPanelBounds(moved.localX, moved.localZ, model.width, model.length), ratedPowerW: model.wattage, tiltDeg: 10,
+    }, context);
+    assert(moved.id === original[0].id && moved.localX === preview?.localX && moved.localZ === preview.localZ &&
+      moved.orientation === original[0].orientation && moved.tiltDegrees === original[0].tiltDegrees &&
+      moved.wattage === original[0].wattage && other === original[1] && st().placedPanels.length === original.length,
+      'Move: the committed footprint matches the preview and leaves the other panel intact');
+    assert(expected !== null && moved.annualKWh !== original[0].annualKWh && moved.annualKWh === expected.annualKWh &&
+      JSON.stringify(moved.monthlyKWh) === JSON.stringify(expected.monthlyKWh) &&
+      moved.unshadedAnnualKWh === expected.unshadedAnnualKWh,
+      'Move: destination yield and shading use the existing footprint calculation');
+    const after = geometry(st().placedPanels);
+    assert(st().undo() && geometry(st().placedPanels) === geometry(original) &&
+      st().redo() && geometry(st().placedPanels) === after, 'Move: Undo and Redo restore exactly one move');
+    const beforeInvalid = st().placedPanels;
+    assert(!st().movePanel('move-test', Number.NaN, -4.8) && st().placedPanels === beforeInvalid,
+      'Move: non-finite positions cannot corrupt panel geometry');
+    timers.runAll();
+    session.stop();
+    reload();
+    const reopened = startProjectPersistence(useSolarStore, { storage, timers });
+    assert(geometry(st().placedPanels) === after, 'Move: reload preserves panel centers and identity');
+    reopened.stop();
+  }
+
   reload();
   console.log(`\n========================================`);
   console.log(`Project Persistence Tests: ${passed} passed, ${failed} failed.`);
