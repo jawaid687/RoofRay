@@ -18,6 +18,18 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+**Desktop Release Candidate (`release/roofray-desktop-v3.4-rc1`, 2026-12-15, CONDITIONALLY READY for a supervised desktop demo)**
+Cut directly from verified baseline `codex/roofray-essential-desktop-qa` (`d5a21f7`). Repository-wide Git
+audit verified all 22 approved ancestor branches (`main` `54ef52b` through M1 `3e8e2c0`, skills `8b1bde2`,
+M2 `e3a5b4b`, L1 `b925794`, L2 `a99e0f2`, Move Panel UX `7cdbb07`, and QA `d5a21f7`) form one single-parent
+linear chain with zero missing commits. `feature/roofray-live-docs` (`2d3df00`) remains excluded as a
+superseded duplicate with three verified merge conflicts; the Dec 15 Antigravity UI redesign experiment was
+rejected and deleted. Minimal documentation hygiene updated `AGENTS.md` to `release/roofray-desktop-v3.4-rc1`,
+clarified the linear commit progression in `ROOFRAY_HANDOFF.md`, updated `/docs` test integrity metadata to
+the verified repository counts (`1,519` app tests across `40` app sub-suites + `57` worker tests), and aligned
+the `/docs` offline health fallback with `wrangler.jsonc` (`gemini-2.5-flash`, `keyConfigured: false`).
+Deferred: U7 light theme, real-phone testing, L3–L4, and `main` promotion (requires separate owner approval).
+
 **Essential Desktop Regression QA (2026-12-15, CONDITIONALLY READY for a supervised desktop demo)**
 The code repair `d17feb9` makes Why Plan use the project emissions result. Dhaka had shown 4,827 kg
 CO₂/year in Why Plan and 7,126 kg/year elsewhere. The regression failed for the Dhaka default and

@@ -1,6 +1,6 @@
 # RoofRay: rules for Codex and other agents
 
-Working repo `D:\Projects\RoofRay`, branch `feature/roofray-background-buildings`.
+Working repo `D:\Projects\RoofRay`, branch `release/roofray-desktop-v3.4-rc1`.
 
 ## Start
 1. Read `ROOFRAY_HANDOFF.md` first (state, architecture, open issues, next task), then `ROOFRAY_ROADMAP.md`.

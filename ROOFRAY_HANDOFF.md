@@ -10,25 +10,32 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
   neighbourhood: sun and shade simulation, panel layout, energy, money and CO₂ estimates, a printable
   report, and an optional Gemini advisor. The 8 buildings are samples, not real addresses.
 - **Repository:** GitHub `jawaid687/roofray`; owner's PC `D:\Projects\RoofRay`.
-- **Active branch:** `codex/roofray-essential-desktop-qa`, from `7cdbb07` on Move Panel UX.
-  Latest code commit `d17feb9` (canonical recommendation emissions). The application branch ends at the M1 checkpoint `3e8e2c0`.
+- **Active branch:** `release/roofray-desktop-v3.4-rc1`, cut directly from verified baseline
+  `codex/roofray-essential-desktop-qa` (`d5a21f7`). Latest application code commit `d17feb9` (canonical recommendation emissions).
 - **Live site:** unknown. REPORTED: `MISTAKES.md` on the docs branch names `https://roofray.roofray.workers.dev`.
 - **Priority (owner):** desktop/web first. Real-phone testing and mobile polish are deferred.
-- **Next decision:** Essential Desktop Regression QA is complete. Await owner approval for release follow-up.
+- **Next decision:** Desktop Release Candidate `release/roofray-desktop-v3.4-rc1` is verified and pushed. Main promotion and release claim follow-up await explicit owner approval.
 
-## B. Git state (VERIFIED 2026-12-15, before this checkpoint commit)
-- `codex/roofray-essential-desktop-qa` at `d17feb9` = `origin` before the checkpoint commit.
+## B. Git state (VERIFIED 2026-12-15, before this release-candidate checkpoint commit)
+- `release/roofray-desktop-v3.4-rc1` branched directly from `codex/roofray-essential-desktop-qa` (`d5a21f7` = `origin/codex/roofray-essential-desktop-qa`).
 - `codex/roofray-move-panel-ux` at checkpoint `7cdbb07`.
 - `codex/roofray-l2-selected-panel-rotation` at checkpoint `a99e0f2`.
 - `codex/roofray-l1-save-notice` at checkpoint `b925794`.
 - `codex/roofray-m2-camera-framing` at checkpoint `e3a5b4b`.
 - `codex/roofray-engineering-workflow` at `8b1bde2` and `feature/roofray-background-buildings` at `3e8e2c0`.
-- `main` = `origin/main` = `54ef52b`. A `master` branch also exists locally; do not touch either.
-- Branch chain, one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → `dual-mode-ux` (0f0ba83) →
-  `road-layout` (7b8a2e5) → `blender-assets-poc` (b67f3ca) → `asset-integration` (e499ab6) →
-  `tree-instancing` (4723053) → `background-buildings`, followed by the separate skills, M2, L1, L2 and Move Panel UX branches.
+- `main` = `origin/main` = `54ef52b`. A `master` branch (`7061915`) also exists locally; do not touch either.
+- **Unbroken single-parent linear commit chain (not separate sibling branches):**
+  `main` (`54ef52b`) → `pre-docs-cleanup` (`22f8ab5`) → `dual-mode-ux` (`0f0ba83`) → `road-layout` (`7b8a2e5`) →
+  `blender-assets-poc` (`b67f3ca`) → `asset-integration` (`e499ab6`) → `tree-instancing` (`4723053`) →
+  `background-buildings` (`3e8e2c0`, M1) → `codex/roofray-engineering-workflow` (`8b1bde2`, skills) →
+  `codex/roofray-m2-camera-framing` (`e3a5b4b`, M2) → `codex/roofray-l1-save-notice` (`b925794`, L1) →
+  `codex/roofray-l2-selected-panel-rotation` (`a99e0f2`, L2) → `codex/roofray-move-panel-ux` (`7cdbb07`, Move Panel UX) →
+  `codex/roofray-essential-desktop-qa` (`d5a21f7`, QA repair `d17feb9` + checkpoint) → `release/roofray-desktop-v3.4-rc1`.
+  All 22 approved ancestor branches are linearly included in `d5a21f7` with zero missing commits.
 - Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs` (`feature/roofray-live-docs`,
-  `2d3df00`, pushed). Never touch the docs worktree. Its 3 commits are not merged into the active branch.
+  `2d3df00`, pushed). Never touch the docs worktree. `feature/roofray-live-docs` is the sole non-ancestor branch
+  and remains excluded: its 3 Nov 21 commits are superseded duplicates (`d2721ca`, `cee1ec6`, `195a37f`, `22f8ab5`, `e211a6c`)
+  and conflict on `MISTAKES.md`, `src/pages/DocsPage.tsx` and `src/pages/docsData.ts`.
 - **Only on the owner's PC (not on GitHub):** `.env`, `.dev.vars` and two stashes. Never pop, drop,
   apply or print them.
   - `stash@{0}` `77c416b` (2026-11-21, on `pre-docs-cleanup`): early Cloudflare Worker setup, README,
@@ -246,7 +253,7 @@ Bangla visibly renders, but the root HTML language stays English.
 8. Ask the owner before product decisions (wording, numbers shown to users, UX flows). Record open ones in I.
 
 ## H. Next priorities (in this order; each needs the owner's go-ahead)
-1. Owner decision on the supervised demo and release claim follow-up after Essential Desktop Regression QA.
+1. Owner decision on promoting `release/roofray-desktop-v3.4-rc1` to `main` and resolving unrestricted-release conditions (confirming financial assumptions and sourcing or cutting unsupported opening pitch claims).
 2. Finish unverified saved PDF, simultaneous tab writes and sky-view checks as approved. Run the AI advisor only with
    the owner's permission.
 3. L3–L4 remain pending approval: Bangla building names and tab overflow at 1024 px.
@@ -256,14 +263,17 @@ Bangla visibly renders, but the root HTML language stays English.
   the active building stays the focus; header label "3D Roof Model"; desktop first; building moves and the
   new demo figures (2026-12-14).
 - **M1 approved and complete:** populated-roof switches offer **Save & Switch** and **Stay Here**.
-- **M2 approved and complete:** Apex startup and selection framing were corrected on the dedicated M2 branch.
+- **M2 approved and complete:** Apex startup and selection framing were corrected in M2 (`224357a`, checkpoint `e3a5b4b`).
 - **L1 approved and complete:** restore warnings use the existing dismissible save banner.
 - **L2 approved and complete:** Q/E/T and Rotate Panel turn the active selection in place. With no
   active selection, they toggle the next panel's orientation.
 - **Move Panel UX approved and complete:** Desktop Select / Move previews the snapped footprint
   and shows the placement rule when a drop is blocked. Escape cancels the drag.
+- **Release candidate consolidated (2026-12-15):** `release/roofray-desktop-v3.4-rc1` cut directly from `d5a21f7`
+  (`codex/roofray-essential-desktop-qa`); `feature/roofray-live-docs` (`2d3df00`) excluded as superseded/conflicting;
+  the Dec 15 Antigravity UI redesign experiment was rejected and deleted.
 - **Deferred:** U7 light theme; real-phone testing and mobile polish; outer scenery buildings.
-- **Awaiting:** merging and deploying.
+- **Awaiting:** explicit owner approval before merging to `main` or deploying.
 - **Open questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether the demo plan
   should replace the saved project; provisional wording in U4–U6.
 
@@ -278,11 +288,11 @@ Bangla visibly renders, but the root HTML language stays English.
 
 ### Resume prompt
 > Continue RoofRay (GitHub `jawaid687/roofray`, local `D:\Projects\RoofRay`). Check out
-> `codex/roofray-essential-desktop-qa`, read `AGENTS.md`, this handoff and the runbook, and confirm
-> repair `d17feb9` is in history and the tree is clean. QA is complete and the supervised-demo verdict
-> is CONDITIONALLY READY. Wait for an owner decision before release follow-up. Desktop/web first. Do not merge,
-> deploy, force-push, touch `main`, stashes or the docs worktree, or run Gemini scripts. Tell me the next
-> task from section H and wait for my approval.
+> `release/roofray-desktop-v3.4-rc1`, read `AGENTS.md`, this handoff and the runbook, and confirm
+> baseline `d5a21f7` (with repair `d17feb9`) is in history and the tree is clean. The Desktop Release Candidate
+> is CONDITIONALLY READY for a supervised desktop demo. Wait for an explicit owner decision before promoting
+> `main` or release follow-up. Desktop/web first. Do not merge, deploy, force-push, touch `main`, stashes or
+> the docs worktree, or run Gemini scripts. Tell me the next task from section H and wait for my approval.
 
 ## Checkpoint rule
 Update this file (A, B, E, F, H, I and the date) after each milestone and verified push, before a risky

@@ -43,3 +43,4 @@ gap (+5.4% POA, winter +22–25%), so E3 enforces Dhaka and Phoenix full bands p
 - E3 and any U task that edits `src/store/useSolarStore.ts` must not be open at the same time.
 - Simple Mode copy must not quote fixed savings figures (E3 moves Dhaka about −9%/year).
 - Execution order used by the runbook: E2, E3, E4, E5, U2, U3, U4, U5, U6, U7, U8.
+- Release candidate status (2026-12-15): E1–E5, U1–U6, S1, and U8 (plus post-roadmap 3D assets, M1, M2, L1, L2, Move Panel UX, and Desktop QA) are consolidated linearly in `release/roofray-desktop-v3.4-rc1` (from `d5a21f7`). U7 (light theme) remains deferred (Dec 15 UI experiment rejected); real-phone testing and L3–L4 remain deferred.

@@ -84,8 +84,8 @@ export function DocsPage() {
             version: '3.4.0',
             timestamp: new Date().toISOString(),
             aiProvider: 'Google Gemini (Stateless Edge)',
-            modelConfigured: 'gemini-3.5-flash-lite',
-            keyConfigured: true,
+            modelConfigured: 'gemini-2.5-flash',
+            keyConfigured: false,
           });
         }
       } finally {
@@ -570,7 +570,7 @@ export function DocsPage() {
                   {content.liveSystem.aiModel}
                 </div>
                 <div className="text-base font-bold text-amber-400 truncate">
-                  {healthData?.modelConfigured || 'gemini-3.5-flash-lite'}
+                  {healthData?.modelConfigured || 'gemini-2.5-flash'}
                 </div>
                 <div className="text-xs text-muted mt-1">
                   API Key: {healthData?.keyConfigured ? content.liveSystem.apiKeySecured : content.liveSystem.apiKeySupported}
