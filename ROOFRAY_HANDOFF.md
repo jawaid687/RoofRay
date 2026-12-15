@@ -10,14 +10,14 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
   neighbourhood: sun and shade simulation, panel layout, energy, money and CO₂ estimates, a printable
   report, and an optional Gemini advisor. The 8 buildings are samples, not real addresses.
 - **Repository:** GitHub `jawaid687/roofray`; owner's PC `D:\Projects\RoofRay`.
-- **Active branch:** `feature/roofray-background-buildings`. Latest code commit `b23db99`;
+- **Active branch:** `feature/roofray-background-buildings`. Latest code commit `28b005f` (M1);
   documentation commits sit on top. Nothing from this work is merged into `main` or deployed.
 - **Live site:** unknown. REPORTED: `MISTAKES.md` on the docs branch names `https://roofray.roofray.workers.dev`.
 - **Priority (owner):** desktop/web first. Real-phone testing and mobile polish are deferred.
-- **Next task:** see section H. Nothing is approved yet; ask the owner before starting.
+- **Next task:** M1 is complete. Wait for the owner's approval before starting M2 or any other task.
 
-## B. Git state (VERIFIED 2026-12-15, before the handover commit)
-- `feature/roofray-background-buildings` at `24ff45f` = `origin`, clean working tree.
+## B. Git state (VERIFIED 2026-12-15, before this checkpoint commit)
+- `feature/roofray-background-buildings` at M1 commit `28b005f` = `origin`, clean working tree.
 - `main` = `origin/main` = `54ef52b`. A `master` branch also exists locally; do not touch either.
 - Branch chain, one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → `dual-mode-ux` (0f0ba83) →
   `road-layout` (7b8a2e5) → `blender-assets-poc` (b67f3ca) → `asset-integration` (e499ab6) →
@@ -101,7 +101,8 @@ PASS means exercised in the browser with the result checked. "Tests" means cover
 | Manual Studio: place, select, drag, delete, fill zone, best spots, select all, undo/redo | `ManualLayoutPanel.tsx`, `useSolarStore.ts` | PASS; Q/E/T only changes the next panel (H, L2) |
 | Panel inspect card | `PanelInspectCard.tsx`, `panelInspect.ts` | PASS |
 | Autosave, reload restore, share link `?city=&building=&date=&time=` | `projectPersistence.ts`, `App.tsx` | PASS |
-| Backups and damaged-save handling | `projectPersistence.ts` | Damaged save kept in `_rejected` but no message (L1); no restore button for backups (M1) |
+| Safe building switch (M1) | `useBuildingSwitch.ts`, `projectPersistence.ts` | PASS at `28b005f`. Header, Planner and 3D selection share the confirmation. Storage failures and cross-tab conflicts leave the layout open. |
+| Backups and damaged-save handling | `projectPersistence.ts` | Damaged save kept in `_rejected` without a notice (L1). Backup recovery uses `restoreLatestBackup()`. |
 | Simple mode (Discover, Analyze, Design, Understand) and Advanced Studio, switching keeps the layout | `SimpleFlow.tsx`, `uiMode.ts` | PASS |
 | Tabs Planner, Manual Studio, Economics, AI Advisor, Why Plan; help dialog; onboarding | `ControlPanel.tsx`, `GuideHelpModal.tsx`, `StartCard.tsx` | PASS |
 | Report modal: Print/Save PDF, Copy Audit JSON, Escape closes | `SolarReportModal.tsx` | PASS (print call and JSON checked; saved PDF not inspected) |
@@ -117,17 +118,16 @@ PASS means exercised in the browser with the result checked. "Tests" means cover
 **Current figures (VERIFIED in the browser 2026-12-15):** demo (Dhaka, Apex Lofts, recorded NASA data):
 22 panels, 9.9 kW, 11,493 kWh a year, payback 7.2 years; pinned by `tests/publicClaims.test.ts` against
 `docs/three-minute-pitch.md` (which says "about 11,500"). Default San Francisco auto layout on Apex:
-22 panels, 8.8 kW, 10,997 kWh, payback 10.3 years. Last full run (2026-12-15, `24ff45f`): 1450 app tests,
-57 worker tests, 0 failures; type check and build pass (build warns of a chunk over 500 kB). Rerun before
-relying on them.
+22 panels, 8.8 kW, 10,997 kWh, payback 10.3 years.
+
+**M1 verification (`28b005f`):** `npm test` passed, including 103 persistence and 63 data-safety checks
+and undo/redo. Worker 57/57, TypeScript, production build and diff checks passed. Chrome at 1440×900
+verified both dialog actions, empty-roof switching, all interactive selection routes, quota failure,
+and a real write from another tab. Apex's 23-panel project and a pending 2,361 kWh/month edit were
+recovered byte-for-byte after reload using the existing backup API. Build retains the chunk-size warning.
 
 ## F. Unresolved issues (do not mark fixed without a test and a browser check)
 **Medium**
-- **M1 Switching buildings erases the panel layout.** Make 22 panels on Apex, select another building, come
-  back: 0 panels. Ctrl+Z does not bring them back. Cause: `selectBuilding` in `useSolarStore.ts` resets panels,
-  demand and history. A backup is written to `roofray_active_project_backup`, and `restoreLatestBackup()`
-  exists in `projectPersistence.ts`, but no UI offers it. Also: after the demo, reload shows 0 panels,
-  because the demo plan is never autosaved (S1 design; owner question I3).
 - **M2 Apex Lofts is partly hidden by Meridian Tower.** Roof visible from the selected-building camera: 75%
   (94% before the tower moved from z 16 to 13); from the home view 45% (59% before). A click on the hidden
   part selects the tower. Fix only the camera framing for the selected building (`cameraFraming.ts`); do not
@@ -150,7 +150,11 @@ relying on them.
   120 BDT/USD; elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh.
   The pitch's opening market claims (two weeks, over $1,000, 30–50% loss) have no source.
 
-**Unverified:** the saved PDF file itself; AI advisor live answers; two tabs editing at once; real phones,
+**Persistence limit:** Retention is bounded to five backups. Local storage has no atomic cross-tab
+compare-and-write. The M1 path checks the active save before and after writing and keeps the layout open
+when it detects a conflict.
+
+**Unverified:** the saved PDF file itself; AI advisor live answers; simultaneous cross-tab writes; real phones,
 Safari and Firefox; sky-view and per-panel shading values at runtime (tests only).
 
 ## G. Engineering decisions and invariants
@@ -168,6 +172,8 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 4. Persistence: never silently discard or overwrite a saved project. A save that would replace a project
    with panels keeps a backup first (other building, empty roof, demo, share link, other tab). The demo is
    never autosaved; `?city=` never changes a restored project. Project data stays apart from UI preferences.
+   Interactive switches from a populated roof flush current edits and verify a recoverable copy before
+   selecting the new building.
 5. Camera and input: OrbitControls with min distance 6, max 160, near 0.5, far 600; home view
    [−54, 48, 62]. Keep desktop mouse controls, keyboard shortcuts (Ctrl+Z/Y/A, Q/E/T, Delete, R, H, Space),
    Simple and Advanced modes, EN/BN, and the P2.6.2 touch files unchanged unless asked.
@@ -178,19 +184,18 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 8. Ask the owner before product decisions (wording, numbers shown to users, UX flows). Record open ones in I.
 
 ## H. Next priorities (in this order; each needs the owner's go-ahead)
-1. M1: prevent losing a panel layout when switching buildings (warning or "restore previous layout";
-   owner picks). Test first in `tests/` and a browser check.
-2. M2: fix Apex Lofts selected-camera framing without changing tower geometry or shading.
-3. L1: show a notice when a damaged save was set aside.
-4. L2–L4: rotation behaviour or label, Bangla building names, tab overflow at 1024 px.
-5. Finish unverified checks: saved PDF, two tabs, sky-view and per-panel values in the browser (AI advisor
+1. M2: fix Apex Lofts selected-camera framing without changing tower geometry or shading.
+2. L1: show a notice when a damaged save was set aside.
+3. L2–L4: rotation behaviour or label, Bangla building names, tab overflow at 1024 px.
+4. Finish unverified checks: saved PDF, simultaneous tab writes, sky-view and per-panel values in the browser (AI advisor
    only with the owner's permission).
-6. Final desktop QA and polish. No new environment work or unrelated features.
+5. Final desktop QA and polish.
 
 ## I. Owner decisions
 - **Approved:** balanced environment, modern mixed-use, realistic low-poly; ring road and the 8 buildings;
   the active building stays the focus; header label "3D Roof Model"; desktop first; building moves and the
   new demo figures (2026-12-14).
+- **M1 approved and complete:** populated-roof switches offer **Save & Switch** and **Stay Here**.
 - **Deferred:** U7 light theme; real-phone testing and mobile polish; outer scenery buildings.
 - **Awaiting:** merging and deploying.
 - **Open questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether the demo plan
@@ -207,7 +212,7 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 
 ### Resume prompt
 > Continue RoofRay (GitHub `jawaid687/roofray`, local `D:\Projects\RoofRay`). Check out
-> `feature/roofray-background-buildings`, read `AGENTS.md` and `ROOFRAY_HANDOFF.md` first, confirm `b23db99`
+> `feature/roofray-background-buildings`, read `AGENTS.md` and `ROOFRAY_HANDOFF.md` first, confirm `28b005f`
 > is in the history and the tree is clean, and report any difference. Desktop/web first. Do not merge,
 > deploy, force-push, touch `main`, stashes or the docs worktree, or run Gemini scripts. Tell me the next
 > task from section H and wait for my approval.

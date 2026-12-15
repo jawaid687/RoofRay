@@ -18,6 +18,15 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+- 2026-12-15: M1 complete in `28b005f` on `feature/roofray-background-buildings`. **Save & Switch** flushes
+  pending edits and verifies a recovery copy before moving to the next building. **Stay Here** keeps
+  the layout open. Header and Planner selectors and roof/wall clicks use the same guard.
+- M1 evidence: regression failed before the fix. Independent review caught backup-read failures and
+  duplicate copies, both covered by tests. A repeated switch in Chrome exposed stale recovery order.
+  The fix moves the existing copy to the front. `npm test` passed (103 persistence, 63 data safety,
+  undo/redo included), worker 57/57, TypeScript, build and diff check passed. Chrome 1440×900 passed
+  cancel, confirm, empty roof, exact 23-panel recovery with the pending demand edit, quota failure and
+  a real two-tab conflict. Backup recovery uses the existing API. M2 awaits owner approval.
 - 2026-12-15: development moves to OpenAI Codex. `AGENTS.md` added. Regression audit (desktop, `24ff45f`):
   no critical or high issue; open items M1, M2, L1–L4 and the unverified list are in the handoff, section F.
 - 2026-12-15: docs branch `feature/roofray-live-docs` pushed (`2d3df00`). Stashes and `.env` files stay
