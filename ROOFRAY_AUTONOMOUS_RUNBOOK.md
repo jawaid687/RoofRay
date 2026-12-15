@@ -18,6 +18,19 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+- 2026-12-15: Move Panel UX complete at `6eacf63` on `codex/roofray-move-panel-ux`, from L2
+  checkpoint `a99e0f2`. Mesh intersections and native camera orbit previously competed for the
+  same drag. Desktop moves now use a fixed roof plane and show the snapped footprint and validation
+  reason. Escape cancels. A valid drop records one history step and recalculates the moved panel.
+- Regression tests failed before implementation. The independent review found that a running
+  camera fly-to could continue during a grab and that the original off-grid slot previewed the
+  wrong center. Both were fixed and verified in Chrome.
+- Fresh Chrome 1440×900 passed 3D selection, valid and rejected drops, setback, obstacle and
+  overlap feedback, cancellation, camera fly-to interruption, orbit, pan, zoom, Reset View, other
+  panel preservation, Undo and Redo, autosave, reload, and canonical yield and shading comparisons.
+- Full app passed (146 persistence, 63 data safety), worker 57/57, TypeScript, production build and
+  diff checks passed. Essential Desktop Regression QA is next after owner approval.
+
 - 2026-12-15: L2 complete at `7e4876c` on `codex/roofray-l2-selected-panel-rotation`, from L1 checkpoint
   `b925794`. The keyboard and Rotate Panel button share a selection-aware action. It validates
   rotated footprints together before saving one undo step. The per-panel table uses shared selection.

@@ -10,21 +10,22 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
   neighbourhood: sun and shade simulation, panel layout, energy, money and CO₂ estimates, a printable
   report, and an optional Gemini advisor. The 8 buildings are samples, not real addresses.
 - **Repository:** GitHub `jawaid687/roofray`; owner's PC `D:\Projects\RoofRay`.
-- **Active branch:** `codex/roofray-l2-selected-panel-rotation`, from the L1 checkpoint `b925794`.
-  Latest code commit `7e4876c` (L2). The application branch still ends at the M1 checkpoint `3e8e2c0`.
+- **Active branch:** `codex/roofray-move-panel-ux`, from the L2 checkpoint `a99e0f2`.
+  Latest code commit `6eacf63` (Move Panel UX). The application branch ends at the M1 checkpoint `3e8e2c0`.
 - **Live site:** unknown. REPORTED: `MISTAKES.md` on the docs branch names `https://roofray.roofray.workers.dev`.
 - **Priority (owner):** desktop/web first. Real-phone testing and mobile polish are deferred.
-- **Next task:** L2 is complete on its dedicated branch. Wait for the owner's approval before further work.
+- **Next task:** Essential Desktop Regression QA, pending owner approval.
 
 ## B. Git state (VERIFIED 2026-12-15, before this checkpoint commit)
-- `codex/roofray-l2-selected-panel-rotation` at `7e4876c` = `origin`, clean working tree.
+- `codex/roofray-move-panel-ux` at `6eacf63` = `origin`, clean working tree.
+- `codex/roofray-l2-selected-panel-rotation` at checkpoint `a99e0f2`.
 - `codex/roofray-l1-save-notice` at checkpoint `b925794`.
 - `codex/roofray-m2-camera-framing` at checkpoint `e3a5b4b`.
 - `codex/roofray-engineering-workflow` at `8b1bde2` and `feature/roofray-background-buildings` at `3e8e2c0`.
 - `main` = `origin/main` = `54ef52b`. A `master` branch also exists locally; do not touch either.
 - Branch chain, one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → `dual-mode-ux` (0f0ba83) →
   `road-layout` (7b8a2e5) → `blender-assets-poc` (b67f3ca) → `asset-integration` (e499ab6) →
-  `tree-instancing` (4723053) → `background-buildings`, followed by the separate skills, M2, L1 and L2 branches.
+  `tree-instancing` (4723053) → `background-buildings`, followed by the separate skills, M2, L1, L2 and Move Panel UX branches.
 - Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs` (`feature/roofray-live-docs`,
   `2d3df00`, pushed). Never touch the docs worktree. Its 3 commits are not merged into the active branch.
 - **Only on the owner's PC (not on GitHub):** `.env`, `.dev.vars` and two stashes. Never pop, drop,
@@ -101,7 +102,7 @@ PASS means exercised in the browser with the result checked. "Tests" means cover
 | Annual analysis, sky view, per-panel shading | `annualAnalysis.ts`, `skyViewFactor.ts` | Runs in browser; sky view and per-panel values checked by tests only |
 | NASA weather, clear-sky fallback | `solarResourceService.ts` | PASS (blocked NASA shows the clear-sky label) |
 | Automatic layout, panel count, capacity, layout status | `useSolarStore.ts` | PASS |
-| Manual Studio: place, select, drag, delete, fill zone, best spots, select all, undo/redo | `ManualLayoutPanel.tsx`, `useSolarStore.ts` | PASS. L2 verifies Q/E/T rotation with and without a selection. |
+| Manual Studio: place, select, drag, delete, fill zone, best spots, select all, undo/redo | `ManualLayoutPanel.tsx`, `useSolarStore.ts` | PASS. Move Panel verifies drag preview, blocking, cancellation, Undo and Redo, and reload. L2 verifies Q/E/T. |
 | Panel inspect card | `PanelInspectCard.tsx`, `panelInspect.ts` | PASS |
 | Autosave, reload restore, share link `?city=&building=&date=&time=` | `projectPersistence.ts`, `App.tsx` | PASS |
 | Safe building switch (M1) | `useBuildingSwitch.ts`, `projectPersistence.ts` | PASS at `28b005f`. Header, Planner and 3D selection share the confirmation. Storage failures and cross-tab conflicts leave the layout open. |
@@ -148,6 +149,15 @@ autosave and reload. Rotation kept the center and unrelated panels intact and re
 for the new footprint. The review caught a stale selection in Reset View and the regression now
 passes. Full app passed with 135 persistence and 63 data-safety checks. Worker 57/57, TypeScript,
 build and diff checks passed.
+
+**Move Panel UX verification (`6eacf63`):** In a fresh Chrome profile at 1440×900, dragging a panel
+from (4, 6.4) to (4, −5) matched the snapped preview and kept the other panel intact. Setback,
+obstacle and panel collisions showed the corresponding reason. Escape and release in the original
+off-grid slot preserved the layout. One undo entry, Redo, autosave, reload, orbit, pan, zoom and
+Reset View passed. The moved panel's annual, monthly and unshaded estimates matched the existing
+yield model. Review findings on camera fly-to and off-grid preview agreement were fixed and
+rechecked. Full app passed with 146 persistence and 63 data-safety checks. Worker 57/57,
+TypeScript, production build and diff checks passed.
 
 ## F. Unresolved issues (do not mark fixed without a test and a browser check)
 **Low**
@@ -205,10 +215,10 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 8. Ask the owner before product decisions (wording, numbers shown to users, UX flows). Record open ones in I.
 
 ## H. Next priorities (in this order; each needs the owner's go-ahead)
-1. L3–L4: Bangla building names and tab overflow at 1024 px.
-2. Finish unverified checks: saved PDF, simultaneous tab writes, sky-view and per-panel values in the browser (AI advisor
-   only with the owner's permission).
-3. Final desktop QA and polish.
+1. Essential Desktop Regression QA after Move Panel UX.
+2. Finish unverified saved PDF, simultaneous tab writes and sky-view checks as approved. Run the AI advisor only with
+   the owner's permission.
+3. L3–L4 remain pending approval: Bangla building names and tab overflow at 1024 px.
 
 ## I. Owner decisions
 - **Approved:** balanced environment, modern mixed-use, realistic low-poly; ring road and the 8 buildings;
@@ -219,6 +229,8 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 - **L1 approved and complete:** restore warnings use the existing dismissible save banner.
 - **L2 approved and complete:** Q/E/T and Rotate Panel turn the active selection in place. With no
   active selection, they toggle the next panel's orientation.
+- **Move Panel UX approved and complete:** Desktop Select / Move previews the snapped footprint
+  and shows the placement rule when a drop is blocked. Escape cancels the drag.
 - **Deferred:** U7 light theme; real-phone testing and mobile polish; outer scenery buildings.
 - **Awaiting:** merging and deploying.
 - **Open questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether the demo plan
@@ -235,8 +247,9 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 
 ### Resume prompt
 > Continue RoofRay (GitHub `jawaid687/roofray`, local `D:\Projects\RoofRay`). Check out
-> `codex/roofray-l2-selected-panel-rotation`, read `AGENTS.md` and `ROOFRAY_HANDOFF.md` first, confirm `7e4876c`
-> is in the history and the tree is clean, and report any difference. Desktop/web first. Do not merge,
+> `codex/roofray-move-panel-ux`, read `AGENTS.md`, this handoff and the runbook, then confirm the
+> Move Panel implementation `6eacf63` is in history and the tree is clean. The next milestone is
+> Essential Desktop Regression QA. Wait for approval. Desktop/web first. Do not merge,
 > deploy, force-push, touch `main`, stashes or the docs worktree, or run Gemini scripts. Tell me the next
 > task from section H and wait for my approval.
 
