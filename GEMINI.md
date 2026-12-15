@@ -140,7 +140,7 @@ RoofRay-main/
 ### D. Multi-Currency Financials & Emissions (`src/calculations/`)
 * Multi-currency support: US Dollar (`USD`, Western numeral formatting) and Bangladeshi Taka (`BDT`, South Asian comma system: `৳8,75,000`).
 * Net metering settlement: Separates self-consumed generation (offsetting retail tariffs directly) from exported surplus (credited at configurable export factor, default 50%).
-* SREDA Bangladesh Compliance: 100% sanctioned load cap enforcement, single-phase and 3-phase matching rules, 80% distribution transformer substation cap.
+* Grid interconnection references: The advisor can cite SREDA guidance and IEEE standards. Sanctioned load, phase matching, transformer capacity and interconnection compliance require a site-specific utility or engineering review.
 * Emissions: Uses official Bangladesh Department of Environment (DoE) & SREDA grid emission factor (0.620 kg CO2/kWh) and US EPA eGRID factors.
 
 ### E. AI Solar Advisor & RAG System (`src/server/advisorService.ts`, `src/rag/`)

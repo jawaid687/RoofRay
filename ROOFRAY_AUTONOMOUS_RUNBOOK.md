@@ -18,6 +18,33 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+**Essential Desktop Regression QA (2026-12-15, CONDITIONALLY READY for a supervised desktop demo)**
+The code repair `d17feb9` makes Why Plan use the project emissions result. Dhaka had shown 4,827 kg
+CO₂/year in Why Plan and 7,126 kg/year elsewhere. The regression failed for the Dhaka default and
+a custom factor before the repair. Independent review found no blocking issues. Chrome verified both
+factors in English and Bangla. The compliance statement in `GEMINI.md` was corrected.
+
+Fresh Chrome at 1440×900 verified autosave and reload, both building-switch actions, recovery, quota
+failure, damaged-save notices, one real competing-tab write, selected rotation, valid and invalid manual
+placement, selected deletion, undo and redo, and panel preservation. Move Panel preview, invalid drop
+and cancellation use the exact QA base evidence at `7cdbb07`. Apex had 0 of 337 sampled roof points
+blocked by Meridian in both camera views. The engine isolated 34 cells shaded by Meridian at the
+opening San Francisco time. Chrome loaded six GLBs. The scene has eight buildings and 14 roof equipment entries.
+Orbit, pan, zoom and reset passed.
+
+Chrome at 1280×800 passed Simple through Understand, Advanced with the layout intact, English/Bangla,
+clear-sky disclosure, GLB-blocked fallback rendering, landing and documentation. Live NASA POWER returned
+12 months with diffuse data. Apex annual analysis produced 396 cells with sky-view factors and 12
+monthly beam and diffuse results. The recorded NASA Dhaka demo matched the pitch: 22 panels, 9.9 kW,
+11,493 kWh/year and 7.2-year simple payback. The report JSON was read back from the real clipboard and
+Chrome rendered a one-page PDF. The OS print dialog was outside the check.
+
+Full app, worker, TypeScript, production build and diff checks passed. App count highlights were 146
+persistence, 63 data safety and 18 public claims. The app and worker timing checks passed on an isolated rerun. Worker passed 57/57.
+Release conditions include keeping the model assumptions and site-specific compliance limits visible,
+and resolving unsupported pitch claims before unrestricted presentation. No critical or high defects remain
+in the tested paths.
+
 - 2026-12-15: Move Panel UX complete at `6eacf63` on `codex/roofray-move-panel-ux`, from L2
   checkpoint `a99e0f2`. Mesh intersections and native camera orbit previously competed for the
   same drag. Desktop moves now use a fixed roof plane and show the snapped footprint and validation

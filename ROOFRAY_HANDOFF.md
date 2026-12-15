@@ -10,14 +10,15 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
   neighbourhood: sun and shade simulation, panel layout, energy, money and CO₂ estimates, a printable
   report, and an optional Gemini advisor. The 8 buildings are samples, not real addresses.
 - **Repository:** GitHub `jawaid687/roofray`; owner's PC `D:\Projects\RoofRay`.
-- **Active branch:** `codex/roofray-move-panel-ux`, from the L2 checkpoint `a99e0f2`.
-  Latest code commit `6eacf63` (Move Panel UX). The application branch ends at the M1 checkpoint `3e8e2c0`.
+- **Active branch:** `codex/roofray-essential-desktop-qa`, from `7cdbb07` on Move Panel UX.
+  Latest code commit `d17feb9` (canonical recommendation emissions). The application branch ends at the M1 checkpoint `3e8e2c0`.
 - **Live site:** unknown. REPORTED: `MISTAKES.md` on the docs branch names `https://roofray.roofray.workers.dev`.
 - **Priority (owner):** desktop/web first. Real-phone testing and mobile polish are deferred.
-- **Next task:** Essential Desktop Regression QA, pending owner approval.
+- **Next decision:** Essential Desktop Regression QA is complete. Await owner approval for release follow-up.
 
 ## B. Git state (VERIFIED 2026-12-15, before this checkpoint commit)
-- `codex/roofray-move-panel-ux` at `6eacf63` = `origin`, clean working tree.
+- `codex/roofray-essential-desktop-qa` at `d17feb9` = `origin` before the checkpoint commit.
+- `codex/roofray-move-panel-ux` at checkpoint `7cdbb07`.
 - `codex/roofray-l2-selected-panel-rotation` at checkpoint `a99e0f2`.
 - `codex/roofray-l1-save-notice` at checkpoint `b925794`.
 - `codex/roofray-m2-camera-framing` at checkpoint `e3a5b4b`.
@@ -43,7 +44,7 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
 | Entry and routing | `index.html`, `src/main.tsx`, `src/App.tsx` (URL parameters, keyboard shortcuts), `src/router/Router.tsx`; pages `/` (landing), `/app`, `/docs` (`src/pages`) |
 | Main state | `src/store/useSolarStore.ts` (buildings, sun, analysis, panels, undo/redo, demo, money); also `usePreferencesStore` (UI mode, `roofray_ui_preferences`, `?ui=`), `usePlannerStore`, `useReportStore`, `useGuidanceStore`, `simpleFlow.ts`, `uiMode.ts` |
 | 3D scene | `src/three/Scene.tsx` (canvas; exposes `window.__three` = scene, camera, renderer), `Neighborhood.tsx` (ground, ring road from `streetLayout.ts`, trees), `BuildingMesh.tsx`, `SolarPanelMesh.tsx`, `PanelGhost.tsx`, `RoofHeatmap.tsx`, `BestSpotsOverlay.tsx`, `SunVisualizer.tsx` (directional light, shadow map 2048, bounds ±55), `SunPath.tsx`, `Compass.tsx`, `CameraController.tsx` + `cameraFraming.ts` (OrbitControls, focus, reset), `TouchGestureLayer.tsx` + `touchGesture.ts` (P2.6.2 touch, do not change) |
-| Buildings | `src/data/buildings.ts`: 8 boxes with heights, parapets and 15 roof obstacles. Panels: `src/data/panelTypes.ts` |
+| Buildings | `src/data/buildings.ts`: 8 boxes with heights, parapets and 14 roof equipment entries. Panels: `src/data/panelTypes.ts` |
 | Solar engine (pure TypeScript) | `src/simulation`: `sunPosition.ts` (NOAA), `roofGrid.ts` (0.8 m cells, 0.8 m edge setback), `shadowRaycaster.ts` (box occluders: buildings, parapets, obstacles), `skyViewFactor.ts` (24×16 rays), `clearSky.ts`, `annualAnalysis.ts` (12 months; runs in `analysis.worker.ts`), `suitability.ts`, `parapets.ts`, `panelOrientation.ts`, `timezone.ts` |
 | Weather | `src/services/solarResourceService.ts`: NASA POWER monthly climatology (GHI, diffuse, T2M, T2M_RANGE, WS2M), cache key `nasa_power_v2_`; clear-sky model when unavailable, labelled in the UI |
 | Energy and money | `src/calculations`: `yieldModel.ts` (plane-of-array, Martin–Ruiz glass angle, Faiman temperature, 14% system loss), `moduleLosses.ts`, `energy.ts`, `financial.ts`, `emissions.ts`, `recommendation.ts`; constants in `src/config/assumptions.ts`; `src/utils/currency.ts`, `economicsView.ts`, `detailView.ts` |
@@ -159,6 +160,33 @@ yield model. Review findings on camera fly-to and off-grid preview agreement wer
 rechecked. Full app passed with 146 persistence and 63 data-safety checks. Worker 57/57,
 TypeScript, production build and diff checks passed.
 
+**Essential Desktop Regression QA (2026-12-15, CONDITIONALLY READY for a supervised desktop demo)**
+The code repair `d17feb9` makes Why Plan use the project emissions result. Dhaka had shown 4,827 kg
+CO₂/year in Why Plan and 7,126 kg/year elsewhere. The regression failed for the Dhaka default and
+a custom factor before the repair. Independent review found no blocking issues. Chrome verified both
+factors in English and Bangla. The compliance statement in `GEMINI.md` was corrected.
+
+Fresh Chrome at 1440×900 verified autosave and reload, both building-switch actions, recovery, quota
+failure, damaged-save notices, one real competing-tab write, selected rotation, valid and invalid manual
+placement, selected deletion, undo and redo, and panel preservation. Move Panel preview, invalid drop
+and cancellation use the exact QA base evidence at `7cdbb07`. Apex had 0 of 337 sampled roof points
+blocked by Meridian in both camera views. The engine isolated 34 cells shaded by Meridian at the
+opening San Francisco time. Chrome loaded six GLBs. The scene has eight buildings and 14 roof equipment entries.
+Orbit, pan, zoom and reset passed.
+
+Chrome at 1280×800 passed Simple through Understand, Advanced with the layout intact, English/Bangla,
+clear-sky disclosure, GLB-blocked fallback rendering, landing and documentation. Live NASA POWER returned
+12 months with diffuse data. Apex annual analysis produced 396 cells with sky-view factors and 12
+monthly beam and diffuse results. The recorded NASA Dhaka demo matched the pitch: 22 panels, 9.9 kW,
+11,493 kWh/year and 7.2-year simple payback. The report JSON was read back from the real clipboard and
+Chrome rendered a one-page PDF. The OS print dialog was outside the check.
+
+Full app, worker, TypeScript, production build and diff checks passed. App count highlights were 146
+persistence, 63 data safety and 18 public claims. The app and worker timing checks passed on an isolated rerun. Worker passed 57/57.
+Release conditions include keeping the model assumptions and site-specific compliance limits visible,
+and resolving unsupported pitch claims before unrestricted presentation. No critical or high defects remain
+in the tested paths.
+
 ## F. Unresolved issues (do not mark fixed without a test and a browser check)
 **Low**
 - **L3** Building names, PanelGhost hover card, some advisor and generated recommendation text stay English
@@ -167,8 +195,9 @@ TypeScript, production build and diff checks passed.
 - Other known low items: annual-analysis cache key ignores building geometry; bundle 1933 kB plus a 73 kB
   loader chunk; an auto layout before NASA data arrives gives a different panel count (17 vs 21/22 on Apex);
   two tabs saving at the same instant can both pause ("Load latest" recovers); `window.__three` is also set
-  in production; `npm audit` reports a critical `cross-spawn` advisory in a dev helper (REPORTED, not used
-  by the app); `GEMINI.md` and the in-app sources table list SREDA limits the app does not check.
+  in production; a critical `cross-spawn` advisory in a dev helper was reported earlier and was outside
+  this QA run. The in-app sources table lists SREDA limits for reference. The planner implements layout
+  constraints and estimates; utility eligibility and interconnection require separate review.
 - Unverified financial assumptions (owner must confirm): Bangladesh ৳10.50/kWh, ৳85,000/kW, ৳25,000 fixed,
   120 BDT/USD; elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh.
   The pitch's opening market claims (two weeks, over $1,000, 30–50% loss) have no source.
@@ -184,8 +213,10 @@ The reset overview intentionally has the original site-wide viewpoint.
 **Rotation limit:** A turn that would violate placement constraints leaves the entire selection in
 place without a separate warning.
 
-**Unverified:** the saved PDF file itself; AI advisor live answers; simultaneous cross-tab writes; real phones,
-Safari and Firefox; sky-view and per-panel shading values at runtime (tests only).
+**Unverified:** live AI advisor answers, exactly simultaneous cross-tab writes, the OS print dialog,
+real phones, Safari and Firefox, and field-measured solar yield. Operator-triggered historical backup
+restore was verified through the existing API. The interface has no historical backup picker.
+Bangla visibly renders, but the root HTML language stays English.
 
 ## G. Engineering decisions and invariants
 1. Solar physics: NOAA sun position; NASA POWER monthly climatology with beam/diffuse split plus a per-cell
@@ -215,7 +246,7 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 8. Ask the owner before product decisions (wording, numbers shown to users, UX flows). Record open ones in I.
 
 ## H. Next priorities (in this order; each needs the owner's go-ahead)
-1. Essential Desktop Regression QA after Move Panel UX.
+1. Owner decision on the supervised demo and release claim follow-up after Essential Desktop Regression QA.
 2. Finish unverified saved PDF, simultaneous tab writes and sky-view checks as approved. Run the AI advisor only with
    the owner's permission.
 3. L3–L4 remain pending approval: Bangla building names and tab overflow at 1024 px.
@@ -247,9 +278,9 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 
 ### Resume prompt
 > Continue RoofRay (GitHub `jawaid687/roofray`, local `D:\Projects\RoofRay`). Check out
-> `codex/roofray-move-panel-ux`, read `AGENTS.md`, this handoff and the runbook, then confirm the
-> Move Panel implementation `6eacf63` is in history and the tree is clean. The next milestone is
-> Essential Desktop Regression QA. Wait for approval. Desktop/web first. Do not merge,
+> `codex/roofray-essential-desktop-qa`, read `AGENTS.md`, this handoff and the runbook, and confirm
+> repair `d17feb9` is in history and the tree is clean. QA is complete and the supervised-demo verdict
+> is CONDITIONALLY READY. Wait for an owner decision before release follow-up. Desktop/web first. Do not merge,
 > deploy, force-push, touch `main`, stashes or the docs worktree, or run Gemini scripts. Tell me the next
 > task from section H and wait for my approval.
 
