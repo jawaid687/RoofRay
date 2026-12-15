@@ -100,7 +100,7 @@ export function App() {
     void getProjectPersistence()?.resumeAnalysis();
   }, []);
 
-  const togglePanelOrientation = useSolarStore((s) => s.togglePanelOrientation);
+  const rotatePanel = useSolarStore((s) => s.rotatePanel);
   const deleteSelectedPanels = useSolarStore((s) => s.deleteSelectedPanels);
   const undo = useSolarStore((s) => s.undo);
   const redo = useSolarStore((s) => s.redo);
@@ -148,7 +148,7 @@ export function App() {
 
       // Rotate / orientation toggle
       if (canEdit && (e.key === 'q' || e.key === 'Q' || e.key === 'e' || e.key === 'E' || e.key === 't' || e.key === 'T')) {
-        togglePanelOrientation();
+        rotatePanel();
         return;
       }
 
@@ -176,7 +176,7 @@ export function App() {
     showHeatmap,
     setShowHeatmap,
     startDemoTour,
-    togglePanelOrientation,
+    rotatePanel,
     deleteSelectedPanels,
     undo,
     redo,

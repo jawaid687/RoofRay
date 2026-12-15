@@ -25,7 +25,7 @@ export function ManualLayoutPanel() {
   const setPlacementMode = useSolarStore((s) => s.setPlacementMode);
   const panelOrientation = useSolarStore((s) => s.panelOrientation);
   const setPanelOrientation = useSolarStore((s) => s.setPanelOrientation);
-  const togglePanelOrientation = useSolarStore((s) => s.togglePanelOrientation);
+  const rotatePanel = useSolarStore((s) => s.rotatePanel);
 
   const showBestSpots = useSolarStore((s) => s.showBestSpots);
   const setShowBestSpots = useSolarStore((s) => s.setShowBestSpots);
@@ -141,7 +141,7 @@ export function ManualLayoutPanel() {
                 : 'bg-surface-1/60 text-secondary hover:text-primary border border-default'
             }`}
           >
-            {t.panelConfig.portrait} (T)
+            {t.panelConfig.portrait}
           </button>
           <button
             onClick={() => setPanelOrientation('landscape')}
@@ -151,12 +151,12 @@ export function ManualLayoutPanel() {
                 : 'bg-surface-1/60 text-secondary hover:text-primary border border-default'
             }`}
           >
-            {t.panelConfig.landscape} (T)
+            {t.panelConfig.landscape}
           </button>
         </div>
 
         <button
-          onClick={togglePanelOrientation}
+          onClick={rotatePanel}
           className="w-full py-1.5 px-2 rounded-lg text-xs font-medium bg-surface-1/60 hover:bg-slate-800/60 text-secondary hover:text-primary border border-default flex items-center justify-center gap-1.5 transition-all"
         >
           <RotateCw className="w-3.5 h-3.5" />

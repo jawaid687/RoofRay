@@ -99,12 +99,15 @@ function getYieldContextFromState(state: {
 }
 
 /**
- * Re-evaluates every panel with the canonical yield model so that a panel's kWh depends only on
+ * Re-evaluates all panels or just the supplied IDs so that a panel's kWh depends only on
  * its position, size, tilt, rating and the current irradiance context, never on how it was placed.
  * Without a context any previous estimate is dropped (it may come from another model or location).
  */
-function applyCanonicalYields(panels: readonly PlacedPanel[], ctx: PanelYieldContext | null): PlacedPanel[] {
+function applyCanonicalYields(
+  panels: readonly PlacedPanel[], ctx: PanelYieldContext | null, changedIds?: ReadonlySet<string>
+): PlacedPanel[] {
   return panels.map((p) => {
+    if (changedIds && !changedIds.has(p.id)) return p;
     const { annualKWh, monthlyKWh, unshadedAnnualKWh, unshadedMonthlyKWh, yieldBasis, yieldModelVersion, ...rest } = p;
     const result = ctx
       ? estimatePanelYield(
@@ -291,13 +294,14 @@ export interface SolarStoreState {
   setSelectedPanelIds: (ids: string[]) => void;
   setPanelOrientation: (orientation: PanelOrientation) => void;
   togglePanelOrientation: () => void;
+  rotatePanel: () => void;
   setShowBestSpots: (show: boolean) => void;
   updateGhostPosition: (rawX: number, rawZ: number) => void;
   clearGhostPanel: () => void;
   addPlacedPanel: (panel: PlacedPanel) => boolean;
   deleteSelectedPanels: () => void;
   clearAllPanels: () => void;
-  setPlacedPanelsWithHistory: (panels: PlacedPanel[]) => void;
+  setPlacedPanelsWithHistory: (panels: PlacedPanel[], changedIds?: ReadonlySet<string>) => void;
   undo: () => boolean;
   redo: () => boolean;
   suggestNextManualPanel: () => void;
@@ -1642,6 +1646,36 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       get().setPanelOrientation(current === 'portrait' ? 'landscape' : 'portrait');
     },
 
+    rotatePanel: () => {
+      const state = get();
+      const building = state.getSelectedBuilding();
+      const selected = new Set(state.selectedPanelIds);
+      if (!building || !state.placedPanels.some((panel) => selected.has(panel.id))) {
+        state.togglePanelOrientation();
+        return;
+      }
+
+      const panels = state.placedPanels.map((panel): PlacedPanel => selected.has(panel.id)
+        ? {
+            ...panel,
+            orientation: panel.orientation === 'portrait' ? 'landscape' : 'portrait',
+            width: panel.length,
+            length: panel.width,
+          }
+        : panel);
+      const cells = getRoofGridForBuilding(building).cells;
+      const context = getYieldContextFromState(state);
+      const liveShadingCells = state.liveShading?.cellShading;
+      // Check the final footprints together before recording the selection as one undo step.
+      for (const [index, panel] of panels.entries()) {
+        if (!selected.has(panel.id)) continue;
+        const validation = validatePanelPlacement(panel, building, panels, cells, context, liveShadingCells);
+        if (!validation.isValid) return;
+        panels[index] = { ...panel, exposureScore: validation.exposureScore };
+      }
+      state.setPlacedPanelsWithHistory(panels, selected);
+    },
+
     setShowBestSpots: (show: boolean) => {
       if (!show) {
         set({ showBestSpots: false, bestSpotsList: [] });
@@ -1906,9 +1940,9 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       });
     },
 
-    setPlacedPanelsWithHistory: (incomingPanels: PlacedPanel[]) => {
+    setPlacedPanelsWithHistory: (incomingPanels, changedIds) => {
       const state = get();
-      const panels = applyCanonicalYields(incomingPanels, getYieldContextFromState(state));
+      const panels = applyCanonicalYields(incomingPanels, getYieldContextFromState(state), changedIds);
       const newPast = [...state.history.past, state.placedPanels].slice(-50);
       const bldg = state.getSelectedBuilding();
       const panelType = state.getCurrentPanelType();

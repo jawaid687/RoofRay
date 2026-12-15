@@ -9,7 +9,12 @@ import { fillText, formatMoney } from '../../utils/economicsView';
 
 const whole = (v: number | null) => (v === null ? '—' : Math.round(v).toLocaleString());
 
-function Table({ label, head, rows }: { label: string; head: string[]; rows: (string | number)[][] }) {
+function Table({ label, head, rows, selection }: {
+  label: string;
+  head: string[];
+  rows: (string | number)[][];
+  selection?: { isSelected: (index: number) => boolean; select: (index: number) => void };
+}) {
   return (
     <div className="max-h-72 overflow-auto pt-2" role="region" aria-label={label} tabIndex={0}>
       <table className="w-full text-[11px] text-right">
@@ -21,9 +26,21 @@ function Table({ label, head, rows }: { label: string; head: string[]; rows: (st
           </tr>
         </thead>
         <tbody className="text-primary font-mono divide-y divide-default">
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <tr key={row[0]}>
-              <th scope="row" className="py-1 px-1 text-left font-medium">{row[0]}</th>
+              <th scope="row" className="py-1 px-1 text-left font-medium">
+                {selection ? (
+                  <button
+                    type="button"
+                    aria-label={`${head[0]} ${row[0]}`}
+                    aria-pressed={selection.isSelected(index)}
+                    className="px-1 hover:underline aria-pressed:text-info"
+                    onClick={() => selection.select(index)}
+                  >
+                    {row[0]}
+                  </button>
+                ) : row[0]}
+              </th>
               {row.slice(1).map((cell, i) => (
                 <td key={i} className="py-1 px-1">{cell}</td>
               ))}
@@ -40,6 +57,7 @@ export function DetailViews() {
   const { t } = useLanguage();
   const copy = t.details;
   const panels = useSolarStore((s) => s.placedPanels);
+  const selectedPanelIds = useSolarStore((s) => s.selectedPanelIds);
   const analysisStatus = useSolarStore((s) => s.analysisStatus);
   const analysis = useSolarStore((s) => s.annualAnalysisResult);
   // Built from stable inputs: getPanelYieldContext returns a new object on every call
@@ -90,6 +108,15 @@ export function DetailViews() {
           label={copy.titles.panels}
           head={[copy.panel, copy.energyPerYear, copy.shadeLoss]}
           rows={panelDetail(panels).map((p) => [p.number, whole(p.annualKWh), p.shadeLossPercent === null ? '—' : p.shadeLossPercent.toFixed(1)])}
+          selection={{
+            isSelected: (index) => selectedPanelIds.includes(panels[index].id),
+            select: (index) => {
+              const state = useSolarStore.getState();
+              const id = panels[index].id;
+              state.setPlacementMode('select');
+              state.setSelectedPanelIds(selectedPanelIds.length === 1 && selectedPanelIds[0] === id ? [] : [id]);
+            },
+          }}
         />
       ))}
       {section('roof', () => (

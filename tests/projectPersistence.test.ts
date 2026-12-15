@@ -25,7 +25,8 @@ import { runAnnualAnalysisSync } from '../src/simulation/annualAnalysis';
 import { INITIAL_BUILDINGS } from '../src/data/buildings';
 import { PANEL_TYPES } from '../src/data/panelTypes';
 import { PlacedPanel } from '../src/types';
-import { YIELD_MODEL_VERSION } from '../src/calculations/yieldModel';
+import { estimatePanelYield, YIELD_MODEL_VERSION } from '../src/calculations/yieldModel';
+import { getPanelBounds } from '../src/optimization/manualPlacement';
 
 class MemoryStorage implements ProjectStorage {
   readonly data = new Map<string, string>();
@@ -873,6 +874,74 @@ export async function runProjectPersistenceTests() {
     ['showHeatmap', 'heatmapMode', 'dateTime', 'cameraPositionTarget', 'language', 'theme', 'uiMode'].every((k) => !(k in good)),
     'Separation: the project document holds no view or UI preference fields'
   );
+
+  // L2: a placed panel rotates in place and persists separately from the next-panel setting.
+  {
+    reload();
+    const roof = INITIAL_BUILDINGS[0];
+    st().selectBuilding(roof.id);
+    await st().runAnalysisForSelectedBuilding();
+    const storage = new MemoryStorage();
+    const session = startProjectPersistence(useSolarStore, { storage, timers });
+    const model = PANEL_TYPES[0];
+    const panelAt = (id: string, localX: number, localZ: number): PlacedPanel => ({
+      id, localX, localZ, width: model.width, length: model.length, gridCol: 0, gridRow: 0,
+      wattage: model.wattage, tiltDegrees: 10, orientation: 'portrait', exposureScore: 0,
+    });
+    assert(st().addPlacedPanel(panelAt('rotate', 4, 6.4)) && st().addPlacedPanel(panelAt('near-edge', 6.1, -4.8)),
+      'L2 setup: panels fit before rotation');
+    st().setPanelOrientation('portrait');
+    const original = st().placedPanels;
+    const rotation = () => st().rotatePanel();
+    st().setSelectedPanelIds(['rotate']);
+    rotation();
+    const [rotated, neighbor] = st().placedPanels;
+    assert(rotated.orientation === 'landscape' && rotated.width === original[0].length && rotated.length === original[0].width,
+      'L2: the selected panel rotates by swapping its footprint dimensions');
+    assert(rotated.localX === original[0].localX && rotated.localZ === original[0].localZ &&
+      rotated.id === original[0].id && rotated.tiltDegrees === original[0].tiltDegrees &&
+      neighbor === original[1] && st().placedPanels.length === original.length,
+      'L2: rotation preserves the panel center, tilt, ID, and unrelated panel');
+    assert(st().panelOrientation === 'portrait' && st().selectedPanelIds[0] === 'rotate',
+      'L2: rotation preserves next-placement orientation and selection');
+    const yieldContext = st().getPanelYieldContext()!;
+    const footprint = getPanelBounds(rotated.localX, rotated.localZ, model.length, model.width);
+    const expected = estimatePanelYield({ footprint, ratedPowerW: rotated.wattage, tiltDeg: rotated.tiltDegrees }, yieldContext);
+    assert(expected !== null && rotated.annualKWh !== original[0].annualKWh && rotated.annualKWh === expected.annualKWh &&
+      JSON.stringify(rotated.monthlyKWh) === JSON.stringify(expected.monthlyKWh),
+      'L2: the rotated footprint receives the canonical annual and monthly yield');
+
+    const afterRotation = geometry(st().placedPanels);
+    assert(st().undo() && geometry(st().placedPanels) === geometry(original), 'L2: Undo restores panel orientation and positions');
+    assert(st().redo() && geometry(st().placedPanels) === afterRotation && st().placedPanels[0].orientation === 'landscape',
+      'L2: Redo restores the rotated placement');
+
+    st().setSelectedPanelIds(['rotate', 'near-edge']);
+    const beforeBlocked = st().history;
+    rotation();
+    assert(geometry(st().placedPanels) === afterRotation && st().history === beforeBlocked && st().panelOrientation === 'portrait',
+      'L2: a rotation into the setback leaves the whole selection and history intact');
+    st().setSelectedPanelIds([]);
+    rotation();
+    assert(st().panelOrientation === 'landscape' && geometry(st().placedPanels) === afterRotation && st().history === beforeBlocked,
+      'L2: an empty selection toggles only the next-placement orientation');
+    rotation();
+    timers.runAll();
+    assert(mainDoc(storage).placedPanels[0].orientation === 'landscape' && mainDoc(storage).panelConfig.orientation === 'portrait',
+      'L2: autosave records placed and next-placement orientations independently');
+    session.stop();
+    reload();
+    const reopened = startProjectPersistence(useSolarStore, { storage, timers });
+    assert(geometry(st().placedPanels) === afterRotation && st().placedPanels[0].orientation === 'landscape' &&
+      st().panelOrientation === 'portrait', 'L2: reload restores the rotated placement and next orientation');
+    st().setSelectedPanelIds(['rotate']);
+    st().resetToDefaultView();
+    rotation();
+    assert(st().selectedBuildingId === null && st().panelOrientation === 'landscape' &&
+      geometry(st().placedPanels) === afterRotation,
+      'L2: Reset View leaves no active rooftop selection and the shortcut still toggles placement');
+    reopened.stop();
+  }
 
   reload();
   console.log(`\n========================================`);
