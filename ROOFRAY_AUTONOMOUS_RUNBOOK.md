@@ -18,6 +18,16 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+- 2026-12-15: M2 complete at `224357a` on `codex/roofray-m2-camera-framing`, from skills commit `8b1bde2`.
+  The fixed startup and selection offsets approached Apex from Meridian's side. The fix turns both Apex
+  views horizontally while retaining their targets, height, distance and the site overview reset.
+- Chrome 1440×900: Meridian blocked 189/337 open roof samples at startup and 84/337 on selection
+  before the fix. Both were 0/337 after. The former obstructed point reached Apex. Panel interaction,
+  orbit, pan, zoom and R reset passed. The same San Francisco run produced identical live shading,
+  panel placement and annual yield before and after.
+- Both obstruction regressions failed first and passed after. Independent review found no blockers
+  and noted the existing narrow-canvas clipping limit. Camera 52/52, full app, worker 57/57, TypeScript,
+  build and diff checks passed. M2 is a separate branch. Await owner approval for further work.
 - 2026-12-15: M1 complete in `28b005f` on `feature/roofray-background-buildings`. **Save & Switch** flushes
   pending edits and verifies a recovery copy before moving to the next building. **Stay Here** keeps
   the layout open. Header and Planner selectors and roof/wall clicks use the same guard.
@@ -26,7 +36,7 @@ file name → push → checkpoint.
   The fix moves the existing copy to the front. `npm test` passed (103 persistence, 63 data safety,
   undo/redo included), worker 57/57, TypeScript, build and diff check passed. Chrome 1440×900 passed
   cancel, confirm, empty roof, exact 23-panel recovery with the pending demand edit, quota failure and
-  a real two-tab conflict. Backup recovery uses the existing API. M2 awaits owner approval.
+  a real two-tab conflict. Backup recovery uses the existing API.
 - 2026-12-15: development moves to OpenAI Codex. `AGENTS.md` added. Regression audit (desktop, `24ff45f`):
   no critical or high issue; open items M1, M2, L1–L4 and the unverified list are in the handoff, section F.
 - 2026-12-15: docs branch `feature/roofray-live-docs` pushed (`2d3df00`). Stashes and `.env` files stay

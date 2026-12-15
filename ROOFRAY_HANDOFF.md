@@ -10,18 +10,19 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
   neighbourhood: sun and shade simulation, panel layout, energy, money and CO₂ estimates, a printable
   report, and an optional Gemini advisor. The 8 buildings are samples, not real addresses.
 - **Repository:** GitHub `jawaid687/roofray`; owner's PC `D:\Projects\RoofRay`.
-- **Active branch:** `feature/roofray-background-buildings`. Latest code commit `28b005f` (M1);
-  documentation commits sit on top. Nothing from this work is merged into `main` or deployed.
+- **Active branch:** `codex/roofray-m2-camera-framing`, from the verified skills commit `8b1bde2`.
+  Latest code commit `224357a` (M2). The application branch still ends at the M1 checkpoint `3e8e2c0`.
 - **Live site:** unknown. REPORTED: `MISTAKES.md` on the docs branch names `https://roofray.roofray.workers.dev`.
 - **Priority (owner):** desktop/web first. Real-phone testing and mobile polish are deferred.
-- **Next task:** M1 is complete. Wait for the owner's approval before starting M2 or any other task.
+- **Next task:** M2 is complete on its dedicated branch. Wait for the owner's approval before further work.
 
 ## B. Git state (VERIFIED 2026-12-15, before this checkpoint commit)
-- `feature/roofray-background-buildings` at M1 commit `28b005f` = `origin`, clean working tree.
+- `codex/roofray-m2-camera-framing` at `224357a` = `origin`, clean working tree.
+- `codex/roofray-engineering-workflow` at `8b1bde2` and `feature/roofray-background-buildings` at `3e8e2c0`.
 - `main` = `origin/main` = `54ef52b`. A `master` branch also exists locally; do not touch either.
 - Branch chain, one straight line: `main` → `pre-docs-cleanup` (22f8ab5) → `dual-mode-ux` (0f0ba83) →
   `road-layout` (7b8a2e5) → `blender-assets-poc` (b67f3ca) → `asset-integration` (e499ab6) →
-  `tree-instancing` (4723053) → `background-buildings`. Merging the last one brings in everything.
+  `tree-instancing` (4723053) → `background-buildings`, followed by the separate skills and M2 branches.
 - Worktrees: `D:\Projects\RoofRay` (this) and `D:\Projects\RoofRay-docs` (`feature/roofray-live-docs`,
   `2d3df00`, pushed). Never touch the docs worktree. Its 3 commits are not merged into the active branch.
 - **Only on the owner's PC (not on GitHub):** `.env`, `.dev.vars` and two stashes. Never pop, drop,
@@ -92,7 +93,7 @@ PASS means exercised in the browser with the result checked. "Tests" means cover
 | Roof equipment and utility rooms as GLB with procedural fallback | `assets/*`, `AssetModel.tsx` | PASS, fallback checked with GLB requests blocked |
 | 17 instanced trees, ring road | `Neighborhood.tsx`, `streetLayout.ts` | PASS |
 | Building-to-building shadows | `SunVisualizer.tsx`, `shadowRaycaster.ts` | PASS: tower shades 34 Apex cells at the opening time (tested) |
-| Camera orbit, pan, zoom, reset (R), focus on selection | `CameraController.tsx`, `cameraFraming.ts` | PASS; Apex framing obstructed (H, M2) |
+| Camera orbit, pan, zoom, reset (R), focus on selection | `CameraController.tsx`, `cameraFraming.ts` | PASS at `224357a`. Apex startup and selection avoid Meridian. R still opens the site overview. |
 | Sun position, time and date sliders, sunrise/noon/sunset, play day/year, speeds | `ViewportControls.tsx`, `SolarAnimator.tsx` | PASS |
 | Live/annual/monthly heatmap, shadows, sun path, compass toggles, H key | `RoofHeatmap.tsx`, `ViewportControls.tsx` | PASS |
 | Annual analysis, sky view, per-panel shading | `annualAnalysis.ts`, `skyViewFactor.ts` | Runs in browser; sky view and per-panel values checked by tests only |
@@ -126,13 +127,13 @@ verified both dialog actions, empty-roof switching, all interactive selection ro
 and a real write from another tab. Apex's 23-panel project and a pending 2,361 kWh/month edit were
 recovered byte-for-byte after reload using the existing backup API. Build retains the chunk-size warning.
 
-## F. Unresolved issues (do not mark fixed without a test and a browser check)
-**Medium**
-- **M2 Apex Lofts is partly hidden by Meridian Tower.** Roof visible from the selected-building camera: 75%
-  (94% before the tower moved from z 16 to 13); from the home view 45% (59% before). A click on the hidden
-  part selects the tower. Fix only the camera framing for the selected building (`cameraFraming.ts`); do not
-  move the tower, it creates the approved building-to-building shadow.
+**M2 verification (`224357a`):** Chrome 1440×900 found Meridian blocking 189 of 337 sampled open roof
+points at startup and 84 on selection. After the fix, all 337 fit in frame and none were blocked by
+Meridian in either view. The former obstructed point hit the Apex roof, and desktop panel interaction,
+orbit, pan, zoom and R reset passed. Recorded live shading, layout and annual yield matched the
+pre-fix run. Camera tests 52/52, full app and 57 worker tests, TypeScript, build and diff checks passed.
 
+## F. Unresolved issues (do not mark fixed without a test and a browser check)
 **Low**
 - **L1** A damaged saved project opens a fresh project with no message (copy kept in `_rejected`).
   `saveNoticeView` in `projectPersistence.ts` only shows blocked/other-tab states.
@@ -154,6 +155,9 @@ recovered byte-for-byte after reload using the existing backup API. Build retain
 compare-and-write. The M1 path checks the active save before and after writing and keeps the layout open
 when it detects a conflict.
 
+**Camera limit:** The fixed-distance selection can still clip the roof on very narrow canvases.
+The reset overview intentionally has the original site-wide viewpoint.
+
 **Unverified:** the saved PDF file itself; AI advisor live answers; simultaneous cross-tab writes; real phones,
 Safari and Firefox; sky-view and per-panel shading values at runtime (tests only).
 
@@ -174,8 +178,9 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
    never autosaved; `?city=` never changes a restored project. Project data stays apart from UI preferences.
    Interactive switches from a populated roof flush current edits and verify a recoverable copy before
    selecting the new building.
-5. Camera and input: OrbitControls with min distance 6, max 160, near 0.5, far 600; home view
-   [−54, 48, 62]. Keep desktop mouse controls, keyboard shortcuts (Ctrl+Z/Y/A, Q/E/T, Delete, R, H, Space),
+5. Camera and input: OrbitControls with min distance 6, max 160, near 0.5, far 600; reset view
+   [−54, 48, 62]. Apex startup and selection use the smallest tested clear horizontal turn from their preferred
+   views. Keep desktop mouse controls, keyboard shortcuts (Ctrl+Z/Y/A, Q/E/T, Delete, R, H, Space),
    Simple and Advanced modes, EN/BN, and the P2.6.2 touch files unchanged unless asked.
 6. Performance (desktop, default view): about 60 fps, 210–230 draw calls, 6–16 k triangles per frame,
    one instanced mesh per tree material. Keep trees instanced and the GLB loader lazy.
@@ -184,18 +189,18 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 8. Ask the owner before product decisions (wording, numbers shown to users, UX flows). Record open ones in I.
 
 ## H. Next priorities (in this order; each needs the owner's go-ahead)
-1. M2: fix Apex Lofts selected-camera framing without changing tower geometry or shading.
-2. L1: show a notice when a damaged save was set aside.
-3. L2–L4: rotation behaviour or label, Bangla building names, tab overflow at 1024 px.
-4. Finish unverified checks: saved PDF, simultaneous tab writes, sky-view and per-panel values in the browser (AI advisor
+1. L1: show a notice when a damaged save was set aside.
+2. L2–L4: rotation behaviour or label, Bangla building names, tab overflow at 1024 px.
+3. Finish unverified checks: saved PDF, simultaneous tab writes, sky-view and per-panel values in the browser (AI advisor
    only with the owner's permission).
-5. Final desktop QA and polish.
+4. Final desktop QA and polish.
 
 ## I. Owner decisions
 - **Approved:** balanced environment, modern mixed-use, realistic low-poly; ring road and the 8 buildings;
   the active building stays the focus; header label "3D Roof Model"; desktop first; building moves and the
   new demo figures (2026-12-14).
 - **M1 approved and complete:** populated-roof switches offer **Save & Switch** and **Stay Here**.
+- **M2 approved and complete:** Apex startup and selection framing were corrected on the dedicated M2 branch.
 - **Deferred:** U7 light theme; real-phone testing and mobile polish; outer scenery buildings.
 - **Awaiting:** merging and deploying.
 - **Open questions:** notice and recovery when saving is held back; legacy 0.15 tariff; whether the demo plan
@@ -212,7 +217,7 @@ Safari and Firefox; sky-view and per-panel shading values at runtime (tests only
 
 ### Resume prompt
 > Continue RoofRay (GitHub `jawaid687/roofray`, local `D:\Projects\RoofRay`). Check out
-> `feature/roofray-background-buildings`, read `AGENTS.md` and `ROOFRAY_HANDOFF.md` first, confirm `28b005f`
+> `codex/roofray-m2-camera-framing`, read `AGENTS.md` and `ROOFRAY_HANDOFF.md` first, confirm `224357a`
 > is in the history and the tree is clean, and report any difference. Desktop/web first. Do not merge,
 > deploy, force-push, touch `main`, stashes or the docs worktree, or run Gemini scripts. Tell me the next
 > task from section H and wait for my approval.
