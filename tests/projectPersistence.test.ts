@@ -9,6 +9,7 @@ import {
   PROJECT_STORAGE_KEY,
   LEGACY_PROJECT_STORAGE_KEY,
   PROJECT_REJECTED_STORAGE_KEY,
+  PROJECT_BACKUP_STORAGE_KEY,
   parseProjectDocument,
   startProjectPersistence,
   initProjectPersistence,
@@ -176,6 +177,7 @@ export async function runProjectPersistenceTests() {
   const timers = new ManualTimers();
   let session = startProjectPersistence(useSolarStore, { storage, timers, debounceMs: 500 });
   assert(session.report.status === 'empty' && storage.writes === 0, 'Empty storage: nothing restored, nothing written at start');
+  assert(session.restoreNotice() === null, 'L1: an empty workspace has no restore notice');
   st().setCustomFinancials({ tariff: 12.5 }); // the user's next edit is what gets saved
   saved.tariff = st().customElectricityTariff;
   timers.runAll();
@@ -285,19 +287,103 @@ export async function runProjectPersistenceTests() {
   assert(!parsedFuture.ok && parsedFuture.reason === 'unsupported_version', 'Version: a newer schema is refused as unsupported');
 
   // Corrupt and unsupported stored data is kept and never silently replaced by defaults.
-  for (const [label, text] of [['corrupt', '{"schemaVersion":2,"placedPanels":[{"id":'], ['unsupported', future]] as const) {
+  for (const [label, text, notice] of [
+    ['corrupt', '{"schemaVersion":2,"placedPanels":[{"id":', 'rejected'],
+    ['unsupported', future, 'unsupported'],
+    ['invalid', JSON.stringify({ ...good, buildingId: 'no-such-building' }), 'rejected'],
+  ] as const) {
     const s = new MemoryStorage();
+    const earlierBackup = JSON.stringify([{ raw: JSON.stringify(good), reason: 'building_changed', keptAt: '2026-12-15T00:00:00Z' }]);
     s.setItem(PROJECT_STORAGE_KEY, text);
+    s.setItem(PROJECT_BACKUP_STORAGE_KEY, earlierBackup);
     reload();
     const sess = startProjectPersistence(useSolarStore, { storage: s, timers, debounceMs: 500 });
     assert(sess.report.status === 'rejected' && st().placedPanels.length === 0, `Stored ${label}: rejected, app starts from defaults`);
-    assert(s.getItem(PROJECT_REJECTED_STORAGE_KEY)?.includes(JSON.stringify(text).slice(1, 20)) === true, `Stored ${label}: original text preserved under the rejected key`);
+    assert(sess.restoreNotice() === notice, `L1: ${label} save shows a matching restore notice`);
+    assert(readRejectedProjects(s).some((entry) => entry.raw === text) &&
+      s.getItem(PROJECT_BACKUP_STORAGE_KEY) === earlierBackup, `Stored ${label}: original and earlier backup are preserved`);
     st().setTimeOfDay(11);
     timers.runAll();
     assert(s.getItem(PROJECT_STORAGE_KEY) === text, `Stored ${label}: not overwritten until the user changes the project`);
     st().setMonthlyConsumption(999);
     timers.runAll();
     assert(JSON.parse(s.getItem(PROJECT_STORAGE_KEY) as string).schemaVersion === 2, `Stored ${label}: replaced only after a real change, with the original still in the rejected key`);
+    sess.stop();
+  }
+
+  {
+    reload();
+    const s = new MemoryStorage();
+    s.setItem(PROJECT_STORAGE_KEY, '{broken');
+    const backup = JSON.stringify(good);
+    s.setItem(PROJECT_BACKUP_STORAGE_KEY, JSON.stringify([{ raw: backup, reason: 'building_changed', keptAt: '2026-12-15T00:00:00Z' }]));
+    const sess = startProjectPersistence(useSolarStore, { storage: s, timers });
+    const notices: unknown[] = [];
+    const unsubscribe = sess.subscribeSaveStatus(() => notices.push(sess.restoreNotice()));
+    sess.dismissRestoreNotice();
+    assert(sess.restoreNotice() === null && notices.length === 1 && notices[0] === null &&
+      s.getItem(PROJECT_STORAGE_KEY) === '{broken', 'L1: dismissal changes only the notice and notifies the mounted view');
+    assert(!sess.restoreNow() && sess.restoreNotice() === null && notices.length === 1,
+      'L1: retrying the same rejected save does not repeat the dismissed notice');
+    s.setItem(PROJECT_STORAGE_KEY, future);
+    assert(!sess.restoreNow() && sess.restoreNotice() === 'unsupported' && notices.at(-1) === 'unsupported',
+      'L1: a different restore failure replaces the dismissed notice');
+    assert(sess.restoreLatestBackup() === 'restored' && sess.restoreNotice() === null &&
+      notices.at(-1) === null &&
+      s.getItem(PROJECT_STORAGE_KEY) === backup && st().placedPanels.length === good.placedPanels.length &&
+      readRejectedProjects(s).some((entry) => entry.raw === '{broken'),
+      'L1: explicit backup recovery restores the valid project and retains the rejected original');
+    unsubscribe();
+    sess.stop();
+  }
+
+  {
+    reload();
+    const sess = startProjectPersistence(useSolarStore, { storage: null, timers });
+    assert(sess.restoreNotice() === 'storageUnavailable', 'L1: unavailable storage is distinct from an empty workspace');
+    sess.stop();
+  }
+
+  {
+    class UnreadableArchive extends MemoryStorage {
+      getItem(key: string) {
+        if (key === PROJECT_REJECTED_STORAGE_KEY) throw new Error('Rejected archive read blocked');
+        return super.getItem(key);
+      }
+    }
+    const s = new UnreadableArchive();
+    const earlierArchive = JSON.stringify([{ raw: '{previous broken', reason: 'malformed', keptAt: '2026-12-15T00:00:00Z' }]);
+    s.setItem(PROJECT_REJECTED_STORAGE_KEY, earlierArchive);
+    s.setItem(PROJECT_STORAGE_KEY, '{new broken');
+    reload();
+    const sess = startProjectPersistence(useSolarStore, { storage: s, timers });
+    assert(sess.restoreNotice() === 'rejected' && s.data.get(PROJECT_REJECTED_STORAGE_KEY) === earlierArchive &&
+      s.getItem(PROJECT_STORAGE_KEY) === '{new broken',
+      'L1: failure to read the rejected archive preserves its contents and the newly rejected key');
+    sess.stop();
+  }
+
+  {
+    class UnreadableStorage extends MemoryStorage {
+      blocked = true;
+      getItem(key: string) {
+        if (this.blocked && key === PROJECT_STORAGE_KEY) throw new Error('Saved project read blocked');
+        return super.getItem(key);
+      }
+    }
+    reload();
+    const s = new UnreadableStorage();
+    const saved = JSON.stringify(good);
+    s.setItem(PROJECT_STORAGE_KEY, saved);
+    const sess = startProjectPersistence(useSolarStore, { storage: s, timers });
+    assert(sess.report.status === 'unavailable' && sess.restoreNotice() === 'storageUnavailable',
+      'L1: a storage read error shows an unavailable notice');
+    s.blocked = false;
+    st().setMonthlyConsumption(3210);
+    timers.runAll();
+    assert(s.getItem(PROJECT_STORAGE_KEY) === saved, 'L1: recovering storage cannot autosave the fresh workspace over an unread save');
+    assert(sess.restoreNow() && sess.restoreNotice() === null && st().placedPanels.length === good.placedPanels.length,
+      'L1: reading the recovered storage clears the notice and restores the project');
     sess.stop();
   }
 
@@ -308,6 +394,7 @@ export async function runProjectPersistenceTests() {
     reload();
     const sess = startProjectPersistence(useSolarStore, { storage: s, timers, debounceMs: 500 });
     assert(sess.report.status === 'restored_with_warnings' && sess.report.droppedPanelCount === badWattages.length, 'Partial: restored with warnings and a dropped-panel count');
+    assert(sess.restoreNotice() === 'partial', 'L1: dropped panels show a partial restore notice');
     assert(s.getItem(PROJECT_REJECTED_STORAGE_KEY)?.includes('bad-0') === true, 'Partial: the original file is preserved before autosave can replace it');
     sess.stop();
   }
@@ -721,7 +808,20 @@ export async function runProjectPersistenceTests() {
     const sess = startProjectPersistence(useSolarStore, { storage: s, timers, debounceMs: 500 });
     assert(sess.report.source === LEGACY_PROJECT_STORAGE_KEY && st().placedPanels.length === good.placedPanels.length,
       'N9 Fallback: an unreadable save falls back to the old-format save', String(sess.report.status));
+    assert(sess.restoreNotice() === 'olderSave', 'L1: the fallback notice identifies the older save that opened');
     assert(readRejectedProjects(s).some((e) => e.raw === '{"schemaVersion":2,"broken":'), 'N9 Fallback: the unreadable save is still kept');
+    sess.stop();
+  }
+
+  {
+    const s = new MemoryStorage();
+    s.setItem(PROJECT_STORAGE_KEY, '{broken');
+    s.setItem(LEGACY_PROJECT_STORAGE_KEY, JSON.stringify(withBad));
+    reload();
+    const sess = startProjectPersistence(useSolarStore, { storage: s, timers });
+    assert(sess.report.source === LEGACY_PROJECT_STORAGE_KEY && sess.report.droppedPanelCount > 0 &&
+      sess.restoreNotice() === 'olderPartial',
+      'L1: a partial fallback identifies both the older save and the panels that could not be restored');
     sess.stop();
   }
 

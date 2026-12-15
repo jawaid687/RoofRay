@@ -1257,6 +1257,12 @@ export interface TranslationSchema {
   saveNotice: {
     blocked: string;
     otherTab: string;
+    rejected: string;
+    unsupported: string;
+    partial: string;
+    olderSave: string;
+    olderPartial: string;
+    storageUnavailable: string;
     loadLatest: string;
     dismiss: string;
   };
@@ -2586,6 +2592,12 @@ export const translations: Record<Language, TranslationSchema> = {
     saveNotice: {
       blocked: 'Your changes are not being saved: browser storage is full or blocked. Your last saved version is unchanged.',
       otherTab: 'This project changed in another tab. Changes here are not being saved; they are kept as a backup. Load the latest version to continue.',
+      rejected: 'RoofRay couldn’t open the saved project.',
+      unsupported: 'This saved project needs a newer version of RoofRay.',
+      partial: 'RoofRay could open only part of the saved project. One or more panels could not be restored.',
+      olderSave: 'RoofRay couldn’t open the latest save. It opened an older saved project instead.',
+      olderPartial: 'RoofRay couldn’t open the latest save. It opened an older saved project, but one or more panels could not be restored.',
+      storageUnavailable: 'Browser storage is unavailable. RoofRay couldn’t check for a saved project. Reload the page to try again.',
       loadLatest: 'Load latest',
       dismiss: 'Dismiss',
     },
@@ -3913,6 +3925,12 @@ export const translations: Record<Language, TranslationSchema> = {
     saveNotice: {
       blocked: 'আপনার পরিবর্তনগুলো সংরক্ষণ হচ্ছে না: ব্রাউজারের স্টোরেজ ভরে গেছে বা বন্ধ আছে। সর্বশেষ সংরক্ষিত সংস্করণটি অপরিবর্তিত আছে।',
       otherTab: 'এই প্রকল্পটি অন্য একটি ট্যাবে বদলানো হয়েছে। এখানে করা পরিবর্তন সংরক্ষণ হচ্ছে না, তবে ব্যাকআপ হিসেবে রাখা হচ্ছে। চালিয়ে যেতে সর্বশেষ সংস্করণটি খুলুন।',
+      rejected: 'RoofRay সংরক্ষিত প্রকল্পটি খুলতে পারেনি।',
+      unsupported: 'এই সংরক্ষিত প্রকল্পটি খুলতে RoofRay-এর আরও নতুন সংস্করণ দরকার।',
+      partial: 'RoofRay সংরক্ষিত প্রকল্পের কিছু অংশ খুলতে পেরেছে। এক বা একাধিক প্যানেল ফেরত আনা যায়নি।',
+      olderSave: 'RoofRay সর্বশেষ সংরক্ষিত প্রকল্পটি খুলতে পারেনি। তার বদলে আগের একটি সংস্করণ খুলেছে।',
+      olderPartial: 'RoofRay সর্বশেষ সংরক্ষিত প্রকল্পটি খুলতে পারেনি। আগের একটি সংস্করণ খুলেছে, তবে এক বা একাধিক প্যানেল ফেরত আনা যায়নি।',
+      storageUnavailable: 'ব্রাউজারের স্টোরেজ ব্যবহার করা যাচ্ছে না। RoofRay কোনো সংরক্ষিত প্রকল্প আছে কি না দেখতে পারেনি। আবার চেষ্টা করতে পেজটি রিলোড করুন।',
       loadLatest: 'সর্বশেষ সংস্করণ খুলুন',
       dismiss: 'বন্ধ করুন',
     },

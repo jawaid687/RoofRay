@@ -482,7 +482,11 @@ export interface ProjectPersistenceSession {
   saveIssue(): SaveIssue | null;
   /** Whether changes are being saved now (see SaveStatus). */
   saveStatus(): SaveStatus;
-  /** Calls `fn` whenever saveStatus() changes. Returns the unsubscribe function. */
+  /** The current restore outcome, if the user has a notice to see. */
+  restoreNotice(): RestoreNoticeKind | null;
+  /** Dismisses that outcome for this persistence session. */
+  dismissRestoreNotice(): void;
+  /** Calls `fn` when the save status or restore notice changes. Returns the unsubscribe function. */
   subscribeSaveStatus(fn: () => void): () => void;
   /**
    * Makes the newest restorable backup the saved project and applies it. The saved project and
@@ -615,8 +619,16 @@ type KeepResult = 'kept' | 'trimmed' | 'failed';
  */
 function keepEntry(
   storage: ProjectStorage, key: string, limit: number, reason: string, raw: string,
-  entries = readEntries(storage, key)
+  entries?: RecoveryEntry[]
 ): KeepResult {
+  if (entries === undefined) {
+    try {
+      entries = parseRecoveryEntries(storage.getItem(key));
+    } catch {
+      console.warn(`RoofRay left the recovery list under ${key} intact because it could not read it.`);
+      return 'failed';
+    }
+  }
   if (entries.some((e) => e.raw === raw)) return 'kept';
   // Only the latest copy of a stream of tab-related saves is kept, so they cannot push out others.
   if (reason === TAB_SYNC_REASON || reason === PAUSED_TAB_REASON) entries = entries.filter((e) => e.reason !== reason);
@@ -722,19 +734,21 @@ function hydrate(store: StoreApi<SolarStoreState>, storage: ProjectStorage | nul
 
   const state = store.getState();
   const ctx = { buildings: state.buildings, panelTypes: PANEL_TYPES };
-  const candidates: [string, string | null][] = [
-    [PROJECT_STORAGE_KEY, safeGet(storage, PROJECT_STORAGE_KEY)],
-    [LEGACY_PROJECT_STORAGE_KEY, safeGet(storage, LEGACY_PROJECT_STORAGE_KEY)],
-  ];
   let rejected: RestoreReport | null = null;
-  for (const [source, text] of candidates) {
+  for (const source of [PROJECT_STORAGE_KEY, LEGACY_PROJECT_STORAGE_KEY]) {
+    let text: string | null;
+    try {
+      text = storage.getItem(source);
+    } catch {
+      return { report: { ...EMPTY_REPORT, status: 'unavailable' }, project: null };
+    }
     if (text === null) continue;
     const parsed = parseProjectDocument(text, ctx);
     if (!parsed.ok) {
       // The old-format key is never written or removed, so only the new key's text needs a copy.
       if (source === PROJECT_STORAGE_KEY) {
         keepEntry(storage, PROJECT_REJECTED_STORAGE_KEY, PROJECT_REJECTED_LIMIT, `${parsed.reason}: ${parsed.detail}`, text);
-        console.warn(`RoofRay could not restore the saved project (${parsed.reason}: ${parsed.detail}). It was kept under ${PROJECT_REJECTED_STORAGE_KEY}.`);
+        console.warn(`RoofRay could not restore the saved project (${parsed.reason}: ${parsed.detail}).`);
       }
       rejected ??= { ...EMPTY_REPORT, status: 'rejected', source, rejectReason: parsed.reason, warnings: [parsed.detail] };
       continue;
@@ -756,7 +770,7 @@ function hydrate(store: StoreApi<SolarStoreState>, storage: ProjectStorage | nul
         migratedFrom: parsed.migratedFrom,
         droppedPanelCount: parsed.droppedPanelCount,
         warnings,
-        rejectReason: null,
+        rejectReason: rejected?.rejectReason ?? null,
         unconfirmedFields: parsed.unconfirmedFields,
       },
       project: parsed.project,
@@ -787,6 +801,8 @@ export function startProjectPersistence(
   const tabSync = options.tabSync === undefined ? getBrowserTabSync() : options.tabSync;
 
   let { report, project } = hydrate(store, storage);
+  // Defaults must stay in memory until an unreadable save has been checked again.
+  let restoreReadBlocked = report.status === 'unavailable';
   // The stored text this session last read or wrote; anything else in the slot came from elsewhere.
   let knownMainText = storage ? safeGet(storage, PROJECT_STORAGE_KEY) : null;
   let lastSaved = projectFingerprint(store.getState());
@@ -801,6 +817,15 @@ export function startProjectPersistence(
   // A layout the demo started that may still land after the demo ended; it is not the user's edit.
   let demoLayoutPending = false;
   const statusListeners = new Set<() => void>();
+  let dismissedRestoreNotice: RestoreNoticeKind | null = null;
+  const restoreNotice = () => {
+    const kind = restoreNoticeKind(report);
+    return kind === dismissedRestoreNotice ? null : kind;
+  };
+  const updateRestoreReport = (next: RestoreReport) => {
+    if (restoreNoticeKind(next) !== restoreNoticeKind(report)) dismissedRestoreNotice = null;
+    report = next;
+  };
 
   const computeStatus = (): SaveStatus => {
     // Blocked first: while paused, it means this tab's edits could not be kept anywhere.
@@ -810,10 +835,13 @@ export function startProjectPersistence(
     return 'ok';
   };
   let lastStatus = computeStatus();
+  let lastRestoreNotice = restoreNotice();
   const notifyStatus = () => {
     const next = computeStatus();
-    if (next === lastStatus) return;
+    const nextRestoreNotice = restoreNotice();
+    if (next === lastStatus && nextRestoreNotice === lastRestoreNotice) return;
     lastStatus = next;
+    lastRestoreNotice = nextRestoreNotice;
     for (const fn of [...statusListeners]) fn();
   };
 
@@ -831,7 +859,7 @@ export function startProjectPersistence(
 
   const save = (beforeSwitch = false) => {
     pending = null;
-    if (!storage || stopped) return;
+    if (!storage || stopped || restoreReadBlocked) return;
     const state = store.getState();
     // The demo's intermediate states are not the user's project; its end schedules a save.
     if (state.isDemoPlaying) return;
@@ -852,9 +880,8 @@ export function startProjectPersistence(
     let previousText: string | null;
     let backupsBefore: string | null;
     try {
-      const read = beforeSwitch ? (key: string) => storage.getItem(key) : (key: string) => safeGet(storage, key);
-      previousText = read(PROJECT_STORAGE_KEY);
-      backupsBefore = read(PROJECT_BACKUP_STORAGE_KEY);
+      previousText = storage.getItem(PROJECT_STORAGE_KEY);
+      backupsBefore = storage.getItem(PROJECT_BACKUP_STORAGE_KEY);
     } catch {
       issue = 'write_failed';
       notifyStatus();
@@ -885,7 +912,7 @@ export function startProjectPersistence(
       const reason = backupReason(previousText, doc, state);
       const kept = reason ? keepEntry(
         storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, reason, previousText,
-        beforeSwitch ? parseRecoveryEntries(backupsBefore) : undefined
+        parseRecoveryEntries(backupsBefore)
       ) : 'kept';
       if (kept === 'failed') {
         issue = 'backup_failed';
@@ -994,7 +1021,7 @@ export function startProjectPersistence(
   const unsubscribeTabSync = tabSync && storage ? tabSync.subscribe(onOtherTabWrite) : null;
 
   const canSaveBeforeSwitch = () => {
-    if (!storage || stopped || pausedByOtherTab || store.getState().isDemoPlaying) return false;
+    if (!storage || stopped || restoreReadBlocked || pausedByOtherTab || store.getState().isDemoPlaying) return false;
     let current: string | null;
     try {
       current = storage.getItem(PROJECT_STORAGE_KEY);
@@ -1081,9 +1108,16 @@ export function startProjectPersistence(
   const restoreNow = () => {
     if (!storage || stopped) return false;
     const result = hydrate(store, storage);
-    // Nothing usable: leave the session as it was, unsaved edits included.
-    if (!result.project) return false;
-    report = result.report;
+    // Keep the open project and its unsaved edits when nothing usable can be loaded.
+    if (!result.project) {
+      if (result.report.status !== 'empty') {
+        updateRestoreReport(result.report);
+        notifyStatus();
+      }
+      return false;
+    }
+    updateRestoreReport(result.report);
+    restoreReadBlocked = false;
     project = result.project;
     resumed = false;
     // Applying the restore changed the store; that is not a new edit to save.
@@ -1102,10 +1136,15 @@ export function startProjectPersistence(
 
   const restoreLatestBackup = (): RestoreBackupResult => {
     // While paused, the saved project is another tab's: a restore would write over it unseen.
-    if (!storage || stopped || pausedByOtherTab) return 'failed';
+    if (!storage || stopped || restoreReadBlocked || pausedByOtherTab) return 'failed';
     const state = store.getState();
     const ctx = { buildings: state.buildings, panelTypes: PANEL_TYPES };
-    const mainText = safeGet(storage, PROJECT_STORAGE_KEY);
+    let mainText: string | null;
+    try {
+      mainText = storage.getItem(PROJECT_STORAGE_KEY);
+    } catch {
+      return 'failed';
+    }
     const target = readProjectBackups(storage).find((e) => e.raw !== mainText && parseProjectDocument(e.raw, ctx).ok);
     if (!target) return 'nothing';
     // Keep what would be replaced first: the saved project, then any unsaved edits on screen.
@@ -1143,6 +1182,11 @@ export function startProjectPersistence(
     },
     saveIssue: () => issue,
     saveStatus: computeStatus,
+    restoreNotice,
+    dismissRestoreNotice: () => {
+      dismissedRestoreNotice = restoreNoticeKind(report);
+      notifyStatus();
+    },
     subscribeSaveStatus: (fn) => {
       statusListeners.add(fn);
       return () => {
@@ -1187,19 +1231,28 @@ export function shouldApplyUrlCity(report: Pick<RestoreReport, 'status'> | null 
   return !(report?.status === 'restored' || report?.status === 'restored_with_warnings');
 }
 
+type RestoreNoticeKind = 'rejected' | 'unsupported' | 'partial' | 'olderSave' | 'olderPartial' | 'storageUnavailable';
+
+function restoreNoticeKind(report: RestoreReport): RestoreNoticeKind | null {
+  if (report.status === 'unavailable') return 'storageUnavailable';
+  if (report.status === 'rejected') return report.rejectReason === 'unsupported_version' ? 'unsupported' : 'rejected';
+  if (report.status === 'restored_with_warnings' && report.rejectReason !== null) {
+    return report.droppedPanelCount > 0 ? 'olderPartial' : 'olderSave';
+  }
+  if (report.droppedPanelCount > 0) return 'partial';
+  return null;
+}
+
 export interface SaveNoticeView {
-  kind: 'blocked' | 'other_tab';
+  kind: 'blocked' | 'other_tab' | RestoreNoticeKind;
   /** Offer "Load latest" (restoreNow): reads the other tab's project and resumes saving. */
   canLoadLatest: boolean;
 }
 
-/**
- * What the save notice shows: nothing while saving works or during the demo. No status offers a
- * backup restore: when blocked it cannot write its safety copy, and when another tab saved it would
- * write over that tab's project.
- */
-export function saveNoticeView(status: SaveStatus): SaveNoticeView | null {
+/** Shows one notice, with blocked writes taking priority over the restore outcome. */
+export function saveNoticeView(status: SaveStatus, restore: RestoreNoticeKind | null = null): SaveNoticeView | null {
   if (status === 'blocked') return { kind: 'blocked', canLoadLatest: false };
+  if (restore) return { kind: restore, canLoadLatest: status === 'paused_other_tab' };
   if (status === 'paused_other_tab') return { kind: 'other_tab', canLoadLatest: true };
   return null;
 }
