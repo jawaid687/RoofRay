@@ -128,6 +128,20 @@ export async function runCameraFocusTests() {
   const yieldOn = () => usePanelYieldView.getState().enabled;
   __setAnalysisWorkerForTests(null);
   const apex = INITIAL_BUILDINGS.find((b) => b.id === 'bldg-3')!;
+  const meridian = INITIAL_BUILDINGS.find((b) => b.id === 'bldg-2')!;
+  const towerOcclusion = { building: apex, buildings: [meridian] };
+
+  const initial = useSolarStore.getInitialState();
+  assert(initial.selectedBuildingId === apex.id && initial.cameraPositionTarget !== null &&
+    countHiddenRoofPoints(towerOcclusion, initial.cameraPositionTarget) === 0,
+  'M2: the initial camera sees the selected Apex roof past Meridian');
+
+  st().selectBuilding(apex.id);
+  const selectedView = { position: st().cameraPositionTarget!, target: st().cameraFocusTarget! };
+  assert(countHiddenRoofPoints(towerOcclusion, selectedView.position) === 0,
+    'M2: selecting Apex frames its roof past Meridian before any layout is generated');
+  assert(roofExtentOnScreen(apex, selectedView, 1.2) < 1,
+    'M2: the selected Apex roof fits inside the desktop camera frame');
 
   for (const preset of ['dhaka', 'syd']) {
     st().selectBuilding(apex.id);

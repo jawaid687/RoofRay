@@ -59,6 +59,7 @@ import {
   SolarResourceData,
 } from '../services/solarResourceService';
 import { usePanelYieldView } from '../three/panelYieldView';
+import { getApexCameraPosition } from '../three/cameraFraming';
 import {
   buildProjectDocument,
   getProjectPersistence,
@@ -556,6 +557,11 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     'balanced',
     0
   );
+  const initialCameraTarget: [number, number, number] = [0, 8, 5];
+  const initialCameraPosition = getApexCameraPosition(initialTarget, initialBuildings, {
+    position: [-54, 48, 62],
+    target: initialCameraTarget,
+  });
 
   return {
     buildings: initialBuildings,
@@ -613,8 +619,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     monthlyConsumptionKWh: initialTarget.defaultMonthlyKWh,
     optimizationMode: 'balanced',
 
-    cameraFocusTarget: [0, 8, 5],
-    cameraPositionTarget: [-54, 48, 62],
+    cameraFocusTarget: initialCameraTarget,
+    cameraPositionTarget: initialCameraPosition,
     cameraResetTrigger: 0,
     roofFocusRequest: null,
     clearRoofFocusRequest: () => set({ roofFocusRequest: null }),
@@ -711,7 +717,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         roofFocusRequest: null,
         ...(restoreHeatmap ? { showHeatmap: true } : {}),
         cameraFocusTarget: targetPos,
-        cameraPositionTarget: camPos,
+        cameraPositionTarget: getApexCameraPosition(bldg, state.buildings, { position: camPos, target: targetPos }),
         liveShading,
         annualAnalysisResult: existingAnnual,
         analysisExecutionTimeMs: existingAnnual?.executionTimeMs ?? null,

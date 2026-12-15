@@ -145,6 +145,35 @@ export function countHiddenRoofPoints(input: Pick<RoofFocusInput, 'building' | '
   return countHidden(eye, getRoofSamples(input.building), getOccluders(input.building, input.buildings));
 }
 
+/** Turn the startup or selection view for Apex just far enough to see past its neighbours. */
+export function getApexCameraPosition(building: Building, buildings: readonly Building[], preferred: CameraView): Vec3 {
+  if (building.id !== 'bldg-3') return preferred.position; // Apex Lofts
+
+  const boxes = getOccluders(building, buildings.filter((other) => other.id !== building.id));
+  const samples = getRoofSamples(building);
+  const { min, max } = getRoofBounds(building);
+  for (const x of [min[0], max[0]]) {
+    for (const z of [min[2], max[2]]) samples.push([x, min[1], z]);
+  }
+  if (countHidden(preferred.position, samples, boxes) === 0) return preferred.position;
+
+  const [x, y, z] = preferred.position;
+  const [targetX, , targetZ] = preferred.target;
+  const dx = x - targetX;
+  const dz = z - targetZ;
+  // Preserve the target, height and distance. Try the smallest turns in either direction first.
+  for (let turn = AZIMUTH_STEP_DEG; turn <= 180; turn += AZIMUTH_STEP_DEG) {
+    for (const direction of [-1, 1]) {
+      const angle = direction * turn * DEG;
+      const sin = Math.sin(angle);
+      const cos = Math.cos(angle);
+      const eye: Vec3 = [targetX + dx * cos + dz * sin, y, targetZ + dz * cos - dx * sin];
+      if (countHidden(eye, samples, boxes) === 0) return eye;
+    }
+  }
+  return preferred.position;
+}
+
 /** Closest camera position along (azimuth, elevation) at which every roof corner fits the frame. */
 function fitView(bounds: Box, azimuth: number, elevation: number, fovDeg: number, aspect: number): CameraView {
   const target: Vec3 = [0, 1, 2].map((i) => (bounds.min[i] + bounds.max[i]) / 2) as Vec3;
