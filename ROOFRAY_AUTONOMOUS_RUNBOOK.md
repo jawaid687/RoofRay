@@ -18,6 +18,14 @@ file name → push → checkpoint.
    Never state a remaining quota percentage.
 
 ## Current run
+- 2026-12-15: L2 complete at `7e4876c` on `codex/roofray-l2-selected-panel-rotation`, from L1 checkpoint
+  `b925794`. The keyboard and Rotate Panel button share a selection-aware action. It validates
+  rotated footprints together before saving one undo step. The per-panel table uses shared selection.
+- The regressions failed before the fix. Review found a retained ID after Reset View could suppress
+  the placement toggle. The fix uses the placement toggle when there is no active roof selection.
+- Chrome 1440×900 passed 3D placement and selection, panel list selection, Q/E/T, editable fields,
+  blocked rotation, Undo and Redo, autosave, reload and Reset View. Full app passed (135 persistence,
+  63 data safety), worker 57/57, TypeScript, build and diff checks passed. L3 and L4 await approval.
 - 2026-12-15: L1 complete at `fb82677` on `codex/roofray-l1-save-notice`, from M2 checkpoint `e3a5b4b`.
   The save banner distinguishes restore outcomes in English and Bangla. An unreadable startup save
   holds autosave until storage can be checked. Dismissal survives workspace remounts in the same session.
