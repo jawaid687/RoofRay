@@ -470,6 +470,8 @@ export interface ProjectPersistenceSession {
   flush(): void;
   /** Saves the current project now, with the same safety copies as autosave. */
   saveNow(): void;
+  /** Flushes the open layout and keeps its exact text as a backup before an interactive switch. */
+  saveBeforeBuildingSwitch(): boolean;
   /** Reads the saved project again and applies it. Returns false when there is nothing usable. */
   restoreNow(): boolean;
   /** Keeps the current saved project as a backup before the next save replaces it (share links). */
@@ -558,8 +560,7 @@ function trySet(storage: ProjectStorage, key: string, value: string): boolean {
   }
 }
 
-function readEntries(storage: ProjectStorage, key: string): RecoveryEntry[] {
-  const text = safeGet(storage, key);
+function parseRecoveryEntries(text: string | null): RecoveryEntry[] {
   if (!text) return [];
   try {
     const list: unknown = JSON.parse(text);
@@ -569,6 +570,10 @@ function readEntries(storage: ProjectStorage, key: string): RecoveryEntry[] {
   } catch {
     return [];
   }
+}
+
+function readEntries(storage: ProjectStorage, key: string): RecoveryEntry[] {
+  return parseRecoveryEntries(safeGet(storage, key));
 }
 
 /** Earlier projects kept by autosave, newest first. */
@@ -608,8 +613,10 @@ type KeepResult = 'kept' | 'trimmed' | 'failed';
  * out other backups. When storage is nearly full, older entries are dropped to make room
  * ('trimmed'); 'failed' only if even the new entry alone cannot be written.
  */
-function keepEntry(storage: ProjectStorage, key: string, limit: number, reason: string, raw: string): KeepResult {
-  let entries = readEntries(storage, key);
+function keepEntry(
+  storage: ProjectStorage, key: string, limit: number, reason: string, raw: string,
+  entries = readEntries(storage, key)
+): KeepResult {
   if (entries.some((e) => e.raw === raw)) return 'kept';
   // Only the latest copy of a stream of tab-related saves is kept, so they cannot push out others.
   if (reason === TAB_SYNC_REASON || reason === PAUSED_TAB_REASON) entries = entries.filter((e) => e.reason !== reason);
@@ -625,6 +632,18 @@ function keepEntry(storage: ProjectStorage, key: string, limit: number, reason: 
   }
   console.warn(`RoofRay could not keep a copy of the saved project under ${key} (storage full or blocked).`);
   return 'failed';
+}
+
+/** Timestamps and calculated summaries do not change the recoverable project. */
+function matchesSavedProject(text: string, doc: ReturnType<typeof buildProjectDocument>): boolean {
+  try {
+    const saved: unknown = JSON.parse(text);
+    if (!isObj(saved)) return false;
+    const content = (value: Obj) => JSON.stringify({ ...value, savedAt: undefined, simulationSummary: undefined });
+    return content(saved) === content(doc);
+  } catch {
+    return false;
+  }
 }
 
 /** Drops one backup (never `keepRaw`) to free space for the main save. False when none can go. */
@@ -810,7 +829,7 @@ export function startProjectPersistence(
     return null;
   };
 
-  const save = () => {
+  const save = (beforeSwitch = false) => {
     pending = null;
     if (!storage || stopped) return;
     const state = store.getState();
@@ -820,7 +839,7 @@ export function startProjectPersistence(
     const buildingId = state.selectedBuildingId ?? projectBuildingId;
     if (buildingId === null) return;
     const fingerprint = projectFingerprint(state);
-    if (fingerprint === lastSaved) return;
+    if (!beforeSwitch && fingerprint === lastSaved) return;
     const doc = buildProjectDocument(state, new Date(), buildingId);
     const text = JSON.stringify(doc);
     if (pausedByOtherTab) {
@@ -830,16 +849,44 @@ export function startProjectPersistence(
       notifyStatus();
       return;
     }
-    const previousText = safeGet(storage, PROJECT_STORAGE_KEY);
+    let previousText: string | null;
+    let backupsBefore: string | null;
+    try {
+      const read = beforeSwitch ? (key: string) => storage.getItem(key) : (key: string) => safeGet(storage, key);
+      previousText = read(PROJECT_STORAGE_KEY);
+      backupsBefore = read(PROJECT_BACKUP_STORAGE_KEY);
+    } catch {
+      issue = 'write_failed';
+      notifyStatus();
+      return;
+    }
+    if (beforeSwitch && previousText !== knownMainText) {
+      onOtherTabWrite(PROJECT_STORAGE_KEY, previousText);
+      return;
+    }
+    if (beforeSwitch && previousText !== null && matchesSavedProject(previousText, doc)) {
+      if (!canSaveBeforeSwitch()) return;
+      if (!trySet(storage, PROJECT_STORAGE_KEY, previousText)) {
+        issue = 'write_failed';
+        notifyStatus();
+        return;
+      }
+      lastSaved = fingerprint;
+      issue = null;
+      notifyStatus();
+      return previousText;
+    }
     // Backups given up to make room are put back if this save fails anyway.
-    const backupsBefore = safeGet(storage, PROJECT_BACKUP_STORAGE_KEY);
     const putBackupsBack = () => {
       if (backupsBefore !== null) trySet(storage, PROJECT_BACKUP_STORAGE_KEY, backupsBefore);
     };
     let trimmed = false;
     if (previousText !== null) {
       const reason = backupReason(previousText, doc, state);
-      const kept = reason ? keepEntry(storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, reason, previousText) : 'kept';
+      const kept = reason ? keepEntry(
+        storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, reason, previousText,
+        beforeSwitch ? parseRecoveryEntries(backupsBefore) : undefined
+      ) : 'kept';
       if (kept === 'failed') {
         issue = 'backup_failed';
         console.warn('RoofRay did not save: the previous project could not be kept first. It stays saved; your latest changes are not saved yet.');
@@ -849,7 +896,9 @@ export function startProjectPersistence(
       trimmed = kept === 'trimmed';
     }
     // Storage full: older backups give way to the project itself, never the copy just kept.
-    while (!trySet(storage, PROJECT_STORAGE_KEY, text)) {
+    for (;;) {
+      if (beforeSwitch && !canSaveBeforeSwitch()) return;
+      if (trySet(storage, PROJECT_STORAGE_KEY, text)) break;
       if (!dropOneBackup(storage, previousText)) {
         if (trimmed) putBackupsBack();
         issue = 'write_failed';
@@ -866,6 +915,7 @@ export function startProjectPersistence(
     protectReason = null;
     issue = trimmed ? 'backups_trimmed' : null;
     notifyStatus();
+    return text;
   };
 
   const schedule = () => {
@@ -942,6 +992,56 @@ export function startProjectPersistence(
     notifyStatus();
   };
   const unsubscribeTabSync = tabSync && storage ? tabSync.subscribe(onOtherTabWrite) : null;
+
+  const canSaveBeforeSwitch = () => {
+    if (!storage || stopped || pausedByOtherTab || store.getState().isDemoPlaying) return false;
+    let current: string | null;
+    try {
+      current = storage.getItem(PROJECT_STORAGE_KEY);
+    } catch {
+      issue = 'write_failed';
+      notifyStatus();
+      return false;
+    }
+    // A storage event may still be queued when the user confirms.
+    if (current !== knownMainText) {
+      onOtherTabWrite(PROJECT_STORAGE_KEY, current);
+      return false;
+    }
+    return true;
+  };
+
+  const saveBeforeBuildingSwitch = () => {
+    if (!storage || !canSaveBeforeSwitch()) return false;
+    if (pending !== null) timers.clear(pending);
+    const text = save(true);
+    if (text === undefined || !canSaveBeforeSwitch()) return false;
+    let entries: RecoveryEntry[];
+    try {
+      entries = parseRecoveryEntries(storage.getItem(PROJECT_BACKUP_STORAGE_KEY));
+    } catch {
+      issue = 'backup_failed';
+      notifyStatus();
+      return false;
+    }
+    if (!canSaveBeforeSwitch()) return false;
+    const existing = entries.findIndex((entry) => entry.raw === text);
+    let kept: boolean;
+    if (existing > 0) {
+      // Restore uses list order. Move an existing copy to the front without using another slot.
+      const [entry] = entries.splice(existing, 1);
+      entries.unshift(entry);
+      kept = trySet(storage, PROJECT_BACKUP_STORAGE_KEY, JSON.stringify(entries));
+    } else {
+      kept = keepEntry(storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, 'building_changed', text, entries) !== 'failed';
+    }
+    if (!kept || readProjectBackups(storage)[0]?.raw !== text) {
+      issue = 'backup_failed';
+      notifyStatus();
+      return false;
+    }
+    return canSaveBeforeSwitch();
+  };
 
   let resumed = false;
   const resumeAnalysis = async () => {
@@ -1033,6 +1133,7 @@ export function startProjectPersistence(
       if (pending !== null) timers.clear(pending);
       save();
     },
+    saveBeforeBuildingSwitch,
     restoreNow,
     protectCurrent: (reason) => {
       protectReason = reason;

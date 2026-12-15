@@ -1260,6 +1260,13 @@ export interface TranslationSchema {
     loadLatest: string;
     dismiss: string;
   };
+  buildingSwitch: {
+    title: string;
+    description: string;
+    saveAndSwitch: string;
+    stayHere: string;
+    saveFailed: string;
+  };
   common: {
     perYear: string;
     kwhPerYear: string;
@@ -2582,6 +2589,13 @@ export const translations: Record<Language, TranslationSchema> = {
       loadLatest: 'Load latest',
       dismiss: 'Dismiss',
     },
+    buildingSwitch: {
+      title: 'Switch buildings?',
+      description: 'Save your current panel layout before opening another building.',
+      saveAndSwitch: 'Save & Switch',
+      stayHere: 'Stay Here',
+      saveFailed: 'Your layout could not be saved for this switch. It is still open here.',
+    },
     common: {
       perYear: '/yr',
       kwhPerYear: 'kWh/yr',
@@ -3901,6 +3915,13 @@ export const translations: Record<Language, TranslationSchema> = {
       otherTab: 'এই প্রকল্পটি অন্য একটি ট্যাবে বদলানো হয়েছে। এখানে করা পরিবর্তন সংরক্ষণ হচ্ছে না, তবে ব্যাকআপ হিসেবে রাখা হচ্ছে। চালিয়ে যেতে সর্বশেষ সংস্করণটি খুলুন।',
       loadLatest: 'সর্বশেষ সংস্করণ খুলুন',
       dismiss: 'বন্ধ করুন',
+    },
+    buildingSwitch: {
+      title: 'অন্য ভবনে যাবেন?',
+      description: 'অন্য ভবন খোলার আগে বর্তমান প্যানেল বিন্যাসটি সংরক্ষণ করুন।',
+      saveAndSwitch: 'সংরক্ষণ করে বদলান',
+      stayHere: 'এখানেই থাকুন',
+      saveFailed: 'এই পরিবর্তনের জন্য প্যানেল বিন্যাসটি সংরক্ষণ করা যায়নি। বিন্যাসটি এখানেই খোলা আছে।',
     },
     common: {
       perYear: '/বছর',

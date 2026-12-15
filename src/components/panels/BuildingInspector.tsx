@@ -1,4 +1,5 @@
 import { useSolarStore } from '../../store/useSolarStore';
+import { useBuildingSwitch } from '../../store/useBuildingSwitch';
 import { useLanguage } from '../../i18n/useLanguage';
 import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { Building2, Box, ShieldCheck, CheckCircle2 } from 'lucide-react';
@@ -10,7 +11,7 @@ export function BuildingPicker({ error }: { error: string | null }) {
   const { t } = useLanguage();
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
   const buildings = useSolarStore((s) => s.buildings);
-  const selectBuilding = useSolarStore((s) => s.selectBuilding);
+  const requestBuildingSwitch = useBuildingSwitch((s) => s.request);
   const building = buildings.find((b) => b.id === selectedBuildingId);
 
   return (
@@ -28,7 +29,7 @@ export function BuildingPicker({ error }: { error: string | null }) {
       <select
         id="planner-building"
         value={building?.id ?? ''}
-        onChange={(e) => e.target.value && selectBuilding(e.target.value)}
+        onChange={(e) => e.target.value && requestBuildingSwitch(e.target.value)}
         aria-invalid={!!error}
         aria-describedby={error ? 'planner-building-error' : undefined}
         className={`w-full px-3 py-2.5 bg-surface-1 border rounded-xl text-sm text-primary font-medium focus:outline-none focus:border-sky-500 cursor-pointer ${

@@ -3,6 +3,7 @@ import { useState, useRef, useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { Building, RoofObstacle, PlacedPanel } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
+import { useBuildingSwitch } from '../store/useBuildingSwitch';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { SolarPanelMemo } from './SolarPanelMesh';
 import { RoofHeatmap } from './RoofHeatmap';
@@ -52,7 +53,7 @@ const canPlaceHere = () => !viewGesture.isTouch() || useGuidanceStore.getState()
 
 export function BuildingMesh({ building }: BuildingMeshProps) {
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
-  const selectBuilding = useSolarStore((s) => s.selectBuilding);
+  const requestBuildingSwitch = useBuildingSwitch((s) => s.request);
   const setHoveredBuilding = useSolarStore((s) => s.setHoveredBuilding);
   const placedPanels = useSolarStore((s) => s.placedPanels);
   const analysisResults = useSolarStore((s) => s.analysisResults);
@@ -158,7 +159,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
     if (isDragRelease(e.delta, CLICK_SLOP_PX)) return; // an orbit drag that ended here is not a click
     if (!isSelected) {
       if (viewGesture.isTouch() && dismissInspectedFirst()) return;
-      selectBuilding(building.id);
+      requestBuildingSwitch(building.id);
       return;
     }
 
@@ -213,7 +214,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
             return;
           }
           if (viewGesture.isTouch() && dismissInspectedFirst()) return;
-          selectBuilding(building.id);
+          requestBuildingSwitch(building.id);
         }}
         onPointerOver={(e) => {
           e.stopPropagation();

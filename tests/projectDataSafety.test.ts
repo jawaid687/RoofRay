@@ -4,6 +4,7 @@
  */
 
 import { useSolarStore, SolarStoreState, __setAnalysisWorkerForTests } from '../src/store/useSolarStore';
+import { useBuildingSwitch } from '../src/store/useBuildingSwitch';
 import {
   PROJECT_STORAGE_KEY,
   PROJECT_BACKUP_STORAGE_KEY,
@@ -37,8 +38,17 @@ class MemoryStorage implements ProjectStorage {
 /** Storage that refuses every write, like a full or blocked browser storage. */
 class FullStorage extends MemoryStorage {
   full = false;
+  blockedKey: string | null = null;
+  unreadableBackupReads = 0;
+  getItem(key: string) {
+    if (key === PROJECT_BACKUP_STORAGE_KEY && this.unreadableBackupReads > 0) {
+      this.unreadableBackupReads--;
+      throw new Error('Backup storage read failed');
+    }
+    return super.getItem(key);
+  }
   setItem(key: string, value: string) {
-    if (this.full) throw new Error('QuotaExceededError');
+    if (this.full || key === this.blockedKey) throw new Error('QuotaExceededError');
     super.setItem(key, value);
   }
 }
@@ -169,6 +179,134 @@ export async function runProjectDataSafetyTests() {
     const session = startProjectPersistence(useSolarStore, { storage: s, timers, debounceMs: 500, page: null, tabSync });
     return { s, session };
   };
+
+  // M1: a switch must flush the currently open project and keep it recoverable before selecting.
+  {
+    const { s, session } = restored();
+    const target = INITIAL_BUILDINGS[0].id;
+    const source = st().selectedBuildingId;
+    st().setMonthlyConsumption(2345);
+    const ready = session.saveBeforeBuildingSwitch();
+    assert(ready === true, 'M1: the current layout can be saved before switching');
+    const protectedText = s.getItem(PROJECT_STORAGE_KEY);
+    assert(st().selectedBuildingId === source && mainDoc(s).demand.monthlyConsumptionKWh === 2345 &&
+      mainDoc(s).placedPanels.length === savedCount && timers.pending.size === 0,
+      'M1: the pending edit is flushed while the source building is still selected');
+    assert(readProjectBackups(s).some((entry) => entry.raw === protectedText),
+      'M1: the exact saved project has a recovery copy before the switch');
+    if (ready) st().selectBuilding(target);
+    session.stop();
+    const reopened = restored(s).session;
+    assert(st().selectedBuildingId === target && st().placedPanels.length === 0,
+      'M1: reload opens the new building');
+    assert(reopened.restoreLatestBackup() === 'restored' && st().selectedBuildingId === source &&
+      st().monthlyConsumptionKWh === 2345 && st().placedPanels.length === savedCount &&
+      s.getItem(PROJECT_STORAGE_KEY) === protectedText,
+      'M1: recovery after reload restores the exact project including the latest edit');
+    const recoveryCount = readProjectBackups(s).length;
+    assert(reopened.saveBeforeBuildingSwitch() && s.getItem(PROJECT_STORAGE_KEY) === protectedText &&
+      readProjectBackups(s).length === recoveryCount && readProjectBackups(s)[0]?.raw === protectedText,
+      'M1: leaving an unchanged restored project makes its existing copy the latest recovery');
+    st().selectBuilding(INITIAL_BUILDINGS[1].id);
+    reopened.flush();
+    assert(reopened.restoreLatestBackup() === 'restored' && st().selectedBuildingId === source &&
+      s.getItem(PROJECT_STORAGE_KEY) === protectedText,
+      'M1: another switch recovers the project just left ahead of older backups');
+    reopened.stop();
+  }
+
+  {
+    const s = new FullStorage();
+    const { session } = restored(s);
+    st().setMonthlyConsumption(2345);
+    s.full = true;
+    assert(session.saveBeforeBuildingSwitch() === false && st().placedPanels.length === savedCount &&
+      st().monthlyConsumptionKWh === 2345 && s.getItem(PROJECT_STORAGE_KEY) === savedText,
+      'M1: a failed save leaves the open layout and last saved project intact');
+    s.full = false;
+    assert(session.saveBeforeBuildingSwitch() === true && mainDoc(s).demand.monthlyConsumptionKWh === 2345,
+      'M1: the same pending edit can be saved when storage is writable again');
+    s.full = true;
+    assert(!session.saveBeforeBuildingSwitch(),
+      'M1: a recovery copy does not bypass the writable-storage check on retry');
+    session.stop();
+  }
+
+  {
+    const { session } = restored();
+    session.stop();
+    const unavailable = startProjectPersistence(useSolarStore, { storage: null, timers, page: null, tabSync: null });
+    assert(unavailable.saveBeforeBuildingSwitch() === false && st().placedPanels.length === savedCount,
+      'M1: unavailable storage cannot approve a switch');
+    unavailable.stop();
+  }
+
+  {
+    const s = new FullStorage();
+    const { session } = restored(s);
+    const earlierBackup = JSON.stringify([{ raw: savedText, reason: 'before_demo', keptAt: '2026-12-15T00:00:00Z' }]);
+    s.setItem(PROJECT_BACKUP_STORAGE_KEY, earlierBackup);
+    st().setMonthlyConsumption(2345);
+    s.unreadableBackupReads = 1;
+    assert(!session.saveBeforeBuildingSwitch() && s.getItem(PROJECT_BACKUP_STORAGE_KEY) === earlierBackup,
+      'M1: a failed recovery read stops confirmation and keeps earlier backups');
+    session.stop();
+  }
+
+  for (const eventDelivered of [false, true]) {
+    const tabSync = new FakeTabSync();
+    const { s, session } = restored(new MemoryStorage(), tabSync);
+    const otherDoc = JSON.parse(savedText);
+    otherDoc.demand.monthlyConsumptionKWh = 3456;
+    const otherText = JSON.stringify(otherDoc);
+    st().setMonthlyConsumption(2345);
+    s.setItem(PROJECT_STORAGE_KEY, otherText);
+    if (eventDelivered) tabSync.fire(PROJECT_STORAGE_KEY, otherText);
+    assert(session.saveBeforeBuildingSwitch() === false && session.saveStatus() === 'paused_other_tab' &&
+      st().placedPanels.length === savedCount && st().monthlyConsumptionKWh === 2345 &&
+      s.getItem(PROJECT_STORAGE_KEY) === otherText,
+      `M1: a competing save prevents a switch ${eventDelivered ? 'after' : 'before'} the storage event`);
+    timers.runAll();
+    assert(s.getItem(PROJECT_STORAGE_KEY) === otherText,
+      'M1: the pending autosave still respects the other tab');
+    session.stop();
+  }
+
+  {
+    const s = new FullStorage();
+    s.setItem(PROJECT_STORAGE_KEY, savedText);
+    reload();
+    initProjectPersistence(useSolarStore, { storage: s, timers, page: null, tabSync: null });
+    const switcher = useBuildingSwitch.getState;
+    const source = st().selectedBuildingId;
+    const target = INITIAL_BUILDINGS[0].id;
+    try {
+      st().setMonthlyConsumption(2345);
+      switcher().request(target);
+      assert(switcher().pending?.to === target && st().selectedBuildingId === source,
+        'M1: requesting a populated-roof switch keeps the original building selected');
+      switcher().cancel();
+      assert(switcher().pending === null && st().placedPanels.length === savedCount &&
+        st().monthlyConsumptionKWh === 2345 && s.getItem(PROJECT_STORAGE_KEY) === savedText,
+        'M1: Stay Here leaves the layout and its pending edit alone');
+      switcher().request(target);
+      s.blockedKey = PROJECT_BACKUP_STORAGE_KEY;
+      switcher().confirm();
+      assert(switcher().saveFailed && switcher().pending?.to === target && st().selectedBuildingId === source &&
+        st().placedPanels.length === savedCount && mainDoc(s).demand.monthlyConsumptionKWh === 2345,
+        'M1: a successful main save is insufficient when the backup cannot be written');
+      s.blockedKey = null;
+      switcher().confirm();
+      assert(switcher().pending === null && st().selectedBuildingId === target && st().placedPanels.length === 0,
+        'M1: confirmation switches only after the recovery copy can be written');
+      switcher().request(INITIAL_BUILDINGS[1].id);
+      assert(switcher().pending === null && st().selectedBuildingId === INITIAL_BUILDINGS[1].id,
+        'M1: empty roofs switch immediately');
+    } finally {
+      switcher().cancel();
+      stopProjectPersistence();
+    }
+  }
 
   // ------------------------------------------------------------------------------------------
   // Save status: subscribable, and 'blocked' when a save was held back.

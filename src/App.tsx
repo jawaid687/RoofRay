@@ -16,6 +16,8 @@ import { shouldHandleGlobalShortcut } from './hooks/dialogFocus';
 import { useSolarStore } from './store/useSolarStore';
 import { getProjectPersistence, shouldApplyUrlBuilding, shouldApplyUrlCity } from './store/projectPersistence';
 import { SaveStatusNotice } from './components/ui/SaveStatusNotice';
+import { BuildingSwitchDialog } from './components/ui/BuildingSwitchDialog';
+import { useBuildingSwitch } from './store/useBuildingSwitch';
 import { WorkspaceSheet } from './components/layout/WorkspaceSheet';
 import { useWorkspaceLayout } from './components/layout/useWorkspaceLayout';
 import { getOverlayPlan } from './components/layout/workspaceLayout';
@@ -109,7 +111,8 @@ export function App() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Not while a dialog is open or while typing in a field
-      const hasOpenModal = useReportStore.getState().isReportOpen || useGuidanceStore.getState().isHelpModalOpen;
+      const hasOpenModal = useReportStore.getState().isReportOpen ||
+        useGuidanceStore.getState().isHelpModalOpen || useBuildingSwitch.getState().pending !== null;
       if (!shouldHandleGlobalShortcut(e.target as HTMLElement | null, hasOpenModal)) {
         return;
       }
@@ -237,6 +240,7 @@ export function App() {
 
       {/* The one report dialog; the header and the AI Advisor both open it */}
       <ReportDialog />
+      <BuildingSwitchDialog />
     </div>
   );
 }

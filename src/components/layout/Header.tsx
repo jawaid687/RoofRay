@@ -1,4 +1,5 @@
 import { useSolarStore } from '../../store/useSolarStore';
+import { useBuildingSwitch } from '../../store/useBuildingSwitch';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { useRouter } from '../../router/Router';
 import { useLanguage } from '../../i18n/useLanguage';
@@ -18,7 +19,7 @@ export function Header() {
   const resetToDefaultView = useSolarStore((s) => s.resetToDefaultView);
   const startDemoTour = useSolarStore((s) => s.startDemoTour);
   const isDemoPlaying = useSolarStore((s) => s.isDemoPlaying);
-  const selectBuilding = useSolarStore((s) => s.selectBuilding);
+  const requestBuildingSwitch = useBuildingSwitch((s) => s.request);
   const openHelpModal = useGuidanceStore((s) => s.openHelpModal);
 
   const { navigate } = useRouter();
@@ -49,7 +50,7 @@ export function Header() {
               <span className="hidden xl:inline text-secondary text-xs whitespace-nowrap">{t.nav.activeBuilding}</span>
               <select
                 value={selectedBuilding?.id || ''}
-                onChange={(e) => selectBuilding(e.target.value || null)}
+                onChange={(e) => requestBuildingSwitch(e.target.value)}
                 className="bg-surface-1 border border-control rounded-md px-2.5 py-1 text-xs text-primary focus:outline-none focus:border-amber-400 font-medium cursor-pointer"
               >
                 {buildings.map((b) => (
