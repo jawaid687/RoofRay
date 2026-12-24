@@ -5,6 +5,7 @@ import { Building, RoofObstacle, PlacedPanel } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
 import { usePreferencesStore } from '../store/usePreferencesStore';
 import { useBuildingSwitch } from '../store/useBuildingSwitch';
+import { useChosen } from '../store/usePlanChoices';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { SolarPanelMemo } from './SolarPanelMesh';
 import { RoofHeatmap } from './RoofHeatmap';
@@ -74,6 +75,8 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
   const isDraggingFill = useRef(false);
 
   const isSelected = selectedBuildingId === building.id;
+  // The engine always holds a default building; colour its roof only once the person has one.
+  const buildingChosen = useChosen().building;
   const analysis = analysisResults[building.id];
   const currentPanelType = getCurrentPanelType();
 
@@ -393,7 +396,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
         ))}
 
       {/* Heatmap (rendered whenever building is selected, displaying live shading or annual exposure) */}
-      {isSelected && (
+      {isSelected && buildingChosen && (
         <RoofHeatmap building={building} analysis={analysis} />
       )}
 

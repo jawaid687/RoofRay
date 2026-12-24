@@ -724,7 +724,7 @@ export interface TranslationSchema {
     profit: string;
     notBill: string;
     upkeep: string;
-    titles: Record<'savings' | 'payback' | 'net' | 'co2' | 'coverage' | 'cost' | 'paying' | 'cashFlow' | 'breakdown' | 'monthly' | 'gap' | 'yearly' | 'panels' | 'trees' | 'system' | 'placed' | 'sunny' | 'roof' | 'room' | 'shade' | 'reasons' | 'estimate' | 'weather' | 'noWeather' | 'outdated' | 'shortNeed', string>;
+    titles: Record<'savings' | 'payback' | 'net' | 'co2' | 'coverage' | 'cost' | 'paying' | 'cashFlow' | 'breakdown' | 'monthly' | 'gap' | 'yearly' | 'panels' | 'trees' | 'system' | 'placed' | 'yearlyEnergy' | 'sunny' | 'roof' | 'room' | 'shade' | 'reasons' | 'estimate' | 'weather' | 'noWeather' | 'outdated' | 'shortNeed', string>;
     notes: Record<'system' | 'placed' | 'sunny' | 'roof' | 'room' | 'coverage' | 'shade', string>;
     why: string;
     leftOut: string;
@@ -1173,6 +1173,7 @@ export interface TranslationSchema {
     shadingLoss: string;
     savingsShare: string;
     dayOfYear: string;
+    timeOfDay: string;
     dateSweepHint: string;
     ghostInvalid: string;
     ghostLowExposure: string;
@@ -2153,6 +2154,7 @@ export const translations: Record<Language, TranslationSchema> = {
         trees: 'Same as trees',
         system: 'System size',
         placed: 'Panels',
+        yearlyEnergy: 'Energy a year',
         sunny: 'Sunny roof',
         roof: 'Your roof',
         room: 'Panels fitted',
@@ -2620,6 +2622,7 @@ export const translations: Record<Language, TranslationSchema> = {
       shadingLoss: 'Shading loss',
       savingsShare: 'Savings share',
       dayOfYear: 'Day of year',
+      timeOfDay: 'Time of day',
       dateSweepHint: 'Drag to sweep the date and watch the sun path and roof shadows change',
       ghostInvalid: 'Invalid Placement',
       ghostLowExposure: 'Low Exposure Warning',
@@ -3616,6 +3619,7 @@ export const translations: Record<Language, TranslationSchema> = {
         trees: 'গাছের সমান',
         system: 'সিস্টেমের আকার',
         placed: 'প্যানেল',
+        yearlyEnergy: 'বছরে বিদ্যুৎ',
         sunny: 'রোদেলা ছাদ',
         roof: 'আপনার ছাদ',
         room: 'বসানো প্যানেল',
@@ -4083,6 +4087,7 @@ export const translations: Record<Language, TranslationSchema> = {
       shadingLoss: 'ছায়াজনিত ক্ষতি',
       savingsShare: 'সাশ্রয়ের অংশ',
       dayOfYear: 'বছরের দিন',
+      timeOfDay: 'দিনের সময়',
       dateSweepHint: 'তারিখ পরিবর্তন করে সূর্যের পথ ও ছাদের ছায়া দেখতে টানুন',
       ghostInvalid: 'এখানে বসানো যাবে না',
       ghostLowExposure: 'সতর্কতা: কম রোদ',

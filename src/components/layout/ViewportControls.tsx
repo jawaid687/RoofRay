@@ -19,6 +19,7 @@ import {
   Minus,
 } from 'lucide-react';
 import { SunKey } from '../ui/HeatmapLegend';
+import { useChosen } from '../../store/usePlanChoices';
 
 /**
  * Sun and time controls over the 3D view (side layouts). On a portrait phone or tablet (U4) the same
@@ -76,7 +77,10 @@ export function SunControlsToggle({ expanded, onToggle, className = '' }: { expa
 /** Time, date, playback and scene toggles: the content of #sun-controls in every layout. */
 export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
   const { t, language } = useLanguage();
-  const [showKey, setShowKey] = useState(false);
+  const buildingChosen = useChosen().building;
+  // Until the person presses the button, the key is open beside the 3D view and closed on phones.
+  const [keyChoice, setShowKey] = useState<boolean | null>(null);
+  const showKey = keyChoice ?? (buildingChosen && typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches === true);
   const hasBuilding = useSolarStore((s) => !!s.selectedBuildingId);
   const dateTime = useSolarStore((s) => s.dateTime);
   const timeDecimal = useSolarStore((s) => s.dateTime.timeDecimal);
@@ -156,7 +160,8 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
               type="button"
               data-testid="sun-key-button"
               data-tour="heatmap-legend"
-              onClick={() => setShowKey(!showKey)}
+              // The short key that opened by itself opens in full on the first press.
+              onClick={() => setShowKey(keyChoice === null && showKey ? true : !showKey)}
               aria-expanded={showKey}
               aria-controls="sun-key"
               aria-label={t.app.legendChip}
@@ -225,7 +230,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
         </div>
       </div>
 
-      {showKey && hasBuilding && <SunKey />}
+      {showKey && hasBuilding && <SunKey compact={keyChoice === null} />}
 
       {/* Time Slider (00:00 to 24:00) */}
       <div className="flex items-center gap-2.5">
@@ -236,6 +241,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
           max={24}
           step={0.1}
           value={timeDecimal}
+          aria-label={t.panelYield.timeOfDay}
           onChange={(e) => setTimeOfDay(parseFloat(e.target.value))}
           className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-amber-400 hover:accent-amber-300"
         />

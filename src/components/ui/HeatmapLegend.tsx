@@ -22,7 +22,7 @@ export function chooseRoofColours(view: 'panels' | 'exposure') {
 }
 
 /** Legend for the per-panel yield colouring. */
-function PanelYieldLegend() {
+function PanelYieldLegend({ compact }: { compact: boolean }) {
   const { t } = useLanguage();
   const placedPanels = useSolarStore((s) => s.placedPanels);
 
@@ -40,17 +40,21 @@ function PanelYieldLegend() {
             <span>{t.panelYield.ofBest.replace('{pct}', String(Math.round(YIELD_SCALE_FLOOR * 100)))}</span>
             <span>{t.panelYield.bestPanel}</span>
           </div>
-          <div className="flex justify-between text-xs font-mono text-secondary pt-1 border-t border-default">
-            <span>{worst}–{best} {t.common.kwhPerYear}</span>
-            <span className="text-accent">Σ {total.toLocaleString()}</span>
-          </div>
-          <div className="text-xs text-secondary">{t.panelYield.hint}</div>
+          {!compact && (
+            <>
+            <div className="flex justify-between text-xs font-mono text-secondary pt-1 border-t border-default">
+              <span>{worst}–{best} {t.common.kwhPerYear}</span>
+              <span className="text-accent">Σ {total.toLocaleString()}</span>
+            </div>
+            <div className="text-xs text-secondary">{t.panelYield.hint}</div>
+            </>
+          )}
     </div>
   );
 }
 
 /** The heatmap key for the current mode (live, monthly or annual). */
-function HeatmapKeyBody() {
+function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean }) {
   const { t } = useLanguage();
   const heatmapMode = useSolarStore((s) => s.heatmapMode);
   const liveShading = useSolarStore((s) => s.liveShading);
@@ -60,7 +64,7 @@ function HeatmapKeyBody() {
 
   return (
     <>
-        <div className="font-semibold text-primary mb-2 flex items-center justify-between gap-4">
+        {titled && <div className="font-semibold text-primary mb-2 flex items-center justify-between gap-4">
           <span>
             {heatmapMode === 'live'
               ? t.heatmapLegend.liveShadingPass
@@ -71,7 +75,7 @@ function HeatmapKeyBody() {
           <span className="text-xs text-accent font-mono">
             {heatmapMode === 'live' ? t.heatmapLegend.instantRaycast : t.heatmapLegend.clearSkyEstimate}
           </span>
-        </div>
+        </div>}
 
         {heatmapMode === 'live' ? (
           <div className="space-y-1.5 font-mono text-xs">
@@ -125,8 +129,8 @@ function HeatmapKeyBody() {
             </div>
           </div>
         ) : (
-          <div className="space-y-1.5 font-mono text-xs">
-            {annualAnalysisResult && (
+          <div className={compact ? 'grid grid-cols-2 gap-x-3 gap-y-1 text-xs [&_.ml-auto]:hidden' : 'space-y-1.5 font-mono text-xs'}>
+            {!compact && annualAnalysisResult && (
               <div className="text-xs text-secondary flex items-center justify-between pb-1 mb-1 border-b border-default font-sans">
                 <span>{t.heatmapLegend.annualAverage}:</span>
                 <span className="font-bold text-info font-mono">
@@ -159,10 +163,12 @@ function HeatmapKeyBody() {
               <span className="text-secondary ml-auto font-mono text-xs">{t.heatmapLegend.blocked}</span>
             </div>
 
-            <div className="pt-1.5 border-t border-default flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm border border-sky-400 bg-sky-500/20"></span>
-              <span className="text-info font-sans text-xs">{t.heatmapLegend.recommendedZone}</span>
-            </div>
+            {!compact && (
+              <div className="pt-1.5 border-t border-default flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-sm border border-sky-400 bg-sky-500/20"></span>
+                <span className="text-info font-sans text-xs">{t.heatmapLegend.recommendedZone}</span>
+              </div>
+            )}
           </div>
         )}
     </>
@@ -170,7 +176,7 @@ function HeatmapKeyBody() {
 }
 
 /** The colour keys of the 3D view, shown inside the sun card, with the switch between them. */
-export function SunKey() {
+export function SunKey({ compact = false }: { compact?: boolean }) {
   const { t } = useLanguage();
   const showHeatmap = useSolarStore((s) => s.showHeatmap);
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
@@ -179,7 +185,7 @@ export function SunKey() {
   const view = panelColours ? 'panels' : showHeatmap ? 'exposure' : 'none';
 
   return (
-    <div id="sun-key" className="rounded-lg border border-default p-2.5 space-y-2.5 text-xs">
+    <div id="sun-key" className={`rounded-lg border border-default text-xs ${compact ? 'p-2 space-y-1.5' : 'p-2.5 space-y-2.5'}`}>
       {selectedBuildingId && hasPanels && (
         <div data-testid="colour-switch" role="group" aria-label={t.app.legendChip} className="relative mx-auto w-full max-w-xs grid grid-cols-2 p-1 rounded-full bg-bg border border-default">
           {/* the filled pill slides under whichever side is chosen */}
@@ -205,8 +211,8 @@ export function SunKey() {
           ))}
         </div>
       )}
-      {selectedBuildingId && panelColours && hasPanels && <PanelYieldLegend />}
-      {selectedBuildingId && showHeatmap && <HeatmapKeyBody />}
+      {selectedBuildingId && panelColours && hasPanels && <PanelYieldLegend compact={compact} />}
+      {selectedBuildingId && showHeatmap && <HeatmapKeyBody compact={compact} titled={!(compact && hasPanels)} />}
     </div>
   );
 }

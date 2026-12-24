@@ -1,6 +1,7 @@
 import { ManualLayoutPanel } from '../src/components/panels/ManualLayoutPanel';
 import { showRoofSunMap } from '../src/components/planner/RoofCheck';
 import { SunKey, chooseRoofColours } from '../src/components/ui/HeatmapLegend';
+import { usePlanChoices } from '../src/store/usePlanChoices';
 import { usePanelYieldView } from '../src/three/panelYieldView';
 import { readFileSync as readSrc } from 'node:fs';
 import { createElement as h } from 'react';
@@ -125,11 +126,34 @@ export async function runVisualUiTests() {
   assert(moneyFor('en').brief.keyPoints[2].note === 'Payback not available', 'No payback figure reads as not available');
   assert(!/slow|long-term/i.test(JSON.stringify(moneyFor('en'))), 'No payback figure is not called slow or long-term');
   assert(!/অনেক সময়|দীর্ঘমেয়াদে/.test(JSON.stringify(moneyFor('bn'))), 'The same holds in Bangla');
-  assert(cards(simple) === 7, `Simple Economics shows the same seven cards as Advanced (got ${cards(simple)})`);
-  assert(cards(advanced) === 7, `Advanced Economics shows seven cards (got ${cards(advanced)})`);
+  assert(cards(simple) === 10, `Simple Economics shows the same ten cards as Advanced (got ${cards(simple)})`);
+  assert(cards(advanced) === 10, `Advanced Economics shows ten cards (got ${cards(advanced)})`);
   assert(!/data-testid="info"/.test(simple + advanced), 'Economics has no info buttons');
   assert(['Yearly savings', 'Setup cost', 'Money over 20 years', 'Solar share', 'Pays back in'].every((t) => visible(simple).includes(t)), 'Simple cards are labelled, with the payback time on screen');
   assert(!simple.includes('<input') && !simple.includes('<details') && advanced.includes('<input'), 'Simple has no drop-down cards; Advanced edits prices');
+
+  // The result says what to install: size, panel count and energy a year.
+  const installed = useSolarStore.getState().energyProfile;
+  assert(['System size', 'Panels', 'Energy a year', `${installed.installedCapacityKW} kW`, `${Math.round(installed.annualGenerationKWh).toLocaleString()} kWh`].every((t) => visible(simple).includes(t)), 'Simple Economics names the system size, panel count and yearly energy');
+  assert(visible(simple).indexOf('System size') < visible(simple).indexOf('Yearly savings'), 'What to install comes before the money');
+
+  // With a chosen building, the colour key starts open beside the 3D view and closed on phones.
+  const sunCardAt = (wide: boolean) => {
+    const env = globalThis as { window?: unknown };
+    const before = env.window;
+    env.window = { matchMedia: () => ({ matches: wide }) };
+    const stores = [useSolarStore, usePlanChoices] as { getState: () => object; getInitialState: () => object }[];
+    const saved = stores.map((store) => ({ ...store.getInitialState() }));
+    stores.forEach((store) => Object.assign(store.getInitialState(), store.getState()));
+    const html = toHtml(h(SunControlsBody, {}));
+    stores.forEach((store, i) => Object.assign(store.getInitialState(), saved[i]));
+    env.window = before;
+    return html;
+  };
+  assert(sunCardAt(true).includes('aria-expanded="true"'), 'The colour key starts open on a wide screen once a building is chosen');
+  assert(sunCardAt(false).includes('aria-expanded="false"'), 'The colour key stays closed on a phone');
+  assert((sunCardAt(true).match(/type="range"[^>]*aria-label="/g) ?? []).length === 2, 'Both sun sliders have an accessible name');
+  assert(/isSelected && buildingChosen && \(\s*<RoofHeatmap/.test(readSrc('src/three/BuildingMesh.tsx', 'utf8')), 'No roof is coloured before a building is chosen');
 
   const card = toHtml(h(SunControlsBody, { onMinimize: () => {} }));
   assert(card.includes('data-testid="sun-key-button"') && card.includes('aria-expanded="false"'), 'The colour keys sit behind a closed info button on the sun card');
@@ -147,8 +171,10 @@ export async function runVisualUiTests() {
   stores.forEach((store) => Object.assign(store.getInitialState(), store.getState()));
   Object.assign(useSolarStore.getInitialState(), { selectedBuildingId: 'bldg-3', placedPanels: [{ id: 'p', annualKWh: 400 }] });
   const key = toHtml(h(SunKey));
+  const brief = toHtml(h(SunKey, { compact: true }));
   stores.forEach((store, n) => Object.assign(store.getInitialState(), kept[n]));
   assert((key.match(/aria-pressed="true"/g) ?? []).length === 1 && (key.match(/aria-pressed="false"/g) ?? []).length === 1, 'The switch has two sides with one selected');
+  assert(['Excellent Exposure', 'Good Exposure', 'Obstacle Zone'].every((t) => brief.includes(t)) && !brief.includes('Annual Average') && !brief.includes('Recommended Zone') && key.includes('Annual Average'), 'The key that opens by itself is short, so it does not cover the roof');
 
   // Coming back to the Planner must not wipe the panel colours of a generated layout.
   useSolarStore.setState({ placedPanels: [{ id: 'p', annualKWh: 400 }] as any });

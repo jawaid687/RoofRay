@@ -5,7 +5,7 @@ import { localizeStoreMessage } from '../../i18n/localize';
 import { CUSTOM_EMISSION_SOURCE } from '../../calculations/emissions';
 import { MonthlyEnergyChart } from '../economics/MonthlyEnergyChart';
 import { SegmentedControl } from '../ui/SegmentedControl';
-import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, PiggyBank, Hourglass, TrendingUp, PlugZap, Wallet, Coins, CalendarDays, ArrowRight } from 'lucide-react';
+import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, PiggyBank, Hourglass, TrendingUp, PlugZap, Wallet, Coins, CalendarDays, ArrowRight, Zap, PanelTop, Sun } from 'lucide-react';
 import { DetailViews } from '../analytics/DetailViews';
 import { Badge, ChartCard, Columns, Donut, Legend, Stat } from '../charts';
 import { getDefaultFinancialParams } from '../../utils/currency';
@@ -144,6 +144,12 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
       {energy.panelCount > 0 && basisNote !== 'weatherAdjusted' && (
         <p data-testid="yield-basis-headline" className="text-xs text-accent">{basisText}</p>
       )}
+
+      <div data-testid="system-summary" className="grid grid-cols-3 gap-2 [&_svg]:hidden">
+        <Stat icon={Zap} testId="system-size" title={visual.titles.system} value={`${energy.installedCapacityKW} kW`} />
+        <Stat icon={PanelTop} testId="panel-count" title={visual.titles.placed} value={String(energy.panelCount)} />
+        <Stat icon={Sun} testId="yearly-energy" title={visual.titles.yearlyEnergy} value={`${num(energy.annualGenerationKWh)} kWh`} />
+      </div>
 
       <div data-tour="econ-savings" className="grid grid-cols-2 gap-2">
         <Stat icon={PiggyBank} testId="annual-savings" tone="text-accent" title={visual.titles.savings} value={money(financial.annualSavings)} />
