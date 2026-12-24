@@ -96,11 +96,11 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
           <>
             {!real && <p className="text-xs text-accent">{short.noWeather}</p>}
             {chart(short.energy, (m) => m.energyKWh, (v) => `${whole(v)} kWh`, '#C98500')}
-            {chart(short.sunlight, (m) => m.sunKWhPerM2, (v) => `${whole(v)} kWh/m²`, '#FBBF24')}
+            {chart(short.sunlight, (m) => m.sunKWhPerM2, (v) => `${whole(v)} kWh/m²`, 'var(--chart-sun)')}
             <div className="grid grid-cols-2 gap-3">
-              {chart(short.cloud, (m) => m.cloudLossPercent, percent, '#94A3B8')}
+              {chart(short.cloud, (m) => m.cloudLossPercent, percent, 'var(--chart-grey)')}
               {chart(short.shade, (m) => m.shadeLossPercent, percent, '#E66767')}
-              {chart(short.heat, (m) => m.cellTemperatureC, (v) => (v === null ? '—' : `${whole(v)} °C`), '#F97316')}
+              {chart(short.heat, (m) => m.cellTemperatureC, (v) => (v === null ? '—' : `${whole(v)} °C`), 'var(--chart-heat)')}
             </div>
             {real && note(short.averages)}
             {months.some((m) => m.diffuseFromModel) && note(copy.diffuseNote)}
@@ -133,7 +133,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
       })}
       {section('roof', () => {
         const parts = [
-          { label: t.visual.excellent, value: analysis.excellentArea, color: '#34B37E' },
+          { label: t.visual.excellent, value: analysis.excellentArea, color: 'var(--chart-good)' },
           { label: t.visual.good, value: analysis.goodArea, color: '#C98500' },
           { label: t.visual.low, value: analysis.poorArea, color: '#64748B' },
           { label: t.visual.blocked, value: analysis.obstacleArea, color: '#E66767' },
@@ -161,8 +161,8 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
           );
           return (
             <>
-              {chart(short.saved, (y) => y.savings, '#34B37E')}
-              {chart(short.upkeep, (y) => y.upkeep, '#94A3B8')}
+              {chart(short.saved, (y) => y.savings, 'var(--chart-good)')}
+              {chart(short.upkeep, (y) => y.upkeep, 'var(--chart-grey)')}
               {note(`${short.inverter} · ${short.constant}`)}
             </>
           );

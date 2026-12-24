@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { useSolarStore } from '../store/useSolarStore';
+import { usePreferencesStore } from '../store/usePreferencesStore';
 
 export function SunVisualizer() {
   const sunState = useSolarStore((s) => s.sunState);
   const showShadows = useSolarStore((s) => s.showShadows);
+
+  const light = usePreferencesStore((s) => s.theme) === 'light';
 
   const isDaylight = sunState.elevationDeg > 0;
 
@@ -52,10 +55,10 @@ export function SunVisualizer() {
     } else if (sunState.elevationDeg < 0) {
       return { sky: '#312e81', ground: '#0f172a', intensity: 0.4 }; // Twilight indigo
     } else if (sunState.elevationDeg < 15) {
-      return { sky: '#fdba74', ground: '#1e293b', intensity: 0.65 }; // Golden hour
+      return { sky: '#fdba74', ground: light ? '#6b6660' : '#1e293b', intensity: 0.65 }; // Golden hour
     }
-    return { sky: '#bfdbfe', ground: '#3b3a36', intensity: 1.15 }; // Full daylight (sky blue over warm ground bounce)
-  }, [sunState.elevationDeg]);
+    return { sky: '#bfdbfe', ground: light ? '#8a8a82' : '#3b3a36', intensity: 1.15 }; // Full daylight (sky blue over warm ground bounce)
+  }, [sunState.elevationDeg, light]);
 
   // Soft sky quadrant bounce
   const skyFillPosition = useMemo<[number, number, number]>(() => {
@@ -113,7 +116,8 @@ export function SunVisualizer() {
           <mesh>
             <sphereGeometry args={[4.2, 24, 24]} />
             <meshBasicMaterial
-              color={sunColor}
+              // Deeper disc on the white theme: a near-white sun disappears into the bright sky
+              color={light && sunState.elevationDeg >= 15 ? '#facc15' : sunColor}
               transparent
               opacity={sunState.elevationDeg > 0 ? 1 : Math.max(0, (sunState.elevationDeg + 4) / 4)}
             />

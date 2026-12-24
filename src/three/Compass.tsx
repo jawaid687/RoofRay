@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { useSolarStore } from '../store/useSolarStore';
+import { usePreferencesStore } from '../store/usePreferencesStore';
 
 // Radius placing markers safely along the outer perimeter of the 3D site (outside all buildings)
 const PERIMETER_RADIUS = 58.0;
 
-function createDirectionBadgeTexture(letter: string, fullName: string, accentColor: string, bgColor: string): THREE.CanvasTexture {
+function createDirectionBadgeTexture(letter: string, fullName: string, accentColor: string, bgColor: string, textColor: string): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = 128;
@@ -50,7 +51,7 @@ function createDirectionBadgeTexture(letter: string, fullName: string, accentCol
     ctx.fillText('•', 114, 64);
 
     // Full Name label (e.g. "North")
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = textColor;
     ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(fullName, 130, 64);
@@ -73,11 +74,25 @@ export function Compass() {
   const showCompass = useSolarStore((s) => s.showCompass);
   const northOffsetDeg = useSolarStore((s) => s.location.northOffsetDeg || 0);
 
+  const light = usePreferencesStore((s) => s.theme) === 'light';
+
   // Direction Billboard Textures
-  const northTexture = useMemo(() => createDirectionBadgeTexture('N', 'North', '#f87171', 'rgba(15, 23, 42, 0.92)'), []);
-  const eastTexture = useMemo(() => createDirectionBadgeTexture('E', 'East', '#38bdf8', 'rgba(15, 23, 42, 0.92)'), []);
-  const southTexture = useMemo(() => createDirectionBadgeTexture('S', 'South', '#94a3b8', 'rgba(15, 23, 42, 0.92)'), []);
-  const westTexture = useMemo(() => createDirectionBadgeTexture('W', 'West', '#fbbf24', 'rgba(15, 23, 42, 0.92)'), []);
+  const [northTexture, eastTexture, southTexture, westTexture] = useMemo(() => {
+    const badge = (letter: string, name: string, darkAccent: string, lightAccent: string) =>
+      createDirectionBadgeTexture(
+        letter,
+        name,
+        light ? lightAccent : darkAccent,
+        light ? 'rgba(255, 255, 255, 0.94)' : 'rgba(15, 23, 42, 0.92)',
+        light ? '#0f172a' : '#f8fafc'
+      );
+    return [
+      badge('N', 'North', '#f87171', '#dc2626'),
+      badge('E', 'East', '#38bdf8', '#0369a1'),
+      badge('S', 'South', '#94a3b8', '#475569'),
+      badge('W', 'West', '#fbbf24', '#b45309'),
+    ];
+  }, [light]);
 
   if (!showCompass) return null;
 

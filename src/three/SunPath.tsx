@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import { useSolarStore } from '../store/useSolarStore';
+import { usePreferencesStore } from '../store/usePreferencesStore';
 import { calculateNOAASunPosition } from '../simulation/sunPosition';
 
 const DOME_RADIUS = 85; // Celestial sphere radius in meters
@@ -79,6 +80,11 @@ export function SunPath() {
   const location = useSolarStore((s) => s.location);
   const dateTime = useSolarStore((s) => s.dateTime);
   const sunState = useSolarStore((s) => s.sunState);
+
+  // Deeper line colours only against the white theme's daytime sky; dusk and night keep the glowing set
+  const light = usePreferencesStore((s) => s.theme) === 'light';
+  const brightSky = light && sunState.elevationDeg > 0;
+  const glow = brightSky ? 0.25 : 1; // strong glow washes colours out on a pale sky
 
   // 1. Today's Solar Arc
   const todayData = useMemo(() => {
@@ -192,16 +198,16 @@ export function SunPath() {
   return (
     <group>
       {/* 1. Local Horizon Ring (Radius = DOME_RADIUS) */}
-      <primitive object={new THREE.Line(horizonLineGeometry, new THREE.LineBasicMaterial({ color: '#334155', transparent: true, opacity: 0.5 }))} />
+      <primitive object={new THREE.Line(horizonLineGeometry, new THREE.LineBasicMaterial({ color: brightSky ? '#64748b' : '#334155', transparent: true, opacity: 0.5 }))} />
 
       {/* 2. Today's Sun Path Arc (Brilliant Amber/Gold) */}
       {todayCurve && (
         <mesh>
           <tubeGeometry args={[todayCurve, 64, 0.22, 8, false]} />
           <meshStandardMaterial
-            color="#f59e0b"
-            emissive="#fbbf24"
-            emissiveIntensity={0.8}
+            color={brightSky ? '#d97706' : '#f59e0b'}
+            emissive={brightSky ? '#b45309' : '#fbbf24'}
+            emissiveIntensity={0.8 * glow}
             roughness={0.2}
             metalness={0.4}
           />
@@ -213,9 +219,9 @@ export function SunPath() {
         <mesh>
           <tubeGeometry args={[summerCurve, 64, 0.14, 8, false]} />
           <meshStandardMaterial
-            color="#10b981"
-            emissive="#10b981"
-            emissiveIntensity={0.6}
+            color={brightSky ? '#047857' : '#10b981'}
+            emissive={brightSky ? '#047857' : '#10b981'}
+            emissiveIntensity={0.6 * glow}
             roughness={0.3}
             transparent
             opacity={0.8}
@@ -228,9 +234,9 @@ export function SunPath() {
         <mesh>
           <tubeGeometry args={[winterCurve, 64, 0.14, 8, false]} />
           <meshStandardMaterial
-            color="#38bdf8"
-            emissive="#38bdf8"
-            emissiveIntensity={0.6}
+            color={brightSky ? '#0369a1' : '#38bdf8'}
+            emissive={brightSky ? '#0369a1' : '#38bdf8'}
+            emissiveIntensity={0.6 * glow}
             roughness={0.3}
             transparent
             opacity={0.8}
@@ -243,9 +249,9 @@ export function SunPath() {
         <mesh>
           <tubeGeometry args={[equinoxCurve, 64, 0.11, 8, false]} />
           <meshStandardMaterial
-            color="#94a3b8"
-            emissive="#94a3b8"
-            emissiveIntensity={0.4}
+            color={brightSky ? '#475569' : '#94a3b8'}
+            emissive={brightSky ? '#475569' : '#94a3b8'}
+            emissiveIntensity={0.4 * glow}
             roughness={0.4}
             transparent
             opacity={0.6}
@@ -259,9 +265,9 @@ export function SunPath() {
           <mesh>
             <sphereGeometry args={[0.55, 12, 12]} />
             <meshStandardMaterial
-              color="#fbbf24"
-              emissive="#f59e0b"
-              emissiveIntensity={0.7}
+              color={brightSky ? '#d97706' : '#fbbf24'}
+              emissive={brightSky ? '#b45309' : '#f59e0b'}
+              emissiveIntensity={0.7 * glow}
               roughness={0.2}
             />
           </mesh>
@@ -275,9 +281,9 @@ export function SunPath() {
           <mesh>
             <sphereGeometry args={[1.3, 16, 16]} />
             <meshStandardMaterial
-              color="#ffffff"
-              emissive="#fbbf24"
-              emissiveIntensity={1.4}
+              color={brightSky ? '#f59e0b' : '#ffffff'}
+              emissive={brightSky ? '#d97706' : '#fbbf24'}
+              emissiveIntensity={brightSky ? 0.6 : 1.4}
               roughness={0.1}
             />
           </mesh>
@@ -286,7 +292,7 @@ export function SunPath() {
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <ringGeometry args={[1.5, 2.4, 24]} />
             <meshBasicMaterial
-              color="#f59e0b"
+              color={brightSky ? '#d97706' : '#f59e0b'}
               side={THREE.DoubleSide}
               transparent
               opacity={0.65}
@@ -302,7 +308,7 @@ export function SunPath() {
             new THREE.Line(
               dropLineGeometry,
               new THREE.LineDashedMaterial({
-                color: '#f59e0b',
+                color: brightSky ? '#b45309' : '#f59e0b',
                 dashSize: 2,
                 gapSize: 1.5,
                 transparent: true,

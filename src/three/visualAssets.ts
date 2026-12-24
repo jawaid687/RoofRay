@@ -43,8 +43,10 @@ function seeded(seed: number) {
  * One facade bay: 3 m wide x 3.2 m storey. Light-neutral so the building's own colour tints it.
  * Glazed ribbon window, spandrel band and a subtle mullion.
  */
-export function getFacadeBayTexture(): THREE.CanvasTexture | null {
-  return canvasTexture('facade-bay', [256, 256], (ctx, w, h) => {
+export function getFacadeBayTexture(light = false): THREE.CanvasTexture | null {
+  // White theme: pale sky-blue glazing, so the ribbon windows do not read as dark strips
+  const [top, middle, bottom] = light ? ['#d6ecfb', '#b4d6ef', '#9cc4e4'] : ['#5b7088', '#2c3b4f', '#1c2735'];
+  return canvasTexture(light ? 'facade-bay-light' : 'facade-bay', [256, 256], (ctx, w, h) => {
     const rnd = seeded(7);
     ctx.fillStyle = '#d9dee5';
     ctx.fillRect(0, 0, w, h);
@@ -63,9 +65,9 @@ export function getFacadeBayTexture(): THREE.CanvasTexture | null {
     ctx.fillStyle = '#8b939e';
     ctx.fillRect(wx - 5, wy - 5, ww + 10, wh + 10);
     const glass = ctx.createLinearGradient(0, wy, 0, wy + wh);
-    glass.addColorStop(0, '#5b7088');
-    glass.addColorStop(0.55, '#2c3b4f');
-    glass.addColorStop(1, '#1c2735');
+    glass.addColorStop(0, top);
+    glass.addColorStop(0.55, middle);
+    glass.addColorStop(1, bottom);
     ctx.fillStyle = glass;
     ctx.fillRect(wx, wy, ww, wh);
     // Mullion and transom

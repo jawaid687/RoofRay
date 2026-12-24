@@ -75,7 +75,7 @@ export function Donut({ slices, center, testId }: { slices: Slice[]; center: Rea
   return (
     <div className="relative w-32 h-32 mx-auto">
       <svg viewBox="0 0 42 42" className="w-full h-full" role="group">
-        <circle cx="21" cy="21" r="15.915" fill="none" stroke="#1e293b" strokeWidth="7" />
+        <circle cx="21" cy="21" r="15.915" fill="none" style={{ stroke: 'var(--chart-track)' }} strokeWidth="7" />
         {slices.map((s, i) => (
           <circle
             key={i}
@@ -85,7 +85,7 @@ export function Donut({ slices, center, testId }: { slices: Slice[]; center: Rea
             cy="21"
             r="15.915"
             fill="none"
-            stroke={s.color}
+            style={{ stroke: s.color }}
             strokeWidth="7"
             strokeDasharray={`${arcs[i].length} ${100 - arcs[i].length}`}
             strokeDashoffset={25 - arcs[i].start}
@@ -123,7 +123,7 @@ export function Columns({ columns, ticks, height = 'h-28' }: { columns: Column[]
             <button key={i} type="button" {...bind(c.tip)} aria-label={c.tip} data-testid="chart-column" onClick={c.onSelect} aria-pressed={c.onSelect ? !!c.selected : undefined} className={`relative flex-1 min-w-0 h-full rounded hover:bg-surface-2 aria-pressed:bg-surface-2 aria-pressed:ring-1 aria-pressed:ring-info ${FOCUS}`}>
               <span
                 className="absolute inset-x-[10%] rounded-sm"
-                style={{ height: `${bar.height}%`, bottom: `${bar.bottom}%`, background: c.color ?? (c.value < 0 ? '#E66767' : '#34B37E') }}
+                style={{ height: `${bar.height}%`, bottom: `${bar.bottom}%`, background: c.color ?? (c.value < 0 ? '#E66767' : 'var(--chart-good)') }}
               />
             </button>
           );

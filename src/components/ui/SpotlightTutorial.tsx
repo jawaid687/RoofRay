@@ -219,7 +219,7 @@ export function SpotlightTutorial() {
             width: `${targetRect.width + 12}px`,
             height: `${targetRect.height + 12}px`,
             borderRadius: '14px',
-            boxShadow: '0 0 0 9999px rgba(2, 6, 23, 0.65), 0 0 24px rgba(168, 85, 247, 0.5)',
+            boxShadow: '0 0 0 9999px var(--spotlight-scrim), 0 0 24px rgba(168, 85, 247, 0.5)',
             border: '2px solid rgba(168, 85, 247, 0.85)',
             pointerEvents: 'none',
             zIndex: 45,

@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { useSolarStore } from '../store/useSolarStore';
+import { usePreferencesStore } from '../store/usePreferencesStore';
 import * as THREE from 'three';
 import { BuildingMesh } from './BuildingMesh';
 import { buildStreetLayout, TREE_TRUNK_RADIUS, type Rect, type Tree } from './streetLayout';
@@ -39,6 +40,7 @@ function SimpleTrees({ trees }: { trees: Tree[] }) {
 export function Neighborhood() {
   const buildings = useSolarStore((s) => s.buildings);
 
+  const light = usePreferencesStore((s) => s.theme) === 'light';
   const streets = useMemo(() => buildStreetLayout(buildings), [buildings]);
 
   return (
@@ -46,12 +48,13 @@ export function Neighborhood() {
       {/* Surrounding Ground Plane (Muted charcoal grass/terrain) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
         <planeGeometry args={[160, 160]} />
-        <meshStandardMaterial color="#1a2433" roughness={0.95} />
+        <meshStandardMaterial color={light ? '#b9c1b4' : '#1a2433'} roughness={0.95} />
       </mesh>
 
       {/* Urban Ground Grid Guide */}
       <gridHelper
-        args={[140, 70, '#475569', '#253347']}
+        key={light ? 'light' : 'dark'}
+        args={light ? [140, 70, '#7c8798', '#94a0ae'] : [140, 70, '#475569', '#253347']}
         position={[0, -0.02, 0]}
         onUpdate={(g) => {
           // Subtle survey grid: present for scale, not competing with the buildings
@@ -63,7 +66,7 @@ export function Neighborhood() {
       {/* Ring road, with its lane marks and the sidewalk on the buildings' side */}
       {Object.entries(streets.roads).map(([side, r]) => (
         <GroundRect key={`road-${side}`} rect={r} y={0.01}>
-          <meshStandardMaterial color="#212c40" roughness={0.7} />
+          <meshStandardMaterial color={light ? '#7d8593' : '#212c40'} roughness={0.7} />
         </GroundRect>
       ))}
       {streets.dashes.map((r, i) => (
@@ -73,7 +76,7 @@ export function Neighborhood() {
       ))}
       {Object.entries(streets.sidewalks).map(([side, r]) => (
         <GroundRect key={`walk-${side}`} rect={r} y={0.04}>
-          <meshStandardMaterial color="#475569" roughness={0.8} />
+          <meshStandardMaterial color={light ? '#d4d6da' : '#475569'} roughness={0.8} />
         </GroundRect>
       ))}
 

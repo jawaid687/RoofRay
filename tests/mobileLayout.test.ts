@@ -59,7 +59,7 @@ export function runMobileLayoutTests() {
   assert(!/className="start-card-enter[^"]*shrink-0/.test(startCard) && startCard.includes('max-lg:max-h-[calc(100%-4rem)]'), 'The card takes no layout height and stays clear of the sun button');
   assert(startCard.includes('id="start-card-body" className="min-h-0 overflow-y-auto lg:contents"'), 'The expanded card scrolls inside its bounds on narrow screens');
   assert(css.includes('.workspace-viewport:has(> #start-card, > #demo-banner) #yield-legend'), 'The yield toggle moves clear of the card and the demo banner');
-  assert(read('src/components/layout/Header.tsx').includes('max-[399px]:sr-only'), 'The wordmark gives way to header actions on small phones');
+  assert(read('src/components/layout/Header.tsx').includes('max-[339px]:sr-only'), 'The wordmark gives way to header actions on small phones');
 
   const planner = read('src/components/planner/SolarPlanner.tsx');
   assert(planner.includes('!isWide && step === PLANNER_STEPS.energy') && planner.includes('isWide && step === PLANNER_STEPS.energy && <LayoutFeedback />'), 'Narrow screens show the result in the scrolling body, wide ones in the footer');

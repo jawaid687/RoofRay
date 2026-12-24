@@ -75,13 +75,13 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
   }
 
   const roof = [
-    { label: visual.excellent, value: analysis.excellentArea, color: '#34B37E' },
+    { label: visual.excellent, value: analysis.excellentArea, color: 'var(--chart-good)' },
     { label: visual.good, value: analysis.goodArea, color: '#C98500' },
     { label: visual.low, value: analysis.poorArea, color: '#64748B' },
     { label: visual.blocked, value: analysis.obstacleArea, color: '#E66767' },
   ];
   const rest = analysis.totalRoofArea - roof.reduce((sum, r) => sum + r.value, 0);
-  const slices = [...roof, { label: visual.other, value: Math.max(0, rest), color: '#334155' }].map((r) => ({
+  const slices = [...roof, { label: visual.other, value: Math.max(0, rest), color: 'var(--chart-other)' }].map((r) => ({
     value: r.value,
     color: r.color,
     tip: `${r.label}\n${num(r.value)} m² · ${Math.round((r.value / analysis.totalRoofArea) * 100)}%`,

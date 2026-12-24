@@ -3,9 +3,139 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   /* Design tokens. RGB channels so Tailwind opacity modifiers work (bg-surface-1/60). */
+  --color-bg: 244 247 251;
+  --color-surface-1: 255 255 255;
+  --color-surface-2: 238 242 248;
+  --color-border: 219 227 238;
+  --color-border-strong: 190 203 222;
+  --color-border-control: 122 137 164;  /* form controls, 3:1 on surfaces */
+  --color-text-primary: 15 23 42;
+  --color-text-secondary: 51 65 85;
+  --color-text-muted: 85 99 122;
+  --color-accent: 245 184 61;
+  --color-success: 22 163 74;
+  --color-warning: 217 119 6;
+  --color-danger: 220 38 38;
+  --color-danger-text: 185 28 28;
+  --color-info: 2 132 199;
+  --ink: 11 18 32;
+  --text-slate-100: 15 23 42;
+  --text-slate-200: 30 41 59;
+  --text-slate-300: 51 65 85;
+  --text-slate-400: 71 85 105;
+  --text-slate-500: 88 101 121;
+  --text-slate-700: 203 213 225;     /* unlit pictogram icons */
+  --text-accent: 161 77 8;           /* amber that reads on white; fills keep --color-accent */
+  --text-success: 20 115 55;
+  --text-warning: 161 77 8;
+  --text-info: 3 105 161;
+  --text-amber-200: 120 53 15;
+  --text-amber-300: 146 64 14;
+  --text-amber-400: 161 77 8;
+  --text-amber-500: 170 78 9;
+  --text-emerald-200: 6 78 59;
+  --text-emerald-300: 6 95 70;
+  --text-emerald-400: 4 120 87;
+  --text-sky-200: 12 74 110;
+  --text-sky-300: 7 89 133;
+  --text-sky-400: 3 105 161;
+  --text-cyan-300: 21 94 117;
+  --text-cyan-400: 14 116 144;
+  --text-red-200: 127 29 29;
+  --text-red-300: 153 27 27;
+  --text-red-400: 185 28 28;
+  --text-rose-300: 159 18 57;
+  --text-rose-400: 190 18 60;
+  --text-purple-300: 107 33 168;
+  --text-purple-400: 126 34 206;
+  --bg-slate-600: 148 163 184;
+  --bg-slate-700: 203 213 225;
+  --bg-slate-800: 226 232 240;
+  --bg-slate-850: 238 242 247;
+  --bg-slate-900: 241 245 249;
+  --bg-slate-950: 255 255 255;
+  --border-slate-500: 148 163 184;
+  --border-slate-600: 168 182 201;
+  --border-slate-700: 203 213 225;
+  --border-slate-800: 219 227 238;
+  --border-slate-850: 226 232 240;
+  --border-slate-900: 226 232 240;
+  --border-slate-950: 241 245 249;
+  --bg-amber-800: 254 243 199;
+  --border-amber-800: 252 211 77;
+  --bg-amber-900: 254 243 199;
+  --border-amber-900: 252 211 77;
+  --bg-amber-950: 254 243 199;
+  --border-amber-950: 252 211 77;
+  --bg-emerald-800: 209 250 229;
+  --border-emerald-800: 110 231 183;
+  --bg-emerald-900: 209 250 229;
+  --border-emerald-900: 110 231 183;
+  --bg-emerald-950: 209 250 229;
+  --border-emerald-950: 110 231 183;
+  --bg-sky-800: 224 242 254;
+  --border-sky-800: 125 211 252;
+  --bg-sky-900: 224 242 254;
+  --border-sky-900: 125 211 252;
+  --bg-sky-950: 224 242 254;
+  --border-sky-950: 125 211 252;
+  --bg-red-800: 254 226 226;
+  --border-red-800: 252 165 165;
+  --bg-red-900: 254 226 226;
+  --border-red-900: 252 165 165;
+  --bg-red-950: 254 226 226;
+  --border-red-950: 252 165 165;
+  --bg-purple-800: 243 232 255;
+  --border-purple-800: 216 180 254;
+  --bg-purple-900: 243 232 255;
+  --border-purple-900: 216 180 254;
+  --bg-purple-950: 243 232 255;
+  --border-purple-950: 216 180 254;
+
+  --chart-sun: #d97706;
+  --chart-grey: #64748b;
+  --chart-heat: #ea580c;
+  --chart-good: #178a5b;
+  --chart-other: #cbd5e1;
+  --chart-track: #e2e8f0;
+  --scrollbar-track: #eef2f8;
+  --scrollbar-thumb: #bec9da;
+  --scrollbar-thumb-hover: #94a3b8;
+  --grid-line: rgb(15 23 42 / 0.05);
+  --grid-line-dense: rgb(15 23 42 / 0.06);
+  --panel-shadow: 0 4px 16px -6px rgb(15 23 42 / 0.14);
+  --glow-shadow: 0 2px 12px -4px rgb(15 23 42 / 0.12);
+  --glow-shadow-lg: 0 4px 20px -4px rgb(15 23 42 / 0.14);
+  --card-hover-bg: rgb(255 255 255);
+  --spotlight-scrim: rgb(15 23 42 / 0.45);
+
+  /* One source of truth for the app header and the area under it. */
+  /* Logo */
+  --logo-ridge-1: #475569;
+  --logo-ridge-2: #334155;
+  --logo-ridge-3: #1e293b;
+  --logo-tile-1: #ffffff;
+  --logo-tile-2: #e0f2fe;
+  --logo-cell: #ffffff;
+  --logo-edge: #94a3b8;
+  --header-height: 3.5rem;
+}
+
+/* Screen only, so paper always gets the light values. */
+@media screen {
+:root.dark {
+  /* Logo */
+  --logo-ridge-1: #ffffff;
+  --logo-ridge-2: #e2e8f0;
+  --logo-ridge-3: #94a3b8;
+  --logo-tile-1: #0f172a;
+  --logo-tile-2: #020617;
+  --logo-cell: #090d16;
+  --logo-edge: #334155;
+  color-scheme: dark;
   --color-bg: 11 18 32;              /* #0B1220 */
   --color-surface-1: 17 26 43;       /* #111A2B */
   --color-surface-2: 24 35 58;       /* #18233A */
@@ -21,9 +151,96 @@
   --color-danger: 239 68 68;         /* #EF4444  fills and icons */
   --color-danger-text: 248 113 113;  /* #F87171  text (passes 4.5:1 on surface-2) */
   --color-info: 56 189 248;          /* #38BDF8 */
-
-  /* One source of truth for the app header and the area under it. */
-  --header-height: 3.5rem;
+  --ink: 255 255 255;
+  --text-slate-100: 241 245 249;
+  --text-slate-200: 226 232 240;
+  --text-slate-300: 203 213 225;
+  --text-slate-400: 148 163 184;
+  --text-slate-500: 100 116 139;
+  --text-amber-200: 253 230 138;
+  --text-amber-300: 252 211 77;
+  --text-amber-400: 251 191 36;
+  --text-amber-500: 245 158 11;
+  --text-emerald-200: 167 243 208;
+  --text-emerald-300: 110 231 183;
+  --text-emerald-400: 52 211 153;
+  --text-sky-200: 186 230 253;
+  --text-sky-300: 125 211 252;
+  --text-sky-400: 56 189 248;
+  --text-cyan-300: 103 232 249;
+  --text-cyan-400: 34 211 238;
+  --text-red-200: 254 202 202;
+  --text-red-300: 252 165 165;
+  --text-red-400: 248 113 113;
+  --text-rose-300: 253 164 175;
+  --text-rose-400: 251 113 133;
+  --text-purple-300: 216 180 254;
+  --text-purple-400: 192 132 252;
+  --bg-slate-600: 71 85 105;
+  --bg-slate-700: 51 65 85;
+  --bg-slate-800: 30 41 59;
+  --bg-slate-850: 21 31 50;
+  --bg-slate-900: 15 23 42;
+  --bg-slate-950: 7 11 20;
+  --border-slate-500: 100 116 139;
+  --border-slate-600: 71 85 105;
+  --border-slate-700: 51 65 85;
+  --border-slate-800: 30 41 59;
+  --border-slate-850: 21 31 50;
+  --border-slate-900: 15 23 42;
+  --border-slate-950: 7 11 20;
+  --bg-amber-800: 146 64 14;
+  --border-amber-800: 146 64 14;
+  --bg-amber-900: 120 53 15;
+  --border-amber-900: 120 53 15;
+  --bg-amber-950: 69 26 3;
+  --border-amber-950: 69 26 3;
+  --bg-emerald-800: 6 95 70;
+  --border-emerald-800: 6 95 70;
+  --bg-emerald-900: 6 78 59;
+  --border-emerald-900: 6 78 59;
+  --bg-emerald-950: 2 44 34;
+  --border-emerald-950: 2 44 34;
+  --bg-sky-800: 7 89 133;
+  --border-sky-800: 7 89 133;
+  --bg-sky-900: 12 74 110;
+  --border-sky-900: 12 74 110;
+  --bg-sky-950: 8 47 73;
+  --border-sky-950: 8 47 73;
+  --bg-red-800: 153 27 27;
+  --border-red-800: 153 27 27;
+  --bg-red-900: 127 29 29;
+  --border-red-900: 127 29 29;
+  --bg-red-950: 69 10 10;
+  --border-red-950: 69 10 10;
+  --bg-purple-800: 107 33 168;
+  --border-purple-800: 107 33 168;
+  --bg-purple-900: 88 28 135;
+  --border-purple-900: 88 28 135;
+  --bg-purple-950: 59 7 100;
+  --border-purple-950: 59 7 100;
+  --text-slate-700: 51 65 85;
+  --text-accent: 245 184 61;
+  --text-success: 34 197 94;
+  --text-warning: 245 158 11;
+  --text-info: 56 189 248;
+  --chart-sun: #fbbf24;
+  --chart-grey: #94a3b8;
+  --chart-heat: #f97316;
+  --chart-good: #34b37e;
+  --chart-other: #334155;
+  --chart-track: #1e293b;
+  --scrollbar-track: #0b1120;
+  --scrollbar-thumb: #1e293b;
+  --scrollbar-thumb-hover: #334155;
+  --grid-line: rgb(255 255 255 / 0.03);
+  --grid-line-dense: rgb(255 255 255 / 0.04);
+  --panel-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.45);
+  --glow-shadow: 0 2px 12px -2px rgb(0 0 0 / 0.25);
+  --glow-shadow-lg: 0 4px 20px -2px rgb(0 0 0 / 0.3);
+  --card-hover-bg: rgb(22 32 56 / 0.85);
+  --spotlight-scrim: rgb(2 6 23 / 0.65);
+}
 }
 
 html, body {
@@ -58,38 +275,38 @@ body.app-mode {
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b1120;
+  background: var(--scrollbar-track);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: var(--scrollbar-thumb);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: var(--scrollbar-thumb-hover);
 }
 
 /* Technical CAD / Blueprint subtle grid backgrounds */
 .cad-grid-bg {
   background-size: 24px 24px;
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
 }
 
 .cad-grid-dense {
   background-size: 12px 12px;
   background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line-dense) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line-dense) 1px, transparent 1px);
 }
 
 /* Solid instrument-panel surface (class name kept for existing markup) */
 .glass-panel {
   background: rgb(var(--color-surface-1) / 0.97);
   border: 1px solid rgb(var(--color-border));
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--panel-shadow);
 }
 
 .glass-panel-subtle {
@@ -101,22 +318,22 @@ body.app-mode {
   transition: all 0.15s ease-out;
 }
 .glass-card-interactive:hover {
-  background: rgba(22, 32, 56, 0.85);
+  background: var(--card-hover-bg);
   border-color: rgba(245, 158, 11, 0.35);
   transform: translateY(-1px);
 }
 
 /* Restrained, crisp elevation accents */
 .solar-glow {
-  box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--glow-shadow);
 }
 
 .solar-glow-lg {
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--glow-shadow-lg);
 }
 
 .cyan-glow {
-  box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--glow-shadow);
 }
 
 /* ========================================================================= */

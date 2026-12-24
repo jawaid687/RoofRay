@@ -75,5 +75,17 @@ export function runUiModeTests() {
   assert(guideNeedsSunControls('[data-tour="sun-simulation"]') && guideNeedsSunControls('[data-tour="viz-controls"]') && !guideNeedsSunControls('[data-tour="building-selector"]'), 'Sheet: sun guide steps open the sun controls');
 
   console.log(`\n🎛️ UI mode tests: ${passed} passed, ${failed} failed\n`);
+  // Theme: white by default, dark kept as a choice; a view setting like the UI mode.
+  const themes = memory();
+  const themed = createPreferencesStore(themes, '');
+  assert(themed.getState().theme === 'light', 'Theme: light is the default');
+  themed.getState().toggleTheme();
+  assert(createPreferencesStore(themes, '').getState().theme === 'dark', 'Theme: dark survives a reload');
+  themed.getState().setUiMode('advanced');
+  const kept = createPreferencesStore(themes, '').getState();
+  assert(kept.theme === 'dark' && kept.uiMode === 'advanced', 'Theme: saving one preference keeps the other');
+  assert(createPreferencesStore(themes, '?theme=light').getState().theme === 'light', 'Theme: ?theme= sets the starting theme');
+  assert(createPreferencesStore(memory({ [UI_PREFERENCES_KEY]: '{"uiMode":"advanced","theme":"pink"}' }), '').getState().theme === 'light', 'Theme: an unknown value falls back to light');
+
   return { passed, failed };
 }

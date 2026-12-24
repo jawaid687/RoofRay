@@ -43,7 +43,7 @@ export function PaybackChart({ timeline, cost, currency }: PaybackChartProps) {
           )}
           <line x1="0" x2="100" y1={y(cost)} y2={y(cost)} className="stroke-slate-400" strokeDasharray="4 4" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
           <line x1="0" y1="100" x2="100" y2={y(points[horizon].saved)} className="stroke-success" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-          <line x1="0" x2="100" y1="100" y2="100" className="stroke-slate-700" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" x2="100" y1="100" y2="100" className="stroke-[rgb(var(--border-slate-700))]" strokeWidth="1" vectorEffect="non-scaling-stroke" />
         </svg>
 
         {breakEven !== null && (

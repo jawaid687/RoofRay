@@ -3,6 +3,7 @@ import { useState, useRef, useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 import { Building, RoofObstacle, PlacedPanel } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
+import { usePreferencesStore } from '../store/usePreferencesStore';
 import { useBuildingSwitch } from '../store/useBuildingSwitch';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { SolarPanelMemo } from './SolarPanelMesh';
@@ -84,10 +85,17 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
 
   // Facade tiles at real bay/storey size on each face (X faces span the building length, Z faces its width)
   const storeys = Math.max(1, Math.round(height / FACADE_STOREY_HEIGHT_M));
-  const facadeX = useTiledTexture(getFacadeBayTexture(), Math.max(1, Math.round(length / FACADE_BAY_WIDTH_M)), storeys);
-  const facadeZ = useTiledTexture(getFacadeBayTexture(), Math.max(1, Math.round(width / FACADE_BAY_WIDTH_M)), storeys);
+  const light = usePreferencesStore((s) => s.theme) === 'light';
+  const facadeX = useTiledTexture(getFacadeBayTexture(light), Math.max(1, Math.round(length / FACADE_BAY_WIDTH_M)), storeys);
+  const facadeZ = useTiledTexture(getFacadeBayTexture(light), Math.max(1, Math.round(width / FACADE_BAY_WIDTH_M)), storeys);
   const roofMembrane = useTiledTexture(getRoofMembraneTexture(), Math.max(1, Math.round(width)), Math.max(1, Math.round(length)));
-  const facadeColor = building.color || '#55667b';
+  // White theme: the same building tint, lifted towards white
+  const facadeColor = useMemo(() => {
+    const base = new THREE.Color(building.color || '#55667b');
+    return light ? base.lerp(new THREE.Color('#ffffff'), 0.55) : base;
+  }, [building.color, light]);
+  // Roof outlines need a deeper blue on a pale roof
+  const outlineColor = light ? '#0369a1' : '#38bdf8';
   const facadeEmissive = isSelected ? '#38bdf8' : hovered ? '#f59e0b' : '#000000';
   const facadeEmissiveIntensity = isSelected ? 0.06 : hovered ? 0.05 : 0;
 
@@ -249,7 +257,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
       {/* Ground-floor plinth band (decorative, not a shading occluder) */}
       <mesh position={[0, 0.45, 0]} receiveShadow>
         <boxGeometry args={[width + 0.08, 0.9, length + 0.08]} />
-        <meshStandardMaterial color="#3a4352" roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial color={light ? '#8a93a1' : '#3a4352'} roughness={0.9} metalness={0.05} />
       </mesh>
 
       {/* Rooftop Base Surface (Flat roof) */}
@@ -271,7 +279,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
         <planeGeometry args={[width, length]} />
         <meshStandardMaterial
           map={roofMembrane}
-          color="#8d99a8"
+          color={light ? '#aab3bf' : '#8d99a8'}
           roughness={0.9}
           metalness={0.02}
         />
@@ -323,7 +331,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
               </mesh>
               <lineSegments>
                 <edgesGeometry args={[new THREE.BoxGeometry(boxW, 0.06, boxL)]} />
-                <lineBasicMaterial color="#38bdf8" linewidth={2} />
+                <lineBasicMaterial color={outlineColor} linewidth={2} />
               </lineSegments>
             </group>
           );
@@ -359,7 +367,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
             <edgesGeometry
               args={[new THREE.BoxGeometry(width + 0.8, 0.1, length + 0.8)]}
             />
-            <lineBasicMaterial color="#38bdf8" linewidth={2} />
+            <lineBasicMaterial color={outlineColor} linewidth={2} />
           </lineSegments>
           {/* Subtle ground glow plane */}
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
@@ -435,6 +443,7 @@ function ObstacleShape({
   obstacle: RoofObstacle;
   roofHeight: number;
 }) {
+  const light = usePreferencesStore((s) => s.theme) === 'light';
   const { relX, relZ, width, length, height, type } = obstacle;
   const posY = roofHeight + height / 2;
 
@@ -478,7 +487,7 @@ function ObstacleShape({
           {/* Concrete Penthouse Room (Architectural concrete masonry) */}
           <mesh castShadow receiveShadow>
             <boxGeometry args={[width, height, length]} />
-            <meshStandardMaterial color="#54657a" roughness={0.75} metalness={0.1} />
+            <meshStandardMaterial color={light ? '#9aa6b5' : '#54657a'} roughness={0.75} metalness={0.1} />
           </mesh>
           {/* Rooftop access door */}
           <mesh position={[0, -height * 0.15, length / 2 + 0.02]}>
@@ -488,7 +497,7 @@ function ObstacleShape({
           {/* Roof coping slab */}
           <mesh position={[0, height / 2 + 0.05, 0]} castShadow>
             <boxGeometry args={[width + 0.2, 0.1, length + 0.2]} />
-            <meshStandardMaterial color="#3b4b5f" roughness={0.65} />
+            <meshStandardMaterial color={light ? '#7d8a9a' : '#3b4b5f'} roughness={0.65} />
           </mesh>
         </group>
       );

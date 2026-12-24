@@ -169,7 +169,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             ticks={yearTicks}
             columns={cashFlow.map((y) => ({ value: y.cumulative, tip: `${fillText(copy.yearTick, { year: y.year })}\n${money(y.cumulative)}` }))}
           />
-          <Legend items={[{ color: '#E66767', label: visual.payingBack }, { color: '#34B37E', label: visual.profit }]} />
+          <Legend items={[{ color: '#E66767', label: visual.payingBack }, { color: 'var(--chart-good)', label: visual.profit }]} />
         </ChartCard>
       )}
       {advanced && <DetailViews part="assumptions" />}

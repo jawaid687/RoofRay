@@ -33,9 +33,9 @@ export const RoofRayLogo: React.FC<RoofRayLogoProps> = ({
 
           {/* Roof Crest & Ridge Gradient */}
           <linearGradient id="rr-ridge-gradient" x1="5" y1="11" x2="27" y2="21" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="50%" stopColor="#e2e8f0" />
-            <stop offset="100%" stopColor="#94a3b8" />
+            <stop offset="0%" style={{ stopColor: 'var(--logo-ridge-1)' }} />
+            <stop offset="50%" style={{ stopColor: 'var(--logo-ridge-2)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--logo-ridge-3)' }} />
           </linearGradient>
 
           {/* Photovoltaic Array Outline Gradient */}
@@ -46,8 +46,8 @@ export const RoofRayLogo: React.FC<RoofRayLogoProps> = ({
 
           {/* Deep Navy Container Backdrop */}
           <linearGradient id="rr-bg-gradient" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0f172a" />
-            <stop offset="100%" stopColor="#020617" />
+            <stop offset="0%" style={{ stopColor: 'var(--logo-tile-1)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--logo-tile-2)' }} />
           </linearGradient>
         </defs>
 
@@ -59,7 +59,7 @@ export const RoofRayLogo: React.FC<RoofRayLogoProps> = ({
           width="30.5"
           height="30.5"
           rx="7.25"
-          stroke="#334155"
+          style={{ stroke: 'var(--logo-edge)' }}
           strokeOpacity="0.7"
           strokeWidth="1.5"
         />
@@ -80,7 +80,7 @@ export const RoofRayLogo: React.FC<RoofRayLogoProps> = ({
         {/* Photovoltaic Solar Panel Array Structure */}
         <polygon
           points="8,21 16,14 24,21 22.5,27 9.5,27"
-          fill="#090d16"
+          style={{ fill: 'var(--logo-cell)' }}
           stroke="url(#rr-pv-gradient)"
           strokeWidth="1.3"
           strokeLinejoin="round"

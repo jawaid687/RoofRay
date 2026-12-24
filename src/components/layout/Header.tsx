@@ -9,6 +9,7 @@ import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { switchUiMode } from '../../store/uiMode';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { RoofRayLogo } from '../ui/RoofRayLogo';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { headerMenuKeyAction } from './workspaceLayout';
 
 export function Header() {
@@ -33,7 +34,7 @@ export function Header() {
             title={t.nav.landingTitle}
           >
             <RoofRayLogo size={28} />
-            <span className="text-base font-bold tracking-tight text-white font-sans max-[399px]:sr-only">
+            <span className="text-base font-bold tracking-tight text-white font-sans max-[339px]:sr-only">
               RoofRay
             </span>
           </div>
@@ -41,7 +42,8 @@ export function Header() {
         </div>
 
         {/* Phones (below 640px): every action is in one menu, so the header stays one compact row */}
-        <div className="sm:hidden">
+        <div className="sm:hidden flex items-center gap-2">
+          <ThemeToggle className="w-11 h-11 flex items-center justify-center" />
           <HeaderMenu />
         </div>
 
@@ -67,6 +69,8 @@ export function Header() {
               { value: 'advanced', label: t.app.uiModeAdvanced },
             ]}
           />
+
+          <ThemeToggle />
 
           {/* Language Switcher */}
           <button
