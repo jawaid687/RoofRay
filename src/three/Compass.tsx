@@ -86,7 +86,7 @@ export function Compass() {
       {/* 1. North Marker (Azimuth 0° along -Z) */}
       <group position={[0, 0, -PERIMETER_RADIUS]}>
         <sprite position={[0, 2.2, 0]} scale={[6.0, 3.0, 1]}>
-          <spriteMaterial map={northTexture} depthTest={false} transparent />
+          <spriteMaterial map={northTexture} transparent />
         </sprite>
         {/* Subtle ground anchor point */}
         <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -98,7 +98,7 @@ export function Compass() {
       {/* 2. East Marker (Azimuth 90° along +X) */}
       <group position={[PERIMETER_RADIUS, 0, 0]}>
         <sprite position={[0, 2.2, 0]} scale={[5.6, 2.8, 1]}>
-          <spriteMaterial map={eastTexture} depthTest={false} transparent />
+          <spriteMaterial map={eastTexture} transparent />
         </sprite>
         <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[1.2, 24]} />
@@ -109,7 +109,7 @@ export function Compass() {
       {/* 3. South Marker (Azimuth 180° along +Z) */}
       <group position={[0, 0, PERIMETER_RADIUS]}>
         <sprite position={[0, 2.2, 0]} scale={[5.6, 2.8, 1]}>
-          <spriteMaterial map={southTexture} depthTest={false} transparent />
+          <spriteMaterial map={southTexture} transparent />
         </sprite>
         <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[1.2, 24]} />
@@ -120,7 +120,7 @@ export function Compass() {
       {/* 4. West Marker (Azimuth 270° along -X) */}
       <group position={[-PERIMETER_RADIUS, 0, 0]}>
         <sprite position={[0, 2.2, 0]} scale={[5.6, 2.8, 1]}>
-          <spriteMaterial map={westTexture} depthTest={false} transparent />
+          <spriteMaterial map={westTexture} transparent />
         </sprite>
         <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[1.2, 24]} />

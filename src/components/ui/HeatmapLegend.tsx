@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, Palette, RotateCcw } from 'lucide-react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { RotateCcw } from 'lucide-react';
 import {
   usePanelYieldView,
   getBestPanelKWh,
@@ -10,49 +9,29 @@ import {
   YIELD_SCALE_FLOOR,
 } from '../../three/panelYieldView';
 
-/**
- * Toggle and legend for the per-panel yield colouring. Shown whenever the selected roof has
- * placed panels, independently of the roof heatmap.
- */
-function PanelYieldLegend({ inPopover = false }: { inPopover?: boolean }) {
-  const { t } = useLanguage();
-  const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
-  const placedPanels = useSolarStore((s) => s.placedPanels);
-  const enabled = usePanelYieldView((s) => s.enabled);
-  const setEnabled = usePanelYieldView((s) => s.setEnabled);
+/** Shows one of the two roof colourings. The store already keeps them from showing together. */
+export function chooseRoofColours(view: 'panels' | 'exposure') {
+  const solar = useSolarStore.getState();
+  if (view === 'panels') {
+    solar.setShowHeatmap(false);
+    usePanelYieldView.getState().setEnabled(true);
+  } else {
+    solar.setHeatmapMode('annual');
+    solar.setShowHeatmap(true);
+  }
+}
 
-  if (!selectedBuildingId || placedPanels.length === 0) return null;
+/** Legend for the per-panel yield colouring. */
+function PanelYieldLegend() {
+  const { t } = useLanguage();
+  const placedPanels = useSolarStore((s) => s.placedPanels);
 
   const best = Math.round(getBestPanelKWh(placedPanels));
   const worst = Math.round(getWorstPanelKWh(placedPanels));
   const total = Math.round(placedPanels.reduce((sum, p) => sum + (p.annualKWh ?? 0), 0));
 
   return (
-    <div
-      id="yield-legend"
-      className={
-        inPopover
-          ? 'text-xs text-primary'
-          : 'absolute top-2 right-2 lg:top-16 lg:right-4 z-10 glass-panel bg-surface-1/95 rounded-xl p-3 text-xs text-primary pointer-events-auto shadow-xl border border-default w-[220px] max-lg:max-w-[calc(100%-7.5rem)]'
-      }
-    >
-      <button
-        onClick={() => {
-          // Panel colours and the roof heatmap share the same green/red language, so turning
-          // panel colours on hides the roof heatmap to keep the two readings apart.
-          if (!enabled) useSolarStore.getState().setShowHeatmap(false);
-          setEnabled(!enabled);
-        }}
-        aria-pressed={enabled}
-        className={`w-full flex items-center justify-between gap-2 font-semibold ${inPopover ? 'min-h-11' : ''} ${enabled ? 'text-success' : 'text-primary hover:text-white'}`}
-      >
-        <span>{t.panelYield.title}</span>
-        <span className={`px-1.5 py-0.5 rounded text-xs font-mono border ${enabled ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-surface-2 border-strong text-secondary'}`}>
-          {enabled ? t.panelYield.on : t.panelYield.off}
-        </span>
-      </button>
-      {enabled && (
-        <div className="mt-2 space-y-1.5">
+    <div id="yield-legend" className="space-y-1.5 text-xs text-primary">
           <div
             className="w-full h-2.5 rounded border border-strong/60"
             style={{ background: `linear-gradient(to right, ${YIELD_COLOR_STOPS.join(', ')})` }}
@@ -61,44 +40,12 @@ function PanelYieldLegend({ inPopover = false }: { inPopover?: boolean }) {
             <span>{t.panelYield.ofBest.replace('{pct}', String(Math.round(YIELD_SCALE_FLOOR * 100)))}</span>
             <span>{t.panelYield.bestPanel}</span>
           </div>
-          <div className="hidden lg:flex justify-between text-xs font-mono text-secondary pt-1 border-t border-default">
+          <div className="flex justify-between text-xs font-mono text-secondary pt-1 border-t border-default">
             <span>{worst}–{best} {t.common.kwhPerYear}</span>
             <span className="text-accent">Σ {total.toLocaleString()}</span>
           </div>
-          <div className="hidden lg:block text-xs text-secondary">{t.panelYield.hint}</div>
-        </div>
-      )}
+          <div className="text-xs text-secondary">{t.panelYield.hint}</div>
     </div>
-  );
-}
-
-export function HeatmapLegend() {
-  const [isOpen, setIsOpen] = useState(false);
-  const { t } = useLanguage();
-  const showHeatmap = useSolarStore((s) => s.showHeatmap);
-  const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
-
-  if (!showHeatmap || !selectedBuildingId) return <PanelYieldLegend />;
-
-  return (
-    <>
-    <PanelYieldLegend />
-    <div data-tour="heatmap-legend" className="max-lg:z-20 absolute top-14 left-2 lg:top-16 lg:left-4 max-h-[calc(100%-4rem)] overflow-y-auto lg:max-h-none lg:overflow-visible z-10 glass-panel bg-surface-1/95 rounded-xl p-3 text-xs text-primary pointer-events-auto shadow-xl border border-default max-w-[260px]">
-      {/* Narrow screens: the key opens on request so it does not cover the roof */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        className="lg:hidden w-full flex items-center justify-between gap-2 font-semibold"
-      >
-        <span>{t.viewportControls.heatmap}</span>
-        {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-      </button>
-      <div className={`${isOpen ? 'block mt-2' : 'hidden'} lg:block lg:mt-0`}>
-      <HeatmapKeyBody />
-      </div>
-    </div>
-    </>
   );
 }
 
@@ -222,80 +169,44 @@ function HeatmapKeyBody() {
   );
 }
 
-/**
- * U4 phone and portrait-tablet layout: one chip at the top left of the 3D view replaces the floating
- * yield legend and heatmap key. It opens a small popover holding both (Escape or a second tap closes).
- */
-export function LegendChip() {
+/** The colour keys of the 3D view, shown inside the sun card, with the switch between them. */
+export function SunKey() {
   const { t } = useLanguage();
-  const [isOpen, setIsOpen] = useState(false);
   const showHeatmap = useSolarStore((s) => s.showHeatmap);
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
   const hasPanels = useSolarStore((s) => s.placedPanels.length > 0);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  const showKey = showHeatmap && !!selectedBuildingId;
-  const showYield = !!selectedBuildingId && hasPanels;
-  const visible = showKey || showYield;
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onDown = (e: PointerEvent) => {
-      if (!wrapRef.current?.contains(e.target as Node)) setIsOpen(false);
-    };
-    document.addEventListener('pointerdown', onDown);
-    return () => document.removeEventListener('pointerdown', onDown);
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!visible) setIsOpen(false);
-  }, [visible]);
-
-  if (!visible) return null;
+  const panelColours = usePanelYieldView((s) => s.enabled);
+  const view = panelColours ? 'panels' : showHeatmap ? 'exposure' : 'none';
 
   return (
-    <div
-      ref={wrapRef}
-      data-tour="heatmap-legend"
-      className="absolute top-2 left-2 z-20 max-w-[calc(100%-4.5rem)] pointer-events-auto"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && isOpen) {
-          e.stopPropagation();
-          setIsOpen(false);
-          buttonRef.current?.focus();
-        }
-      }}
-    >
-      <button
-        ref={buttonRef}
-        type="button"
-        id="legend-chip"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        aria-controls="legend-popover"
-        className="min-h-11 px-3 rounded-xl glass-panel bg-surface-1/95 border border-default shadow-xl flex items-center gap-2 text-xs font-semibold text-primary"
-      >
-        <Palette className="w-4 h-4 text-accent" aria-hidden="true" />
-        <span>{t.app.legendChip}</span>
-        {isOpen ? <ChevronUp className="w-4 h-4" aria-hidden="true" /> : <ChevronDown className="w-4 h-4" aria-hidden="true" />}
-      </button>
-      {isOpen && (
-        <div
-          id="legend-popover"
-          role="region"
-          aria-labelledby="legend-chip"
-          className="mt-2 w-[min(17rem,calc(100vw-1rem))] overflow-y-auto glass-panel bg-surface-1/95 rounded-xl border border-default shadow-xl p-3 space-y-3 text-xs text-primary"
-          style={{ maxHeight: 'max(8rem, calc(50dvh - 8rem))' }}
-        >
-          {showYield && <PanelYieldLegend inPopover />}
-          {showKey && (
-            <div className={showYield ? 'pt-3 border-t border-default' : ''}>
-              <HeatmapKeyBody />
-            </div>
-          )}
+    <div id="sun-key" className="rounded-lg border border-default p-2.5 space-y-2.5 text-xs">
+      {selectedBuildingId && hasPanels && (
+        <div data-testid="colour-switch" role="group" aria-label={t.app.legendChip} className="relative mx-auto w-full max-w-xs grid grid-cols-2 p-1 rounded-full bg-bg border border-default">
+          {/* the filled pill slides under whichever side is chosen */}
+          <span
+            data-testid="switch-thumb"
+            aria-hidden="true"
+            className={`absolute top-1 bottom-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-accent transition-transform duration-300 ease-out motion-reduce:transition-none ${
+              view === 'exposure' ? 'translate-x-full' : 'translate-x-0'
+            } ${view === 'none' ? 'invisible' : ''}`}
+          />
+          {([['panels', t.panelYield.title], ['exposure', t.heatmapLegend.annualExposure]] as const).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => chooseRoofColours(value)}
+              aria-pressed={view === value}
+              className={`relative px-2 py-1.5 max-lg:min-h-11 rounded-full text-center text-xs font-semibold leading-tight transition-colors duration-300 ${
+                view === value ? 'text-bg' : 'text-secondary hover:text-primary'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       )}
+      {selectedBuildingId && panelColours && hasPanels && <PanelYieldLegend />}
+      {selectedBuildingId && showHeatmap && <HeatmapKeyBody />}
     </div>
   );
 }

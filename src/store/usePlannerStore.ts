@@ -1,5 +1,5 @@
 /**
- * Navigation state of the three-step Planner. The planning inputs themselves stay in
+ * Navigation state of the two-step Planner. The planning inputs themselves stay in
  * useSolarStore; this store only remembers where the user is, what is expanded, and the text
  * of the one field that can hold an invalid value while it is being typed.
  */
@@ -7,9 +7,10 @@
 import { create } from 'zustand';
 import { useSolarStore } from './useSolarStore';
 import { useGuidanceStore } from './useGuidanceStore';
+import { PANEL_TYPES } from '../data/panelTypes';
 
-export const PLANNER_STEP_COUNT = 3;
-export const PLANNER_STEPS = { location: 0, energy: 1, review: 2 } as const;
+export const PLANNER_STEP_COUNT = 2;
+export const PLANNER_STEPS = { location: 0, energy: 1 } as const;
 export const MIN_MONTHLY_KWH = 100;
 export const MAX_MONTHLY_KWH = 25000;
 
@@ -146,7 +147,7 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
   },
 
   generate: async () => {
-    const blocked = firstBlockedStep(PLANNER_STEPS.review);
+    const blocked = firstBlockedStep(PLANNER_STEP_COUNT);
     if (blocked !== null) {
       set({ step: blocked, attemptedStep: blocked });
       return;
@@ -155,15 +156,18 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
     // The button is disabled in these states; this also covers a second click in the same frame.
     if (!solar.getSelectedBuilding() || solar.analysisStatus !== 'analyzed' || solar.layoutStatus === 'generating') return;
     const previousPanels = solar.placedPanels;
+    // One panel size is offered. A project saved with another keeps it until the user generates anew.
+    if (solar.selectedPanelTypeId !== PANEL_TYPES[0].id) solar.setSelectedPanelType(PANEL_TYPES[0].id);
     await solar.generateSolarLayout();
 
     // A first layout the user asked for is where the introduction leads, so it closes and leaves the
     // roof in view. Only this button does that: the demo and manual placement do not come through here.
     const { layoutStatus, placedPanels } = useSolarStore.getState();
     const guidance = useGuidanceStore.getState();
-    if (layoutStatus === 'generated' && placedPanels !== previousPanels && placedPanels.length > 0 && guidance.isStartCardOpen) {
-      guidance.closeStartCard('completed');
-    }
+    if (layoutStatus !== 'generated' || placedPanels === previousPanels || placedPanels.length === 0) return;
+    if (guidance.isStartCardOpen) guidance.closeStartCard('completed');
+    // The plan is ready, so move on to what it earns.
+    useGuidanceStore.getState().notifyTabChange('analytics');
   },
 
   reset: () => set(initialState),
@@ -176,7 +180,7 @@ export function showPlannerStep(step: number) {
 }
 
 // The guided demo fills in the plan by itself, so the Planner follows it from step to step.
-const DEMO_STEP_TO_PLANNER_STEP = [0, 0, 0, 0, 1, 2, 2];
+const DEMO_STEP_TO_PLANNER_STEP = [0, 0, 0, 0, 1, 1, 1];
 useSolarStore.subscribe((state, previous) => {
   if (state.demoStep === previous.demoStep || state.demoStep === 0) return;
   const step = DEMO_STEP_TO_PLANNER_STEP[state.demoStep] ?? 0;

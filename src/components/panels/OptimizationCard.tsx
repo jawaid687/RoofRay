@@ -52,15 +52,17 @@ export function OptimizationCard() {
   const optimizationMode = useSolarStore((s) => s.optimizationMode);
   const setOptimizationMode = useSolarStore((s) => s.setOptimizationMode);
 
+  const names: Record<OptimizationMode, string> = {
+    need: t.visual.need,
+    max_generation: t.visual.maxPower,
+    lowest_cost: t.visual.lowCost,
+    balanced: t.visual.bestValue,
+  };
+
   return (
     <div className="space-y-2">
-      <div className="text-xs font-semibold text-secondary flex items-center gap-1.5">
-        <Target className="w-4 h-4 text-success" />
-        {t.planner.review.goal}
-      </div>
-      <p className="text-xs text-muted">{t.planner.goalHelp}</p>
-
-      <div className="space-y-2">
+      <h3 className="text-xs font-semibold text-secondary">{t.planner.review.goal}</h3>
+      <div className="grid grid-cols-2 gap-2">
         {getOptimizationModes(t).map((mode) => {
           const Icon = mode.icon;
           const isSelected = optimizationMode === mode.id;
@@ -69,22 +71,16 @@ export function OptimizationCard() {
             <button
               key={mode.id}
               type="button"
+              data-choice="goal"
               onClick={() => setOptimizationMode(mode.id)}
               aria-pressed={isSelected}
-              className={`w-full text-left p-3 rounded-xl border transition-colors ${
+              title={mode.description}
+              className={`min-w-0 min-h-20 p-2 rounded-xl border flex flex-col items-center justify-center gap-1.5 transition-colors ${
                 isSelected ? 'border-sky-400 bg-sky-950/40' : 'border-default bg-surface-1 hover:bg-surface-2'
               }`}
             >
-              <span className="flex items-center justify-between gap-2 mb-1">
-                <span className="flex items-center gap-2">
-                  <Icon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-info' : 'text-secondary'}`} />
-                  <span className="text-xs font-bold text-white">{mode.title}</span>
-                </span>
-                {mode.id === 'balanced' && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-info">{mode.badge}</span>
-                )}
-              </span>
-              <span className="block text-xs text-secondary pl-6">{mode.description}</span>
+              <Icon className={`w-6 h-6 ${isSelected ? 'text-info' : 'text-secondary'}`} aria-hidden="true" />
+              <span className="text-xs font-semibold text-primary text-center leading-snug">{names[mode.id]}</span>
             </button>
           );
         })}

@@ -27,6 +27,7 @@ type CalculatePosition = NonNullable<React.ComponentProps<typeof Html>['calculat
 import { PanelDetails } from '../components/ui/PanelDetails';
 import { panelDetailRows } from '../components/ui/panelDetailRows';
 import { usePanelMove } from './usePanelMove';
+import { canEditByHand } from '../store/uiMode';
 
 interface SolarPanelMeshProps {
   panel: PlacedPanel;
@@ -136,7 +137,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
         }
         if (placementMode === 'select') {
           e.stopPropagation();
-          document.body.style.cursor = 'grab';
+          document.body.style.cursor = canEditByHand() ? 'grab' : 'pointer';
         }
       }}
       onPointerOut={() => {

@@ -55,10 +55,12 @@ export default {
       },
       keyframes: {
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
+        'tab-in': { from: { opacity: '0', transform: 'translateX(24px)' }, to: { opacity: '1', transform: 'none' } },
         'pulse-subtle': { '0%, 100%': { opacity: '1' }, '50%': { opacity: '0.82' } },
       },
       animation: {
         'fade-in': 'fade-in 180ms ease-out both',
+        'tab-in': 'tab-in 280ms ease-out',
         'pulse-subtle': 'pulse-subtle 2.4s ease-in-out infinite',
       },
       fontFamily: {

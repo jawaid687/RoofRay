@@ -25,3 +25,13 @@ export function switchUiMode(mode: UiMode): void {
 
 /** Editing the layout by hand (keys and panel dragging) is hidden in Simple Mode. */
 export const manualEditingEnabled = (mode: UiMode): boolean => mode === 'advanced';
+
+/** Moving, rotating and deleting panels belong to Manual Studio; other tabs only look at the roof. */
+export const canEditByHand = (): boolean =>
+  manualEditingEnabled(usePreferencesStore.getState().uiMode) && useGuidanceStore.getState().activeSectionTab === 'manual';
+
+// A placing tool left on would keep adding panels from another tab's clicks.
+useGuidanceStore.subscribe((state, previous) => {
+  if (previous.activeSectionTab !== 'manual' || state.activeSectionTab === 'manual') return;
+  if (useSolarStore.getState().placementMode !== 'select') useSolarStore.getState().setPlacementMode('select');
+});

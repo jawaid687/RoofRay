@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Sun, X, Zap } from 'lucide-react';
 import { useGuidanceStore, START_CARD_STEP_COUNT } from '../../store/useGuidanceStore';
-import { showPlannerStep, usePlannerStore } from '../../store/usePlannerStore';
+import { PLANNER_STEPS, showPlannerStep, usePlannerStore } from '../../store/usePlannerStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useWideScreen } from './useWideScreen';
@@ -11,7 +11,7 @@ import { useWideScreen } from './useWideScreen';
 const PAGES = [
   { key: 'building', plannerStep: 'location', Icon: Building2 },
   { key: 'energy', plannerStep: 'energy', Icon: Zap },
-  { key: 'solar', plannerStep: 'review', Icon: Sun },
+  { key: 'solar', plannerStep: 'energy', Icon: Sun },
 ] as const;
 
 const SECONDARY =
@@ -51,7 +51,7 @@ export function StartCard({ viewport = null, placement = 'canvas' }: { viewport?
   const { key, plannerStep: plannerKey, Icon } = PAGES[index];
   const page = copy.steps[key];
   const isLast = index === START_CARD_STEP_COUNT - 1;
-  const onStep = activeTab === 'planner' && plannerStep === index;
+  const onStep = activeTab === 'planner' && plannerStep === PLANNER_STEPS[plannerKey];
   const fill = (text: string) =>
     text
       .replace('{generate}', t.optimization.runOptimization)

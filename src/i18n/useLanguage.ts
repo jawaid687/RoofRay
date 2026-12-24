@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Language, translations, TranslationSchema } from './translations';
 
+
 interface LanguageStore {
   language: Language;
   setLanguage: (lang: Language) => void;

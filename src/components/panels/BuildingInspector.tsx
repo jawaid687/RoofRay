@@ -1,8 +1,9 @@
 import { useSolarStore } from '../../store/useSolarStore';
 import { useBuildingSwitch } from '../../store/useBuildingSwitch';
+import { useChosen } from '../../store/usePlanChoices';
 import { useLanguage } from '../../i18n/useLanguage';
 import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
-import { Building2, Box, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Building2, Box, CheckCircle2 } from 'lucide-react';
 
 const roofArea = (width: number, length: number) => Math.round(width * length * 10) / 10;
 
@@ -12,7 +13,8 @@ export function BuildingPicker({ error }: { error: string | null }) {
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
   const buildings = useSolarStore((s) => s.buildings);
   const requestBuildingSwitch = useBuildingSwitch((s) => s.request);
-  const building = buildings.find((b) => b.id === selectedBuildingId);
+  const chosen = useChosen().building;
+  const building = chosen ? buildings.find((b) => b.id === selectedBuildingId) : undefined;
 
   return (
     <div data-tour="building-inspector" className="space-y-1.5">
@@ -20,10 +22,6 @@ export function BuildingPicker({ error }: { error: string | null }) {
         <span className="flex items-center gap-1.5">
           <Building2 className="w-4 h-4 text-info" />
           {t.planner.building}
-        </span>
-        <span className="flex items-center gap-1 text-xs text-success font-mono">
-          <ShieldCheck className="w-3 h-3" />
-          {t.buildingInspector.fixedGeometry}
         </span>
       </label>
       <select
@@ -39,7 +37,7 @@ export function BuildingPicker({ error }: { error: string | null }) {
         {!building && <option value="">{t.planner.chooseBuilding}</option>}
         {buildings.map((b) => (
           <option key={b.id} value={b.id}>
-            {b.name} ({b.width}m × {b.length}m • {t.planner.buildingTypes[b.type] ?? b.type})
+            {b.name}
           </option>
         ))}
       </select>
@@ -47,15 +45,22 @@ export function BuildingPicker({ error }: { error: string | null }) {
         <p id="planner-building-error" role="alert" className="text-xs text-danger">{error}</p>
       )}
       {building && (
-        <p className="text-xs text-secondary">
-          {t.planner.roofSummary
-            .replace('{width}', String(building.width))
-            .replace('{length}', String(building.length))
-            .replace('{area}', String(roofArea(building.width, building.length)))}
-          <br />
-          {t.planner.obstacleCount.replace('{count}', String(building.roofObstacles.length))}
-        </p>
+        <dl data-testid="building-facts" className="grid grid-cols-3 gap-2 text-center">
+          {[
+            [t.visual.width, `${building.width} m`],
+            [t.visual.length, `${building.length} m`],
+            [t.visual.height, `${building.height} m`],
+            [t.visual.roofArea, `${roofArea(building.width, building.length)} m²`],
+            [t.visual.obstacles, String(building.roofObstacles.length)],
+          ].map(([label, value]) => (
+            <div key={label} className="min-w-0 rounded-lg bg-surface-1 border border-default p-2">
+              <dt className="text-[11px] text-muted leading-snug">{label}</dt>
+              <dd className="text-sm font-bold text-primary tabular-nums">{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
+      <p className="text-[11px] text-muted">{t.visual.samples}</p>
     </div>
   );
 }
@@ -65,9 +70,10 @@ export function BuildingDetails() {
   const { t } = useLanguage();
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
   const buildings = useSolarStore((s) => s.buildings);
+  const chosen = useChosen().building;
   const building = buildings.find((b) => b.id === selectedBuildingId);
 
-  if (!building) return null;
+  if (!building || !chosen) return null;
 
   const roofAreaM2 = roofArea(building.width, building.length);
   const roofAreaSqFt = Math.round(roofAreaM2 * SIMULATION_ASSUMPTIONS.sqMetersToSqFeet);

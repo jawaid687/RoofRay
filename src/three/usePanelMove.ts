@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ThreeEvent, useThree } from '@react-three/fiber';
 import { Plane, Raycaster, Vector2, Vector3 } from 'three';
 import type { OrbitControls } from 'three-stdlib';
-import { usePreferencesStore } from '../store/usePreferencesStore';
 import { useSolarStore } from '../store/useSolarStore';
-import { manualEditingEnabled } from '../store/uiMode';
+import { canEditByHand } from '../store/uiMode';
 import { PlacedPanel } from '../types';
 
 type MovePreview = ReturnType<ReturnType<typeof useSolarStore.getState>['previewPanelMove']>;
@@ -40,7 +39,7 @@ export function usePanelMove(panel: PlacedPanel, roofHeight: number, buildingPos
   const startMove = (event: ThreeEvent<PointerEvent>) => {
     if (finishGesture.current || event.pointerType !== 'mouse' || event.button !== 0 ||
       event.shiftKey || event.ctrlKey || event.metaKey || event.altKey ||
-      !manualEditingEnabled(usePreferencesStore.getState().uiMode)) return;
+      !canEditByHand()) return;
 
     const [buildingX, buildingY, buildingZ] = buildingPosition;
     const roof = new Plane(new Vector3(0, 1, 0), -(buildingY + roofHeight));
@@ -68,7 +67,7 @@ export function usePanelMove(panel: PlacedPanel, roofHeight: number, buildingPos
       const state = useSolarStore.getState();
       const current = state.placedPanels.find((item) => item.id === panel.id);
       return state.selectedBuildingId === selectedBuildingId && state.placementMode === 'select' &&
-        state.selectedPanelIds.includes(panel.id) && manualEditingEnabled(usePreferencesStore.getState().uiMode) &&
+        state.selectedPanelIds.includes(panel.id) && canEditByHand() &&
         current?.localX === panel.localX && current.localZ === panel.localZ &&
         current.width === panel.width && current.length === panel.length &&
         current.orientation === panel.orientation && current.tiltDegrees === panel.tiltDegrees &&

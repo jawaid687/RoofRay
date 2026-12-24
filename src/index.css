@@ -285,12 +285,8 @@ body.app-mode {
 }
 
 /* While the first-run card floats over a small 3D view, the yield toggle moves beside the sun button
-   and the heatmap key (information only) waits until the card is closed. The demo banner does the same. */
+   The demo banner does the same. */
 @media (max-width: 1023px) {
-  .workspace-viewport:has(> #start-card, > #demo-banner) [data-tour='heatmap-legend'] {
-    display: none;
-  }
-
   .workspace-viewport:has(> #start-card, > #demo-banner) #yield-legend {
     top: auto;
     bottom: 0.5rem;
@@ -650,6 +646,7 @@ body.app-mode {
 /* Motion utilities defined in tailwind.config.js (animate-fade-in, animate-pulse-subtle). */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
+  .animate-tab-in,
   .animate-pulse-subtle {
     animation: none;
   }

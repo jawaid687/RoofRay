@@ -483,6 +483,7 @@ export interface TranslationSchema {
     needTargetExceedsRoof: string;
   };
   details: {
+    short: Record<'sunlight' | 'cloud' | 'heat' | 'energy' | 'shade' | 'saved' | 'upkeep' | 'averages' | 'noWeather' | 'constant' | 'inverter' | 'gaps' | 'loss' | 'tilt' | 'price' | 'export' | 'ageing' | 'upkeepYear' | 'inverterCost' | 'co2' | 'glass' | 'heatModel' | 'quote' | 'pick' | 'total', string>;
     titles: { monthly: string; panels: string; roof: string; cashFlow: string; assumptions: string; };
     month: string;
     sun: string;
@@ -539,7 +540,6 @@ export interface TranslationSchema {
     steps: {
       location: PlannerStepText;
       energy: PlannerStepText;
-      review: PlannerStepText;
     };
     back: string;
     continue: string;
@@ -696,6 +696,71 @@ export interface TranslationSchema {
     redoAction: string;
     selectAllAction: string;
     moveSlotAction: string;
+  };
+  visual: {
+    tall: string;
+    wide: string;
+    turn: string;
+    power: string;
+    sunlight: string;
+    lessSun: string;
+    minimize: string;
+    need: string;
+    maxPower: string;
+    lowCost: string;
+    bestValue: string;
+    chooseLocation: string;
+    chooseBoth: string;
+    planFirst: string;
+    openPlanner: string;
+    samples: string;
+    width: string;
+    length: string;
+    height: string;
+    roofArea: string;
+    obstacles: string;
+    paybackIn: string;
+    payingBack: string;
+    profit: string;
+    notBill: string;
+    upkeep: string;
+    titles: Record<'savings' | 'payback' | 'net' | 'co2' | 'coverage' | 'cost' | 'paying' | 'cashFlow' | 'breakdown' | 'monthly' | 'gap' | 'yearly' | 'panels' | 'trees' | 'system' | 'placed' | 'sunny' | 'roof' | 'room' | 'shade' | 'reasons' | 'estimate' | 'weather' | 'noWeather' | 'outdated' | 'shortNeed', string>;
+    notes: Record<'system' | 'placed' | 'sunny' | 'roof' | 'room' | 'coverage' | 'shade', string>;
+    why: string;
+    leftOut: string;
+    details: string;
+    savings: string;
+    payback: string;
+    net: string;
+    co2: string;
+    coverage: string;
+    fromGrid: string;
+    estimate: string;
+    cashFlow: string;
+    yearly: string;
+    monthly: string;
+    gap: string;
+    panels: string;
+    roof: string;
+    excellent: string;
+    good: string;
+    low: string;
+    blocked: string;
+    other: string;
+    trees: string;
+    used: string;
+    free: string;
+    shade: string;
+    settings: string;
+    next: string;
+    back: string;
+    panel: string;
+    system: string;
+    reason: string;
+    limit: string;
+    tech: string;
+    breakdown: string;
+    empty: string;
   };
   economics: {
     annualSavings: string;
@@ -1363,8 +1428,8 @@ export const translations: Record<Language, TranslationSchema> = {
       s3Desc: 'Automated placement engines rank roof coordinates by solar yield, balancing capital budget, demand offset, and layout efficiency.',
       p4Title: 'Opaque Financial Decisions',
       p4Desc: 'Homeowners and businesses struggle to verify payback periods, net-metering benefits, and true ROI without trustworthy figures.',
-      s4Title: 'Transparent Economics & AI Advisor',
-      s4Desc: 'Configurable local grid tariffs (BDT / USD), verifiable carbon offsets, and an AI Solar Advisor grounded in official SREDA guidelines.',
+      s4Title: 'Transparent Economics & Solar Buddy',
+      s4Desc: 'Configurable local grid tariffs (BDT / USD), verifiable carbon offsets, and Solar Buddy, an assistant grounded in official SREDA guidelines.',
       problemPrefix: 'Problem',
       solutionPrefix: 'RoofRay Solution',
       problemBadge: 'Problem',
@@ -1386,7 +1451,7 @@ export const translations: Record<Language, TranslationSchema> = {
       f5Desc: 'Deterministic energy calculation modeling panel tilt, azimuth, efficiency derating, and annual kWh yields.',
       f6Title: 'Financial and ROI Analysis',
       f6Desc: 'Configurable utility tariffs (BDT ৳ / USD $), turnkey installation costs, net-metering export credits, and 20-year net benefit projections.',
-      f7Title: 'AI Solar Advisor with Grounded RAG',
+      f7Title: 'Solar Buddy with Grounded RAG',
       f7Desc: 'Server-side LLM synthesis grounded in physical simulation data and authoritative SREDA/NREL technical corpus.',
     },
     workflow: {
@@ -1400,12 +1465,12 @@ export const translations: Record<Language, TranslationSchema> = {
       step3Title: '3. Optimize Panel Layout',
       step3Desc: 'Generate automated panel arrangements matching energy demand, maximizing yield, or minimizing initial CapEx.',
       step4Title: '4. Analyze ROI & Consult AI',
-      step4Desc: 'Review transparent financial returns, payback timelines, and consult the grounded AI Solar Advisor.',
+      step4Desc: 'Review transparent financial returns, payback timelines, and consult Solar Buddy.',
     },
     aiTech: {
       badge: 'Responsible AI Architecture',
       title: 'Physics-Grounded Solar Intelligence',
-      subtitle: 'Our AI Solar Advisor never guesses engineering numbers; it interprets verified physical calculations with regulatory grounding.',
+      subtitle: 'Solar Buddy never guesses engineering numbers; it interprets verified physical calculations with regulatory grounding.',
       groundingTitle: 'Deterministic Physics Grounding',
       groundingDesc: 'Solar raycasting, NOAA sun ephemeris, and physical panel derating establish an unalterable single source of truth.',
       ragTitle: 'Regulatory RAG Retrieval',
@@ -1452,7 +1517,7 @@ export const translations: Record<Language, TranslationSchema> = {
       manualTab: 'Manual Studio',
       analyticsTab: 'Economics',
       rationaleTab: 'Why Plan',
-      aiAdvisorTab: 'AI Advisor',
+      aiAdvisorTab: 'Solar Buddy',
       workspaceTabs: 'Workspace sections',
       uiModeLabel: 'View mode',
       uiModeSimple: 'Simple',
@@ -1766,6 +1831,33 @@ export const translations: Record<Language, TranslationSchema> = {
       needTargetExceedsRoof: 'Demand not fully met: the whole usable roof produces {projected} of {target} kWh/yr ({pct}%).',
     },
     details: {
+      short: {
+        sunlight: 'Sunlight',
+        cloud: 'Lost to cloud',
+        heat: 'Panel heat',
+        energy: 'Energy made',
+        shade: 'Lost to shade',
+        saved: 'Saved each year',
+        upkeep: 'Upkeep each year',
+        averages: 'Monthly averages, not a forecast',
+        noWeather: 'No weather data: best-case figures',
+        constant: 'Prices held the same',
+        inverter: 'Tall bar: new inverter',
+        gaps: 'Kept {margin} m from edges, {buffer} m from objects',
+        loss: 'System losses',
+        tilt: 'Panel tilt',
+        price: 'Price per kWh',
+        export: 'Paid for extra power',
+        ageing: 'Ageing a year',
+        upkeepYear: 'Upkeep a year',
+        inverterCost: 'Inverter in year 10',
+        co2: 'CO₂ per kWh',
+        glass: 'Glass angle loss',
+        heatModel: 'Heat model',
+        quote: 'Get an installer quote before deciding',
+        pick: 'Tap a bar to find that panel',
+        total: 'Whole roof',
+      },
       titles: { monthly: 'Month by month', panels: 'Energy per panel', roof: 'Which parts of the roof are used', cashFlow: '20-year cash flow', assumptions: 'Assumptions and sources' },
       month: 'Month',
       sun: 'Sun kWh/m²',
@@ -1831,7 +1923,6 @@ export const translations: Record<Language, TranslationSchema> = {
       steps: {
         location: { title: 'Location & building', description: 'Choose where you are and which roof to plan.' },
         energy: { title: 'Energy requirements', description: 'Tell us how much electricity you use.' },
-        review: { title: 'Solar setup & review', description: 'Pick panels and a goal, then generate your layout.' },
       },
       back: 'Back',
       continue: 'Continue',
@@ -2018,6 +2109,106 @@ export const translations: Record<Language, TranslationSchema> = {
       selectAllAction: 'Select All',
       moveSlotAction: 'Move Slot',
     },
+    visual: {
+      tall: 'Tall',
+      wide: 'Wide',
+      turn: 'Turn',
+      power: 'Power',
+      sunlight: 'Sunlight',
+      lessSun: '{count} panels get less sun',
+      minimize: 'Minimise',
+      need: 'Cover my use',
+      maxPower: 'Most power',
+      lowCost: 'Lowest cost',
+      bestValue: 'Best value',
+      chooseLocation: 'Choose a location',
+      chooseBoth: 'Choose a location and a building to start',
+      planFirst: 'Finish your plan in the Planner first',
+      openPlanner: 'Go to Planner',
+      samples: 'Sample buildings, not real addresses',
+      width: 'Width',
+      length: 'Length',
+      height: 'Height',
+      roofArea: 'Roof area',
+      obstacles: 'Things on the roof',
+      upkeep: 'Upkeep',
+      paybackIn: 'Pays back in {years} years',
+      payingBack: 'Still paying back',
+      profit: 'Profit',
+      notBill: 'Estimate, not a bill',
+      titles: {
+        savings: 'Yearly savings',
+        payback: 'Payback time',
+        net: '20-year profit',
+        co2: 'CO₂ cut a year',
+        coverage: 'Solar share',
+        cost: 'Setup cost',
+        paying: 'Paying it back',
+        cashFlow: 'Money over 20 years',
+        breakdown: 'Where money goes',
+        monthly: 'Made and used',
+        gap: 'Extra or short',
+        yearly: 'Energy over 20 years',
+        panels: 'Energy per panel',
+        trees: 'Same as trees',
+        system: 'System size',
+        placed: 'Panels',
+        sunny: 'Sunny roof',
+        roof: 'Your roof',
+        room: 'Panels fitted',
+        shade: 'Lost to shade',
+        reasons: 'Why this plan',
+        estimate: 'Estimate only',
+        weather: 'NASA weather data',
+        noWeather: 'Weather not applied',
+        outdated: 'Out of date',
+        shortNeed: 'Below your need',
+      },
+      notes: {
+        system: 'Total panel power',
+        placed: 'On your roof',
+        sunny: 'Good for panels',
+        roof: 'Sun on each part',
+        room: 'Lit ones are placed',
+        coverage: 'From your own roof',
+        shade: 'Per panel, lower is better',
+      },
+      why: 'Why this plan',
+      leftOut: 'Left out',
+      details: 'Details',
+      savings: 'Saved each year',
+      payback: 'Time to earn back the cost',
+      net: 'Profit after 20 years',
+      co2: 'Carbon avoided each year',
+      coverage: 'Electricity covered by solar',
+      fromGrid: 'Still from the grid',
+      estimate: 'These are estimates, not a bill',
+      cashFlow: 'Money in hand, year by year',
+      yearly: 'Solar energy, year by year',
+      monthly: 'Solar made and used, month by month',
+      gap: 'Extra or short, month by month',
+      panels: 'Energy from each panel',
+      roof: 'How your roof can be used',
+      excellent: 'Excellent sun',
+      good: 'Good sun',
+      low: 'Low sun',
+      blocked: 'Blocked by objects',
+      other: 'Edges and other',
+      trees: 'Like planting trees',
+      used: 'Panels placed',
+      free: 'Room for more panels',
+      shade: 'Sun lost to shade',
+      settings: 'Change prices and rates',
+      next: 'Next',
+      back: 'Back',
+      panel: 'Panel',
+      system: 'System size',
+      reason: 'Why this plan',
+      limit: 'Left out',
+      tech: 'How it is built',
+      breakdown: 'Where the 20-year money goes',
+      empty: 'Make a plan first',
+    },
     economics: {
       annualSavings: 'Estimated annual savings',
       perMonth: 'About {amount} a month on average',
@@ -2183,7 +2374,7 @@ export const translations: Record<Language, TranslationSchema> = {
       copyResponse: 'Copy Response',
       retryInquiry: 'Retry Inquiry',
       copySourceLink: 'Copy source link',
-      sendTitle: 'Send to AI Solar Advisor (Enter)',
+      sendTitle: 'Send to Solar Buddy (Enter)',
       title: 'AI Solar Engineering Advisor',
       subtitle: 'Physics-grounded 3D raycast interpretation with SREDA, IEEE, and IEC regulatory grounding.',
       promptPlaceholder: 'Ask specific engineering questions (e.g., net-metering limits, payback period, shading mitigation)...',
@@ -2203,11 +2394,11 @@ export const translations: Record<Language, TranslationSchema> = {
       quickPrompt3: 'Verify Bangladesh SREDA 2025 net metering and capacity limits',
       quickPrompt4: 'Suggest optimal panel tilt angle, orientation, and safety setbacks',
       selectBuildingPrompt: 'Select a Building to Begin',
-      selectBuildingDesc: 'Choose a building in the Planner tab to consult the AI Solar Advisor.',
+      selectBuildingDesc: 'Choose a building in the Planner tab to consult Solar Buddy.',
       fullReport: 'Full Advisory Report',
       consultationError: 'Consultation Error',
       keySetupRequired: 'Gemini API Configuration Required',
-      keySetupDesc: 'For credential security, the AI Solar Advisor runs server-side. To enable live natural-language advisory:',
+      keySetupDesc: 'For credential security, Solar Buddy runs server-side. To enable live natural-language advisory:',
       executiveSummary: 'Executive Advisory Synthesis',
       engineeringRecommendations: 'Engineering Recommendations',
       keyAdvantages: 'Key Advantages',
@@ -2402,7 +2593,7 @@ export const translations: Record<Language, TranslationSchema> = {
       closeBanner: 'Close Tour Banner',
       status1: 'Target building active: {building}...',
       status2: 'Simulating diurnal sun path & shadow casting for {building}...',
-      status4: 'Calibrating {kwh} kWh monthly demand & 450W bifacial modules...',
+      status4: 'Calibrating {kwh} kWh monthly demand & 400W panels...',
       title: 'RoofRay Guided Studio Tour',
       next: 'Next Step',
       previous: 'Previous Step',
@@ -2576,7 +2767,7 @@ export const translations: Record<Language, TranslationSchema> = {
       manualDesc: 'Master panel placement, rotation, setbacks, and heuristic layout.',
       economicsGuide: 'Economics Guide',
       economicsDesc: 'Understand CapEx, payback, tariffs, net metering, and 20-year ROI.',
-      advisorGuide: 'AI Advisor Guide',
+      advisorGuide: 'Solar Buddy Guide',
       advisorDesc: 'Consult the conversational AI engineer grounded in regional regulations.',
       whyPlanGuide: 'Why Plan Guide',
       whyPlanDesc: 'Review engineering rationale, obstacle setbacks, and shade avoidance.',
@@ -2675,7 +2866,7 @@ export const translations: Record<Language, TranslationSchema> = {
       stat3Value: 'শ্রেডা ও এনআরইএল র্যাগ',
       simulatedEphemerisBadge: '৩ডি রে-কাস্টিং এবং লাইভ সৌর অবস্থান',
       heroEngineTitle: 'রিয়েল-টাইম ছায়া বিশ্লেষণ ও সৌর সম্ভাবনা ইঞ্জিন',
-      heroEngineDesc: '০.৮ মিটার গ্রিড রে-কাস্টিং, নোয়া জ্যোতির্বিজ্ঞান সূর্য অবস্থান, স্বয়ংক্রিয় প্যানেল বিন্যাস এবং জেমিনি এআই উপদেষ্টা।',
+      heroEngineDesc: '০.৮ মিটার গ্রিড রে-কাস্টিং, নোয়া জ্যোতির্বিজ্ঞান সূর্য অবস্থান, স্বয়ংক্রিয় প্যানেল বিন্যাস এবং জেমিনি সোলার বন্ধু।',
       launchStudio: 'ইন্টারেক্টিভ ৩ডি স্টুডিও চালু করুন',
       startTour: 'স্বয়ংক্রিয় ট্যুর শুরু করুন',
       diurnalBadge: 'লাইভ দৈনিক সৌর ইঞ্জিন',
@@ -2700,7 +2891,7 @@ export const translations: Record<Language, TranslationSchema> = {
       s3Desc: 'বাজেট, চাহিদা মেটানো বা সর্বোচ্চ উৎপাদন—তিনটি লক্ষ্য অনুযায়ী স্বয়ংক্রিয়ভাবে সেরা স্থানে প্যানেল বসানোর ইঞ্জিন।',
       p4Title: 'অস্পষ্ট আর্থিক ও বিনিয়োগ হিসাব',
       p4Desc: 'সঠিক ট্যারিফ ও খরচ ছাড়া বিনিয়োগ উঠে আসার সময়কাল (Payback) ও নিট-মিটারিং সঞ্চয় যাচাই করা কঠিন।',
-      s4Title: 'স্বচ্ছ অর্থনীতি ও এআই উপদেষ্টা',
+      s4Title: 'স্বচ্ছ অর্থনীতি ও সোলার বন্ধু',
       s4Desc: 'বাংলাদেশি টাকা (৳) বা ডলারে কাস্টম ট্যারিফ নির্ধারণ, নিট সঞ্চয় হিসাব এবং শ্রেডা নির্দেশিকা ভিত্তিক এআই পরামর্শ।',
       problemPrefix: 'সমস্যা',
       solutionPrefix: 'রূফরে সমাধান',
@@ -2737,12 +2928,12 @@ export const translations: Record<Language, TranslationSchema> = {
       step3Title: '৩. প্যানেল বিন্যাস অপ্টিমাইজ',
       step3Desc: 'সর্বোচ্চ উৎপাদন, কম খরচ বা ভারসাম্যপূর্ণ মোডে স্বয়ংক্রিয়ভাবে প্যানেল সাজান অথবা নিজের সুবিধামতো বসান।',
       step4Title: '৪. আর্থিক ফলাফল ও এআই পরামর্শ',
-      step4Desc: 'বিদ্যুৎ উৎপাদন, বিনিয়োগ উঠে আসার সময়কাল, কার্বন হ্রাস এবং এআই উপদেষ্টার কৌশলগত প্রতিবেদন দেখুন।',
+      step4Desc: 'বিদ্যুৎ উৎপাদন, বিনিয়োগ উঠে আসার সময়কাল, কার্বন হ্রাস এবং সোলার বন্ধুর কৌশলগত প্রতিবেদন দেখুন।',
     },
     aiTech: {
       badge: 'দায়িত্বশীল এআই আর্কিটেকচার',
       title: 'পদার্থবিজ্ঞান-নির্ভর সৌর বুদ্ধিমত্তা',
-      subtitle: 'আমাদের এআই উপদেষ্টা অনুমাননির্ভর কোনো হিসাব করে না; এটি যাচাইকৃত সিমুলেশন ডেটার ব্যাখ্যা প্রদান করে।',
+      subtitle: 'আমাদের সোলার বন্ধু অনুমাননির্ভর কোনো হিসাব করে না; এটি যাচাইকৃত সিমুলেশন ডেটার ব্যাখ্যা প্রদান করে।',
       groundingTitle: 'সুনির্দিষ্ট ফিজিক্স ইঞ্জিন',
       groundingDesc: 'নোয়া (NOAA) ও থ্রি.জেএস রে-কাস্টিং সূর্যের উন্নতি কোণ, ছায়া এবং প্রতিটি প্যানেলের কিলোওয়াট উৎপাদন নিশ্চিত করে।',
       ragTitle: 'নলেজ রিট্রিভাল (RAG)',
@@ -2761,13 +2952,13 @@ export const translations: Record<Language, TranslationSchema> = {
       globalTitle: 'আন্তর্জাতিক উপযোগিতা',
       globalDesc: 'বিষুবরেখা থেকে শুরু করে মেরু অঞ্চল পর্যন্ত পৃথিবীর যেকোনো অক্ষাংশ ও দ্রাঘিমাংশে কার্যকর সৌর হিসাব।',
       netMeteringTitle: 'শ্রেডা নেট-মিটারিং তথ্যসূত্র',
-      netMeteringDesc: 'এআই উপদেষ্টার তথ্যভাণ্ডারে স্রেডা ২০২৫ নির্দেশিকা আছে। সাশ্রয়ের হিসাবে লোড, ট্রান্সফরমার বা ফেজ সীমা যাচাই করা হয় না।',
+      netMeteringDesc: 'সোলার বন্ধুর তথ্যভাণ্ডারে স্রেডা ২০২৫ নির্দেশিকা আছে। সাশ্রয়ের হিসাবে লোড, ট্রান্সফরমার বা ফেজ সীমা যাচাই করা হয় না।',
       co2Title: 'কার্বন নিঃসরণ হ্রাস',
       co2Desc: 'পরিবেশ অধিদপ্তরের জাতীয় গ্রিড কম্বাইন্ড মার্জিন (০.৬২ কেজি CO₂/kWh, ২০২১–২০২৩ মেয়াদ) অনুযায়ী গাছ লাগানো ও যানবাহন চলাচলের সমতুল্য হিসাব।',
     },
     cta: {
       headline: 'আপনার ছাদেই রয়েছে পরিচ্ছন্ন শক্তির সম্ভাবনা।',
-      description: 'থ্রি-ডি ছায়া সিমুলেশন, স্বয়ংক্রিয় প্যানেল অপ্টিমাইজেশন এবং এআই উপদেষ্টার মাধ্যমে আজই পরিকল্পনা শুরু করুন।',
+      description: 'থ্রি-ডি ছায়া সিমুলেশন, স্বয়ংক্রিয় প্যানেল অপ্টিমাইজেশন এবং সোলার বন্ধুর মাধ্যমে আজই পরিকল্পনা শুরু করুন।',
       button: 'রূফরে দিয়ে পরিকল্পনা শুরু করুন',
     },
     footer: {
@@ -2789,7 +2980,7 @@ export const translations: Record<Language, TranslationSchema> = {
       manualTab: 'ম্যানুয়াল স্টুডিও',
       analyticsTab: 'অর্থনীতি',
       rationaleTab: 'কেন প্ল্যান করবেন',
-      aiAdvisorTab: 'এআই উপদেষ্টা',
+      aiAdvisorTab: 'সোলার বন্ধু',
       workspaceTabs: 'কাজের বিভাগ',
       uiModeLabel: 'দেখার ধরন',
       uiModeSimple: 'সহজ',
@@ -3103,6 +3294,33 @@ export const translations: Record<Language, TranslationSchema> = {
       needTargetExceedsRoof: 'চাহিদা পুরোপুরি মেটানো যায়নি: পুরো ব্যবহারযোগ্য ছাদ বছরে {target} কিলোওয়াট-ঘণ্টার মধ্যে {projected} কিলোওয়াট-ঘণ্টা ({pct}%) উৎপাদন করে।',
     },
     details: {
+      short: {
+        sunlight: 'রোদ',
+        cloud: 'মেঘে ক্ষতি',
+        heat: 'প্যানেলের তাপ',
+        energy: 'উৎপন্ন বিদ্যুৎ',
+        shade: 'ছায়ায় ক্ষতি',
+        saved: 'প্রতি বছর সাশ্রয়',
+        upkeep: 'প্রতি বছর রক্ষণাবেক্ষণ',
+        averages: 'মাসিক গড়, পূর্বাভাস নয়',
+        noWeather: 'আবহাওয়ার তথ্য নেই: সর্বোচ্চ অনুমান',
+        constant: 'দাম অপরিবর্তিত ধরা',
+        inverter: 'লম্বা দণ্ড: নতুন ইনভার্টার',
+        gaps: 'কিনারা থেকে {margin} মি, বাধা থেকে {buffer} মি দূরে',
+        loss: 'সিস্টেম ক্ষতি',
+        tilt: 'প্যানেলের ঢাল',
+        price: 'প্রতি kWh দাম',
+        export: 'বাড়তি বিদ্যুতের মূল্য',
+        ageing: 'বছরে বার্ধক্য',
+        upkeepYear: 'বছরে রক্ষণাবেক্ষণ',
+        inverterCost: '১০ম বছরে ইনভার্টার',
+        co2: 'প্রতি kWh-এ CO₂',
+        glass: 'কাচের কোণে ক্ষতি',
+        heatModel: 'তাপ মডেল',
+        quote: 'সিদ্ধান্তের আগে ইনস্টলারের দাম নিন',
+        pick: 'প্যানেল খুঁজতে দণ্ডে চাপুন',
+        total: 'পুরো ছাদ',
+      },
       titles: { monthly: 'মাসভিত্তিক হিসাব', panels: 'প্রতি প্যানেলের বিদ্যুৎ', roof: 'ছাদের কোন অংশ ব্যবহৃত হচ্ছে', cashFlow: '২০ বছরের আয়-ব্যয়', assumptions: 'অনুমান ও তথ্যসূত্র' },
       month: 'মাস',
       sun: 'রোদ kWh/m²',
@@ -3168,7 +3386,6 @@ export const translations: Record<Language, TranslationSchema> = {
       steps: {
         location: { title: 'অবস্থান ও ভবন', description: 'আপনার এলাকা এবং যে ছাদের পরিকল্পনা করবেন তা বেছে নিন।' },
         energy: { title: 'বিদ্যুৎ চাহিদা', description: 'আপনি কতটা বিদ্যুৎ ব্যবহার করেন তা জানান।' },
-        review: { title: 'সোলার সেটআপ ও পর্যালোচনা', description: 'প্যানেল ও লক্ষ্য বেছে নিন, তারপর বিন্যাস তৈরি করুন।' },
       },
       back: 'পেছনে',
       continue: 'পরবর্তী',
@@ -3355,6 +3572,106 @@ export const translations: Record<Language, TranslationSchema> = {
       selectAllAction: 'সব নির্বাচন',
       moveSlotAction: 'স্থানান্তর',
     },
+    visual: {
+      tall: 'লম্বা',
+      wide: 'চওড়া',
+      turn: 'ঘোরান',
+      power: 'বিদ্যুৎ ক্ষমতা',
+      sunlight: 'সূর্যালোক',
+      lessSun: '{count}টি প্যানেল কম রোদ পায়',
+      minimize: 'ছোট করুন',
+      need: 'আমার চাহিদা মেটান',
+      maxPower: 'সবচেয়ে বেশি বিদ্যুৎ',
+      lowCost: 'সবচেয়ে কম খরচ',
+      bestValue: 'সেরা মূল্য',
+      chooseLocation: 'একটি এলাকা বেছে নিন',
+      chooseBoth: 'শুরু করতে একটি এলাকা ও একটি ভবন বেছে নিন',
+      planFirst: 'আগে প্ল্যানারে আপনার পরিকল্পনা শেষ করুন',
+      openPlanner: 'প্ল্যানারে যান',
+      samples: 'নমুনা ভবন, আসল ঠিকানা নয়',
+      width: 'প্রস্থ',
+      length: 'দৈর্ঘ্য',
+      height: 'উচ্চতা',
+      roofArea: 'ছাদের আয়তন',
+      obstacles: 'ছাদে থাকা জিনিস',
+      upkeep: 'রক্ষণাবেক্ষণ',
+      paybackIn: '{years} বছরে খরচ উঠে আসে',
+      payingBack: 'খরচ উঠছে',
+      profit: 'লাভ',
+      notBill: 'অনুমান, বিল নয়',
+      titles: {
+        savings: 'বার্ষিক সাশ্রয়',
+        payback: 'খরচ উঠতে সময়',
+        net: '২০ বছরের লাভ',
+        co2: 'বছরে CO₂ কমে',
+        coverage: 'সৌরের অংশ',
+        cost: 'স্থাপন খরচ',
+        paying: 'খরচ ফেরত আসা',
+        cashFlow: '২০ বছরে টাকা',
+        breakdown: 'টাকা কোথায় যায়',
+        monthly: 'উৎপাদন ও ব্যবহার',
+        gap: 'বাড়তি বা ঘাটতি',
+        yearly: '২০ বছরের বিদ্যুৎ',
+        panels: 'প্যানেলপ্রতি বিদ্যুৎ',
+        trees: 'গাছের সমান',
+        system: 'সিস্টেমের আকার',
+        placed: 'প্যানেল',
+        sunny: 'রোদেলা ছাদ',
+        roof: 'আপনার ছাদ',
+        room: 'বসানো প্যানেল',
+        shade: 'ছায়ায় ক্ষতি',
+        reasons: 'কেন এই পরিকল্পনা',
+        estimate: 'শুধু অনুমান',
+        weather: 'নাসার আবহাওয়া',
+        noWeather: 'আবহাওয়া ধরা হয়নি',
+        outdated: 'পুরোনো হিসাব',
+        shortNeed: 'চাহিদার চেয়ে কম',
+      },
+      notes: {
+        system: 'প্যানেলের মোট শক্তি',
+        placed: 'আপনার ছাদে',
+        sunny: 'প্যানেলের উপযোগী',
+        roof: 'কোথায় কত রোদ',
+        room: 'জ্বলাগুলো বসানো',
+        coverage: 'নিজের ছাদ থেকে',
+        shade: 'প্রতি প্যানেলে, কম ভালো',
+      },
+      why: 'কেন এই পরিকল্পনা',
+      leftOut: 'যা বাদ',
+      details: 'বিস্তারিত তথ্য',
+      savings: 'প্রতি বছর সাশ্রয়',
+      payback: 'খরচ উঠে আসতে যত সময়',
+      net: '২০ বছর পরে লাভ',
+      co2: 'প্রতি বছর যত কার্বন কমে',
+      coverage: 'সৌর থেকে পাওয়া বিদ্যুৎ',
+      fromGrid: 'এখনও গ্রিড থেকে',
+      estimate: 'এগুলো অনুমান, বিল নয়',
+      cashFlow: 'বছর অনুযায়ী হাতে থাকা টাকা',
+      yearly: 'বছর অনুযায়ী সৌর বিদ্যুৎ',
+      monthly: 'মাস অনুযায়ী উৎপাদন ও ব্যবহার',
+      gap: 'মাস অনুযায়ী বাড়তি বা ঘাটতি',
+      panels: 'প্রতিটি প্যানেলের বিদ্যুৎ',
+      roof: 'ছাদ যেভাবে কাজে লাগে',
+      excellent: 'চমৎকার রোদ',
+      good: 'ভালো রোদ',
+      low: 'কম রোদ',
+      blocked: 'জিনিসে ঢাকা',
+      other: 'কিনারা ও অন্যান্য',
+      trees: 'যত গাছ লাগানোর সমান',
+      used: 'বসানো প্যানেল',
+      free: 'আরও প্যানেলের জায়গা',
+      shade: 'ছায়ায় হারানো রোদ',
+      settings: 'দাম ও হার বদলান',
+      next: 'পরের ধাপ',
+      back: 'আগের ধাপ',
+      panel: 'প্যানেল',
+      system: 'সিস্টেমের আকার',
+      reason: 'কেন এই পরিকল্পনা',
+      limit: 'যা বাদ পড়েছে',
+      tech: 'যেভাবে তৈরি',
+      breakdown: '২০ বছরের টাকা যেখানে যায়',
+      empty: 'আগে পরিকল্পনা বানান',
+    },
     economics: {
       annualSavings: 'আনুমানিক বার্ষিক সাশ্রয়',
       perMonth: 'গড়ে মাসে প্রায় {amount}',
@@ -3540,7 +3857,7 @@ export const translations: Record<Language, TranslationSchema> = {
       quickPrompt3: 'বাংলাদেশের জন্য স্রেডা ২০২৫ নেট-মিটারিং নির্দেশিকা যাচাই করুন',
       quickPrompt4: 'অনুকূল প্যানেল ওরিয়েন্টেশন এবং সুরক্ষা সেটব্যাকের পরামর্শ দিন',
       selectBuildingPrompt: 'একটি ভবন নির্বাচন করুন',
-      selectBuildingDesc: 'এআই উপদেষ্টার সাথে পরামর্শ করতে প্ল্যানার ট্যাবে একটি ছাদ নির্বাচন করুন।',
+      selectBuildingDesc: 'সোলার বন্ধুর সাথে পরামর্শ করতে প্ল্যানার ট্যাবে একটি ছাদ নির্বাচন করুন।',
       fullReport: 'সম্পূর্ণ রিপোর্ট',
       consultationError: 'পরামর্শ ত্রুটি',
       keySetupRequired: 'জেমিনি এপিআই কি সেটআপ প্রয়োজন',
@@ -3739,7 +4056,7 @@ export const translations: Record<Language, TranslationSchema> = {
       closeBanner: 'ট্যুর ব্যানার বন্ধ করুন',
       status1: 'লক্ষ্য ভবন সক্রিয়: {building}...',
       status2: '{building}-এর জন্য সূর্যের দৈনিক গতিপথ ও ছায়া সিমুলেশন চলছে...',
-      status4: 'মাসিক {kwh} কিলোওয়াট-ঘণ্টা চাহিদা ও ৪৫০ ওয়াটের বাইফেসিয়াল প্যানেল নির্ধারণ করা হচ্ছে...',
+      status4: 'মাসিক {kwh} কিলোওয়াট-ঘণ্টা চাহিদা ও ৪০০ ওয়াটের প্যানেল নির্ধারণ করা হচ্ছে...',
       title: 'রূফরে গাইডেড স্টুডিও ট্যুর',
       next: 'পরবর্তী ধাপ',
       previous: 'পূর্ববর্তী ধাপ',
@@ -3913,7 +4230,7 @@ export const translations: Record<Language, TranslationSchema> = {
       manualDesc: 'প্যানেল বসানো, ঘোরানো, নিরাপত্তা দূরত্ব ও অপ্টিমাইজেশন কৌশল জানুন।',
       economicsGuide: 'ইকোনমিক্স গাইড',
       economicsDesc: 'ক্যাপেক্স, পে-ব্যাক, ট্যারিফ, নেট-মিটারিং ও ২০ বছরের লাভ-ক্ষতি বুঝুন।',
-      advisorGuide: 'এআই উপদেষ্টা গাইড',
+      advisorGuide: 'সোলার বন্ধু গাইড',
       advisorDesc: 'স্থানীয় বিধিমালায় প্রশিক্ষিত এআই ইঞ্জিনিয়ারের সাথে পরামর্শ করুন।',
       whyPlanGuide: 'হোয়াই প্ল্যান গাইড',
       whyPlanDesc: 'প্রকৌশলগত যৌক্তিকতা, বাধা দূরীকরণ ও ছায়া পরিহারের কারণ বুঝুন।',

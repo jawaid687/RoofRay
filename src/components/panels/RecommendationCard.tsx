@@ -2,7 +2,9 @@ import { useMemo } from 'react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { generateSolarRecommendation } from '../../calculations/recommendation';
-import { CheckCircle2, AlertOctagon, Cpu, Lightbulb, HelpCircle, Building2, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, AlertOctagon, Cpu, HelpCircle, Building2, AlertTriangle, ArrowRight, Grid2x2, House, PanelTop, PlugZap, Sun, Zap, type LucideIcon } from 'lucide-react';
+import { Badge, ChartCard, Columns, Donut, Legend, Pictogram, SplitBar, Stat } from '../charts';
+import { panelDetail } from '../../utils/detailView';
 
 interface RecommendationCardProps {
   onNavigateToPlanner?: () => void;
@@ -49,110 +51,108 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
   const hasPanels = placedPanels.length > 0 && !!recommendation && analysisStatus === 'analyzed';
   const isOutdated = layoutStatus === 'outdated';
 
-  // Empty state when no solar plan has been generated yet
-  if (!hasPanels) {
+  const visual = t.visual;
+  const num = (value: number) => Math.round(value).toLocaleString();
+
+  if (!hasPanels || !analysis) {
     return (
-      <div data-tour="why-placement" className="p-6 rounded-2xl bg-surface-1/60 border border-default text-center space-y-4">
-        <div className="w-12 h-12 mx-auto rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-          <HelpCircle className="w-6 h-6 text-success" />
-        </div>
-        <div className="space-y-1.5">
-          <h4 className="text-sm font-bold text-white">{t.recommendation.noPlanTitle}</h4>
-          <p className="text-xs text-secondary max-w-xs mx-auto leading-relaxed">
-            {t.recommendation.noPlanDesc}
-          </p>
-        </div>
+      <div data-tour="why-placement" className="p-6 rounded-2xl bg-surface-1/60 border border-default flex flex-col items-center gap-4">
+        <Badge icon={HelpCircle} label={t.recommendation.noPlanTitle} tip={t.recommendation.noPlanDesc} tone="text-success" />
         {onNavigateToPlanner && (
           <button
+            type="button"
             onClick={onNavigateToPlanner}
-            className="px-4 py-2 rounded-xl bg-accent hover:bg-amber-300 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+            title={t.recommendation.goToPlanner}
+            aria-label={t.recommendation.goToPlanner}
+            className="px-5 py-3 rounded-xl bg-accent hover:bg-amber-300 text-slate-950 inline-flex items-center gap-2"
           >
-            <Building2 className="w-3.5 h-3.5" />
-            <span>{t.recommendation.goToPlanner}</span>
+            <Building2 className="w-5 h-5" aria-hidden="true" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>
     );
   }
 
+  const roof = [
+    { label: visual.excellent, value: analysis.excellentArea, color: '#34B37E' },
+    { label: visual.good, value: analysis.goodArea, color: '#C98500' },
+    { label: visual.low, value: analysis.poorArea, color: '#64748B' },
+    { label: visual.blocked, value: analysis.obstacleArea, color: '#E66767' },
+  ];
+  const rest = analysis.totalRoofArea - roof.reduce((sum, r) => sum + r.value, 0);
+  const slices = [...roof, { label: visual.other, value: Math.max(0, rest), color: '#334155' }].map((r) => ({
+    value: r.value,
+    color: r.color,
+    tip: `${r.label}\n${num(r.value)} m² · ${Math.round((r.value / analysis.totalRoofArea) * 100)}%`,
+  }));
+  const panels = panelDetail(placedPanels);
+  const capacity = Math.max(maxPossiblePanels, placedPanels.length);
+  const covered = Math.min(energy.annualGenerationKWh, energy.annualConsumptionKWh);
+
+  const reasons = (Icon: LucideIcon, title: string, lines: { name: string; note: string }[], tone: string, tour: string) =>
+    lines.length > 0 && (
+      <div data-tour={tour} className="space-y-1">
+        <h4 className={`flex items-center gap-1.5 text-xs font-semibold ${tone}`}>
+          <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+          {title}
+        </h4>
+        <ul className="divide-y divide-default">
+          {lines.map((line) => (
+            <li key={line.name} className="flex items-baseline justify-between gap-3 py-1.5 pl-5 text-xs">
+              <span className="text-primary">{line.name}</span>
+              <span className="text-muted text-right break-words">{line.note}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+
   return (
-    <div className="space-y-3.5">
-      {/* Outdated Notice if settings changed */}
-      {isOutdated && (
-        <div className="p-2.5 rounded-lg bg-amber-950/40 border border-amber-800/60 text-xs text-amber-200 flex items-center gap-2">
-          <AlertTriangle className="w-3.5 h-3.5 text-accent shrink-0" />
-          <span className="text-xs font-medium">{t.recommendation.outdatedDesc}</span>
-        </div>
-      )}
+    <div className="space-y-3" data-testid="why-visual">
+      {isOutdated && <Badge icon={AlertTriangle} label={visual.titles.outdated} tip={t.recommendation.outdatedDesc} tone="text-accent" />}
 
-      <div data-tour="why-placement" className="p-4 rounded-xl bg-gradient-to-b from-sky-950/40 to-slate-900/60 border border-sky-800/40 space-y-3">
-        {/* Title */}
-        <div className="flex items-center gap-2">
-          <Lightbulb className="w-4 h-4 text-accent shrink-0" />
-          <h3 className="text-xs font-bold text-sky-200 uppercase tracking-wider font-mono">
-            {t.recommendation.systemRecommendation}
-          </h3>
-        </div>
+      <div data-tour="why-placement" className="grid grid-cols-3 gap-2">
+        <Stat icon={Zap} tone="text-accent" value={`${energy.installedCapacityKW} kW`} title={visual.titles.system} note={visual.notes.system} />
+        <Stat icon={PanelTop} value={String(placedPanels.length)} title={visual.titles.placed} note={visual.notes.placed} />
+        <Stat icon={Sun} tone="text-success" value={`${num(analysis.recommendedInstallationArea)} m²`} title={visual.titles.sunny} note={visual.notes.sunny} />
+      </div>
 
-        {/* Headline */}
-        <div className="text-sm font-bold text-white tracking-tight leading-snug">
-          {recommendation.headline}
-        </div>
+      <ChartCard icon={House} title={visual.titles.roof} note={visual.notes.roof}>
+        <SplitBar slices={slices} />
+        <Legend items={roof} />
+      </ChartCard>
 
-        {/* Narrative */}
-        <p className="text-xs text-secondary leading-relaxed font-sans">
-          {recommendation.narrative}
-        </p>
+      <div className="grid grid-cols-2 gap-2">
+        <ChartCard icon={Grid2x2} title={visual.titles.room} note={visual.notes.room} aside={<span className="text-sm font-bold text-primary">{placedPanels.length}/{capacity}</span>}>
+          <Pictogram icon={PanelTop} filled={placedPanels.length} total={capacity} tone="text-accent" tip={`${visual.used}: ${placedPanels.length}\n${visual.free}: ${capacity - placedPanels.length}`} />
+        </ChartCard>
+        <ChartCard icon={PlugZap} title={visual.titles.coverage} note={visual.notes.coverage}>
+          <Donut
+            center={`${energy.solarCoveragePercent}%`}
+            slices={[
+              { value: covered, color: '#C98500', tip: `${visual.coverage}: ${num(covered)} kWh` },
+              { value: energy.deficitKWh, color: '#3987E5', tip: `${visual.fromGrid}: ${num(energy.deficitKWh)} kWh` },
+            ]}
+          />
+          <Legend items={[{ color: '#C98500', label: t.economics.solarColumn }, { color: '#3987E5', label: visual.fromGrid }]} />
+        </ChartCard>
+      </div>
 
-        {/* Why this recommendation section */}
-        <div data-tour="why-shading" className="pt-2 border-t border-default/80 space-y-2">
-          <div className="text-xs font-semibold text-primary flex items-center gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
-            <span>{t.recommendation.keyFactors}</span>
-          </div>
-          <ul className="space-y-1.5 pl-1">
-            {recommendation.keyPoints.map((point, i) => (
-              <li key={i} className="text-xs text-secondary flex items-start gap-2">
-                <span className="text-success text-xs leading-none">•</span>
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <ChartCard icon={AlertOctagon} title={visual.titles.shade} note={visual.notes.shade}>
+        <Columns
+          columns={panels.map((p) => ({
+            value: p.shadeLossPercent ?? 0,
+            color: '#E66767',
+            tip: `${visual.panel} ${p.number}\n${p.shadeLossPercent === null ? '—' : `${p.shadeLossPercent.toFixed(1)}%`}`,
+          }))}
+        />
+      </ChartCard>
 
-        {/* Spatial Exclusions (Shade & Obstacle explainability) */}
-        {recommendation.exclusions.length > 0 && (
-          <div data-tour="why-obstacles" className="pt-2 border-t border-default/80 space-y-2">
-            <div className="text-xs font-semibold text-primary flex items-center gap-1.5">
-              <AlertOctagon className="w-3.5 h-3.5 text-accent shrink-0" />
-              <span>{t.recommendation.spatialExclusions}</span>
-            </div>
-            <ul className="space-y-1.5 pl-1">
-              {recommendation.exclusions.map((exclusion, i) => (
-                <li key={i} className="text-xs text-secondary/90 flex items-start gap-2">
-                  <span className="text-accent text-xs leading-none">•</span>
-                  <span>{exclusion}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Technical Highlights */}
-        <div data-tour="why-advantages" className="pt-2 border-t border-default/80 space-y-2">
-          <div className="text-xs font-semibold text-primary flex items-center gap-1.5">
-            <Cpu className="w-3.5 h-3.5 text-info shrink-0" />
-            <span>{t.recommendation.technicalCompliance}</span>
-          </div>
-          <ul className="space-y-1.5 pl-1">
-            {recommendation.technicalHighlights.map((tech, i) => (
-              <li key={i} className="text-xs text-secondary flex items-start gap-2">
-                <span className="text-info text-xs leading-none">•</span>
-                <span>{tech}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div className="rounded-xl border border-default bg-surface-1 p-3 space-y-2">
+        {reasons(CheckCircle2, visual.why, recommendation.brief.keyPoints, 'text-success', 'why-shading')}
+        {reasons(AlertOctagon, visual.leftOut, recommendation.brief.exclusions, 'text-accent', 'why-obstacles')}
+        {reasons(Cpu, visual.details, recommendation.brief.technicalHighlights, 'text-info', 'why-advantages')}
       </div>
     </div>
   );

@@ -209,3 +209,17 @@ STOPPED: Phase 2B (trees, background buildings) needs owner approval.
   Browser scripts must use a freshly started dev server: after edits an old one serves a second copy of
   the store to imported scripts.
 - Owner disliked the result: reverted in `f9fdb8a`. Next: wait for instructions.
+
+## 2026-12-25: graphical redesign (uncommitted; this copy has no `.git`)
+- Economics and Why Plan are charts with hover/tap cards; generating a layout opens Economics; a footer
+  button walks Planner → Economics → Solar Buddy → Why Plan; Bangla shows Bangla digits
+  (`src/i18n/banglaNumbers.ts`).
+- Verified: `npm test`, worker 57/57, `tsc`, build, headless Chrome at 1440×900 and tap at 390×844.
+- Later the same day: Economics cards trimmed, ⓘ buttons removed, Advanced drop-downs turned into charts.
+- Planner: names-only lists, blank until chosen (`usePlanChoices`), one-page Simple planner, header
+  building selector removed, other tabs point to the Planner.
+- Advanced Planner steps 1 and 3 stripped down. `SolarAnalysisCard.tsx` is no longer shown (a test still reads it).
+- Advanced Planner is two steps; one panel size only (400 W, no chooser); the goal is chosen in step 2 and in Simple mode. Sun card: sliding switch between panel colours and exposure.
+- 3D view: compass letters hide behind buildings; colour keys behind an info button on the sun card, which minimises. Old floating-key CSS in index.css is now unused.
+- Open: monthly heatmap has no month picker now; chat panel heading still says
+  "AI Solar Engineering Assistant"; no real-phone check.

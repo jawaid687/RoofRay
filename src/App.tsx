@@ -3,7 +3,7 @@ import { Header } from './components/layout/Header';
 import { Scene } from './three/Scene';
 import { ViewportControls } from './components/layout/ViewportControls';
 import { PanelInspectCard } from './components/ui/PanelInspectCard';
-import { CameraResetChip, HeatmapLegend, LegendChip } from './components/ui/HeatmapLegend';
+import { CameraResetChip } from './components/ui/HeatmapLegend';
 import { DemoTourOverlay } from './components/ui/DemoTourOverlay';
 import { StartCard } from './components/ui/StartCard';
 import { SpotlightTutorial } from './components/ui/SpotlightTutorial';
@@ -21,8 +21,7 @@ import { useBuildingSwitch } from './store/useBuildingSwitch';
 import { WorkspaceSheet } from './components/layout/WorkspaceSheet';
 import { useWorkspaceLayout } from './components/layout/useWorkspaceLayout';
 import { getOverlayPlan } from './components/layout/workspaceLayout';
-import { manualEditingEnabled } from './store/uiMode';
-import { usePreferencesStore } from './store/usePreferencesStore';
+import { canEditByHand } from './store/uiMode';
 
 export function App() {
   const { t } = useLanguage();
@@ -134,8 +133,8 @@ export function App() {
         return;
       }
 
-      // Simple Mode has no hand editing, so its keys do nothing there
-      const canEdit = manualEditingEnabled(usePreferencesStore.getState().uiMode);
+      // Hand-editing keys work only in Manual Studio
+      const canEdit = canEditByHand();
 
       // Select All panels
       if (canEdit && (e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
@@ -199,8 +198,6 @@ export function App() {
           {/* Three.js R3F 3D Canvas */}
           <Scene />
 
-          {/* Legends: floating in side layouts; one key chip on phones */}
-          {overlays.legend === 'floating' ? <HeatmapLegend /> : <LegendChip />}
           {overlays.cameraReset === 'chip' && <CameraResetChip />}
 
           {/* Tapped panel details (touch) */}

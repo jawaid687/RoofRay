@@ -1,5 +1,5 @@
 /** U5: Simple / Advanced view preference. It is a view setting and must never change project data. */
-import { manualEditingEnabled } from '../src/store/uiMode';
+import { canEditByHand, manualEditingEnabled } from '../src/store/uiMode';
 import { trackStaticMode } from '../src/components/layout/heatmapToggle';
 import { guideNeedsSunControls, sheetSnapForGuide } from '../src/components/layout/workspaceLayout';
 import { createPreferencesStore, UI_PREFERENCES_KEY } from '../src/store/usePreferencesStore';
@@ -59,6 +59,16 @@ export function runUiModeTests() {
   assert(snapshot() === before && usePreferencesStore.getState().uiMode === 'advanced', 'UI mode: switching back and forth changes no project data');
 
   assert(!manualEditingEnabled('simple') && manualEditingEnabled('advanced'), 'UI mode: panel editing keys work only in Advanced Studio');
+  // Panels move only inside Manual Studio, and its placement tools do not follow you out.
+  const guide = useGuidanceStore.getState();
+  guide.notifyTabChange('manual');
+  assert(canEditByHand(), 'UI mode: panels can be moved in Manual Studio');
+  solar.getState().setPlacementMode('place');
+  for (const tab of ['planner', 'analytics', 'advisor', 'rationale'] as const) {
+    guide.notifyTabChange(tab);
+    assert(!canEditByHand(), `UI mode: panels cannot be moved from the ${tab} tab`);
+  }
+  assert(solar.getState().placementMode === 'select', 'UI mode: leaving Manual Studio ends placing, so a roof click adds nothing');
   trackStaticMode('monthly');
   assert(trackStaticMode('live') === 'monthly', 'Heatmap toggle: the last static view is remembered across remounts');
   assert(sheetSnapForGuide('peek') === 'half' && sheetSnapForGuide('full') === 'full', 'Sheet: a guide lifts a peeking sheet');

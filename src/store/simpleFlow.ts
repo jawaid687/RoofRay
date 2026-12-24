@@ -9,7 +9,7 @@ import { usePlannerStore } from './usePlannerStore';
 export const SIMPLE_STEPS = { discover: 0, analyze: 1, design: 2, understand: 3 } as const;
 
 /** The planner step behind each Simple step, which the start card reads. */
-const PLANNER_STEP_FOR = [0, 0, 1, 2];
+const PLANNER_STEP_FOR = [0, 0, 1, 1];
 let syncingPlanner = false;
 
 export const useSimpleFlowStore = create<{ step: number; setStep: (step: number) => void }>((set) => ({
@@ -34,7 +34,6 @@ export const shownSimpleStep = (step: number, limit: number): number => Math.min
 /** Settings only Advanced Studio edits; if any differs from its default, Simple Mode says so. */
 const ADVANCED_ONLY = [
   'selectedPanelTypeId',
-  'optimizationMode',
   'panelOrientation',
   'customElectricityTariff',
   'customCostPerKW',
@@ -47,7 +46,7 @@ type Settings = Record<(typeof ADVANCED_ONLY)[number], unknown>;
 export const hasCustomSettings = (state: Settings, initial: Settings): boolean =>
   ADVANCED_ONLY.some((key) => state[key] !== initial[key]);
 
-// The planner's three steps (location, energy, review) map onto Discover and Design.
+// The planner's two steps (location, then energy and setup) map onto Discover and Design.
 usePlannerStore.subscribe((state, previous) => {
   if (syncingPlanner || (state.step === previous.step && state.visitCount === previous.visitCount)) return;
   useSimpleFlowStore.setState({ step: state.step === 0 ? SIMPLE_STEPS.discover : SIMPLE_STEPS.design });

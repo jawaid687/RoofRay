@@ -61,6 +61,24 @@ export function generateSolarRecommendation(
     ? `${analysis.cells.length}টি ছাদ গ্রিড পয়েন্টে ৩ডি রেইট্রেসড সূর্যালোক সিমুলেশনের ভিত্তিতে, ${building.name}-এর ছাদের ${suitabilityPercent}% (${analysis.recommendedInstallationArea} m²) এলাকা আদর্শ সৌরবিদ্যুৎ সম্ভাবনাময়। "${modeTitles[mode]}" স্ট্র্যাটেজির অধীনে মাসিক আনুমানিক ${energy.monthlyConsumptionKWh.toLocaleString()} kWh বিদ্যুৎ চাহিদার বিপরীতে প্রস্তাবিত ${energy.installedCapacityKW} kW সোলার অ্যারে বছরে আনুমানিক ${energy.annualGenerationKWh.toLocaleString()} kWh বিদ্যুৎ উৎপাদন করবে, যা জাতীয় গ্রিড বিদ্যুতের ${energy.solarCoveragePercent}% পূরণ করবে।`
     : `Based on raytraced 3D solar exposure simulation across ${analysis.cells.length} rooftop grid points, ${suitabilityPercent}% (${analysis.recommendedInstallationArea} m²) of ${building.name}'s rooftop demonstrates prime solar viability. Configured under "${modeTitles[mode]}" mode for an estimated monthly demand of ${energy.monthlyConsumptionKWh.toLocaleString()} kWh, the recommended ${energy.installedCapacityKW} kW array is projected to generate ${energy.annualGenerationKWh.toLocaleString()} kWh annually, providing ${energy.solarCoveragePercent}% grid electricity coverage.`;
 
+  const say = (enName: string, enNote: string, bnName: string, bnNote: string) =>
+    isBn ? { name: bnName, note: bnNote } : { name: enName, note: enNote };
+  const brief: SolarRecommendation['brief'] = {
+    keyPoints: [
+      say('Sunlight', `${suitabilityPercent}% of roof is sunny`, 'রোদ', `ছাদের ${suitabilityPercent}% রোদেলা`),
+      say('Your need', `Covers ${energy.solarCoveragePercent}%`, 'আপনার চাহিদা', `${energy.solarCoveragePercent}% মেটায়`),
+      financial.paybackYears
+        ? say('Money', `Pays back in ${financial.paybackYears} years`, 'টাকা', `${financial.paybackYears} বছরে উঠে আসে`)
+        : say('Money', 'Slow to pay back', 'টাকা', 'উঠতে অনেক সময়'),
+    ],
+    exclusions: [],
+    technicalHighlights: [
+      say('Panel type', `${panelType.wattage} W each`, 'প্যানেলের ধরন', `প্রতিটি ${panelType.wattage} W`),
+      say('Safety gap', '0.8 m from edges', 'নিরাপদ ফাঁক', 'কিনারা থেকে ০.৮ মি'),
+      say('CO₂ saved', `${environmental.annualCO2ReductionKg} kg a year`, 'CO₂ কমে', `বছরে ${environmental.annualCO2ReductionKg} কেজি`),
+    ],
+  };
+
   // Key reasoning points
   const keyPoints: string[] = isBn
     ? [
@@ -78,6 +96,7 @@ export function generateSolarRecommendation(
   const exclusions: string[] = [];
 
   if (obstaclePercent > 0) {
+    brief.exclusions.push(say('Obstacles', `${analysis.obstacleArea} m² blocked`, 'বাধা', `${analysis.obstacleArea} m² ঢাকা`));
     exclusions.push(
       isBn
         ? `ছাদের প্রতিবন্ধকতা: ছাদের উপরিভাগের ${building.roofObstacles.length}টি স্থাপনা (${building.roofObstacles.map(o => o.name).join(', ')}) এবং ০.৫ মিটার নিরাপত্তা বাফারের কারণে ${analysis.obstacleArea} m² (${obstaclePercent}%) এলাকা প্যানেল স্থাপনের বাইরে রাখা হয়েছে।`
@@ -86,12 +105,14 @@ export function generateSolarRecommendation(
   }
 
   if (poorPercent > 0) {
+    brief.exclusions.push(say('Shade', `${analysis.poorArea} m² too shaded`, 'ছায়া', `${analysis.poorArea} m² বেশি ছায়া`));
     exclusions.push(
       isBn
         ? `ছায়া বর্জন: পিক সৌর সময়ে পার্শ্ববর্তী উঁচু ভবন ও ছাদের প্যারাপেটের কাঠামোগত ছায়ার কারণে ${analysis.poorArea} m² (${poorPercent}%) এলাকা অযোগ্য হিসেবে বাদ দেওয়া হয়েছে।`
         : `Shadow Exclusion: ${analysis.poorArea} m² (${poorPercent}% of rooftop) was disqualified due to structural shading cast by neighboring structures and rooftop parapets during peak solar hours.`
     );
   } else {
+    brief.exclusions.push(say('Shade', 'Very little shade', 'ছায়া', 'খুব কম ছায়া'));
     exclusions.push(
       isBn
         ? `ছায়ামুক্ত দিক: সকাল ০৮:০০ থেকে বিকাল ১৬:০০ পর্যন্ত পিক সৌর উৎপাদন সময়ে ছাদটিতে সংলগ্ন উঁচু ভবনের ছায়া ন্যূনতম থাকে।`
@@ -101,6 +122,7 @@ export function generateSolarRecommendation(
 
   if (energy.panelCount < maxPossiblePanels) {
     const unplacedSlots = maxPossiblePanels - energy.panelCount;
+    brief.exclusions.push(say('Spare space', `${unplacedSlots} more could fit`, 'খালি জায়গা', `আরও ${unplacedSlots}টি বসবে`));
     exclusions.push(
       isBn
         ? `অপটিমাইজেশন সংরক্ষণ: নির্বাচিত "${modeTitles[mode]}" লক্ষ্যমাত্রার অধীনে গ্রিডে কম মূল্যের অতিরিক্ত বিদ্যুৎ রপ্তানি এড়াতে অতিরিক্ত ${unplacedSlots}টি কার্যকর স্লট সংরক্ষিত রাখা হয়েছে।`
@@ -125,6 +147,9 @@ export function generateSolarRecommendation(
     totalLostKWh = panelsList.reduce((sum, p) => sum + shadingLossKWh(p), 0);
 
     if (lowExposurePanels.length > 0) {
+      const weak = say('Weak spots', `${lowExposurePanels.length} get little sun`, 'দুর্বল জায়গা', `${lowExposurePanels.length}টিতে রোদ কম`);
+      brief.keyPoints.push(weak);
+      brief.exclusions.push(weak);
       keyPoints.push(
         isBn
           ? `প্লেসমেন্ট ঝুঁকি: ${lowExposurePanels.length}টি মডিউল কম বিকিরণযুক্ত এলাকায় (<৬০% সূর্যালোক) স্থাপিত, ফলে ছায়ার কারণে বছরে প্রায় ${lowExposureLostKWh.toLocaleString()} kWh বিদ্যুৎ ক্ষয় হতে পারে। পাওয়ার অপটিমাইজার ব্যবহার বা প্যানেল পুনঃবিন্যাস বাঞ্ছনীয়।`
@@ -136,6 +161,7 @@ export function generateSolarRecommendation(
           : `Shaded Module Warning: ${lowExposurePanels.length} module(s) sit in low-exposure spots, reducing potential string performance by ~${lowExposureLostKWh.toLocaleString()} kWh/yr.`
       );
     } else {
+      brief.keyPoints.push(say('Panel spots', 'All in good sun', 'প্যানেলের জায়গা', 'সবগুলোতে ভালো রোদ'));
       keyPoints.push(
         isBn
           ? `প্লেসমেন্ট মান: স্থাপিত ${panelsList.length}টি মডিউলের ১০০% উৎকৃষ্ট ছায়ামুক্ত স্থানে (≥৬০% সূর্যালোক ফ্যাক্টর) অবস্থিত, ফলে কোনো স্ট্রিং পেনাল্টি ছাড়াই সর্বোচ্চ সৌর উৎপাদন নিশ্চিত হবে।`
@@ -158,6 +184,8 @@ export function generateSolarRecommendation(
       ];
 
   if (energy.panelCount > 0) {
+    const each = Math.round(energy.annualGenerationKWh / energy.panelCount);
+    brief.technicalHighlights.push(say('Each panel', `${each} kWh a year`, 'প্রতি প্যানেল', `বছরে ${each} kWh`));
     technicalHighlights.push(
       isBn
         ? `প্রতি প্যানেল উৎপাদন: মডিউল প্রতি গড় বার্ষিক উৎপাদন ${Math.round(energy.annualGenerationKWh / energy.panelCount)} kWh (${(energy.installedCapacityKW / energy.panelCount * 1000).toFixed(0)}W নমিনাল)।`
@@ -166,6 +194,7 @@ export function generateSolarRecommendation(
   }
 
   if (totalLostKWh > 0) {
+    brief.technicalHighlights.push(say('Shade loss', `${totalLostKWh.toLocaleString()} kWh a year`, 'ছায়ার ক্ষতি', `বছরে ${totalLostKWh.toLocaleString()} kWh`));
     technicalHighlights.push(
       isBn
         ? `ছায়াজনিত ড্রপ: সম্পূর্ণ অ্যারে জুড়ে তাত্ত্বিক ছায়াজনিত ক্ষয় বার্ষিক ${totalLostKWh.toLocaleString()} kWh।`
@@ -179,5 +208,6 @@ export function generateSolarRecommendation(
     keyPoints,
     exclusions,
     technicalHighlights,
+    brief,
   };
 }

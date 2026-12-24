@@ -9,43 +9,44 @@ import {
   Sun,
   Eye,
   EyeOff,
-  Layers,
   Sunrise,
   Sunset,
   Play,
   Pause,
   RotateCw,
   Compass as CompassIcon,
+  Info,
+  Minus,
 } from 'lucide-react';
+import { SunKey } from '../ui/HeatmapLegend';
 
 /**
  * Sun and time controls over the 3D view (side layouts). On a portrait phone or tablet (U4) the same
  * body sits in a section of the bottom sheet instead, opened from the sheet's title row.
  */
 export function ViewportControls() {
-  const [isExpanded, setIsExpanded] = useState(false);
+  // Open beside a wide 3D view, folded on a narrow one so it does not hide the roof.
+  const [isExpanded, setIsExpanded] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
 
   return (
     <div
       className={`absolute bottom-2 left-2 right-2 lg:bottom-5 lg:right-auto lg:left-5 pointer-events-none flex flex-col items-start justify-end gap-1 ${
-        isExpanded ? 'max-lg:top-2 z-30 lg:z-10' : 'z-10'
+        isExpanded ? 'top-2 z-30 lg:z-10' : 'z-10'
       }`}
     >
       <div
         id="sun-controls"
-        className={`glass-panel bg-surface-1/95 rounded-xl p-3 shadow-xl border border-default/90 max-w-xl w-full min-h-0 overflow-y-auto pointer-events-auto lg:block ${
+        className={`glass-panel bg-surface-1/95 rounded-xl p-3 shadow-xl border border-default/90 max-w-xl w-full min-h-0 overflow-y-auto pointer-events-auto ${
           isExpanded ? 'block' : 'hidden'
         }`}
       >
-        <SunControlsBody />
+        <SunControlsBody onMinimize={() => setIsExpanded(false)} />
       </div>
 
-      {/* Narrow screens: one button, so the controls never hide the roof unless asked for */}
-      <SunControlsToggle
-        expanded={isExpanded}
-        onToggle={() => setIsExpanded(!isExpanded)}
-        className="lg:hidden shadow-xl pointer-events-auto"
-      />
+      {/* Minimised: one button with the time, which brings the card back */}
+      {!isExpanded && (
+        <SunControlsToggle expanded={false} onToggle={() => setIsExpanded(true)} className="shadow-xl pointer-events-auto" />
+      )}
     </div>
   );
 }
@@ -73,13 +74,14 @@ export function SunControlsToggle({ expanded, onToggle, className = '' }: { expa
 }
 
 /** Time, date, playback and scene toggles: the content of #sun-controls in every layout. */
-export function SunControlsBody() {
+export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
   const { t, language } = useLanguage();
+  const [showKey, setShowKey] = useState(false);
+  const hasBuilding = useSolarStore((s) => !!s.selectedBuildingId);
   const dateTime = useSolarStore((s) => s.dateTime);
   const timeDecimal = useSolarStore((s) => s.dateTime.timeDecimal);
   const setTimeOfDay = useSolarStore((s) => s.setTimeOfDay);
   const sunState = useSolarStore((s) => s.sunState);
-  const showHeatmap = useSolarStore((s) => s.showHeatmap);
   const setShowHeatmap = useSolarStore((s) => s.setShowHeatmap);
   const showShadows = useSolarStore((s) => s.showShadows);
   const setShowShadows = useSolarStore((s) => s.setShowShadows);
@@ -149,6 +151,35 @@ export function SunControlsBody() {
           <span className="font-mono text-accent font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-xs">
             {sunState.formattedTime}
           </span>
+          {hasBuilding && (
+            <button
+              type="button"
+              data-testid="sun-key-button"
+              data-tour="heatmap-legend"
+              onClick={() => setShowKey(!showKey)}
+              aria-expanded={showKey}
+              aria-controls="sun-key"
+              aria-label={t.app.legendChip}
+              title={t.app.legendChip}
+              className={`p-1.5 max-lg:min-h-11 max-lg:min-w-11 flex items-center justify-center rounded-md border ${showKey ? 'bg-accent text-slate-950 border-accent' : 'border-strong/80 text-info'}`}
+            >
+              <Info className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+          {onMinimize && (
+            <button
+              type="button"
+              data-testid="sun-minimize"
+              onClick={onMinimize}
+              aria-controls="sun-controls"
+              aria-expanded
+              aria-label={t.visual.minimize}
+              title={t.visual.minimize}
+              className="p-1.5 max-lg:min-h-11 max-lg:min-w-11 flex items-center justify-center rounded-md border border-strong/80 text-secondary hover:text-primary"
+            >
+              <Minus className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Play Day & Play Year Animation Controls (FR-2.4) */}
@@ -193,6 +224,8 @@ export function SunControlsBody() {
           <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
         </div>
       </div>
+
+      {showKey && hasBuilding && <SunKey />}
 
       {/* Time Slider (00:00 to 24:00) */}
       <div className="flex items-center gap-2.5">
@@ -258,7 +291,10 @@ export function SunControlsBody() {
         <div data-tour="viz-controls" className="flex items-center gap-1">
           {/* Heatmap Mode Quick Toggle */}
           <button
-            onClick={() => setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode))}
+            onClick={() => {
+              setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode));
+              setShowHeatmap(true); // the only on-screen way to bring a hidden roof colouring back
+            }}
             className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
               heatmapMode === 'live'
                 ? 'bg-surface-2 text-success border border-emerald-500/40'
@@ -269,20 +305,6 @@ export function SunControlsBody() {
           >
             <span className={`w-1.5 h-1.5 rounded-full ${heatmapMode === 'live' ? 'bg-emerald-400' : 'bg-accent'}`} />
             <span className="text-xs font-mono">{heatmapModeLabel}</span>
-          </button>
-
-          {/* Heatmap Visibility Toggle */}
-          <button
-            onClick={() => setShowHeatmap(!showHeatmap)}
-            className={`p-1.5 rounded-md text-xs transition-colors ${
-              showHeatmap
-                ? 'bg-surface-2 text-info border border-sky-500/40'
-                : 'bg-surface-1/60 text-muted border border-default'
-            }`}
-            title={showHeatmap ? vc.hideHeatmapTitle : vc.showHeatmapTitle}
-            aria-label={vc.toggleHeatmap}
-          >
-            <Layers className="w-3.5 h-3.5" />
           </button>
 
           {/* Dynamic Shadows Toggle */}

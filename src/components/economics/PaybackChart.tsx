@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CurrencyCode } from '../../types';
 import { fillText, formatMoney, PaybackTimeline } from '../../utils/economicsView';
 import { useLanguage } from '../../i18n/useLanguage';
+import { useTip } from '../charts/useTip';
 
 interface PaybackChartProps {
   timeline: PaybackTimeline;
@@ -14,32 +15,24 @@ export function PaybackChart({ timeline, cost, currency }: PaybackChartProps) {
   const { t } = useLanguage();
   const copy = t.economics;
   const [picked, setPicked] = useState<number | null>(null);
+  const { bind, node } = useTip();
   const { points, horizon, breakEven } = timeline;
 
   const top = Math.max(cost, points[points.length - 1].saved) * 1.08;
   const x = (year: number) => (year / horizon) * 100;
   const y = (amount: number) => 100 - (amount / top) * 100;
   const point = points[Math.min(picked ?? horizon, horizon)];
-  const difference = point.saved - cost;
-  const readout = fillText(difference >= 0 ? copy.paybackReadoutAhead : copy.paybackReadoutToGo, {
-    year: point.year,
-    saved: formatMoney(point.saved, currency),
-    amount: formatMoney(Math.abs(difference), currency),
-  });
+  const readoutFor = (year: number) => {
+    const { saved } = points[year];
+    return fillText(saved >= cost ? copy.paybackReadoutAhead : copy.paybackReadoutToGo, {
+      year,
+      saved: formatMoney(saved, currency),
+      amount: formatMoney(Math.abs(saved - cost), currency),
+    });
+  };
 
   return (
     <figure className="space-y-2">
-      <figcaption className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 h-0.5 bg-success" aria-hidden="true" />
-          {copy.savedSoFar}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-4 border-t-2 border-dashed border-control" aria-hidden="true" />
-          {copy.installationCost} {formatMoney(cost, currency)}
-        </span>
-      </figcaption>
-
       <div className="relative h-32" onMouseLeave={() => setPicked(null)}>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full" aria-hidden="true">
           {breakEven !== null && (
@@ -73,9 +66,8 @@ export function PaybackChart({ timeline, cost, currency }: PaybackChartProps) {
               type="button"
               className="flex-1 h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
               aria-label={fillText(copy.yearLabel, { year: p.year, saved: formatMoney(p.saved, currency) })}
-              onMouseEnter={() => setPicked(p.year)}
-              onFocus={() => setPicked(p.year)}
-              onClick={() => setPicked(p.year)}
+              {...bind(readoutFor(p.year))}
+              onPointerEnter={() => setPicked(p.year)}
             />
           ))}
         </div>
@@ -85,7 +77,7 @@ export function PaybackChart({ timeline, cost, currency }: PaybackChartProps) {
         <span>{fillText(copy.yearTick, { year: 0 })}</span>
         <span>{fillText(copy.yearTick, { year: horizon })}</span>
       </div>
-      <p className="text-xs text-primary" aria-live="polite">{readout}</p>
+      {node}
     </figure>
   );
 }

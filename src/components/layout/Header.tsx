@@ -1,10 +1,9 @@
 import { useSolarStore } from '../../store/useSolarStore';
-import { useBuildingSwitch } from '../../store/useBuildingSwitch';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { useRouter } from '../../router/Router';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useEffect, useRef, useState } from 'react';
-import { Play, RotateCcw, Building2, Home, FileText, HelpCircle, BookOpen, Menu, Languages, SlidersHorizontal } from 'lucide-react';
+import { Play, RotateCcw, Home, FileText, HelpCircle, BookOpen, Menu, Languages, SlidersHorizontal } from 'lucide-react';
 import { useReportStore } from '../../store/useReportStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { switchUiMode } from '../../store/uiMode';
@@ -13,13 +12,9 @@ import { RoofRayLogo } from '../ui/RoofRayLogo';
 import { headerMenuKeyAction } from './workspaceLayout';
 
 export function Header() {
-  const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
-  const buildings = useSolarStore((s) => s.buildings);
-  const selectedBuilding = buildings.find((b) => b.id === selectedBuildingId);
   const resetToDefaultView = useSolarStore((s) => s.resetToDefaultView);
   const startDemoTour = useSolarStore((s) => s.startDemoTour);
   const isDemoPlaying = useSolarStore((s) => s.isDemoPlaying);
-  const requestBuildingSwitch = useBuildingSwitch((s) => s.request);
   const openHelpModal = useGuidanceStore((s) => s.openHelpModal);
 
   const { navigate } = useRouter();
@@ -30,7 +25,7 @@ export function Header() {
   return (
     <>
       <header className="h-header w-full glass-panel border-b border-default bg-bg/95 px-4 max-[399px]:px-2 sm:px-5 flex items-center justify-between z-[45] shrink-0">
-        {/* Brand & Building Selection */}
+        {/* Brand */}
         <div className="flex items-center gap-3 sm:gap-4">
           <div
             className="flex items-center gap-2.5 cursor-pointer group"
@@ -43,24 +38,6 @@ export function Header() {
             </span>
           </div>
 
-          {/* Building Selector Dropdown */}
-          <div data-tour="building-selector" className="hidden lg:flex items-center ml-2 pl-3 border-l border-default">
-            <div className="flex items-center gap-2 text-xs text-secondary">
-              <Building2 className="w-3.5 h-3.5 text-accent" />
-              <span className="hidden xl:inline text-secondary text-xs whitespace-nowrap">{t.nav.activeBuilding}</span>
-              <select
-                value={selectedBuilding?.id || ''}
-                onChange={(e) => requestBuildingSwitch(e.target.value)}
-                className="bg-surface-1 border border-control rounded-md px-2.5 py-1 text-xs text-primary focus:outline-none focus:border-amber-400 font-medium cursor-pointer"
-              >
-                {buildings.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name} ({b.width}m × {b.length}m)
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
         </div>
 
         {/* Phones (below 640px): every action is in one menu, so the header stays one compact row */}

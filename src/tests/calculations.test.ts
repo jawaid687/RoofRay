@@ -38,6 +38,8 @@ import { runDialogA11yTests } from '../../tests/dialogA11y.test';
 import { runSharedUiTests } from '../../tests/sharedUi.test';
 import { runOnboardingTests } from '../../tests/onboarding.test';
 import { runEconomicsTests } from '../../tests/economics.test';
+import { runVisualUiTests } from '../../tests/visualUi.test';
+import { runPlannerChoiceTests } from '../../tests/plannerChoices.test';
 import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
 import { runWorkspaceLayoutTests } from '../../tests/workspaceLayout.test';
 import { runUiModeTests } from '../../tests/uiMode.test';
@@ -171,6 +173,16 @@ async function runUnitTests() {
 
   const economicsResults = runEconomicsTests();
   if (economicsResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const visualResults = await runVisualUiTests();
+  if (visualResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const choiceResults = runPlannerChoiceTests();
+  if (choiceResults.failed > 0) {
     process.exit(1);
   }
 

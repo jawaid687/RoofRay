@@ -2285,7 +2285,6 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         set({
           demoStep: 4,
         });
-        get().setSelectedPanelType('panel-450w');
         get().setMonthlyConsumption(targetBldg.defaultMonthlyKWh);
       }, 6200);
 
