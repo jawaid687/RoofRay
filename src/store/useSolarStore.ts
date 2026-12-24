@@ -575,6 +575,14 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     target: initialCameraTarget,
   });
 
+  // One panel size is offered. A saved layout of another size keeps it; anything new uses this one.
+  const adoptOfferedPanelType = () => {
+    if (get().selectedPanelTypeId !== PANEL_TYPES[0].id) get().setSelectedPanelType(PANEL_TYPES[0].id);
+  };
+  const adoptOfferedPanelTypeOnEmptyRoof = () => {
+    if (get().placedPanels.length === 0) adoptOfferedPanelType();
+  };
+
   return {
     buildings: initialBuildings,
     selectedBuildingId: initialTarget.id,
@@ -1712,6 +1720,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     updateGhostPosition: (rawX: number, rawZ: number) => {
+      adoptOfferedPanelTypeOnEmptyRoof();
       const state = get();
       const bldg = state.getSelectedBuilding();
       const panelType = state.getCurrentPanelType();
@@ -2087,6 +2096,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     suggestNextManualPanel: () => {
+      adoptOfferedPanelTypeOnEmptyRoof();
       const state = get();
       const bldg = state.getSelectedBuilding();
       const panelType = state.getCurrentPanelType();
@@ -2111,6 +2121,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     fillAreaManual: (bounds: PanelBounds) => {
+      adoptOfferedPanelTypeOnEmptyRoof();
       const state = get();
       const bldg = state.getSelectedBuilding();
       const panelType = state.getCurrentPanelType();
@@ -2290,6 +2301,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
       later(async () => {
         set({ demoStep: 5 });
+        adoptOfferedPanelType();
         get().setOptimizationMode('need');
         await get().generateSolarLayout();
       }, 7800);

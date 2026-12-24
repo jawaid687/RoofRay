@@ -119,6 +119,12 @@ export async function runVisualUiTests() {
   assert(plan.brief.keyPoints.length === plan.keyPoints.length && plan.brief.exclusions.length === plan.exclusions.length && plan.brief.technicalHighlights.length === plan.technicalHighlights.length, 'Every reason has a short version');
   assert(briefs.every((r) => r.name.split(' ').length <= 3 && r.note.split(' ').length <= 6), 'Short versions stay short');
   assert(briefs.every((r) => visible(why).includes(r.name) && visible(why).includes(r.note.replace("'", '&#x27;'))), 'Each reason is described on screen');
+  // A payback that was never calculated must not be described as slow or long.
+  const moneyFor = (language: 'en' | 'bn') =>
+    generateSolarRecommendation(solar.getSelectedBuilding()!, solar.analysisResults[solar.selectedBuildingId!], solar.energyProfile, { ...solar.financialResult, paybackYears: null }, solar.environmentalResult, solar.getCurrentPanelType(), solar.optimizationMode, solar.maxPossiblePanels, solar.placedPanels, language);
+  assert(moneyFor('en').brief.keyPoints[2].note === 'Payback not available', 'No payback figure reads as not available');
+  assert(!/slow|long-term/i.test(JSON.stringify(moneyFor('en'))), 'No payback figure is not called slow or long-term');
+  assert(!/অনেক সময়|দীর্ঘমেয়াদে/.test(JSON.stringify(moneyFor('bn'))), 'The same holds in Bangla');
   assert(cards(simple) === 7, `Simple Economics shows the same seven cards as Advanced (got ${cards(simple)})`);
   assert(cards(advanced) === 7, `Advanced Economics shows seven cards (got ${cards(advanced)})`);
   assert(!/data-testid="info"/.test(simple + advanced), 'Economics has no info buttons');

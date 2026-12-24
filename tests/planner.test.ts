@@ -149,6 +149,38 @@ export async function runPlannerTests() {
   assert(solar().roofFocusRequest?.buildingId === 'bldg-3', 'The camera focus request from P2.2 is still made');
   assert(planner().step === 1 && solar().monthlyConsumptionKWh === 950 && solar().selectedPanelTypeId === 'panel-400w', 'Generate always uses the one panel size');
 
+  // One panel size: every new layout uses it, not only the ones made by the Generate button.
+  const offered = () => solar().placedPanels.length > 0 && solar().placedPanels.every((p) => p.wattage === 400);
+  solar().setSelectedPanelType('panel-450w');
+  const realTimeout = globalThis.setTimeout;
+  const demoSteps: Array<{ run: () => unknown; ms?: number }> = [];
+  globalThis.setTimeout = ((run: () => unknown, ms?: number) => (demoSteps.push({ run, ms }), 0)) as unknown as typeof setTimeout;
+  solar().startDemoTour();
+  globalThis.setTimeout = realTimeout;
+  let demoType = '';
+  useSolarStore.setState({ generateSolarLayout: async () => void (demoType = solar().selectedPanelTypeId) });
+  await demoSteps.find((s) => s.ms === 7800)!.run();
+  useSolarStore.setState({ generateSolarLayout: original });
+  solar().stopDemoTour();
+  assert(demoType === 'panel-400w', 'The demo layout uses the one panel size');
+
+  await solar().runAnalysisForSelectedBuilding();
+  for (const [name, start] of [
+    ['A first suggested panel', () => solar().suggestNextManualPanel()],
+    ['A filled area', () => solar().fillAreaManual({ minX: -20, maxX: 20, minZ: -20, maxZ: 20 })],
+    ['The placement preview', () => solar().updateGhostPosition(0, 0)],
+  ] as const) {
+    solar().clearAllPanels();
+    solar().setSelectedPanelType('panel-450w');
+    start();
+    assert(solar().selectedPanelTypeId === 'panel-400w' && (name === 'The placement preview' || offered()), `${name} on an empty roof uses the one panel size`);
+  }
+  solar().setSelectedPanelType('panel-450w');
+  useSolarStore.setState({ placedPanels: [{ id: 'saved-450', localX: 0, localZ: 0, width: 1.13, length: 1.76, exposureScore: 0.9, orientation: 'portrait', wattage: 450 }] as any });
+  solar().updateGhostPosition(3, 3);
+  assert(solar().selectedPanelTypeId === 'panel-450w', 'A saved layout of another size keeps it while it is edited by hand');
+  solar().clearAllPanels();
+
   // Demo and tutorial move the planner to what they are showing
   planner().reset();
   useSolarStore.setState({ demoStep: 5 });

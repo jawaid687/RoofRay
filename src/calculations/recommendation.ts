@@ -69,7 +69,7 @@ export function generateSolarRecommendation(
       say('Your need', `Covers ${energy.solarCoveragePercent}%`, 'আপনার চাহিদা', `${energy.solarCoveragePercent}% মেটায়`),
       financial.paybackYears
         ? say('Money', `Pays back in ${financial.paybackYears} years`, 'টাকা', `${financial.paybackYears} বছরে উঠে আসে`)
-        : say('Money', 'Slow to pay back', 'টাকা', 'উঠতে অনেক সময়'),
+        : say('Money', 'Payback not available', 'টাকা', 'পেব্যাক হিসাব নেই'),
     ],
     exclusions: [],
     technicalHighlights: [
@@ -84,12 +84,12 @@ export function generateSolarRecommendation(
     ? [
         `সৌর সম্ভাব্যতা: মোট ছাদের আয়তন ${analysis.totalRoofArea} m²-এর মধ্যে ${suitabilityPercent}% অংশে চমৎকার বা পর্যাপ্ত সূর্যালোক পৌঁছায় (গড় সূর্যালোক ফ্যাক্টর ${(analysis.averageExposureScore * 100).toFixed(0)}%)।`,
         `চাহিদা সমন্বয়: সিস্টেমটি বার্ষিক মোট ${energy.annualConsumptionKWh.toLocaleString()} kWh ব্যবহারের বিপরীতে ${energy.annualGenerationKWh.toLocaleString()} kWh উৎপাদন করবে, যার ফলে ${energy.solarCoveragePercent}% শক্তি স্বনির্ভরতা অর্জিত হবে।`,
-        `অর্থনৈতিক রিটার্ন: আনুমানিক বার্ষিক বিদ্যুৎ বিল সাশ্রয় ${formatCurrency(financial.annualSavings ?? financial.annualSavingsUSD, financial.currency || 'USD')}, যা আনুমানিক ${financial.paybackYears ? `${financial.paybackYears} বছরে` : 'দীর্ঘমেয়াদে'} প্রাথমিক বিনিয়োগ তুলে আনবে এবং ২০ বছরে নিট ক্যাশ রিটার্ন দেবে ${formatCurrency(financial.twentyYearNetSavings ?? financial.twentyYearNetSavingsUSD, financial.currency || 'USD')}।`,
+        `অর্থনৈতিক রিটার্ন: আনুমানিক বার্ষিক বিদ্যুৎ বিল সাশ্রয় ${formatCurrency(financial.annualSavings ?? financial.annualSavingsUSD, financial.currency || 'USD')}, ${financial.paybackYears ? `যা আনুমানিক ${financial.paybackYears} বছরে প্রাথমিক বিনিয়োগ তুলে আনবে` : 'যার পেব্যাক সময় হিসাব করা যায়নি'} এবং ২০ বছরে নিট ক্যাশ রিটার্ন দেবে ${formatCurrency(financial.twentyYearNetSavings ?? financial.twentyYearNetSavingsUSD, financial.currency || 'USD')}।`,
       ]
     : [
         `Solar Viability: ${suitabilityPercent}% of the ${analysis.totalRoofArea} m² roof area receives excellent or good unblocked sunlight (average ${(analysis.averageExposureScore * 100).toFixed(0)}% daylight factor).`,
         `Demand Alignment: The array produces ${energy.annualGenerationKWh.toLocaleString()} kWh/yr against ${energy.annualConsumptionKWh.toLocaleString()} kWh/yr total consumption, achieving ${energy.solarCoveragePercent}% energy independence.`,
-        `Economic Return: Estimated annual bill savings of ${formatCurrency(financial.annualSavings ?? financial.annualSavingsUSD, financial.currency || 'USD')} yield an estimated simple payback period of ${financial.paybackYears ? `${financial.paybackYears} years` : 'long-term'} with a 20-year net cash return of ${formatCurrency(financial.twentyYearNetSavings ?? financial.twentyYearNetSavingsUSD, financial.currency || 'USD')}.`,
+        `Economic Return: Estimated annual bill savings of ${formatCurrency(financial.annualSavings ?? financial.annualSavingsUSD, financial.currency || 'USD')} give ${financial.paybackYears ? `an estimated simple payback period of ${financial.paybackYears} years` : 'no payback figure at these settings'}, with a 20-year net cash return of ${formatCurrency(financial.twentyYearNetSavings ?? financial.twentyYearNetSavingsUSD, financial.currency || 'USD')}.`,
       ];
 
   // Specific spatial exclusions explaining why parts were left uninstalled
