@@ -94,7 +94,10 @@ html:has(body.site-mode) { scrollbar-color: #2d5d55 #bcc3bf; scrollbar-width: au
 .hero-text > p:not(.actions) { margin-top: 1.75rem; max-width: 34rem; font-size: clamp(1.0625rem, 1.35vw, 1.25rem); color: var(--ink-soft); }
 .hero-text .actions { margin-top: 2.25rem; }
 .model-plan { background: #a9b7b1; }
-.model-plan svg { width: 100%; height: 100%; }
+.model-plan > svg { width: 100%; height: 100%; }
+/* Beside the text the whole plan stands to the right; long shadows run on past it */
+.hero-scene .model-plan { height: 100%; padding: 1.5rem 1.5rem 1.5rem 46%; overflow: clip; }
+.hero-scene .model-plan > svg { overflow: visible; }
 .hero-day { position: relative; z-index: 3; background: var(--marble); padding: .9rem var(--edge) 1rem; }
 .hero-day > p { position: absolute; left: var(--edge); bottom: 100%; padding: 0 0 .7rem; font-weight: 600; font-size: .9375rem; }
 
@@ -107,6 +110,7 @@ html:has(body.site-mode) { scrollbar-color: #2d5d55 #bcc3bf; scrollbar-width: au
 .suntrack-now { display: grid; line-height: 1.3; font-variant-numeric: tabular-nums lining-nums; }
 .suntrack-now b { font: 700 1.75rem/1.1 var(--display); }
 .suntrack-now span { font-size: .9375rem; }
+.suntrack-plays .suntrack-now { white-space: nowrap; }
 .suntrack-day { position: relative; padding-bottom: 1.35rem; }
 .suntrack input[type='range'] { appearance: none; display: block; width: 100%; height: 3rem; margin: 0; background: linear-gradient(90deg, var(--sun) var(--at), var(--shade) var(--at)) center / 100% .75rem no-repeat; cursor: grab; touch-action: pan-y; }
 .suntrack input[type='range']:active { cursor: grabbing; }
@@ -376,6 +380,7 @@ html:has(body.site-mode) { scrollbar-color: #2d5d55 #bcc3bf; scrollbar-width: au
   .site-bn .hero-text h1 { font-size: clamp(2.25rem, 9.6vw, 4.5rem); }
   .hero-scene { position: relative; inset: auto; order: 1; height: min(118vw, 74svh); }
   .hero-scene::after { background: linear-gradient(rgb(216 221 217 / .9), transparent 12%); }
+  .hero-scene .model-plan { padding: 1rem; }
   .hero-day { order: 2; }
   .pin p { max-width: 10.5rem; font-size: .8125rem; }
   .pin-bldg-2 { display: none; }
@@ -407,6 +412,13 @@ html:has(body.site-mode) { scrollbar-color: #2d5d55 #bcc3bf; scrollbar-width: au
   .docmenu-small summary { min-height: 2.75rem; display: flex; align-items: center; font: 650 1.0625rem/1 var(--display); cursor: pointer; text-decoration: underline; text-underline-offset: .3em; }
   .docmenu a { padding: .65rem .75rem; }
   .dochome-opening { display: none; }
+}
+@media (max-width: 480px) {
+  .suntrack-plays { grid-template-columns: auto minmax(0, 1fr) !important; }
+  .suntrack-plays .suntrack-season { grid-column: 1 / -1; margin-top: .5rem; }
+  .suntrack-plays .suntrack-season label { flex: 1; }
+  .suntrack-plays .suntrack-season span { justify-content: center; }
+  .close::before { top: 4rem; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site *, .site *::before { transition: none !important; }

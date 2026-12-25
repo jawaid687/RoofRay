@@ -354,3 +354,6 @@ empty space at the sides.
   The camera stays still for those visitors, and there is a pause button.
 - The two doors are full-width pictures, the spots section has a ranking of every open spot, the limits stand in three
   columns, and the closing sun has the colony's skyline. How it works lost its triangle; other inner pages keep theirs.
+- Fixed after a browser check at 320 to 2560 px: the tower's note no longer runs off windows under 1,200 px, the day
+  controls keep one height on phones, the closing sun stands above its heading at 320 px, and the plan shown without 3D
+  fits beside the text. Checked in Chrome only.

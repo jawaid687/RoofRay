@@ -8,6 +8,7 @@ import { buildHouseGeometry } from '../../three/houseGeometry';
 import type { Rect } from '../../three/streetLayout';
 import type { Building } from '../../types';
 import figures from '../figures.json';
+import { noteShift } from '../geometry';
 import { MATERIAL } from '../palette';
 import { SAMPLE, SAMPLE_GRID, useSunClock } from '../sunClock';
 
@@ -204,7 +205,7 @@ function Viewer({ still, view, aside }: { still: boolean; view: View; aside: boo
 
 export interface Note { id: string; text: string }
 
-/** Keeps each note over the far edge of its roof as the camera moves. */
+/** Keeps each note over the far edge of its roof as the camera moves, and inside the screen. */
 function PinNotes({ notes, marks }: { notes: Note[]; marks: RefObject<(HTMLDivElement | null)[]> }) {
   const at = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera, size }) => {
@@ -212,7 +213,11 @@ function PinNotes({ notes, marks }: { notes: Note[]; marks: RefObject<(HTMLDivEl
       const b = INITIAL_BUILDINGS.find((x) => x.id === id)!;
       at.set(b.position[0] + b.width / 2 - 1, b.height + 0.5, b.position[2]).project(camera);
       const mark = marks.current[i];
-      if (mark) Object.assign(mark.style, { transform: `translate(${((at.x + 1) / 2) * size.width}px, ${((1 - at.y) / 2) * size.height}px)`, visibility: 'visible' });
+      if (!mark) return;
+      const x = ((at.x + 1) / 2) * size.width;
+      const note = mark.firstElementChild as HTMLElement;
+      note.style.left = `${noteShift(x, note.offsetWidth, size.width)}px`;
+      Object.assign(mark.style, { transform: `translate(${x}px, ${((1 - at.y) / 2) * size.height}px)`, visibility: 'visible' });
     });
   });
   return null;

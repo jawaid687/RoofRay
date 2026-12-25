@@ -70,3 +70,8 @@ export function openingFaces(outline: Point[], offset: Point, sun: Vector) {
     return [{ quad, light }];
   });
 }
+
+/** How far to move a note `width` wide, pinned at `x`, so that it ends a little before the screen does. */
+export function noteShift(x: number, width: number, screen: number): number {
+  return Math.min(0, screen - 16 - width - x);
+}
