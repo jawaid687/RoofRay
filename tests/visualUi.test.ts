@@ -176,6 +176,15 @@ export async function runVisualUiTests() {
   assert((key.match(/aria-pressed="true"/g) ?? []).length === 1 && (key.match(/aria-pressed="false"/g) ?? []).length === 1, 'The switch has two sides with one selected');
   assert(['Excellent sun', 'Good sun', 'Blocked by objects'].every((t) => brief.includes(t)) && !brief.includes('Annual Average') && !brief.includes('Recommended Zone') && key.includes('Annual Average'), 'The key that opens by itself is short, so it does not cover the roof');
 
+  // A reloaded layout, before its analysis has run again.
+  const opening = useSolarStore.getInitialState();
+  const openingKept = { ...opening };
+  Object.assign(opening, { selectedBuildingId: 'bldg-3', placedPanels: [{ id: 'p' }] });
+  const reloaded = visible(toHtml(h(SunKey, { compact: true })));
+  Object.assign(opening, openingKept);
+  assert(reloaded.includes('Excellent sun') && !/Lit by Sun|In Shadow/.test(reloaded), 'After a reload Roof sun opens on the yearly key, not the shade of this moment');
+  assert(!reloaded.includes('%'), 'The yearly key shows no percentages before the roof has been analysed');
+
   // Coming back to the Planner must not wipe the panel colours of a generated layout.
   useSolarStore.setState({ placedPanels: [{ id: 'p', annualKWh: 400 }] as any });
   chooseRoofColours('panels');

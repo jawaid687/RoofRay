@@ -1,4 +1,4 @@
-import type { TourStepId } from '../tour/tourSteps';
+import type { TourChoiceId, TourStepId, TourWait } from '../tour/tourSteps';
 export type Language = 'en' | 'bn';
 
 export interface PlannerStepText {
@@ -1295,6 +1295,11 @@ export interface TranslationSchema {
     progress: string;
     replay: string;
     manualReplay: string;
+    pricesReplay: string;
+    /** Shown while a step waits for the person. */
+    waiting: Record<TourWait, string>;
+    retry: string;
+    choices: Record<TourChoiceId, { label: string; hint: string }>;
     steps: Record<TourStepId, TourStepText>;
   };
   saveNotice: {
@@ -1368,7 +1373,7 @@ export const translations: Record<Language, TranslationSchema> = {
       subheadline:
         'Explore rooftop solar potential, simulate shading in real-time 3D, optimize panel placement, and receive grounded AI solar recommendations with RoofRay.',
       ctaPrimary: 'Explore Solar Planner',
-      ctaSecondary: 'Watch Guided Tour',
+      ctaSecondary: 'Take the Guided Tour',
       stat1Label: 'Raycasting Resolution',
       stat1Value: '0.8m Grid',
       stat2Label: 'Solar Calculation Engine',
@@ -2703,41 +2708,79 @@ export const translations: Record<Language, TranslationSchema> = {
       compass: 'Compass',
     },
     tour: {
-      inviteTitle: 'Take a quick tour',
-      inviteBody: 'Learn the essentials in about 30 seconds.',
-      inviteStart: 'Start tour',
+      inviteTitle: 'Plan your first roof',
+      inviteBody: 'A step-by-step guide. You choose the simple or the advanced view first.',
+      inviteStart: 'Start guide',
       inviteSkip: 'Skip',
       previous: 'Previous',
       next: 'Next',
-      skip: 'Skip tour',
+      skip: 'Skip guide',
       close: 'Close',
       finish: 'Finish',
       progress: '{current} of {total}',
-      replay: 'Take the product tour',
+      replay: 'Step-by-step guide',
       manualReplay: 'Manual Studio walkthrough',
+      pricesReplay: 'Prices and rates guide',
+      retry: 'Try again',
+      waiting: {
+        roof: 'Choose a building to continue.',
+        usage: 'Enter 100 to 25,000 kWh, or pick a preset.',
+        checking: 'Checking the roof. The button turns on when this is done.',
+        checkFailed: 'The roof check did not finish.',
+        placing: 'Placing the panels…',
+        noPanels: 'No panels fit. Go back and choose another goal or building.',
+        layout: 'Press the highlighted button to continue.',
+      },
+      choices: {
+        simple: { label: 'Simple', hint: 'Building, usage and goal. RoofRay does the rest.' },
+        advanced: { label: 'Advanced', hint: 'Also set prices and rates, and move panels by hand.' },
+        prices: { label: 'Set my prices and rates', hint: 'Electricity price, installation cost and export credit.' },
+        skipPrices: { label: 'Skip to Manual Studio', hint: 'Leave the prices as they are for now.' },
+      },
       steps: {
-        roof: {
-          title: 'Choose a roof',
-          body: 'Pick a building from this list. Its size and rooftop obstacles are what get analysed.',
+        mode: {
+          title: 'How do you want to plan?',
+          body: 'Choose a view to start. You can switch at any time and keep your layout.',
         },
-        view: {
-          title: 'See where the sun falls',
-          body: 'Drag to rotate, right-drag to move, scroll to zoom. Colours mark a chosen roof’s sunniest spots.',
-          touchBody: 'Drag to rotate, pinch to zoom. Colours mark the sunny spots on a checked roof.',
+        roof: {
+          title: 'Choose a building',
+          body: 'Pick one from this list. RoofRay then checks its roof for sun and shade.',
         },
         usage: {
-          title: 'Add your electricity use',
-          body: 'Your monthly kWh sizes the system and estimates savings. A recent bill helps.',
-          pendingBody: 'After you choose a roof, enter your monthly electricity use here.',
+          title: 'Pick a preset',
+          body: 'Choose the one closest to you, or type the monthly kWh from your bill.',
+        },
+        goal: {
+          title: 'Choose your goal',
+          body: 'It decides how many panels are placed and which spots they take.',
         },
         design: {
-          title: 'Design the panels',
-          body: 'This places panels on the best spots for your goal. You can redesign any time.',
-          pendingBody: 'Once a roof is chosen, the button that places your panels appears here.',
+          title: 'Optimize the layout',
+          body: 'Press this button to place the panels. Economics then opens with the results.',
         },
-        payback: {
+        bill: {
+          title: 'Your monthly bill',
+          body: 'An average month before and after solar. Fixed charges and VAT are not included.',
+        },
+        results: {
           title: 'See what it pays back',
-          body: 'Economics shows cost, savings and payback. Why Plan explains the layout.',
+          body: 'Yearly savings, setup cost, payback time and 20-year profit. All of them are estimates.',
+        },
+        lifetime: {
+          title: 'Money over 20 years',
+          body: 'Red years are still paying back, green years are profit. The prices behind this can be yours.',
+        },
+        tariff: {
+          title: 'Electricity price',
+          body: 'What you pay for one kWh. Copy it from your bill; the savings update at once.',
+        },
+        cost: {
+          title: 'Installation cost',
+          body: 'The price of one kW installed. Use an installer’s quote if you have one.',
+        },
+        credit: {
+          title: 'Credit for exported power',
+          body: 'The share of the electricity price you get back for solar power sent to the grid.',
         },
         place: {
           title: 'Place and move panels',
@@ -2760,6 +2803,15 @@ export const translations: Record<Language, TranslationSchema> = {
           title: 'Change your mind safely',
           body: 'Undo, redo or clear the roof. Every change can be taken back.',
           pendingBody: 'Choose a building in the Planner to use these tools.',
+        },
+        output: {
+          title: 'Test the output',
+          body: 'Panel count, power and sunlight update with every change. Economics recalculates the energy and savings.',
+          pendingBody: 'Choose a building in the Planner to use these tools.',
+        },
+        review: {
+          title: 'Now explore your figures',
+          body: 'Look around Economics. To change the layout, open Manual Studio here at any time.',
         },
       },
     },
@@ -2832,7 +2884,7 @@ export const translations: Record<Language, TranslationSchema> = {
       subheadline:
         'রূফরে প্ল্যাটফর্মের মাধ্যমে আপনার ছাদের সৌরবিদ্যুৎ উৎপাদনের সম্ভাবনা জানুন, রিয়েল-টাইম থ্রি-ডি ছায়া বিশ্লেষণ করুন, সোলার প্যানেল স্থাপন অপ্টিমাইজ করুন এবং নির্ভরযোগ্য এআই প্রকৌশলগত সুপারিশ গ্রহণ করুন।',
       ctaPrimary: 'সোলার প্ল্যানার শুরু করুন',
-      ctaSecondary: 'গাইডেড ডেমো দেখুন',
+      ctaSecondary: 'গাইড দেখে শুরু করুন',
       stat1Label: 'রে-কাস্টিং রেজোলিউশন',
       stat1Value: '০.৮ মিটার গ্রিড',
       stat2Label: 'সৌর গণনা ইঞ্জিন',
@@ -4167,41 +4219,79 @@ export const translations: Record<Language, TranslationSchema> = {
       compass: 'কম্পাস',
     },
     tour: {
-      inviteTitle: 'এক নজরে দেখে নিন',
-      inviteBody: 'প্রায় ৩০ সেকেন্ডে মূল বিষয়গুলো জেনে নিন।',
-      inviteStart: 'ট্যুর শুরু করুন',
+      inviteTitle: 'প্রথম ছাদের পরিকল্পনা করুন',
+      inviteBody: 'ধাপে ধাপে গাইড। শুরুতে সহজ বা উন্নত ভিউ বেছে নিন।',
+      inviteStart: 'গাইড শুরু করুন',
       inviteSkip: 'বাদ দিন',
       previous: 'আগের',
       next: 'পরের',
-      skip: 'ট্যুর বাদ দিন',
+      skip: 'গাইড বাদ দিন',
       close: 'বন্ধ করুন',
       finish: 'শেষ করুন',
       progress: 'ধাপ {current} / {total}',
-      replay: 'পণ্য ট্যুর দেখুন',
+      replay: 'ধাপে ধাপে গাইড',
       manualReplay: 'ম্যানুয়াল স্টুডিও পরিচিতি',
+      pricesReplay: 'দাম ও হারের গাইড',
+      retry: 'আবার চেষ্টা করুন',
+      waiting: {
+        roof: 'এগোতে একটি ভবন বেছে নিন।',
+        usage: '১০০ থেকে ২৫,০০০ kWh লিখুন, বা একটি প্রিসেট বাছুন।',
+        checking: 'ছাদ যাচাই চলছে। শেষ হলে বোতামটি চালু হবে।',
+        checkFailed: 'ছাদ যাচাই শেষ করা যায়নি।',
+        placing: 'প্যানেল বসানো হচ্ছে…',
+        noPanels: 'কোনো প্যানেল বসানো যায়নি। ফিরে গিয়ে অন্য লক্ষ্য বা ভবন বেছে নিন।',
+        layout: 'এগোতে চিহ্নিত বোতামটি চাপুন।',
+      },
+      choices: {
+        simple: { label: 'সহজ', hint: 'ভবন, ব্যবহার ও লক্ষ্য। বাকিটা RoofRay করবে।' },
+        advanced: { label: 'উন্নত', hint: 'দাম ও হার ঠিক করুন, নিজে হাতে প্যানেলও সরান।' },
+        prices: { label: 'দাম ও হার ঠিক করুন', hint: 'বিদ্যুতের দাম, স্থাপনের খরচ ও গ্রিড ক্রেডিট।' },
+        skipPrices: { label: 'সরাসরি ম্যানুয়াল স্টুডিও', hint: 'দাম আপাতত যেমন আছে থাকুক।' },
+      },
       steps: {
-        roof: {
-          title: 'একটি ছাদ বেছে নিন',
-          body: 'এই তালিকা থেকে একটি ভবন বাছুন। এর আকার ও ছাদের প্রতিবন্ধকতাই বিশ্লেষণ করা হয়।',
+        mode: {
+          title: 'কীভাবে পরিকল্পনা করবেন?',
+          body: 'শুরু করতে একটি ভিউ বেছে নিন। যেকোনো সময় বদলানো যায়, বিন্যাস একই থাকে।',
         },
-        view: {
-          title: 'রোদ কোথায় পড়ে দেখুন',
-          body: 'ঘোরাতে টানুন, সরাতে ডান-বোতামে টানুন, জুম করতে স্ক্রল করুন। রং রোদেলা জায়গা দেখায়।',
-          touchBody: 'ঘোরাতে টানুন, জুম করতে দুই আঙুল ব্যবহার করুন। রং রোদেলা জায়গা দেখায়।',
+        roof: {
+          title: 'একটি ভবন বেছে নিন',
+          body: 'এই তালিকা থেকে একটি বাছুন। RoofRay এরপর ছাদের রোদ ও ছায়া যাচাই করে।',
         },
         usage: {
-          title: 'বিদ্যুৎ ব্যবহার জানান',
-          body: 'মাসিক ইউনিট থেকে সিস্টেমের আকার ও সাশ্রয় হিসাব হয়। সাম্প্রতিক বিল সহায়ক।',
-          pendingBody: 'ছাদ বেছে নেওয়ার পর মাসিক বিদ্যুৎ ব্যবহার এখানে লিখুন।',
+          title: 'একটি প্রিসেট বেছে নিন',
+          body: 'আপনার সঙ্গে সবচেয়ে মেলে এমনটি বাছুন, বা বিল দেখে মাসিক kWh লিখুন।',
+        },
+        goal: {
+          title: 'আপনার লক্ষ্য বেছে নিন',
+          body: 'কতটি প্যানেল বসবে ও কোথায় বসবে, তা এই লক্ষ্য ঠিক করে।',
         },
         design: {
-          title: 'প্যানেল সাজান',
-          body: 'আপনার লক্ষ্য অনুযায়ী সেরা জায়গায় প্যানেল বসানো হয়। যেকোনো সময় আবার সাজানো যায়।',
-          pendingBody: 'ছাদ বেছে নিলে প্যানেল বসানোর বোতামটি এখানে আসবে।',
+          title: 'বিন্যাস অপ্টিমাইজ করুন',
+          body: 'প্যানেল বসাতে এই বোতামটি চাপুন। এরপর ফলাফলসহ অর্থনীতি ট্যাব খুলবে।',
         },
-        payback: {
+        bill: {
+          title: 'আপনার মাসিক বিল',
+          body: 'সৌরবিদ্যুতের আগে ও পরে একটি গড় মাস। স্থায়ী চার্জ ও ভ্যাট ধরা হয়নি।',
+        },
+        results: {
           title: 'কত ফেরত আসে দেখুন',
-          body: 'অর্থনীতি ট্যাবে খরচ, সাশ্রয় ও খরচ ওঠার সময় দেখুন। বিন্যাসের কারণও জানুন।',
+          body: 'বার্ষিক সাশ্রয়, স্থাপন খরচ, খরচ উঠতে সময় ও ২০ বছরের লাভ। সবগুলোই আনুমানিক।',
+        },
+        lifetime: {
+          title: '২০ বছরের হিসাব',
+          body: 'লাল বছরে খরচ উঠছে, সবুজ বছরে লাভ। হিসাবের দামগুলো নিজের মতো বদলানো যায়।',
+        },
+        tariff: {
+          title: 'বিদ্যুতের দাম',
+          body: 'প্রতি kWh-এ আপনি যা দেন। বিল দেখে লিখুন; সাশ্রয়ের হিসাব সঙ্গে সঙ্গে বদলায়।',
+        },
+        cost: {
+          title: 'স্থাপনের খরচ',
+          body: 'প্রতি kW বসানোর দাম। ইনস্টলারের কোটেশন থাকলে সেটি লিখুন।',
+        },
+        credit: {
+          title: 'গ্রিডে দেওয়া বিদ্যুতের ক্রেডিট',
+          body: 'গ্রিডে পাঠানো সৌরবিদ্যুতের জন্য বিদ্যুতের দামের যত অংশ ফেরত পান।',
         },
         place: {
           title: 'প্যানেল বসান ও সরান',
@@ -4224,6 +4314,15 @@ export const translations: Record<Language, TranslationSchema> = {
           title: 'নিশ্চিন্তে বদলান',
           body: 'আগের অবস্থায় ফিরুন, আবার করুন বা ছাদ খালি করুন। প্রতিটি পরিবর্তন ফেরানো যায়।',
           pendingBody: 'এই টুলগুলো ব্যবহার করতে প্ল্যানারে একটি ভবন বেছে নিন।',
+        },
+        output: {
+          title: 'ফলাফল পরীক্ষা করুন',
+          body: 'প্রতিটি পরিবর্তনে প্যানেল সংখ্যা, ক্ষমতা ও রোদের হিসাব বদলায়। বিদ্যুৎ ও সাশ্রয় দেখুন অর্থনীতি ট্যাবে।',
+          pendingBody: 'এই টুলগুলো ব্যবহার করতে প্ল্যানারে একটি ভবন বেছে নিন।',
+        },
+        review: {
+          title: 'এবার হিসাবগুলো ঘুরে দেখুন',
+          body: 'অর্থনীতি ট্যাব ঘুরে দেখুন। বিন্যাস বদলাতে যেকোনো সময় এখান থেকে ম্যানুয়াল স্টুডিও খুলুন।',
         },
       },
     },

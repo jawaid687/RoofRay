@@ -66,8 +66,10 @@ import {
   buildProjectDocument,
   getProjectPersistence,
   parseProjectDocument,
+  PricesSetAside,
   RestoredProject,
 } from './projectPersistence';
+import { analysisSettled } from './analysisSettled';
 
 let roofFocusSequence = 0;
 /** True while the roof heatmap is hidden only because generating a layout hid it. */
@@ -240,6 +242,8 @@ export interface SolarStoreState {
   customBaseCost: number | null;
   customGridEmissionFactor: number | null;
   customExportCreditRatio: number | null;
+  /** Prices typed in the currency that is not in use; they come back with it. */
+  pricesSetAside: PricesSetAside | null;
   setCurrency: (c: CurrencyCode) => void;
   setCustomFinancials: (inputs: {
     tariff?: number | null;
@@ -499,7 +503,10 @@ let applyingSavedProject = false;
 // The demo tour's scheduled steps and sun-path animation, so stopping the demo cancels them all.
 let demoTimeouts: ReturnType<typeof setTimeout>[] = [];
 let demoInterval: ReturnType<typeof setInterval> | null = null;
+// Changes with every start and stop, so a step still waiting for its work knows its demo is over.
+let demoRun = 0;
 function clearDemoSchedule() {
+  demoRun++;
   demoTimeouts.forEach((id) => clearTimeout(id));
   demoTimeouts = [];
   if (demoInterval !== null) clearInterval(demoInterval);
@@ -592,7 +599,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     location: initialLocation,
     dateTime: initialDateTime,
     sunState: initialSunState,
-    heatmapMode: 'live', // Default to Live Shading in v2
+    heatmapMode: 'annual', // Live shading is shown only when asked for
     liveShading: initialLiveShading,
 
     showHeatmap: true,
@@ -656,6 +663,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     customBaseCost: null,
     customGridEmissionFactor: null,
     customExportCreditRatio: null,
+    pricesSetAside: null,
 
     // Cached snapshots for React
     ...initialDerived,
@@ -890,9 +898,9 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         state.optimizationMode,
         state.maxPossiblePanels,
         activeCurrency,
-        state.customElectricityTariff,
-        state.customCostPerKW,
-        state.customBaseCost,
+        get().customElectricityTariff,
+        get().customCostPerKW,
+        get().customBaseCost,
         state.customGridEmissionFactor,
         state.customExportCreditRatio,
         globalFinancialConfig.location
@@ -944,8 +952,24 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     },
 
     setCurrency: (c: CurrencyCode) => {
-      globalFinancialConfig.currency = c;
       const state = get();
+      let prices = { tariffPerKWh: state.customElectricityTariff, costPerKW: state.customCostPerKW, baseCost: state.customBaseCost };
+      let pricesSetAside = state.pricesSetAside;
+      if (c !== state.currency) {
+        // A typed price means nothing in another currency: it waits for its own one to return.
+        const typed = Object.values(prices).some((price) => price !== null);
+        const returning = state.pricesSetAside?.currency === c ? state.pricesSetAside : null;
+        pricesSetAside = typed ? { currency: state.currency, ...prices } : null;
+        prices = {
+          tariffPerKWh: returning?.tariffPerKWh ?? null,
+          costPerKW: returning?.costPerKW ?? null,
+          baseCost: returning?.baseCost ?? null,
+        };
+      }
+      globalFinancialConfig.currency = c;
+      globalFinancialConfig.customTariff = prices.tariffPerKWh;
+      globalFinancialConfig.customCostPerKW = prices.costPerKW;
+      globalFinancialConfig.customBaseCost = prices.baseCost;
       const derived = computeDerivedSnapshots(
         state.buildings,
         state.selectedBuildingId,
@@ -956,13 +980,18 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         state.optimizationMode,
         state.maxPossiblePanels,
         c,
-        state.customElectricityTariff,
-        state.customCostPerKW,
-        state.customBaseCost,
-        state.customGridEmissionFactor
+        prices.tariffPerKWh,
+        prices.costPerKW,
+        prices.baseCost,
+        state.customGridEmissionFactor,
+        state.customExportCreditRatio
       );
       set({
         currency: c,
+        customElectricityTariff: prices.tariffPerKWh,
+        customCostPerKW: prices.costPerKW,
+        customBaseCost: prices.baseCost,
+        pricesSetAside,
         ...derived,
       });
     },
@@ -1037,6 +1066,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         customBaseCost: null,
         customGridEmissionFactor: null,
         customExportCreditRatio: null,
+        pricesSetAside: null,
         ...derived,
       });
     },
@@ -2221,6 +2251,9 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         isDemoPlaying: true,
         demoStep: 1,
       });
+      // The times are the earliest each step starts: a step that needs an earlier one's work waits for it.
+      const run = demoRun;
+      let planned: Promise<boolean> = Promise.resolve(true);
       const later = (fn: () => void, ms: number) => {
         demoTimeouts.push(setTimeout(fn, ms));
       };
@@ -2252,14 +2285,29 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         get().setMonthlyConsumption(targetBldg.defaultMonthlyKWh);
       }, 6200);
 
-      later(async () => {
+      later(() => {
         set({ demoStep: 5 });
-        adoptOfferedPanelType();
-        get().setOptimizationMode('need');
-        await get().generateSolarLayout();
+        planned = (async () => {
+          await analysisSettled({ getState: get, subscribe: useSolarStore.subscribe });
+          // Without the measured weather the plan comes out different; a failed request gives up by itself.
+          await get().loadSolarResource(get().location.latitude, get().location.longitude);
+          if (run !== demoRun || get().analysisStatus !== 'analyzed') return false;
+          adoptOfferedPanelType();
+          get().setOptimizationMode('need');
+          await get().generateSolarLayout();
+          return get().placedPanels.length > 0 && !get().layoutErrorMessage;
+        })();
+        return planned;
       }, 7800);
 
-      later(() => {
+      later(async () => {
+        const hasPlan = await planned;
+        if (run !== demoRun) return;
+        if (!hasPlan) {
+          // The Planner says what went wrong; the demo must not announce a plan.
+          get().stopDemoTour();
+          return;
+        }
         demoTimeouts = [];
         // End on the answer an owner came for: savings and payback.
         useTabStore.getState().setTab('analytics');
@@ -2313,6 +2361,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         exportCreditRatio: project.financial.exportCreditRatio,
       });
       set({
+        pricesSetAside: project.financial.setAside,
         maxPossiblePanels: project.maxPossiblePanels,
         panelOrientation: project.panelOrientation,
         selectedPanelIds: [],

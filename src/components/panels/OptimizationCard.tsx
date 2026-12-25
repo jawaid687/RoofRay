@@ -60,7 +60,7 @@ export function OptimizationCard() {
   };
 
   return (
-    <div className="space-y-2">
+    <div data-tour="goal" className="space-y-2">
       <h3 className="text-xs font-semibold text-secondary">{t.planner.review.goal}</h3>
       <div className="grid grid-cols-2 gap-2">
         {getOptimizationModes(t).map((mode) => {

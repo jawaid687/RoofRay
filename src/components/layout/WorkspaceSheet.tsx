@@ -5,8 +5,7 @@ import type { WorkspaceLayout } from './workspaceLayout';
 import { ControlPanel } from '../panels/ControlPanel';
 import { PanelInspectCard } from '../ui/PanelInspectCard';
 import { TourInvite } from '../../tour/TourInvite';
-import { useTourStore } from '../../tour/tourStore';
-import { TOURS } from '../../tour/tourSteps';
+import { useTourStep } from '../../tour/tourSteps';
 import { DemoTourOverlay } from '../ui/DemoTourOverlay';
 import { SunControlsBody, SunControlsToggle } from './ViewportControls';
 import { useLanguage } from '../../i18n/useLanguage';
@@ -64,12 +63,13 @@ export function WorkspaceSheet({ layout }: { layout: WorkspaceLayout }) {
     if (demoStep === 6) setSnap('half');
   }, [demoStep]);
 
-  // The tour moves the sheet so its target shows, and puts it back afterwards.
-  const tourSheet = useTourStore((s) => (s.tour ? TOURS[s.tour][s.index].sheet : null));
+  // The guide moves the sheet so its target shows, and puts it back afterwards, but never down
+  // to peek: the guide ends on figures the person should see.
+  const tourSheet = useTourStep().step?.sheet ?? null;
   const beforeTour = useRef<SheetSnap | null>(null);
   useEffect(() => {
     if (!tourSheet) {
-      if (beforeTour.current) setSnap(beforeTour.current);
+      if (beforeTour.current && beforeTour.current !== 'peek') setSnap(beforeTour.current);
       beforeTour.current = null;
       return;
     }

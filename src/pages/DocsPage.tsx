@@ -1439,7 +1439,7 @@ export function DocsPage() {
             </div>
             <div className="flex items-center gap-3">
               <button
-                onClick={() => navigate('/app?tour=true')}
+                onClick={() => navigate('/app?guide=true')}
                 className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
               >
                 {content.bottomCta.tourBtn}

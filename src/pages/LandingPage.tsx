@@ -90,8 +90,8 @@ export function LandingPage() {
     return () => clearInterval(timer);
   }, [isPlaying]);
 
-  const handleLaunchApp = (demoTour = false) => {
-    navigate(demoTour ? '/app?tour=true' : '/app');
+  const handleLaunchApp = (withGuide = false) => {
+    navigate(withGuide ? '/app?guide=true' : '/app');
   };
 
   const scrollToSection = (id: string) => {
@@ -496,7 +496,7 @@ export function LandingPage() {
               onClick={() => handleLaunchApp(true)}
               className="w-full sm:w-auto px-5 py-3 rounded-xl text-xs font-semibold text-slate-200 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 transition-all flex items-center justify-center gap-2 active:scale-95"
             >
-              <Play className="w-3.5 h-3.5 fill-current text-amber-400" />
+              <Compass className="w-3.5 h-3.5 text-amber-400" />
               <span>{t.hero.ctaSecondary}</span>
             </button>
           </div>

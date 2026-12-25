@@ -24,6 +24,11 @@ export const LEGACY_KEYS = [
   ...['planner', 'manual', 'analytics', 'advisor', 'rationale'].map((s) => `roofray_tutorial_${s}_completed`),
 ];
 
+/** Guides that start by themselves the first time their tool is opened. */
+export const FIRST_USE_GUIDES = ['prices', 'manual'] as const;
+export type FirstUseGuide = (typeof FIRST_USE_GUIDES)[number];
+export const SEEN_KEY = 'roofray_tour_seen';
+
 function storage(): Storage | null {
   try {
     return typeof window === 'undefined' ? null : window.localStorage;
@@ -59,5 +64,22 @@ export function shouldInvite(): boolean {
     return !LEGACY_KEYS.some((key) => storage()?.getItem(key));
   } catch {
     return true;
+  }
+}
+
+export function readSeenGuides(): FirstUseGuide[] {
+  try {
+    const saved: unknown = JSON.parse(storage()?.getItem(SEEN_KEY) ?? '[]');
+    return Array.isArray(saved) ? FIRST_USE_GUIDES.filter((guide) => saved.includes(guide)) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeSeenGuides(guides: readonly FirstUseGuide[]): void {
+  try {
+    storage()?.setItem(SEEN_KEY, JSON.stringify(guides));
+  } catch {
+    // Storage blocked or full: the store remembers for this visit.
   }
 }

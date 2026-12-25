@@ -36,7 +36,7 @@ RoofRay is an AI-powered 3D solar planning, simulation, and recommendation platf
 - **Responsive Layout:** Clean desktop header, mobile drawer menu, smooth anchor scrolling to Features, Workflow, AI Tech, and Impact.
 - **Hero Visualization:** Dynamic interactive graphic featuring simulated diurnal sun movement and live technical metric tickers.
 - **Localization:** Real-time language switcher between English and বাংলা with persistent memory.
-- **Clear CTAs:** Direct navigation to `/app` (Rooftop Planner) and guided automated demo walkthrough (`/app?tour=true`).
+- **Clear CTAs:** Direct navigation to `/app` (Rooftop Planner) and the step-by-step guide (`/app?guide=true`); the automated demo is `/app?tour=true`.
 
 ### B. Interactive 3D Solar Visualization (`/app`)
 - **Three.js & React Three Fiber Canvas:** High-performance WebGL scene rendering building archetypes, surrounding urban towers, and customizable rooftop utility obstacles (HVAC units, water tanks, skylights).

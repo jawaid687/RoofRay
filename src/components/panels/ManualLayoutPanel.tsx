@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   MousePointer,
   PlusSquare,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { startOnce } from '../../tour/tourSteps';
 import { Disclosure } from '../ui/Disclosure';
 
 export function ManualLayoutPanel() {
@@ -45,6 +46,11 @@ export function ManualLayoutPanel() {
 
   const building = getSelectedBuilding();
   const panelType = getCurrentPanelType();
+
+  const hasBuilding = !!building;
+  useEffect(() => {
+    if (hasBuilding) startOnce('manual');
+  }, [hasBuilding]);
 
   if (!building) {
     return (

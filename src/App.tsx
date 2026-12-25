@@ -94,9 +94,16 @@ export function App() {
         setSelectedMonth(parseInt(month, 10));
       }
       persistence?.endProtectedChange();
-      if (tour === 'true') {
+      const guide = params.get('guide');
+      if (tour === 'true' || guide === 'true') {
+        // Used once: reloading the page must not start it again over the person's own plan.
+        params.delete('tour');
+        params.delete('guide');
+        const rest = params.toString();
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${rest ? `?${rest}` : ''}${window.location.hash}`);
         setTimeout(() => {
-          startDemoTour();
+          if (tour === 'true') startDemoTour();
+          else useTourStore.getState().start('main');
         }, 500);
       }
     } catch (err) {
@@ -171,10 +178,6 @@ export function App() {
         resetToDefaultView();
       } else if (e.key === 'h' || e.key === 'H') {
         setShowHeatmap(!showHeatmap);
-      } else if (e.code === 'Space' && (e.target as HTMLElement)?.tagName !== 'BUTTON') {
-        // Space on a focused button presses that button; it must not also start the demo
-        e.preventDefault();
-        startDemoTour();
       }
     };
 
@@ -184,7 +187,6 @@ export function App() {
     resetToDefaultView,
     showHeatmap,
     setShowHeatmap,
-    startDemoTour,
     rotatePanel,
     deleteSelectedPanels,
     undo,

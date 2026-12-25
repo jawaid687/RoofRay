@@ -10,6 +10,7 @@
  * so a saved file cannot bring back numbers from an older model or another location.
  */
 
+import { analysisSettled } from './analysisSettled';
 import type { StoreApi } from 'zustand';
 import type { SolarStoreState } from './useSolarStore';
 import type {
@@ -60,6 +61,14 @@ export type StoredPanel = Pick<
   'id' | 'gridCol' | 'gridRow' | 'localX' | 'localZ' | 'width' | 'length' | 'orientation' | 'tiltDegrees' | 'wattage' | 'exposureScore'
 >;
 
+/** Prices typed in one currency, kept while the other is in use. */
+export interface PricesSetAside {
+  currency: CurrencyCode;
+  tariffPerKWh: number | null;
+  costPerKW: number | null;
+  baseCost: number | null;
+}
+
 export interface ProjectFinancials {
   currency: CurrencyCode | null;
   tariffPerKWh: number | null;
@@ -67,6 +76,8 @@ export interface ProjectFinancials {
   baseCost: number | null;
   emissionFactor: number | null;
   exportCreditRatio: number | null;
+  /** null: nothing was typed in the other currency (or the file predates this). */
+  setAside: PricesSetAside | null;
 }
 
 /** A project that passed validation, ready to apply to the store. */
@@ -167,6 +178,7 @@ export function buildProjectDocument(
       baseCost: state.customBaseCost,
       emissionFactor: state.customGridEmissionFactor,
       exportCreditRatio: state.customExportCreditRatio,
+      ...(state.pricesSetAside ? { setAside: state.pricesSetAside } : {}),
     },
     // Informational only (reports, sharing). Never read back: restore recalculates everything.
     simulationSummary: {
@@ -353,11 +365,16 @@ export function parseProjectDocument(text: string, ctx: ProjectValidationContext
     if (CURRENCIES.includes(fin.currency as CurrencyCode)) currency = fin.currency as CurrencyCode;
     else warnings.push('Ignored unknown currency');
   }
+  const readPrices = (from: Record<string, unknown>) => ({
+    tariffPerKWh: readOptionalAmount(from, 'tariffPerKWh', (v) => v > 0, warnings),
+    costPerKW: readOptionalAmount(from, 'costPerKW', (v) => v > 0, warnings),
+    baseCost: readOptionalAmount(from, 'baseCost', (v) => v >= 0, warnings),
+  });
+  const aside = isObj(fin.setAside) && CURRENCIES.includes(fin.setAside.currency as CurrencyCode) ? fin.setAside : null;
   const financial: ProjectFinancials = {
     currency,
-    tariffPerKWh: readOptionalAmount(fin, 'tariffPerKWh', (v) => v > 0, warnings),
-    costPerKW: readOptionalAmount(fin, 'costPerKW', (v) => v > 0, warnings),
-    baseCost: readOptionalAmount(fin, 'baseCost', (v) => v >= 0, warnings),
+    ...readPrices(fin),
+    setAside: aside && { currency: aside.currency as CurrencyCode, ...readPrices(aside) },
     emissionFactor: readOptionalAmount(fin, 'emissionFactor', (v) => v >= 0, warnings),
     exportCreditRatio: readOptionalAmount(fin, 'exportCreditRatio', (v) => v >= 0 && v <= 1, warnings),
   };
@@ -687,7 +704,7 @@ function projectFingerprint(state: SolarStoreState): string {
     state.maxPossiblePanels,
     state.currency,
     state.customElectricityTariff, state.customCostPerKW, state.customBaseCost,
-    state.customGridEmissionFactor, state.customExportCreditRatio,
+    state.customGridEmissionFactor, state.customExportCreditRatio, state.pricesSetAside,
     panelGeometry(state.placedPanels),
   ]);
 }
@@ -705,7 +722,7 @@ function mayHaveChanged(a: SolarStoreState, b: SolarStoreState): boolean {
     a.layoutStatus !== b.layoutStatus || a.maxPossiblePanels !== b.maxPossiblePanels || a.currency !== b.currency ||
     a.customElectricityTariff !== b.customElectricityTariff || a.customCostPerKW !== b.customCostPerKW ||
     a.customBaseCost !== b.customBaseCost || a.customGridEmissionFactor !== b.customGridEmissionFactor ||
-    a.customExportCreditRatio !== b.customExportCreditRatio
+    a.customExportCreditRatio !== b.customExportCreditRatio || a.pricesSetAside !== b.pricesSetAside
   );
 }
 
@@ -1086,16 +1103,7 @@ export function startProjectPersistence(
     try {
       await state.runAnalysisForSelectedBuilding();
       // An analysis that was already running (a heatmap request) is the one that finishes the job.
-      if (store.getState().analysisStatus === 'analyzing') {
-        await new Promise<void>((resolve) => {
-          const done = store.subscribe((next) => {
-            if (next.analysisStatus !== 'analyzing') {
-              done();
-              resolve();
-            }
-          });
-        });
-      }
+      await analysisSettled(store);
     } finally {
       watch();
     }

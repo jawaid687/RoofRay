@@ -17,7 +17,7 @@
 | **2. Do not replace existing stack** | **COMPLETED** | React 19, TypeScript, Vite, Three.js, R3F, Zustand, Tailwind CSS retained. |
 | **3. Do not rebuild solar simulation engine** | **COMPLETED** | Discretized 0.8m grid, shadow raycaster, and Web Worker calculations preserved. |
 | **4. Do not remove components without reason** | **COMPLETED** | All layout, panel, and UI components preserved and enhanced. |
-| **5. Do not break existing guided demo** | **COMPLETED** | 6-step hackathon demo tour functions smoothly via button or keyboard spacebar. |
+| **5. Do not break existing guided demo** | **COMPLETED** | 6-step hackathon demo tour functions smoothly from the Help menu. |
 | **6. Do not remove or weaken tests** | **COMPLETED** | All baseline tests preserved; expanded to **260 calculation assertions + 57 integration assertions + 20 browser E2E assertions = 337 total passing assertions** (0 failures). |
 | **7. Do not hardcode API keys or credentials** | **COMPLETED** | `.env.example` created with placeholders; `.env` excluded via `.gitignore`; zero client-side keys; header-based `x-goog-api-key` transmission. |
 | **8. Never expose private API keys in frontend** | **COMPLETED** | AI gateway operates strictly server-side on Node.js (`process.env.GEMINI_API_KEY`); safe error codes returned without leaking credentials. |
