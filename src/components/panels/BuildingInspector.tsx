@@ -8,6 +8,7 @@ import { describeRoof, localizeBuildingName } from '../../i18n/localize';
 import { getRoofAreaM2 } from '../../simulation/roofShape';
 import type { Building } from '../../types';
 import { Building2, Box, CheckCircle2 } from 'lucide-react';
+import { SavedPlans } from './SavedPlans';
 
 const roofArea = (building: Building) => Math.round(getRoofAreaM2(building) * 10) / 10;
 
@@ -62,6 +63,7 @@ export function BuildingPicker({ error }: { error: string | null }) {
         </p>
       )}
       <p className="text-xs text-muted">{t.visual.samples}</p>
+      <SavedPlans />
     </div>
   );
 }

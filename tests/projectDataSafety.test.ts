@@ -3,6 +3,7 @@
  * Each block names the production change that would make it fail.
  */
 
+import { readFileSync } from 'node:fs';
 import { useSolarStore, SolarStoreState, __setAnalysisWorkerForTests } from '../src/store/useSolarStore';
 import { useBuildingSwitch } from '../src/store/useBuildingSwitch';
 import {
@@ -524,6 +525,132 @@ export async function runProjectDataSafetyTests() {
     tabs.fire(PROJECT_STORAGE_KEY, s.getItem(PROJECT_STORAGE_KEY));
     assert(session.saveStatus() === 'ok', 'Tabs: the text this tab wrote does not pause it');
     session.stop();
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // Saved plans: every kept plan can be listed and opened, and opening one loses nothing.
+  // ------------------------------------------------------------------------------------------
+  {
+    const { s, session } = restored();
+    const source = INITIAL_BUILDINGS[2].id;
+    let notified = 0;
+    const off = session.subscribeSaveStatus(() => notified++);
+    assert(session.savedPlans().length === 0, 'Saved plans: the open project is not listed as another plan');
+    session.saveBeforeBuildingSwitch();
+    st().selectBuilding(INITIAL_BUILDINGS[0].id);
+    timers.runAll();
+    const plans = session.savedPlans();
+    assert(plans.length === 1 && plans[0].buildingId === source && plans[0].city === 'Dhaka' && plans[0].panelCount === savedCount &&
+      plans[0].systemKW > 0 && !Number.isNaN(Date.parse(plans[0].savedAt)),
+      'Saved plans: a plan left by a building switch is listed with its building, city and size', JSON.stringify(plans).slice(0, 200));
+    assert(notified > 0 && session.savedPlans() === plans, 'Saved plans: the screen is told, and the list is stable between changes');
+    assert(session.openSavedPlan(plans[0].id) === 'restored' && st().selectedBuildingId === source && st().placedPanels.length === savedCount &&
+      s.getItem(PROJECT_STORAGE_KEY) === savedText, 'Saved plans: opening it brings back the exact plan');
+    assert(session.savedPlans().every((p) => p.panelCount > 0), 'Saved plans: an empty roof is never listed');
+    assert(session.openSavedPlan('not a kept plan') === 'nothing' && st().placedPanels.length === savedCount, 'Saved plans: an unknown plan changes nothing');
+    off();
+    session.stop();
+  }
+  {
+    // A full list: opening the third plan loses none of the five, nor the edit still waiting to be saved.
+    const s = new MemoryStorage();
+    const doc = JSON.parse(savedText);
+    const variant = (kwh: number) => JSON.stringify({ ...doc, demand: { monthlyConsumptionKWh: kwh } });
+    const kept = [7001, 7002, 7003, 7004, 7005].map(variant);
+    s.setItem(PROJECT_BACKUP_STORAGE_KEY, JSON.stringify(kept.map((raw) => ({ reason: 'building_changed', keptAt: '2026-01-01T00:00:00.000Z', raw }))));
+    const { session } = restored(s);
+    st().setMonthlyConsumption(6543);
+    assert(session.openSavedPlan(kept[2]) === 'restored' && st().monthlyConsumptionKWh === 7003, 'Saved plans: any plan in the list can be opened, not only the newest');
+    const held = [s.getItem(PROJECT_STORAGE_KEY), ...readProjectBackups(s).map((e) => e.raw)] as string[];
+    assert(kept.every((raw) => held.includes(raw)) && held.some((raw) => JSON.parse(raw).demand.monthlyConsumptionKWh === 6543),
+      'Saved plans: a full list keeps every plan and the latest unsaved edit', held.map((r) => JSON.parse(r).demand.monthlyConsumptionKWh).join(','));
+    session.stop();
+  }
+  {
+    // A blank roof on screen must not push the oldest plan out of a full list.
+    const s = new MemoryStorage();
+    const doc = JSON.parse(savedText);
+    const variant = (kwh: number) => JSON.stringify({ ...doc, demand: { monthlyConsumptionKWh: kwh } });
+    const kept = [7001, 7002, 7003, 7004, 7005].map(variant);
+    s.setItem(PROJECT_STORAGE_KEY, JSON.stringify({ ...doc, placedPanels: [] }));
+    s.setItem(PROJECT_BACKUP_STORAGE_KEY, JSON.stringify(kept.map((raw) => ({ reason: 'building_changed', keptAt: '2026-01-01T00:00:00.000Z', raw }))));
+    const { session } = restored(s);
+    session.openSavedPlan(kept[0]);
+    const held = [s.getItem(PROJECT_STORAGE_KEY), ...readProjectBackups(s).map((e) => e.raw)];
+    assert(kept.every((raw) => held.includes(raw)), 'Saved plans: a blank roof never pushes out a kept plan');
+    session.stop();
+  }
+  {
+    const s = new FullStorage();
+    const { session } = restored(s);
+    session.saveBeforeBuildingSwitch();
+    st().selectBuilding(INITIAL_BUILDINGS[0].id);
+    timers.runAll();
+    const [plan] = session.savedPlans();
+    const mainBefore = s.getItem(PROJECT_STORAGE_KEY);
+    const backupsBefore = s.getItem(PROJECT_BACKUP_STORAGE_KEY);
+    s.blockedKey = PROJECT_STORAGE_KEY;
+    assert(session.openSavedPlan(plan.id) === 'failed' && s.getItem(PROJECT_STORAGE_KEY) === mainBefore &&
+      s.getItem(PROJECT_BACKUP_STORAGE_KEY) === backupsBefore && st().selectedBuildingId === INITIAL_BUILDINGS[0].id,
+      'Saved plans: when storage refuses, the project, the list and the screen stay as they were');
+    s.blockedKey = null;
+    st().setMonthlyConsumption(888);
+    st().setMonthlyConsumption(889);
+    useSolarStore.setState({ layoutStatus: 'generating' });
+    assert(session.openSavedPlan(plan.id) === 'failed' && st().selectedBuildingId === INITIAL_BUILDINGS[0].id,
+      'Saved plans: a layout being generated cannot land on an opened plan');
+    session.stop();
+  }
+  {
+    // The demo's plan is on screen while the person's own plan is still the saved project.
+    const s = new MemoryStorage();
+    s.setItem(PROJECT_STORAGE_KEY, savedText);
+    reload();
+    const session = initProjectPersistence(useSolarStore, { storage: s, timers, debounceMs: 500, page: null, tabSync: null });
+    const clock = captureGlobalTimers();
+    try {
+      st().startDemoTour();
+      await clock.run(6200);
+      assert(session.savedPlans().length === 0 && session.openSavedPlan(savedText) === 'failed', 'Saved plans: nothing can be opened while the demo plays');
+      st().stopDemoTour();
+      const plans = session.savedPlans();
+      assert(plans.length === 1 && plans[0].id === savedText, 'Saved plans: after the demo the person\'s own plan is listed');
+      assert(session.openSavedPlan(savedText) === 'restored' && st().monthlyConsumptionKWh === 1234 && s.getItem(PROJECT_STORAGE_KEY) === savedText,
+        'Saved plans: it can be opened straight after the demo');
+      assert(session.savedPlans().length === 0, 'Saved plans: once open it is no longer listed as another plan');
+
+      st().startDemoTour();
+      await clock.run(6200);
+      st().stopDemoTour();
+      st().setMonthlyConsumption(1777);
+      assert(session.openSavedPlan(savedText) === 'restored' && s.getItem(PROJECT_STORAGE_KEY) === savedText &&
+        readProjectBackups(s).some((e) => JSON.parse(e.raw).demand.monthlyConsumptionKWh === 1777),
+        'Saved plans: an edit made to the demo plan is kept when the own plan is opened');
+    } finally {
+      clock.restore();
+      stopProjectPersistence();
+    }
+  }
+  {
+    const tabs = new FakeTabSync();
+    const { s, session } = restored(new MemoryStorage(), tabs);
+    session.saveBeforeBuildingSwitch();
+    st().selectBuilding(INITIAL_BUILDINGS[0].id);
+    timers.runAll();
+    const [plan] = session.savedPlans();
+    const other = JSON.stringify({ ...JSON.parse(savedText), demand: { monthlyConsumptionKWh: 5555 } });
+    s.setItem(PROJECT_STORAGE_KEY, other); // written before this tab hears about it
+    assert(session.openSavedPlan(plan.id) === 'failed' && s.getItem(PROJECT_STORAGE_KEY) === other && session.saveStatus() === 'paused_other_tab',
+      'Saved plans: another tab\'s newer project is never written over');
+    session.stop();
+  }
+  {
+    const en = translations.en.savedPlans;
+    const bn = translations.bn.savedPlans;
+    const keys = Object.keys(en ?? {}) as (keyof typeof en)[];
+    assert(keys.length > 0 && keys.every((k) => bn[k] && bn[k] !== en[k]), 'Saved plans: every English string has its own Bangla text');
+    const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+    assert(read('src/components/panels/BuildingInspector.tsx').includes('<SavedPlans'), 'Saved plans: the list opens from the building picker, in both modes');
   }
 
   // ------------------------------------------------------------------------------------------
