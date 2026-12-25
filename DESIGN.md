@@ -384,7 +384,8 @@ lines in documentation, where dense tables sit on a pale ground.
 - **Focus:** 3px ink outline, 3px clear; sun on shade, brick, the footer and code.
 - **Live scene** (`RoofModel`): the planner's own colony, houses and trees included. It always fills a plain
   rectangle that reaches the edge of the screen, never a cut-out shape. Notes pinned to roofs carry figures
-  from the engine.
+  from the engine, and move in from the screen's edge when they would be cut off. Without WebGL the whole site
+  plan stands there instead, right of the text.
 - **Openings** (`Opening`): for still pictures on inner pages only. A circle, triangle or arch cut through the wall. The inner faces are drawn from
   the opening's outline and each is blended from shaded to sunlit stone by how directly the sun strikes it,
   with grain on top. The back edge is shifted up and left, `[-9, -5]` parts of 100 by default. Without WebGL
@@ -394,6 +395,7 @@ lines in documentation, where dense tables sit on a pale ground.
   left, 21 December and 21 June on the right. Fully usable by keyboard. On the front page the day plays from
   the moment the page opens, December then June, 24 seconds each, whatever the motion setting: only light
   and shade move. A pause button stands first in the band, and taking the sun pauses it too.
+  Up to 480px the two days are full-width buttons under the band, so the time never wraps and nothing moves.
 - **Sun ranking** (`SunRanking`): every open spot of the sample roof as a bar, least sun to most.
 - **Skyline** (`Skyline`): the colony's outline to scale, in front of the closing sun.
 - **Site plan** (`SitePlan`): the eight sample buildings from above, north up, heights labelled, with

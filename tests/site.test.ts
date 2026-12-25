@@ -5,7 +5,7 @@ import { computeSiteFigures } from '../scripts/siteFigures';
 import { siteCopy } from '../src/site/content/copy';
 import { ARTICLES, DOC_GROUPS } from '../src/site/docs/articles';
 import { COLONY_BUILDINGS, COLONY_HOUSES } from '../src/data/colony';
-import { openingFaces, openingOutline, shadowOnRoof, shadowOutline } from '../src/site/geometry';
+import { noteShift, openingFaces, openingOutline, shadowOnRoof, shadowOutline } from '../src/site/geometry';
 import { searchArticles } from '../src/site/docs/search';
 import { nextMinute, useSunClock } from '../src/site/sunClock';
 import { RANKED } from '../src/site/drawings/SunRanking';
@@ -68,6 +68,15 @@ export async function runSiteTests() {
   assert(!player.includes('prefersStill') && /setPlaying\(!playing\)/.test(track), 'Site: the day plays whatever the motion setting, and has a pause button');
   assert(!/shape="(circle|triangle|arch)"/.test(home), 'Site: nothing on the front page is cut to a circle, triangle or arch');
   assert(RANKED.length === saved.cellShare.filter((v: number) => v >= 0).length && RANKED.every((c, i) => i === 0 || c.share >= RANKED[i - 1].share), 'Site: the ranking shows every open spot once, from least to most sun');
+
+  // The front page on narrow windows, on phones and without 3D
+  assert(noteShift(100, 240, 1024) === 0 && 850 + noteShift(850, 240, 1024) + 240 <= 1024, 'Site: a note pinned near the right edge moves in until all of it shows');
+  const css = readFileSync('src/site/site.css', 'utf8');
+  const phone = css.split('@media (max-width: 480px) {')[1]?.split('\n}')[0] ?? '';
+  assert(/\.suntrack-plays \.suntrack-now[^}]*white-space: nowrap/.test(css) && /\.suntrack-plays \.suntrack-season[^}]*grid-column: 1 \/ -1/.test(phone), 'Site: on phones the time stays on one line, so the page does not jump as the day plays');
+  assert(/\.close::before[^}]*top: 4rem/.test(phone), 'Site: on phones the closing sun always stands above its heading');
+  assert(/\.hero-scene \.model-plan \{[^}]*height: 100%/.test(css), 'Site: without 3D the whole plan fits in the first screen');
+  assert(!/\.model-plan svg/.test(css), 'Site: plan styles leave the small drawings inside it alone, which cut shadows at each roof');
 
   // What the text says about the buildings, against the planner's own list
   const said = [...strings(siteCopy), ...['learn', 'tasks', 'reference'].map((f) => readFileSync(`src/site/docs/text/${f}.ts`, 'utf8'))].join('\n');
