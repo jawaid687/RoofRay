@@ -96,7 +96,7 @@ export function SolarAnalysisCard() {
           className={`flex-1 py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-lg transition-all ${isBusy
               ? 'bg-surface-2 text-secondary cursor-wait'
               : isStale
-                ? 'bg-accent hover:bg-accent/90 text-bg active:scale-[0.99]'
+                ? 'bg-action hover:bg-action-hover text-onaction active:scale-[0.99]'
                 : 'bg-info hover:bg-sky-300 text-slate-950 active:scale-[0.99]'
             }`}
         >

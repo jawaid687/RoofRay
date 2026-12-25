@@ -85,6 +85,19 @@ export async function runSiteTests() {
   const treesShade = COLONY_BUILDINGS.some((b) => b.trees?.length);
   assert(!treesShade || !/[Tt]rees[^.|]*do not (reduce|change)|গাছ[^।|]*(ধরা হয় না|প্রভাব নেই)/.test(said), 'Site: no text says trees are left out, now that they shade');
 
+  // First visit is in Bangla, and the public pages have their own light/dark switch
+  const readSource = (file: string) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const store = readSource('src/i18n/useLanguage.ts');
+  assert(/savedLang === 'bn' \|\| savedLang === 'en' \? savedLang : 'bn'/.test(store) && /<html lang="bn">/.test(readSource('index.html')), 'Site: a first visit is in Bangla, and a saved choice still wins');
+  assert(readSource('src/site/SiteApp.tsx').includes('<ThemeToggle'), 'Site: the header has a light/dark switch');
+  const siteCss = readSource('src/site/site.css');
+  assert(/--concrete: #ffffff;/.test(siteCss) && /:root:not\(\.dark\) \.site :is\(\.shade, \.answer[^{]*\{[^}]*background: var\(--concrete\)/.test(siteCss), 'Site: in light mode every band under the first screen is white');
+  assert(/\.site :is\(\.close, \.sitefoot\) \{[^}]*--shade: #21322c/.test(siteCss) && /:root\.dark \.site \{/.test(siteCss), 'Site: dark mode leaves the closing section as it was');
+  assert(/:root\.dark \.site \.prose pre \{[^}]*background: var\(--concrete-lit\); color: var\(--ink\)/.test(siteCss), 'Site: code boxes stay readable in dark mode');
+  const lightBands = /:root:not\(\.dark\) \.site :is\(([^{]*)\) \{[^}]*background: var\(--concrete\)/.exec(siteCss)?.[1] ?? '';
+  assert(['.handover', '.ledger-shade', '.steps > li:nth-child(2)', '.steps > .steps-answer'].every((band) => lightBands.includes(band)), 'Site: the inner pages have no dark bands in light mode');
+  assert(/:root\.dark \.site :is\(\.docfigure, \.model-plan\) \.siteplan \{ background:/.test(siteCss), 'Site: the plan drawings are not a light slab in dark mode');
+
   // Both languages
   assert(shape(siteCopy.en).join() === shape(siteCopy.bn).join(), 'Site: English and Bangla pages have the same parts');
   for (const a of ARTICLES) {

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { RoofRayLogo } from '../components/ui/RoofRayLogo';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { useLanguage } from '../i18n/useLanguage';
 import { Link, useRouter } from '../router/Router';
 import { matchRoute, type RouteMatch } from '../router/routes';
@@ -43,6 +44,7 @@ function Header({ path }: { path: string }) {
   return (
     <header className="sitehead">
       <Link to="/" className="sitehead-logo" aria-label={t.home}><RoofRayLogo size={34} /></Link>
+      <ThemeToggle className="sitehead-theme" />
       <button ref={toggle} type="button" className="sitehead-menu" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)}>{open ? t.close : t.menu}</button>
       <nav id="site-nav" className={open ? 'is-open' : ''} aria-label={t.label}>
         {links.map(([to, label]) => (
@@ -84,7 +86,7 @@ export default function SiteApp() {
   const first = useRef(true);
   const path = currentPath.replace(/\/+$/, '') || '/';
 
-  // The page's ground follows the site, not the planner's theme, wherever the browser shows it.
+  // The page's ground is the site's own, not the planner's, wherever the browser shows it.
   useLayoutEffect(() => {
     document.body.classList.add('site-mode');
     return () => document.body.classList.remove('site-mode');

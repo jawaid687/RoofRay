@@ -163,7 +163,7 @@ export function SolarPlanner() {
               data-testid="planner-continue"
               onClick={next}
               disabled={step === PLANNER_STEPS.location && !chosen.ready}
-              className="flex-1 py-3 px-4 rounded-xl bg-accent hover:bg-accent/90 text-bg text-sm font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 py-3 px-4 rounded-xl bg-action hover:bg-action-hover text-onaction text-sm font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {t.planner.continue}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

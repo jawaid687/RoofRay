@@ -65,7 +65,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
             onClick={onNavigateToPlanner}
             title={t.recommendation.goToPlanner}
             aria-label={t.recommendation.goToPlanner}
-            className="px-5 py-3 rounded-xl bg-accent hover:bg-accent/90 text-bg inline-flex items-center gap-2"
+            className="px-5 py-3 rounded-xl bg-action hover:bg-action-hover text-onaction inline-flex items-center gap-2"
           >
             <Building2 className="w-5 h-5" aria-hidden="true" />
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
         <Columns
           columns={panels.map((p) => ({
             value: p.shadeLossPercent ?? 0,
-            color: '#E66767',
+            color: 'var(--chart-bad)',
             tip: `${visual.panel} ${p.number}\n${p.shadeLossPercent === null ? '—' : `${p.shadeLossPercent.toFixed(1)}%`}`,
           }))}
         />

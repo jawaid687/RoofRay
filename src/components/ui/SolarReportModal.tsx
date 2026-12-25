@@ -78,7 +78,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               <span className="hidden sm:inline" aria-live="polite">{copied ? copy.copied : copy.copy}</span>
             </button>
           )}
-          <button type="button" onClick={() => window.print()} aria-label={copy.print} className={`${button} bg-accent hover:bg-accent/90 text-bg`}>
+          <button type="button" onClick={() => window.print()} aria-label={copy.print} className={`${button} bg-action hover:bg-action-hover text-onaction`}>
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">{copy.print}</span>
           </button>

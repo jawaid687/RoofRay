@@ -106,7 +106,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             onClick={onNavigateToPlanner}
             title={t.financialSummary.goToPlanner}
             aria-label={t.financialSummary.goToPlanner}
-            className="px-5 py-3 rounded-xl bg-accent hover:bg-accent/90 text-bg inline-flex items-center gap-2"
+            className="px-5 py-3 rounded-xl bg-action hover:bg-action-hover text-onaction inline-flex items-center gap-2"
           >
             <Building2 className="w-5 h-5" aria-hidden="true" />
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -144,7 +144,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             type="button"
             data-testid="regenerate-outdated"
             onClick={() => usePlannerStore.getState().generate()}
-            className="px-3 py-1.5 max-lg:min-h-11 rounded-lg bg-accent hover:bg-accent/90 text-bg text-xs font-bold"
+            className="px-3 py-1.5 max-lg:min-h-11 rounded-lg bg-action hover:bg-action-hover text-onaction text-xs font-bold"
           >
             {t.optimization.regenerateLayout}
           </button>
@@ -228,7 +228,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             ticks={yearTicks}
             columns={cashFlow.map((y) => ({ value: y.cumulative, tip: `${fillText(copy.yearTick, { year: y.year })}\n${money(y.cumulative)}` }))}
           />
-          <Legend items={[{ color: '#E66767', label: visual.payingBack }, { color: 'var(--chart-good)', label: visual.profit }]} />
+          <Legend items={[{ color: 'var(--chart-bad)', label: visual.payingBack }, { color: 'var(--chart-good)', label: visual.profit }]} />
         </ChartCard>
       )}
       <DetailViews part="assumptions" />

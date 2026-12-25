@@ -19,7 +19,7 @@ function readSavedLanguage(): string | null {
 }
 
 const savedLang = readSavedLanguage() as Language | null;
-const initialLanguage: Language = savedLang === 'bn' || savedLang === 'en' ? savedLang : 'en';
+const initialLanguage: Language = savedLang === 'bn' || savedLang === 'en' ? savedLang : 'bn';
 
 export const useLanguage = create<LanguageStore>((set) => ({
   language: initialLanguage,
