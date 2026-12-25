@@ -160,6 +160,16 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
         <Stat icon={TrendingUp} testId="net-benefit" title={visual.titles.net} tone={lifetime && lifetime.net < 0 ? 'text-danger' : 'text-success'} value={money(lifetime?.net)} />
       </div>
 
+      <button
+        type="button"
+        data-testid="assumed-use"
+        onClick={onNavigateToPlanner}
+        className="w-full min-h-11 rounded-xl border border-default bg-surface-1 px-3 py-2 flex items-center justify-between gap-2 text-xs text-secondary hover:border-accent"
+      >
+        <span>{t.energyDemand.monthlyConsumption}: <strong className="text-primary tabular-nums">{num(energy.annualConsumptionKWh / 12)} kWh</strong></span>
+        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+      </button>
+
       {cashFlow && (
         <ChartCard
           icon={Coins}
@@ -178,7 +188,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
           <Legend items={[{ color: '#E66767', label: visual.payingBack }, { color: 'var(--chart-good)', label: visual.profit }]} />
         </ChartCard>
       )}
-      {advanced && <DetailViews part="assumptions" />}
+      <DetailViews part="assumptions" />
 
       <div data-tour="econ-capacity">
         <ChartCard icon={PlugZap} title={visual.titles.coverage} tour="econ-demand">
@@ -190,6 +200,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             ]}
           />
           <Legend items={[{ color: '#C98500', label: copy.solarColumn }, { color: '#3987E5', label: visual.fromGrid }]} />
+          <p className="text-xs text-muted text-center">{visual.yearNote}</p>
         </ChartCard>
       </div>
 

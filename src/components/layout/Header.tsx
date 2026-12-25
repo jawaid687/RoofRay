@@ -85,11 +85,12 @@ export function Header() {
           {/* Export Report Button */}
           <button
             onClick={openReport}
-            className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-primary text-xs font-medium transition-all"
+            className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-primary text-xs font-medium transition-all flex items-center gap-1.5"
             title={t.nav.exportReport}
             aria-label={t.nav.exportReport}
           >
             <FileText className="w-4 h-4 text-info" />
+            <span className="hidden 2xl:inline">{t.nav.exportReport}</span>
           </button>
 
           {/* Documentation Button */}

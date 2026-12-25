@@ -69,7 +69,7 @@ export async function runPublicClaimsTests() {
   const demo = await runPitchedDemo();
   for (const [label, result] of [['Dhaka grid', demo], ['custom grid factor', demo.customEmissions]] as const) {
     const { annualCO2ReductionKg, equivalentTreesPlanted } = result.environmental;
-    assert(result.highlights.some((item) => item.includes(`${annualCO2ReductionKg} kg CO₂`) &&
+    assert(result.highlights.some((item) => item.includes(`${annualCO2ReductionKg.toLocaleString('en-US')} kg CO₂`) &&
       item.includes(`${equivalentTreesPlanted} trees`)), `Why Plan: ${label} matches the canonical CO₂ and tree estimates`);
   }
   const spoken = [

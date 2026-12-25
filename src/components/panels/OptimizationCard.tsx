@@ -85,6 +85,9 @@ export function OptimizationCard() {
           );
         })}
       </div>
+      <p data-testid="goal-description" className="text-xs text-muted">
+        {getOptimizationModes(t).find((mode) => mode.id === optimizationMode)?.description}
+      </p>
     </div>
   );
 }

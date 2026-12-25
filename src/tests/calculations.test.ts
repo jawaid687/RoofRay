@@ -50,6 +50,7 @@ import { runAssetPipelineTests } from '../../tests/assetPipeline.test';
 import { runBuildingLayoutTests } from '../../tests/buildingLayout.test';
 import { runPublicClaimsTests } from '../../tests/publicClaims.test';
 import { runCritiqueLayoutTests } from '../../tests/critiqueLayout.test';
+import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
 import { runDemoDefaultsTests } from '../../tests/demoDefaults.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
@@ -245,6 +246,11 @@ async function runUnitTests() {
 
   const critiqueLayoutResults = runCritiqueLayoutTests();
   if (critiqueLayoutResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueCopyResults = runCritiqueCopyTests();
+  if (critiqueCopyResults.failed > 0) {
     process.exit(1);
   }
 

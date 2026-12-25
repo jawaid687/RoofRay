@@ -65,7 +65,7 @@ export function generateSolarRecommendation(
     isBn ? { name: bnName, note: bnNote } : { name: enName, note: enNote };
   const brief: SolarRecommendation['brief'] = {
     keyPoints: [
-      say('Sunlight', `${suitabilityPercent}% of roof is sunny`, 'রোদ', `ছাদের ${suitabilityPercent}% রোদেলা`),
+      say('Sunlight', `${suitabilityPercent}% of roof is usable`, 'রোদ', `ছাদের ${suitabilityPercent}% ব্যবহারযোগ্য`),
       say('Your need', `Covers ${energy.solarCoveragePercent}%`, 'আপনার চাহিদা', `${energy.solarCoveragePercent}% মেটায়`),
       financial.paybackYears
         ? say('Money', `Pays back in ${financial.paybackYears} years`, 'টাকা', `${financial.paybackYears} বছরে উঠে আসে`)
@@ -75,7 +75,7 @@ export function generateSolarRecommendation(
     technicalHighlights: [
       say('Panel type', `${panelType.wattage} W each`, 'প্যানেলের ধরন', `প্রতিটি ${panelType.wattage} W`),
       say('Safety gap', '0.8 m from edges', 'নিরাপদ ফাঁক', 'কিনারা থেকে ০.৮ মি'),
-      say('CO₂ saved', `${environmental.annualCO2ReductionKg} kg a year`, 'CO₂ কমে', `বছরে ${environmental.annualCO2ReductionKg} কেজি`),
+      say('CO₂ saved', `${environmental.annualCO2ReductionKg.toLocaleString('en-US')} kg a year`, 'CO₂ কমে', `বছরে ${environmental.annualCO2ReductionKg.toLocaleString('en-US')} কেজি`),
     ],
   };
 
@@ -175,12 +175,12 @@ export function generateSolarRecommendation(
     ? [
         `মডিউল স্পেসিফিকেশন: ${panelType.name} (${panelType.efficiencyPercent}% কার্যক্ষমতা, ${panelType.wattage}W রেটেড ক্ষমতা)।`,
         `সেটব্যাক ও অগ্নিনির্বাপক সুরক্ষা: সীমানা ঘেঁষে ০.৮ মিটার অগ্নিনির্বাপক সেটব্যাক এবং সারির মাঝে ০.২৫ মিটার করিডোর নিশ্চিত করা হয়েছে।`,
-        `কার্বন নিঃসরণ হ্রাস: বার্ষিক প্রায় ${environmental.annualCO2ReductionKg} কেজি CO₂ গ্যাস নিঃসরণ হ্রাস করবে (যা প্রায় ${environmental.equivalentTreesPlanted}টি বৃক্ষরোপণের সমতুল্য)।`,
+        `কার্বন নিঃসরণ হ্রাস: বার্ষিক প্রায় ${environmental.annualCO2ReductionKg.toLocaleString('en-US')} কেজি CO₂ গ্যাস নিঃসরণ হ্রাস করবে (যা প্রায় ${environmental.equivalentTreesPlanted}টি বৃক্ষরোপণের সমতুল্য)।`,
       ]
     : [
         `Module Specifications: ${panelType.name} (${panelType.efficiencyPercent}% efficiency, ${panelType.wattage}W rated output).`,
         `Setbacks & Safety: 0.8m perimeter firefighting setback and 0.25m inter-row maintenance corridors strictly enforced.`,
-        `Carbon Abatement: Displaces an estimated ${environmental.annualCO2ReductionKg} kg CO₂ per annum (equivalent to ${environmental.equivalentTreesPlanted} trees).`,
+        `Carbon Abatement: Displaces an estimated ${environmental.annualCO2ReductionKg.toLocaleString('en-US')} kg CO₂ per annum (equivalent to ${environmental.equivalentTreesPlanted} trees).`,
       ];
 
   if (energy.panelCount > 0) {

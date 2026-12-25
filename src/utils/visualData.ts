@@ -28,7 +28,7 @@ export function signedScale(values: number[]) {
   };
 }
 
-export const TAB_FLOW: WorkspaceTab[] = ['planner', 'analytics', 'advisor', 'rationale'];
+export const TAB_FLOW: WorkspaceTab[] = ['planner', 'analytics', 'rationale', 'advisor'];
 
 export const nextTab = (tab: WorkspaceTab): WorkspaceTab | null => {
   const i = TAB_FLOW.indexOf(tab);

@@ -66,8 +66,8 @@ export async function runVisualUiTests() {
   assert(scale.zero === 25 && scale.bar(-100).bottom === 0 && scale.bar(-100).height === 25 && scale.bar(300).height === 75, 'Signed bars grow from a shared zero line');
   assert(signedScale([0, 0]).bar(0).height === 0, 'All-zero bars are flat');
 
-  assert(TAB_FLOW.join() === 'planner,analytics,advisor,rationale', 'Tabs flow Planner, Economics, chat, Why Plan');
-  assert(nextTab('planner') === 'analytics' && nextTab('rationale') === null && previousTab('analytics') === 'planner' && nextTab('manual') === null, 'Next and previous follow the flow');
+  assert(TAB_FLOW.join() === 'planner,analytics,rationale,advisor', 'Tabs flow Planner, Economics, Why Plan, chat');
+  assert(nextTab('planner') === 'analytics' && nextTab('advisor') === null && previousTab('analytics') === 'planner' && nextTab('manual') === null, 'Next and previous follow the flow');
 
   for (const lang of ['en', 'bn'] as const) {
     const name = translations[lang].app.aiAdvisorTab;
@@ -108,7 +108,7 @@ export async function runVisualUiTests() {
   usePreferencesStore.getState().setUiMode(previousMode);
   const at = (text: string) => advanced.indexOf(text);
   assert(at('Assumptions and sources') > at('Money over 20 years') && at('Assumptions and sources') < at('Solar share'), 'Assumptions and sources sit right after the money over 20 years');
-  assert(!rest.includes('Assumptions and sources') && !simple.includes('Assumptions and sources'), 'They appear once, and only in Advanced');
+  assert(!rest.includes('Assumptions and sources') && simple.split('Assumptions and sources').length === 2, 'They appear once, in Simple too');
   for (const { id, html } of sections) {
     assert(html.includes('data-testid="detail-views"') && !html.includes('<table') && html.includes(`data-graphic="${id}"`), `Details "${id}" opens to graphics, not a table`);
   }

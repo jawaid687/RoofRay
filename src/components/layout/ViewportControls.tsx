@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { SunKey } from '../ui/HeatmapLegend';
 import { useChosen } from '../../store/usePlanChoices';
+import { usePreferencesStore } from '../../store/usePreferencesStore';
 
 /**
  * Sun and time controls over the 3D view (side layouts). On a portrait phone or tablet (U4) the same
@@ -84,6 +85,8 @@ export function SunControlsToggle({ expanded, onToggle, className = '' }: { expa
 export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
   const { t, language } = useLanguage();
   const buildingChosen = useChosen().building;
+  // Sun angles are engineering detail: Advanced Studio only.
+  const advanced = usePreferencesStore((s) => s.uiMode === 'advanced');
   // Until the person presses the button, the key is open beside the 3D view and closed on phones.
   const [keyChoice, setShowKey] = useState<boolean | null>(null);
   const showKey = keyChoice ?? (buildingChosen && typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches === true);
@@ -230,10 +233,12 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
           />
         </div>
 
-        <div className="flex items-center gap-2.5 text-xs text-secondary font-mono">
-          <span title={vc.elevationTitle}>{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
-          <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
-        </div>
+        {advanced && (
+          <div className="flex items-center gap-2.5 text-xs text-secondary font-mono">
+            <span title={vc.elevationTitle}>{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
+            <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
+          </div>
+        )}
       </div>
 
       {showKey && hasBuilding && <SunKey compact={keyChoice === null} />}
