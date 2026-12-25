@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   validateAdvisorPayload,
   validateAdvisorResponseSchema,
@@ -5,11 +6,11 @@ import {
   handleSolarAdvisorRequest,
   SolarAdvisorRequest,
   resolveGeminiModel,
+  DEFAULT_GEMINI_MODEL,
   executeGeminiRequest,
   detectExplicitLocationInQuery,
   resolveLocationReconciliation,
 } from '../src/server/advisorService';
-import { readFileSync } from 'node:fs';
 import { COLONY_BUILDINGS } from '../src/data/colony';
 import { KNOWLEDGE_CORPUS } from '../src/rag/knowledge/corpus';
 import { calculateEmissions } from '../src/calculations/emissions';
@@ -180,6 +181,9 @@ export async function runAiAdvisorTests() {
   const origModelEnv = process.env.GEMINI_MODEL;
   delete process.env.GEMINI_MODEL;
   assert(resolveGeminiModel() === 'gemini-3.5-flash-lite', 'Default model resolves to gemini-3.5-flash-lite');
+  const workerConfig = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8').replace(/^\s*\/\/.*$/gm, ''));
+  assert(workerConfig.vars?.GEMINI_MODEL === DEFAULT_GEMINI_MODEL, 'Production Worker model matches the application default');
+  assert(workerConfig.previews?.vars?.GEMINI_MODEL === DEFAULT_GEMINI_MODEL, 'Preview Worker model matches the application default');
   assert(resolveGeminiModel(' custom-model ') === 'custom-model', 'Custom model argument resolves and trims');
   process.env.GEMINI_MODEL = 'env-specified-model';
   assert(resolveGeminiModel() === 'env-specified-model', 'Environment variable GEMINI_MODEL takes precedence');
