@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T00:00:00Z",
+  "title": "Design System: RoofRay",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 4px 16px -6px rgb(15 23 42 / 0.14)",
+        "purpose": "Floating panels"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "side-panel",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action of a step.",
+      "html": "<button class=\"ds-primary\">Generate Solar Layout</button>",
+      "css": ".ds-primary{background:#f5b83d;color:#0b1220;border:0;border-radius:8px;padding:8px 12px;font-weight:600}.ds-primary:focus-visible{outline:2px solid #a14d08;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Other actions.",
+      "html": "<button class=\"ds-secondary\">Report</button>",
+      "css": ".ds-secondary{background:#eef2f8;color:#0f172a;border:1px solid #dbe3ee;border-radius:8px;padding:8px 12px;font-weight:600}.ds-secondary:hover{border-color:#becbde}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Instrument Panel",
+    "overview": "A 3D roof view beside a dense panel of bordered cards, with an amber accent on a blue-grey neutral ramp.",
+    "keyCharacteristics": [
+      "Small, dense text",
+      "Many rounded bordered containers",
+      "Many hue families"
+    ],
+    "rules": [],
+    "dos": [
+      "Do keep English and Bangla parity and 44px touch targets."
+    ],
+    "donts": [
+      "Don't put text under 12px."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "24df10cc8f9250aba9c2355b9f5dd610ec5a88b5cf882dae6664a5800bdc46e9"
+  }
+}
