@@ -1,7 +1,10 @@
+import { flushSync } from 'react-dom';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Header } from './components/layout/Header';
 import { Scene } from './three/Scene';
 import { ViewportControls } from './components/layout/ViewportControls';
+import { SidePanelToggle } from './components/layout/SidePanelToggle';
+import { useTabStore } from './store/useTabStore';
 import { PanelInspectCard } from './components/ui/PanelInspectCard';
 import { CameraResetChip } from './components/ui/HeatmapLegend';
 import { DemoTourOverlay } from './components/ui/DemoTourOverlay';
@@ -36,6 +39,10 @@ export function App() {
   const touring = useTourStore((s) => s.tour !== null);
   // Leaving the workspace ends a tour without counting it as dismissed.
   useEffect(() => () => useTourStore.getState().interrupt(), []);
+  // The guide points at things in the side panel.
+  useEffect(() => {
+    if (touring) useTabStore.getState().setPanelOpen(true);
+  }, [touring]);
   // U4: portrait screens below 1024px get the full-height 3D view and one bottom sheet
   const layout = useWorkspaceLayout();
   const overlays = getOverlayPlan(layout);
@@ -197,7 +204,7 @@ export function App() {
 
   return (
     <div className="app-shell fixed inset-0 w-screen flex flex-col bg-bg text-primary overflow-hidden font-sans">
-      <a href="#planner-panel" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[80] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950">
+      <a href="#planner-panel" onClick={() => flushSync(() => useTabStore.getState().setPanelOpen(true))} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[80] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950">
         {t.app.skipToPlanner}
       </a>
       <h1 className="sr-only">RoofRay</h1>
@@ -227,6 +234,7 @@ export function App() {
           {/* Automated Hackathon Demo Banner */}
           {overlays.demoBanner === 'canvas' && <DemoTourOverlay />}
           <SaveStatusNotice />
+          {layout === 'side' && <SidePanelToggle />}
 
         </div>
 

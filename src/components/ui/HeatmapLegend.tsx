@@ -22,19 +22,20 @@ export function chooseRoofColours(view: 'panels' | 'exposure') {
 }
 
 /** The colour scale: red at the lowest share on this roof, green at the best. No figures until there are any (null). */
-function ScaleBar({ start, names }: { start: number | null; names?: readonly string[] }) {
+function ScaleBar({ start, names, caption }: { start: number | null; names?: readonly string[]; caption?: string }) {
   const stops = [0, 0.5, 1].map((t) => shareColour(t, 0));
   return (
     <div>
       <div aria-hidden="true" className="h-2.5 w-full rounded" style={{ background: `linear-gradient(to right, ${stops.join(', ')})` }} />
       {start !== null && (
-        <div className="flex justify-between text-xs text-secondary tabular-nums">
+        <div className="mt-1 flex justify-between gap-2 text-xs text-secondary tabular-nums">
           <span>{Math.round(start * 100)}%</span>
           <span>100%</span>
         </div>
       )}
+      {start !== null && caption && <div className="text-xs text-secondary">{caption}</div>}
       {names && (
-        <div className="flex justify-between gap-2 text-xs text-secondary">
+        <div className="mt-1 flex justify-between gap-2 text-xs text-secondary">
           {names.map((name) => (
             <span key={name}>{name}</span>
           ))}
@@ -56,13 +57,12 @@ function PanelYieldLegend({ compact }: { compact: boolean }) {
 
   return (
     <div id="yield-legend" className="space-y-1.5 text-xs text-primary">
-          <ScaleBar start={start} />
-          <div className="text-xs text-secondary">{t.panelYield.ofBestPanel}</div>
+          <ScaleBar start={start} caption={t.panelYield.ofBestPanel} />
           {!compact && (
             <>
-            <div className="flex justify-between text-xs tabular-nums text-secondary pt-1 border-t border-default">
+            <div className="flex flex-wrap justify-between gap-x-3 text-xs tabular-nums text-primary font-semibold pt-1">
               <span>{worst}–{best} {t.common.kwhPerYear}</span>
-              <span className="text-accent">Σ {total.toLocaleString()}</span>
+              <span className="text-accent">{t.panelYield.total} {total.toLocaleString()} {t.common.kwhPerYear}</span>
             </div>
             <div className="text-xs text-secondary">{t.panelYield.hint}</div>
             </>
@@ -193,7 +193,7 @@ export function SunKey({ compact = false }: { compact?: boolean }) {
   const view = panelColours ? 'panels' : showHeatmap ? 'exposure' : 'none';
 
   return (
-    <div id="sun-key" className={`rounded-lg border border-default text-xs ${compact ? 'p-2 space-y-1.5' : 'p-2.5 space-y-2.5'}`}>
+    <div id="sun-key" className={`text-xs ${compact ? 'space-y-2' : 'space-y-3'}`}>
       {selectedBuildingId && hasPanels && (
         <div data-testid="colour-switch" role="group" aria-label={t.app.legendChip} className="relative mx-auto w-full max-w-xs grid grid-cols-2 p-1 rounded-full bg-bg border border-default">
           {/* the filled pill slides under whichever side is chosen */}

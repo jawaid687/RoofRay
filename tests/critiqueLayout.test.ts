@@ -13,8 +13,8 @@ export function runCritiqueLayoutTests() {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
   const dock = read('../src/components/layout/ViewportControls.tsx');
-  assert(dock.includes('const [isExpanded, setIsExpanded] = useState(false)'), 'Sun panel starts folded');
-  assert(dock.includes('data-testid="folded-key"'), 'The colour key stays visible while folded');
+  assert(dock.includes("useState(() => window.matchMedia('(min-width: 1024px)').matches)"), 'The slim sun player is out on wide screens and folded on small ones');
+  assert(!dock.includes('folded-key') && (dock.match(/<SunKey/g) ?? []).length === 1, 'The colour key opens only from the sun player, nowhere else over the view');
 
   const order = [...WORKSPACE_TABS];
   assert(order.indexOf('rationale') === order.indexOf('analytics') + 1, 'After Economics comes Why Plan, not the paid advisor');

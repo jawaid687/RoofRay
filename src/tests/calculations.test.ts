@@ -50,6 +50,8 @@ import { runAssetPipelineTests } from '../../tests/assetPipeline.test';
 import { runBuildingLayoutTests } from '../../tests/buildingLayout.test';
 import { runPublicClaimsTests } from '../../tests/publicClaims.test';
 import { runCritiqueLayoutTests } from '../../tests/critiqueLayout.test';
+import { runSidePanelTests } from '../../tests/sidePanel.test';
+import { runSunTrackTests } from '../../tests/sunTrack.test';
 import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
 import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
 import { runThemeMistTests } from '../../tests/themeMist.test';
@@ -246,6 +248,16 @@ async function runUnitTests() {
 
   const demoDefaultResults = await runDemoDefaultsTests();
   if (demoDefaultResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const sidePanelResults = runSidePanelTests();
+  if (sidePanelResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const sunTrackResults = runSunTrackTests();
+  if (sunTrackResults.failed > 0) {
     process.exit(1);
   }
 

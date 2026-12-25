@@ -21,6 +21,8 @@ export function switchUiMode(mode: UiMode): void {
     if (!isTabVisible(tab, mode)) setTab(resolveTab(tab, mode));
   }
   usePreferencesStore.getState().setUiMode(mode);
+  // The two views differ in the panel, so a hidden one comes back to show the change.
+  useTabStore.getState().setPanelOpen(true);
 }
 
 /** Editing the layout by hand (keys and panel dragging) is hidden in Simple Mode. */

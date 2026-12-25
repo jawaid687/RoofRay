@@ -186,6 +186,8 @@ export interface TranslationSchema {
     switchToAdvanced: string;
     /** U4 phone layout: the sheet's handle, the header menu button and the map-key chip. */
     sheetHandle: string;
+    hidePanel: string;
+    showPanel: string;
     moreActions: string;
     legendChip: string;
     illustrativeNotice: string;
@@ -1186,6 +1188,7 @@ export interface TranslationSchema {
     savingsShare: string;
     dayOfYear: string;
     timeOfDay: string;
+    total: string;
     dateSweepHint: string;
     ghostInvalid: string;
     ghostLowExposure: string;
@@ -1270,6 +1273,7 @@ export interface TranslationSchema {
     pause: string;
     playDay: string;
     playYear: string;
+    settings: string;
     elev: string;
     az: string;
     rise: string;
@@ -1507,6 +1511,8 @@ export const translations: Record<Language, TranslationSchema> = {
       switchToSimple: 'Switch to Simple view',
       switchToAdvanced: 'Switch to Advanced Studio',
       sheetHandle: 'Resize panel',
+      hidePanel: 'Hide side panel',
+      showPanel: 'Show side panel',
       moreActions: 'More actions',
       legendChip: 'Colour key',
       illustrativeNotice: 'Illustrative Archetypes: 3D buildings provide demonstration geometry for raycast testing. Choosing a city updates true sun coordinates.',
@@ -2611,6 +2617,7 @@ export const translations: Record<Language, TranslationSchema> = {
       savingsShare: 'Savings share',
       dayOfYear: 'Day of year',
       timeOfDay: 'Time of day',
+      total: 'Total',
       dateSweepHint: 'Drag to sweep the date and watch the sun path and roof shadows change',
       ghostInvalid: 'Invalid Placement',
       ghostLowExposure: 'Low Exposure Warning',
@@ -2695,6 +2702,7 @@ export const translations: Record<Language, TranslationSchema> = {
       pause: 'Pause',
       playDay: 'Play Day',
       playYear: 'Play Year',
+      settings: 'View settings',
       elev: 'Elev',
       az: 'Az',
       rise: 'Rise',
@@ -3018,6 +3026,8 @@ export const translations: Record<Language, TranslationSchema> = {
       switchToSimple: 'সহজ ভিউতে যান',
       switchToAdvanced: 'অ্যাডভান্সড স্টুডিওতে যান',
       sheetHandle: 'প্যানেলের উচ্চতা বদলান',
+      hidePanel: 'পাশের প্যানেল লুকান',
+      showPanel: 'পাশের প্যানেল দেখান',
       moreActions: 'আরও কাজ',
       legendChip: 'রঙের অর্থ',
       illustrativeNotice: 'দৃষ্টান্তমূলক মডেল: থ্রি-ডি ভবনগুলো রে-কাস্টিং পরীক্ষার জন্য সিমুলেটেড আর্কিটাইপ। শহর নির্বাচনে সূর্যের পথ ও রোদ আপডেট হয়।',
@@ -4122,6 +4132,7 @@ export const translations: Record<Language, TranslationSchema> = {
       savingsShare: 'সাশ্রয়ের অংশ',
       dayOfYear: 'বছরের দিন',
       timeOfDay: 'দিনের সময়',
+      total: 'মোট',
       dateSweepHint: 'তারিখ পরিবর্তন করে সূর্যের পথ ও ছাদের ছায়া দেখতে টানুন',
       ghostInvalid: 'এখানে বসানো যাবে না',
       ghostLowExposure: 'সতর্কতা: কম রোদ',
@@ -4206,6 +4217,7 @@ export const translations: Record<Language, TranslationSchema> = {
       pause: 'থামান',
       playDay: 'দিন সিমুলেশন',
       playYear: 'বছর সিমুলেশন',
+      settings: 'ভিউ সেটিংস',
       elev: 'উন্নতি',
       az: 'দিগংশ',
       rise: 'সূর্যোদয়',

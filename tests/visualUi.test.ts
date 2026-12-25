@@ -137,7 +137,7 @@ export async function runVisualUiTests() {
   assert(['System size', 'Panels', 'Energy a year', `${installed.installedCapacityKW} kW`, `${Math.round(installed.annualGenerationKWh).toLocaleString()} kWh`].every((t) => visible(simple).includes(t)), 'Simple Economics names the system size, panel count and yearly energy');
   assert(visible(simple).indexOf('System size') < visible(simple).indexOf('Yearly savings'), 'What to install comes before the money');
 
-  // With a chosen building, the colour key starts open beside the 3D view and closed on phones.
+  // The sun player: the day and the year side by side, each with a play button and a timeline.
   const sunCardAt = (wide: boolean) => {
     const env = globalThis as { window?: unknown };
     const before = env.window;
@@ -150,13 +150,20 @@ export async function runVisualUiTests() {
     env.window = before;
     return html;
   };
-  assert(sunCardAt(true).includes('aria-expanded="true"'), 'The colour key starts open on a wide screen once a building is chosen');
-  assert(sunCardAt(false).includes('aria-expanded="false"'), 'The colour key stays closed on a phone');
-  assert((sunCardAt(true).match(/type="range"[^>]*aria-label="/g) ?? []).length === 2, 'Both sun sliders have an accessible name');
+  const ranges = (html: string) => html.match(/type="range"[^>]*aria-label="[^"]+"/g) ?? [];
+  const before = { ...useSolarStore.getState() };
+  useSolarStore.setState({ isPlayingDay: false, isPlayingYear: false });
+  const bar = sunCardAt(true);
+  assert(ranges(bar).length === 2 && ['Time of day', 'Day of year', 'Play Day', 'Play Year'].every((name) => bar.includes(`aria-label="${name}"`)), 'The day and the year are both in view, each with its own named button and timeline');
+  assert(bar === sunCardAt(false) && !bar.includes('id="sun-menu-card"') && !bar.includes('id="sun-key"'), 'The colour key and the settings wait behind their buttons at every width');
+  useSolarStore.setState({ isPlayingYear: true });
+  const yearBar = sunCardAt(true);
+  assert(yearBar.includes('aria-label="Play Day"') && yearBar.includes('aria-label="Pause"') && !yearBar.includes('aria-label="Play Year"'), 'Only the button of the timeline that is moving says Pause');
+  useSolarStore.setState({ isPlayingDay: before.isPlayingDay, isPlayingYear: before.isPlayingYear });
   assert(/isSelected && buildingChosen && \(\s*<RoofHeatmap/.test(readSrc('src/three/BuildingMesh.tsx', 'utf8')), 'No roof is coloured before a building is chosen');
 
   const card = toHtml(h(SunControlsBody, { onMinimize: () => {} }));
-  assert(card.includes('data-testid="sun-key-button"') && card.includes('aria-expanded="false"'), 'The colour keys sit behind a closed info button on the sun card');
+  assert(/data-testid="sun-key-button"[^>]*aria-expanded="false"[^>]*aria-label="Colour key"/.test(card) && /data-testid="sun-menu-button"[^>]*aria-expanded="false"[^>]*aria-label="View settings"/.test(card), 'An i button holds the colour key and a menu button the settings, both closed at first');
   assert(card.includes('data-testid="sun-minimize"'), 'The sun card can be minimised');
   assert(!/<(HeatmapLegend|LegendChip)/.test(readSrc('src/App.tsx', 'utf8')), 'No colour key floats over the 3D view');
   assert(!readSrc('src/three/Compass.tsx', 'utf8').includes('depthTest={false}'), 'Compass letters are hidden by buildings in front of them');
@@ -172,7 +179,11 @@ export async function runVisualUiTests() {
   Object.assign(useSolarStore.getInitialState(), { selectedBuildingId: 'bldg-3', placedPanels: [{ id: 'p', annualKWh: 400 }] });
   const key = toHtml(h(SunKey));
   const brief = toHtml(h(SunKey, { compact: true }));
+  Object.assign(useSolarStore.getInitialState(), { showHeatmap: false });
+  Object.assign(usePanelYieldView.getInitialState(), { enabled: true });
+  const panelKey = visible(toHtml(h(SunKey)));
   stores.forEach((store, n) => Object.assign(store.getInitialState(), kept[n]));
+  assert(/Total\s+400\s+kWh/.test(panelKey) && !panelKey.includes('Σ'), 'The roof total is said in words, with its unit');
   assert((key.match(/aria-pressed="true"/g) ?? []).length === 1 && (key.match(/aria-pressed="false"/g) ?? []).length === 1, 'The switch has two sides with one selected');
   assert(['Excellent sun', 'Good sun', 'Blocked by objects'].every((t) => brief.includes(t)) && !brief.includes('Annual Average') && !brief.includes('Recommended Zone') && key.includes('Annual Average'), 'The key that opens by itself is short, so it does not cover the roof');
 

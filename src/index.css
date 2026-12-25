@@ -804,3 +804,58 @@ body.app-mode {
 [data-roof='excellent'] { background-color: #1faa4b; }
 [data-roof='good'] { background-color: #ffd21f; }
 [data-roof='low'] { background-color: #e53935; }
+
+/* The sun player: the day above the year. Time and date stand beside their timelines where there is
+   room, and over them where there is not. It measures itself, because the 3D view beside the panel can
+   be narrow on a wide screen. */
+.sun-player {
+  container: sun-player / inline-size;
+}
+.sun-player-bar {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-areas: 'time time date key menu fold' 'playday day day day day day' 'playyear year year year year year';
+  align-items: start;
+  gap: 0.25rem 0.5rem;
+}
+.sun-player-wide {
+  display: none;
+}
+@container sun-player (min-width: 40rem) {
+  .sun-player-bar {
+    grid-template-columns: auto 6rem minmax(0, 1fr) auto auto;
+    grid-template-areas: 'playday time day menu fold' 'playyear date year . key';
+    column-gap: 0.75rem;
+  }
+  .sun-player-wide {
+    display: inline;
+  }
+  .sun-player-narrow {
+    display: none;
+  }
+}
+
+/* An unseen range input over the drawn timeline carries the mouse, touch and keyboard. Its thumb is
+   1.25rem wide and the drawing is inset by half of that, so the pointer and the playhead agree. */
+#sun-controls input.sun-seek {
+  height: 100%;
+  padding: 0;
+}
+.sun-seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.25rem;
+  height: 3rem;
+}
+.sun-seek::-moz-range-thumb {
+  width: 1.25rem;
+  height: 3rem;
+  border: 0;
+}
+.sun-marks {
+  height: 1.5rem;
+}
+@media (pointer: coarse) {
+  .sun-marks:has(button) {
+    height: 2.75rem;
+  }
+}
