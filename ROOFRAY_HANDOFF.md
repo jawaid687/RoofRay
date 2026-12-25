@@ -48,7 +48,7 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
 | Area | Where |
 |---|---|
 | Stack | React 19, TypeScript strict, Vite 6, Zustand 5, Tailwind 3, Three.js 0.174 with React Three Fiber 9 and drei 10, `@google/genai`. Node 24 on the owner's PC |
-| Entry and routing | `index.html`, `src/main.tsx`, `src/App.tsx` (URL parameters, keyboard shortcuts), `src/router/Router.tsx`; pages `/` (landing), `/app`, `/docs` (`src/pages`) |
+| Entry and routing | `index.html`, `src/main.tsx`, `src/App.tsx` (URL parameters, keyboard shortcuts), `src/router/Router.tsx`; addresses in `src/router/routes.ts`; public site and docs in `src/site`, planner at `/app` |
 | Main state | `src/store/useSolarStore.ts` (buildings, sun, analysis, panels, undo/redo, demo, money); also `usePreferencesStore` (UI mode, `roofray_ui_preferences`, `?ui=`), `usePlannerStore`, `useReportStore`, `useTabStore`, `simpleFlow.ts`, `uiMode.ts` |
 | 3D scene | `src/three/Scene.tsx` (canvas; exposes `window.__three` = scene, camera, renderer), `Neighborhood.tsx` (ground, ring road from `streetLayout.ts`, trees), `BuildingMesh.tsx`, `SolarPanelMesh.tsx`, `PanelGhost.tsx`, `RoofHeatmap.tsx`, `BestSpotsOverlay.tsx`, `SunVisualizer.tsx` (directional light, shadow map 2048, bounds ±55), `SunPath.tsx`, `Compass.tsx`, `CameraController.tsx` + `cameraFraming.ts` (OrbitControls, focus, reset), `TouchGestureLayer.tsx` + `touchGesture.ts` (P2.6.2 touch, do not change) |
 | Buildings | `src/data/buildings.ts`: 8 boxes with heights, parapets and 14 roof equipment entries. Panels: `src/data/panelTypes.ts` |
@@ -121,7 +121,7 @@ PASS means exercised in the browser with the result checked. "Tests" means cover
 | English/Bangla switching | `i18n` | PASS; building names stay English (L3) |
 | Tariff, savings, payback, CO₂, currency BDT/USD | `financial.ts`, `emissions.ts` | PASS |
 | Guided demo (Help, Run Demo) | `startDemoTour` in `useSolarStore.ts`, `DemoTourOverlay.tsx` | PASS: steps 1–6, ends cleanly |
-| Landing and docs pages | `src/pages` | PASS |
+| Landing and docs pages | `src/site` | PASS |
 | AI advisor | `AiAdvisorPanel.tsx`, worker | UNVERIFIED live (never triggered, to avoid cost) |
 | Desktop widths 1920, 1280, 1024 | layout | PASS except tab overflow at 1024 (L4) |
 | Phone layout and touch (P2.6.2, U4) | `WorkspaceSheet.tsx`, touch files | Built and checked in headless Chrome earlier (REPORTED); no real phone |

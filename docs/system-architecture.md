@@ -11,7 +11,7 @@
 flowchart TD
     subgraph Client ["Client Layer (React 19 + TypeScript + Vite)"]
         UI_Route["SPA Router (/ and /app)"]
-        LandingPage["Landing Page (Climate-Tech SaaS)"]
+        LandingPage["Public site and docs (src/site)"]
         SolarApp["Interactive 3D Solar App"]
         
         subgraph StoreLayer ["State Management (Zustand)"]

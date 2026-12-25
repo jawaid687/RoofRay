@@ -295,6 +295,27 @@ then text in both languages, advisor wording, `corpus.ts:69` (2024 rates) and th
 in `publicClaims.test.ts`.
 Rough effect on the demo, not from the app: average about ৳13 a unit, payback about 6 years instead of 7.5.
 
+## Public site rebuilt from scratch (2026-12-25, `ui-tweaks`, uncommitted)
+The owner asked for a new landing page, supporting pages and documentation, not based on the old ones, with
+decisions made by research instead of questions. The planner was being edited in another session and was left alone.
+
+- Pages: `/`, `/how-it-works`, `/installers`, `/accuracy`, `/about`, `/privacy`, `/docs` with 17 articles, and a
+  missing page. English and Bangla. Code is in `src/site`; addresses are in `src/router/routes.ts`.
+- `src/pages/LandingPage.tsx`, `DocsPage.tsx` and `docsData.ts` were removed. Their landing texts are still in
+  `src/i18n/translations.ts`, unused, because the other session was editing that file.
+
+Decided without asking (reversible; owner to confirm):
+- Look: Bangladeshi concrete modernism, after the National Assembly building. The planner keeps its own look. The
+  site has one light theme, whatever the planner's theme is. Contract: `.impeccable/surfaces/src-site-siteapp-tsx.md`.
+- Every roof drawing uses the planner's own calculation for the Dhaka sample roof. Yearly figures are saved in
+  `src/site/figures.json`. After a change to the yield or price model run `npx tsx scripts/siteFigures.ts`;
+  `tests/site.test.ts` checks them. The stepped electricity rates, once built, will change them.
+- The site states limits openly: 30 sample buildings only, flat ৳10.50 price, no string shading. Its drawings show
+  the eight larger buildings; the houses do not change the example roof's figures. `tests/site.test.ts` checks the count.
+- Pictures in `public/site` are screenshots of the site's own model (`scripts/site-stills.html`), not AI images.
+
+Known, not changed: `docs/data-sources.md` and `docs/ai-architecture.md` still give the old 70% net-metering cap.
+
 ## Model colony (2026-12-25, `ui-tweaks`)
 The owner asked for a model colony where every building can be chosen and is part of the solar calculations. This
 replaces "no extra buildings outside the ring road" and the "pitched roofs" non-goal.

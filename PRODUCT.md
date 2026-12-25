@@ -8,18 +8,24 @@ web
 
 ## Users
 
-The primary user is a Bangladeshi home or building owner deciding whether rooftop solar is worth it:
-how many panels fit, what they would produce, what they would cost and when they would pay back.
+RoofRay has two equal primary users, both in Bangladesh:
 
-Competition judges see the product in a short, supervised desktop demo. They are the audience for the
-next stage; the property owner is who the product is for and whose story the demo tells.
+- **Home and building owners** deciding whether rooftop solar is worth it: how many panels fit, what
+  they would produce, what they would cost and when they would pay back. They may know no solar terms.
+- **Solar installers** preparing a first estimate for a customer. They need control over the layout
+  and the figures behind the answer.
+
+Competition judges are the audience for the next stage. They see the product in a short, supervised
+desktop demo.
 
 ## Product Purpose
 
 RoofRay plans rooftop solar on a 3D model of a neighbourhood: sun and shade simulation, panel layout,
-and estimates of energy, money and CO₂, with a printable report and an optional AI advisor.
+and estimates of energy, money and CO₂, with a printable report and an optional AI advisor. It gives a
+first estimate before anyone pays for a full site survey.
 
-Success for the next stage is winning a competition with a clear, convincing desktop demo.
+Success for the next stage is winning the International AI Builders Congress 2026 (Idea to Unicorn,
+team project) with a clear, convincing desktop demo.
 
 ## Positioning
 
@@ -28,40 +34,48 @@ buildings) produces every figure. The AI advisor explains those results and neve
 
 ## Operating Context
 
-- Desktop first. Phone and touch layouts must keep working.
-- Two ways in: Simple mode (Discover, Analyze, Design, Understand) and Advanced Studio. Switching
-  keeps the layout.
-- Demos can use the guided demo (Run Demo).
+- Two views of one project: Simple mode, the guided route, and Advanced, which adds manual panel
+  layout. Switching keeps the layout.
+- The pitch is three minutes, with a one-minute live demo: Dhaka, then Run Demo, on the default
+  building.
+- The current priority is desktop. Phone and touch layouts must keep working; phone polish is deferred.
 - English and Bangla.
 
 ## Capabilities and Constraints
 
 - The 8 buildings are samples, not real addresses.
 - Automatic and manual panel layout, annual and live shade analysis, economics in BDT and USD,
-  CO₂ estimates, printable report, autosave and share link.
+  CO₂ estimates, printable report, autosave, product tour and guided demo.
+- Links can open a chosen city, building, date and time. There is no share button, and a link does not
+  carry a panel layout.
+- Dhaka and BDT are the defaults. Light theme is the default, with a dark toggle.
 - Weather comes from NASA POWER, with a disclosed clear-sky fallback.
 - The optional advisor uses Gemini and costs real credits per request.
 - Stack and engineering rules: `CLAUDE.md`. Current state: `ROOFRAY_HANDOFF.md`.
 
 ## Brand Commitments
 
-- Name: RoofRay, with the existing logo.
-- Light theme by default; dark theme kept as a toggle.
+- Name: RoofRay. The current logo is the Roofline wordmark with the house, panel and sun mark.
+- English and Bangla are equal. This is the one commitment all design work must protect.
 
 ## Evidence on Hand
 
 - Model-to-model comparison with PVGIS: annual estimates within 3% for Dhaka, Phoenix and London.
   Monthly agreement is not claimed. Source: `ROOFRAY_COMPETITION_READINESS.md`.
-- Reference data: `tests/fixtures/solarReferenceData.ts`. Pitch: `docs/three-minute-pitch.md`.
+- Demo example: 26 panels, 10.4 kW, about 11,800 kWh a year and about 7.5 years simple payback, at an
+  assumed tariff and installed cost. Source: `docs/three-minute-pitch.md`.
+- Reference data: `tests/fixtures/solarReferenceData.ts`.
 - Absent, so never to be implied: comparison with a metered system, verified tariffs, installed costs
-  or emission factors, regulatory compliance checks, real-phone testing, testimonials.
+  or emission factors, regulatory compliance checks, real-phone testing, customers, testimonials.
+- The pitch's opening problem figures (two-week survey, over $1,000, 30% to 50% loss) have no source.
 
 ## Product Principles
 
-1. Every figure comes from the model, and the same figure reads the same everywhere.
-2. State estimates as estimates. No validation or compliance claim without a source.
-3. An owner should be able to reach an answer without knowing solar terms; detail is there on request.
-4. English and Bangla are equal: every new screen and message ships in both.
+1. English and Bangla are equal: every new screen and message ships in both.
+2. Serve both users: an owner reaches an answer without solar terms, and an installer can reach the
+   detail and control behind it.
+3. Every figure comes from the model, and the same figure reads the same everywhere.
+4. State estimates as estimates. No validation or compliance claim without a source.
 5. Never silently lose or overwrite a saved project.
 
 ## Accessibility & Inclusion

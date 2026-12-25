@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T00:00:00Z",
+  "generatedAt": "2026-12-25T17:35:56Z",
   "title": "Design System: RoofRay",
   "extensions": {
     "shadows": [
@@ -14,6 +14,272 @@
       {
         "name": "side-panel",
         "value": "1024px"
+      },
+      {
+        "name": "site-docs-contents",
+        "value": "1180px"
+      },
+      {
+        "name": "site-stack",
+        "value": "960px"
+      }
+    ],
+    "colorMeta": {
+      "site-concrete": {
+        "role": "neutral",
+        "displayName": "Public site: Cast Concrete",
+        "canonical": "#bcc3bf",
+        "tonalRamp": [
+          "#080c0a",
+          "#212724",
+          "#3e4440",
+          "#5d635f",
+          "#7e8480",
+          "#a0a7a3",
+          "#c4cbc7",
+          "#e9f1ec"
+        ]
+      },
+      "site-concrete-lit": {
+        "role": "neutral",
+        "displayName": "Public site: Lit Concrete",
+        "canonical": "#d8ddd9",
+        "tonalRamp": [
+          "#090c0a",
+          "#222623",
+          "#3f4340",
+          "#5e625f",
+          "#7f8480",
+          "#a2a6a3",
+          "#c6cbc7",
+          "#ebf0ec"
+        ]
+      },
+      "site-marble": {
+        "role": "neutral",
+        "displayName": "Public site: Marble Seam",
+        "canonical": "#f4f7f5",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232624",
+          "#404341",
+          "#5f6260",
+          "#808381",
+          "#a3a6a4",
+          "#c7cac8",
+          "#ecefed"
+        ]
+      },
+      "site-shade": {
+        "role": "secondary",
+        "displayName": "Public site: Lake Shade",
+        "canonical": "#17342f",
+        "tonalRamp": [
+          "#000f0c",
+          "#0d2b26",
+          "#2b4843",
+          "#4a6862",
+          "#6b8a84",
+          "#8dada6",
+          "#b0d1ca",
+          "#d5f7f0"
+        ]
+      },
+      "site-lake": {
+        "role": "secondary",
+        "displayName": "Public site: Lake Green",
+        "canonical": "#2d5d55",
+        "tonalRamp": [
+          "#000f0c",
+          "#012c27",
+          "#1a4b44",
+          "#3c6c63",
+          "#5d8d84",
+          "#7fb1a7",
+          "#a3d5cb",
+          "#c7fbf1"
+        ]
+      },
+      "site-sun": {
+        "role": "primary",
+        "displayName": "Public site: Sunlight",
+        "canonical": "#ffc629",
+        "tonalRamp": [
+          "#110a00",
+          "#302301",
+          "#543e02",
+          "#7a5c03",
+          "#a37c05",
+          "#cd9d08",
+          "#f9c01c",
+          "#feedc7"
+        ]
+      },
+      "site-brick": {
+        "role": "tertiary",
+        "displayName": "Public site: Brick",
+        "canonical": "#9c3f2b",
+        "tonalRamp": [
+          "#1e0100",
+          "#490a00",
+          "#781c07",
+          "#9d402c",
+          "#c3624d",
+          "#ea856e",
+          "#feb4a3",
+          "#fee9e4"
+        ]
+      },
+      "site-brick-lit": {
+        "role": "tertiary",
+        "displayName": "Public site: Lit Brick",
+        "canonical": "#b9543c",
+        "tonalRamp": [
+          "#1d0200",
+          "#480c00",
+          "#791a00",
+          "#a03d26",
+          "#c66047",
+          "#ed8369",
+          "#feb4a2",
+          "#fee9e4"
+        ]
+      },
+      "site-ink": {
+        "role": "neutral",
+        "displayName": "Public site: Wall Ink",
+        "canonical": "#11231f",
+        "tonalRamp": [
+          "#010f0b",
+          "#172925",
+          "#344742",
+          "#526661",
+          "#738882",
+          "#95aba5",
+          "#b9cfc9",
+          "#def4ee"
+        ]
+      },
+      "site-ink-soft": {
+        "role": "neutral",
+        "displayName": "Public site: Soft Ink",
+        "canonical": "#2b403a",
+        "tonalRamp": [
+          "#000f0a",
+          "#152a24",
+          "#324741",
+          "#516760",
+          "#718881",
+          "#93aba4",
+          "#b7d0c8",
+          "#dcf5ed"
+        ]
+      },
+      "site-on-shade": {
+        "role": "neutral",
+        "displayName": "Public site: Text on Shade",
+        "canonical": "#eef4f1",
+        "tonalRamp": [
+          "#080c0a",
+          "#222624",
+          "#3e4341",
+          "#5d6360",
+          "#7e8481",
+          "#a1a7a4",
+          "#c5cbc8",
+          "#eaf0ed"
+        ]
+      },
+      "site-on-shade-soft": {
+        "role": "neutral",
+        "displayName": "Public site: Soft Text on Shade",
+        "canonical": "#bdd0c9",
+        "tonalRamp": [
+          "#020e0a",
+          "#1a2924",
+          "#364640",
+          "#556660",
+          "#758781",
+          "#98aaa3",
+          "#bbcec7",
+          "#e0f4ed"
+        ]
+      },
+      "site-roof-unlit": {
+        "role": "tertiary",
+        "displayName": "Public site: Roof in Shadow",
+        "canonical": "#2d4a44",
+        "tonalRamp": [
+          "#000f0b",
+          "#0e2b26",
+          "#2c4943",
+          "#4a6862",
+          "#6b8a83",
+          "#8dada6",
+          "#b1d1ca",
+          "#d5f7ef"
+        ]
+      },
+      "site-docs-page": {
+        "role": "neutral",
+        "displayName": "Public site: Documentation Ground",
+        "canonical": "#e6eae7",
+        "tonalRamp": [
+          "#090c0a",
+          "#232624",
+          "#404340",
+          "#5f6260",
+          "#808381",
+          "#a2a6a3",
+          "#c6cac7",
+          "#ecf0ed"
+        ]
+      },
+      "site-docs-line": {
+        "role": "neutral",
+        "displayName": "Public site: Documentation Line",
+        "canonical": "#93a29b",
+        "tonalRamp": [
+          "#040e09",
+          "#1c2823",
+          "#384540",
+          "#57655f",
+          "#788680",
+          "#9aa9a2",
+          "#becdc6",
+          "#e3f3eb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "site-display": {
+        "displayName": "Public site: Display",
+        "purpose": "Home headline in English."
+      },
+      "site-display-bn": {
+        "displayName": "Public site: Display, Bangla",
+        "purpose": "Home headline in Bangla, with word-spacing .12em."
+      },
+      "site-statement": {
+        "displayName": "Public site: Statement",
+        "purpose": "The yearly answer as one sentence on brick."
+      }
+    },
+    "motion": [
+      {
+        "name": "site-ease",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Public site: button bar 350ms, header mark 300ms, opening scale 700ms."
+      },
+      {
+        "name": "site-intro",
+        "value": "2800ms, 1 - (1 - p)^4",
+        "purpose": "Public site: home sun sweep to 2:30 pm; skipped for reduced motion."
+      },
+      {
+        "name": "site-noon",
+        "value": "1100ms, 1 - (1 - p)^4",
+        "purpose": "Public site: sun moves to noon; immediate for reduced motion."
       }
     ]
   },
@@ -33,28 +299,122 @@
       "description": "Other actions.",
       "html": "<button class=\"ds-secondary\">Report</button>",
       "css": ".ds-secondary{background:#e8eeea;color:#2b342f;border:1px solid #e0e2da;border-radius:8px;padding:8px 12px;font-weight:600}.ds-secondary:hover{border-color:#c5cbc1}"
+    },
+    {
+      "name": "Public site: Main Button",
+      "kind": "button",
+      "refersTo": "site-button",
+      "description": "Main action on concrete, marble or shade.",
+      "html": "<button class=\"ds-site-button\">Open the planner</button>",
+      "css": ".ds-site-button{display:inline-flex;align-items:center;min-height:52px;padding:8px 25.6px;background:#ffc629;color:#11231f;font:650 18px/1.2 'Anek Latin','Anek Bangla','Noto Sans Bengali',sans-serif;border:0;cursor:pointer;box-shadow:inset 0 0 0 0 #11231f;transition:background .2s,box-shadow .35s cubic-bezier(.16, 1, .3, 1)}.ds-site-button:hover{background:#ffd65c;box-shadow:inset 0 -5px 0 0 #11231f}.ds-site-button:active{background:#f0b400}.ds-site-button:focus-visible{outline:3px solid #11231f;outline-offset:3px}"
+    },
+    {
+      "name": "Public site: Stone Button",
+      "kind": "button",
+      "refersTo": "site-button-stone",
+      "description": "Page controls on concrete. On a sun ground the hover bar is marble.",
+      "html": "<button class=\"ds-site-stone\">Show the panels</button>",
+      "css": ".ds-site-stone{display:inline-flex;align-items:center;min-height:52px;padding:8px 25.6px;background:#11231f;color:#f4f7f5;font:650 18px/1.2 'Anek Latin','Anek Bangla','Noto Sans Bengali',sans-serif;border:0;cursor:pointer;box-shadow:inset 0 0 0 0 #ffc629;transition:background .2s,box-shadow .35s cubic-bezier(.16, 1, .3, 1)}.ds-site-stone:hover{background:#2d5d55;box-shadow:inset 0 -5px 0 0 #ffc629}.ds-site-stone:active{background:#17342f}.ds-site-stone:focus-visible{outline:3px solid #11231f;outline-offset:3px}"
+    },
+    {
+      "name": "Public site: Header",
+      "kind": "nav",
+      "refersTo": "site-header",
+      "description": "Marble band; brick marks the current page, sun opens the planner.",
+      "html": "<nav class=\"ds-site-head\"><a href=\"#\" aria-current=\"page\">How it works</a><a href=\"#\">Docs</a><a href=\"#\" class=\"ds-site-open\">Open the planner</a></nav>",
+      "css": ".ds-site-head{display:flex;justify-content:flex-end;gap:30px;height:72px;background:#f4f7f5}.ds-site-head a{display:flex;align-items:center;color:#11231f;font:550 17px/1 'Anek Latin','Anek Bangla','Noto Sans Bengali',sans-serif;text-decoration:none;white-space:nowrap;transition:box-shadow .3s cubic-bezier(.16, 1, .3, 1)}.ds-site-head a:hover{box-shadow:inset 0 -4px 0 0 #bcc3bf}.ds-site-head a[aria-current]{box-shadow:inset 0 -6px 0 0 #9c3f2b}.ds-site-head .ds-site-open{background:#ffc629;padding:0 24px}.ds-site-head .ds-site-open:hover{background:#ffd65c;box-shadow:none}.ds-site-head a:focus-visible{outline:3px solid #11231f;outline-offset:3px}"
+    },
+    {
+      "name": "Public site: Opening",
+      "kind": "custom",
+      "description": "A cut through a thick wall with inner faces lit by the sun. Static example; the site draws it from the page clock and adds grain as a CSS layer.",
+      "html": "<div class=\"ds-site-wall\"><div class=\"ds-site-opening\"><svg viewBox=\"0 0 100 100\" aria-hidden=\"true\"><polygon points=\"100.0,50.0 99.7,55.2 90.7,50.2 91.0,45.0\" fill=\"#d2cdb2\" stroke=\"#d2cdb2\" stroke-width=\".25\"/><polygon points=\"99.7,55.2 98.9,60.4 89.9,55.4 90.7,50.2\" fill=\"#dbd5b8\" stroke=\"#dbd5b8\" stroke-width=\".25\"/><polygon points=\"98.9,60.4 97.6,65.5 88.6,60.5 89.9,55.4\" fill=\"#e3dbbd\" stroke=\"#e3dbbd\" stroke-width=\".25\"/><polygon points=\"97.6,65.5 95.7,70.3 86.7,65.3 88.6,60.5\" fill=\"#e9e0c1\" stroke=\"#e9e0c1\" stroke-width=\".25\"/><polygon points=\"95.7,70.3 93.3,75.0 84.3,70.0 86.7,65.3\" fill=\"#ede4c4\" stroke=\"#ede4c4\" stroke-width=\".25\"/><polygon points=\"93.3,75.0 90.5,79.4 81.5,74.4 84.3,70.0\" fill=\"#f1e7c6\" stroke=\"#f1e7c6\" stroke-width=\".25\"/><polygon points=\"90.5,79.4 87.2,83.5 78.2,78.5 81.5,74.4\" fill=\"#f2e8c7\" stroke=\"#f2e8c7\" stroke-width=\".25\"/><polygon points=\"87.2,83.5 83.5,87.2 74.5,82.2 78.2,78.5\" fill=\"#f2e8c6\" stroke=\"#f2e8c6\" stroke-width=\".25\"/><polygon points=\"83.5,87.2 79.4,90.5 70.4,85.5 74.5,82.2\" fill=\"#f0e6c5\" stroke=\"#f0e6c5\" stroke-width=\".25\"/><polygon points=\"79.4,90.5 75.0,93.3 66.0,88.3 70.4,85.5\" fill=\"#ede4c3\" stroke=\"#ede4c3\" stroke-width=\".25\"/><polygon points=\"75.0,93.3 70.3,95.7 61.3,90.7 66.0,88.3\" fill=\"#e8dfc0\" stroke=\"#e8dfc0\" stroke-width=\".25\"/><polygon points=\"70.3,95.7 65.5,97.6 56.5,92.6 61.3,90.7\" fill=\"#e1dabc\" stroke=\"#e1dabc\" stroke-width=\".25\"/><polygon points=\"65.5,97.6 60.4,98.9 51.4,93.9 56.5,92.6\" fill=\"#d9d3b7\" stroke=\"#d9d3b7\" stroke-width=\".25\"/><polygon points=\"60.4,98.9 55.2,99.7 46.2,94.7 51.4,93.9\" fill=\"#d0ccb1\" stroke=\"#d0ccb1\" stroke-width=\".25\"/><polygon points=\"55.2,99.7 50.0,100.0 41.0,95.0 46.2,94.7\" fill=\"#c5c3aa\" stroke=\"#c5c3aa\" stroke-width=\".25\"/><polygon points=\"50.0,100.0 44.8,99.7 35.8,94.7 41.0,95.0\" fill=\"#bab9a2\" stroke=\"#bab9a2\" stroke-width=\".25\"/><polygon points=\"44.8,99.7 39.6,98.9 30.6,93.9 35.8,94.7\" fill=\"#adae9a\" stroke=\"#adae9a\" stroke-width=\".25\"/><polygon points=\"39.6,98.9 34.5,97.6 25.5,92.6 30.6,93.9\" fill=\"#9fa391\" stroke=\"#9fa391\" stroke-width=\".25\"/><polygon points=\"34.5,97.6 29.7,95.7 20.7,90.7 25.5,92.6\" fill=\"#919788\" stroke=\"#919788\" stroke-width=\".25\"/><polygon points=\"29.7,95.7 25.0,93.3 16.0,88.3 20.7,90.7\" fill=\"#828a7e\" stroke=\"#828a7e\" stroke-width=\".25\"/><polygon points=\"75.0,6.7 79.4,9.5 70.4,4.5 66.0,1.7\" fill=\"#5d6b66\" stroke=\"#5d6b66\" stroke-width=\".25\"/><polygon points=\"79.4,9.5 83.5,12.8 74.5,7.8 70.4,4.5\" fill=\"#5d6b66\" stroke=\"#5d6b66\" stroke-width=\".25\"/><polygon points=\"83.5,12.8 87.2,16.5 78.2,11.5 74.5,7.8\" fill=\"#66736c\" stroke=\"#66736c\" stroke-width=\".25\"/><polygon points=\"87.2,16.5 90.5,20.6 81.5,15.6 78.2,11.5\" fill=\"#768076\" stroke=\"#768076\" stroke-width=\".25\"/><polygon points=\"90.5,20.6 93.3,25.0 84.3,20.0 81.5,15.6\" fill=\"#858d80\" stroke=\"#858d80\" stroke-width=\".25\"/><polygon points=\"93.3,25.0 95.7,29.7 86.7,24.7 84.3,20.0\" fill=\"#949989\" stroke=\"#949989\" stroke-width=\".25\"/><polygon points=\"95.7,29.7 97.6,34.5 88.6,29.5 86.7,24.7\" fill=\"#a2a593\" stroke=\"#a2a593\" stroke-width=\".25\"/><polygon points=\"97.6,34.5 98.9,39.6 89.9,34.6 88.6,29.5\" fill=\"#afb09b\" stroke=\"#afb09b\" stroke-width=\".25\"/><polygon points=\"98.9,39.6 99.7,44.8 90.7,39.8 89.9,34.6\" fill=\"#bcbba4\" stroke=\"#bcbba4\" stroke-width=\".25\"/><polygon points=\"99.7,44.8 100.0,50.0 91.0,45.0 90.7,39.8\" fill=\"#c7c4ab\" stroke=\"#c7c4ab\" stroke-width=\".25\"/></svg></div></div>",
+      "css": ".ds-site-wall{background:linear-gradient(100deg,#d8ddd9,#bcc3bf 62%);padding:28px;display:grid;place-items:center}.ds-site-opening{width:220px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#a9b7b1}.ds-site-opening svg{display:block;width:100%;height:100%}"
+    },
+    {
+      "name": "Public site: Sun Track",
+      "kind": "input",
+      "description": "The day as a marble band; dragging the sun moves the time in every live drawing. In the site the fill follows the value.",
+      "html": "<div class=\"ds-site-day\"><p><b>2:30 pm</b><span>45% of the roof in sun</span></p><input type=\"range\" min=\"400\" max=\"1035\" step=\"5\" value=\"870\" aria-label=\"Time of day\"></div>",
+      "css": ".ds-site-day{display:grid;grid-template-columns:170px 1fr;gap:24px;align-items:center;background:#f4f7f5;color:#11231f;padding:14px 20px;font:400 15px/1.3 'Public Sans',sans-serif}.ds-site-day p{display:grid;margin:0}.ds-site-day b{font:700 28px/1.1 'Anek Latin','Anek Bangla','Noto Sans Bengali',sans-serif}.ds-site-day input{appearance:none;width:100%;height:48px;margin:0;background:linear-gradient(90deg,#ffc629 74%,#17342f 74%) center/100% 12px no-repeat;cursor:grab}.ds-site-day input:active{cursor:grabbing}.ds-site-day input::-webkit-slider-thumb{appearance:none;box-sizing:border-box;width:48px;height:48px;border-radius:50%;background:#ffc629;border:5px solid #f4f7f5;box-shadow:0 0 0 3px #11231f}.ds-site-day input::-moz-range-thumb{width:38px;height:38px;border-radius:50%;background:#ffc629;border:5px solid #f4f7f5;box-shadow:0 0 0 3px #11231f}.ds-site-day input:focus-visible{outline:3px solid #11231f;outline-offset:3px}"
+    },
+    {
+      "name": "Public site: Year Arch",
+      "kind": "custom",
+      "description": "One month of the twelve on brick: sun fills to the electricity made, marble marks monthly use. Example values.",
+      "html": "<div class=\"ds-site-arch\"><svg viewBox=\"0 0 50 150\" aria-hidden=\"true\"><path d=\"M0 150V25a25 25 0 0 1 50 0V150Z\" fill=\"#4c1c12\"/><path d=\"M0 40H50V150H0Z\" fill=\"#ffc629\"/><path d=\"M0 95H50\" stroke=\"#f4f7f5\" stroke-width=\"1.6\"/></svg></div>",
+      "css": ".ds-site-arch{background:#9c3f2b;padding:24px;display:grid;place-items:center}.ds-site-arch svg{width:70px;border-bottom:6px solid #f4f7f5;padding-bottom:12px}"
+    },
+    {
+      "name": "Public site: Documentation Search",
+      "kind": "input",
+      "refersTo": "site-doc-search",
+      "description": "Search field at the top of the documentation menu.",
+      "html": "<input class=\"ds-site-search\" type=\"search\" placeholder=\"Search the docs\" aria-label=\"Search the docs\">",
+      "css": ".ds-site-search{width:100%;height:48px;box-sizing:border-box;padding:0 14.4px;font:400 16px/1 'Public Sans','Hind Siliguri',sans-serif;color:#11231f;background:#f4f7f5;border:2px solid #11231f;border-radius:0;caret-color:#9c3f2b}.ds-site-search::placeholder{color:#47605a;opacity:1}.ds-site-search:focus-visible{outline:3px solid #11231f;outline-offset:3px}"
     }
   ],
   "narrative": {
     "northStar": "Morning mist",
-    "overview": "A quiet, bill-like planner around a still 3D roof, with one sage accent and flat roof data.",
+    "overview": "A quiet, bill-like planner around a still 3D roof, with one sage accent and flat roof data. That world covers /app only. Every other route uses the public site's world, \"The opening\": sunlight through a cut in a concrete wall, with marble seams, lake-green shade, brick and one sunlight yellow.",
     "keyCharacteristics": [
       "One accent",
       "Flat roof data",
-      "Motion on the panel only"
+      "Motion on the panel only",
+      "Public site: Full-width bands of one material each, joined by marble seams; no floating cards.",
+      "Public site: Square-cut controls; curves belong to openings, arches and the sun.",
+      "Public site: Drawings come from the planner's own geometry and figures, not from illustration.",
+      "Public site: One light theme, one clock, large type in both languages."
     ],
     "rules": [
       {
         "name": "The Flat Data Rule",
         "body": "Roof colours are solid bands, never blended.",
         "section": "colors"
+      },
+      {
+        "name": "The Sunlight Yellow Rule",
+        "body": "Public site: Yellow is sunlight first, then the main action, live figures and small markers such as step numbers. Apart from the roof data blend it is the only bright colour, so nothing merely decorative uses it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Bangla Display Rule",
+        "body": "Public site: Bangla display text has its own setting: line height 1.16 (1.32 for the statement, 1.45 for the live sun figures), no negative tracking, weight 650, `word-spacing: .12em` and a smaller size step. Latin settings make its vowel signs collide and its words run together.",
+        "section": "typography"
+      },
+      {
+        "name": "The Concrete Grain Rule",
+        "body": "Public site: Grain is always a CSS background layer (`/site/concrete.webp`, a transparent 448px tile). Never draw it as an SVG `<pattern>`: Chrome's GPU drawing then turns whole tiles of the page black. On an opening's inner faces it is a separate layer cut with `clip-path`.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Marble Seam Rule",
+        "body": "Public site: On the wall, marble bands are the only rules: no grey hairlines and no boxes around content. Exceptions in use: 3px lake lines on the shade ledger, a 3px concrete line over the open mobile menu, ink or concrete lines on the marble sample report, and ink (3px) or `site-docs-line` (1px) lines in documentation, where dense tables sit on a pale ground.",
+        "section": "shapes"
+      },
+      {
+        "name": "The One Sun Rule",
+        "body": "Public site: `sunClock.ts` is the only clock. Every live opening, plan and model on a page is lit by it; it starts at 2:30 pm on 21 December. Never give a drawing its own time or a made-up light angle.",
+        "section": "components"
+      },
+      {
+        "name": "The Still Light Rule",
+        "body": "Public site: A still carries the light of the time it was taken (`STILL_TIMES`), and the wall around it is lit by that sun, not by the page's clock. A new still needs its time recorded there and an origin note beside the file. Stills are rendered from the site's own model.",
+        "section": "components"
       }
     ],
     "dos": [
-      "Do keep English and Bangla parity."
+      "Do keep English and Bangla parity.",
+      "Public site: Do add a page as full-width material bands joined by marble seams.",
+      "Public site: Do check every heading in Bangla at its own line height and word spacing.",
+      "Public site: Do draw plans, shadows and figures from the planner's data and engine."
     ],
     "donts": [
-      "Don't animate behind the 3D view."
+      "Don't animate behind the 3D view.",
+      "Public site: Don't add a dark theme. The site stays light whatever theme the planner uses.",
+      "Public site: Don't use sage, rounded cards or panel shadows from the planner, or bring site materials into `/app`.",
+      "Public site: Don't draw concrete grain with an SVG pattern.",
+      "Public site: Don't light an opening from a sun other than the one in the picture behind it."
     ]
   },
   "designMdFingerprint": {
