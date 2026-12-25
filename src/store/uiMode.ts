@@ -28,6 +28,9 @@ export function switchUiMode(mode: UiMode): void {
 /** Editing the layout by hand (keys and panel dragging) is hidden in Simple Mode. */
 export const manualEditingEnabled = (mode: UiMode): boolean => mode === 'advanced';
 
+/** The sun path is an engineering aid: Simple neither draws it nor offers its switch. */
+export const sunPathVisible = (mode: UiMode, switchedOn: boolean): boolean => mode === 'advanced' && switchedOn;
+
 /** Moving, rotating and deleting panels belong to Manual Studio; other tabs only look at the roof. */
 export const canEditByHand = (): boolean =>
   manualEditingEnabled(usePreferencesStore.getState().uiMode) && useTabStore.getState().tab === 'manual';

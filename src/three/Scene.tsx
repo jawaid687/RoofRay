@@ -5,11 +5,12 @@ import { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { SunVisualizer } from './SunVisualizer';
 import { Neighborhood } from './Neighborhood';
 import { CameraController } from './CameraController';
+import { SkyDome } from './SkyDome';
+import { skyAt } from './skyEnvironment';
 import { SunPath } from './SunPath';
 import { Compass } from './Compass';
 import { SolarAnimator } from './SolarAnimator';
 import { useSolarStore } from '../store/useSolarStore';
-import { usePreferencesStore } from '../store/usePreferencesStore';
 import { TouchGestureLayer } from './TouchGestureLayer';
 import { SheetViewOffset } from './SheetViewOffset';
 import { viewGesture } from './touchGesture';
@@ -19,20 +20,8 @@ export function Scene() {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const sunElevation = useSolarStore((s) => s.sunState.elevationDeg);
 
-  const light = usePreferencesStore((s) => s.theme) === 'light';
-
-  const skyColor = useMemo(() => {
-    if (light) {
-      if (sunElevation < -6) return '#1b2440'; // Night stays dark
-      if (sunElevation <= 0) return '#5d6494'; // Civil twilight
-      if (sunElevation < 12) return '#f3cdb0'; // Peach dawn / dusk
-      return '#e4ecea'; // Daylight sky, matched to the off-white shell
-    }
-    if (sunElevation < -6) return '#040711'; // Deep night
-    if (sunElevation <= 0) return '#0d1222'; // Civil twilight indigo
-    if (sunElevation < 12) return '#181422'; // Warm dusk / dawn horizon
-    return '#2b3438'; // Daylight: soft slate, matched to the dark shell
-  }, [sunElevation, light]);
+  // The surroundings follow the sun only; the website theme does not reach the 3D view
+  const haze = useMemo(() => skyAt(sunElevation).horizon, [sunElevation]);
 
   return (
     <div className="w-full h-full relative select-none">
@@ -40,7 +29,7 @@ export function Scene() {
         shadows="soft"
         camera={{ position: [-54, 48, 62], fov: 42, near: 0.5, far: 600 }}
         gl={{ antialias: true, alpha: false }}
-        className={`w-full h-full ${light ? 'bg-surface-2' : 'bg-bg'}`}
+        className="w-full h-full"
         // A finger tap on open sky or ground dismisses the inspected panel; mouse clicks are unchanged
         onPointerMissed={() => {
           if (viewGesture.isTouch() && viewGesture.wasTap()) clearPanelSelection();
@@ -49,8 +38,11 @@ export function Scene() {
           (window as any).__three = { scene, camera, gl };
         }}
       >
-        <color attach="background" args={[skyColor]} />
-        <fog attach="fog" args={[skyColor, 140, 320]} />
+        <color attach="background" args={[haze]} />
+        <fog attach="fog" args={[haze, 140, 320]} />
+
+        {/* Sky from day to night: blue, red at the horizon, then stars */}
+        <SkyDome />
 
         {/* Dynamic Sun Light, Realistic Shadows & Atmospheric Skylight */}
         <SunVisualizer />

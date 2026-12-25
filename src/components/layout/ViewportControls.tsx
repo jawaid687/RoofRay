@@ -122,7 +122,7 @@ function PlayButton({ playing, label, onClick, className }: { playing: boolean; 
 export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
   const { t, language } = useLanguage();
   const vc = t.viewportControls;
-  // Sun angles are engineering detail: Advanced Studio only.
+  // Sun angles and the sun path are engineering detail: Advanced Studio only.
   const advanced = usePreferencesStore((s) => s.uiMode === 'advanced');
   const hasBuilding = useSolarStore((s) => !!s.selectedBuildingId);
   const dateTime = useSolarStore((s) => s.dateTime);
@@ -264,7 +264,9 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
         <div ref={menuRef} id="sun-menu-card" role="group" aria-label={vc.settings} className={`${dockCard} lg:w-60 max-lg:pt-1 lg:px-3 lg:py-1`}>
           <div className="py-1">
             <SceneSwitch checked={showShadows} onClick={() => setShowShadows(!showShadows)} label={t.viewportControls.shadowsLabel} title={showShadows ? vc.hideShadowsTitle : vc.showShadowsTitle} />
-            <SceneSwitch checked={showSunPath} onClick={() => setShowSunPath(!showSunPath)} label={t.viewportControls.sunPathLabel} title={showSunPath ? vc.hideSunPathTitle : vc.showSunPathTitle} />
+            {advanced && (
+              <SceneSwitch checked={showSunPath} onClick={() => setShowSunPath(!showSunPath)} label={t.viewportControls.sunPathLabel} title={showSunPath ? vc.hideSunPathTitle : vc.showSunPathTitle} />
+            )}
             <SceneSwitch checked={showCompass} onClick={() => setShowCompass(!showCompass)} label={t.viewportControls.compassLabel} title={showCompass ? vc.hideCompassTitle : vc.showCompassTitle} />
           </div>
           <Setting label={vc.heatmapLabel}>

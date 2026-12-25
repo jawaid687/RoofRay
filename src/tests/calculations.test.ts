@@ -55,6 +55,8 @@ import { runSunTrackTests } from '../../tests/sunTrack.test';
 import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
 import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
 import { runThemeMistTests } from '../../tests/themeMist.test';
+import { runHousesTests } from '../../tests/houses.test';
+import { runSkyEnvironmentTests } from '../../tests/skyEnvironment.test';
 import { runCritiqueAdaptTests } from '../../tests/critiqueAdapt.test';
 import { runCritiqueHardenTests } from '../../tests/critiqueHarden.test';
 import { runReportViewTests } from '../../tests/reportView.test';
@@ -279,6 +281,14 @@ async function runUnitTests() {
 
   const themeMistResults = runThemeMistTests();
   if (themeMistResults.failed > 0) {
+    process.exit(1);
+  }
+
+  if (runSkyEnvironmentTests().failed > 0) {
+    process.exit(1);
+  }
+
+  if (runHousesTests().failed > 0) {
     process.exit(1);
   }
 

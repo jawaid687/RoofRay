@@ -1,7 +1,9 @@
 import { useMemo, type ReactNode } from 'react';
 import { useSolarStore } from '../store/useSolarStore';
-import { usePreferencesStore } from '../store/usePreferencesStore';
 import * as THREE from 'three';
+import { GROUND_RADIUS } from './SkyDome';
+import { Houses } from './Houses';
+import { buildSuburb } from './suburb';
 import { BuildingMesh } from './BuildingMesh';
 import { buildStreetLayout, TREE_TRUNK_RADIUS, type Rect, type Tree } from './streetLayout';
 import { TreeModels } from './assets/AssetModel';
@@ -12,6 +14,19 @@ const TREE_TRUNK_GEOMETRY = new THREE.CylinderGeometry(0.16, TREE_TRUNK_RADIUS, 
 const TREE_CANOPY_GEOMETRY = new THREE.IcosahedronGeometry(1.2, 0);
 const TREE_TRUNK_MATERIAL = new THREE.MeshStandardMaterial({ color: '#5b3a22', roughness: 0.95 });
 const TREE_CANOPY_MATERIAL = new THREE.MeshStandardMaterial({ color: '#2f6b3a', roughness: 0.85, flatShading: true });
+
+/** Round lawn: solid under the site, transparent at the rim. */
+const GROUND_GEOMETRY = (() => {
+  const geometry = new THREE.RingGeometry(0, GROUND_RADIUS, 96, 24);
+  const position = geometry.getAttribute('position');
+  const colours: number[] = [];
+  for (let i = 0; i < position.count; i++) {
+    const r = Math.hypot(position.getX(i), position.getY(i)) / GROUND_RADIUS;
+    colours.push(1, 1, 1, 1 - THREE.MathUtils.smoothstep(r, 0.66, 0.98));
+  }
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 4));
+  return geometry;
+})();
 
 /** A flat rectangle of ground at height y. */
 function GroundRect({ rect, y, children }: { rect: Rect; y: number; children: ReactNode }) {
@@ -40,51 +55,41 @@ function SimpleTrees({ trees }: { trees: Tree[] }) {
 export function Neighborhood() {
   const buildings = useSolarStore((s) => s.buildings);
 
-  const light = usePreferencesStore((s) => s.theme) === 'light';
   const streets = useMemo(() => buildStreetLayout(buildings), [buildings]);
+  const suburb = useMemo(() => buildSuburb(buildings), [buildings]);
 
   return (
     <group>
-      {/* Surrounding Ground Plane (Muted charcoal grass/terrain) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-        <planeGeometry args={[160, 160]} />
-        <meshStandardMaterial color={light ? '#c3cfbd' : '#35403a'} roughness={0.95} />
+      {/* Grass, fading into the haze at its edge so the ground meets the sky without a border */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} geometry={GROUND_GEOMETRY} renderOrder={-1} receiveShadow>
+        <meshStandardMaterial color="#8c9f78" roughness={0.95} vertexColors transparent />
       </mesh>
-
-      {/* Urban Ground Grid Guide */}
-      <gridHelper
-        key={light ? 'light' : 'dark'}
-        args={light ? [140, 70, '#93a190', '#a8b5a5'] : [140, 70, '#55645c', '#3f4b45']}
-        position={[0, -0.02, 0]}
-        onUpdate={(g) => {
-          // Subtle survey grid: present for scale, not competing with the buildings
-          const mats = Array.isArray(g.material) ? g.material : [g.material];
-          mats.forEach((m) => { m.transparent = true; m.opacity = 0.35; });
-        }}
-      />
 
       {/* Ring road, with its lane marks and the sidewalk on the buildings' side */}
       {Object.entries(streets.roads).map(([side, r]) => (
         <GroundRect key={`road-${side}`} rect={r} y={0.01}>
-          <meshStandardMaterial color={light ? '#858c86' : '#2a322e'} roughness={0.7} />
+          <meshStandardMaterial color="#6d716f" roughness={0.7} />
         </GroundRect>
       ))}
       {streets.dashes.map((r, i) => (
         <GroundRect key={`lane-${i}`} rect={r} y={0.03}>
-          <meshBasicMaterial color="#fbbf24" />
+          <meshStandardMaterial color="#e8b93a" roughness={0.7} />
         </GroundRect>
       ))}
       {Object.entries(streets.sidewalks).map(([side, r]) => (
         <GroundRect key={`walk-${side}`} rect={r} y={0.04}>
-          <meshStandardMaterial color={light ? '#d4d6da' : '#475569'} roughness={0.8} />
+          <meshStandardMaterial color="#cfcdc6" roughness={0.8} />
         </GroundRect>
       ))}
 
       {/* Trees: each shape is drawn once for all its copies. Visual only; they cast no shade on the numbers. */}
       {TREE_VARIANTS.map((id, variant) => {
-        const trees = streets.trees.filter((t) => t.variant === variant);
+        const trees = [...streets.trees, ...suburb.trees].filter((t) => t.variant === variant);
         return <TreeModels key={id} id={id} trees={trees} fallback={<SimpleTrees trees={trees} />} />;
       })}
+
+      {/* Ordinary houses across the road, with pitched and flat roofs */}
+      <Houses houses={suburb.houses} />
 
       {/* Render All Neighborhood Buildings */}
       {buildings.map((bldg) => (

@@ -1211,6 +1211,8 @@ export interface TranslationSchema {
     shadowsLabel: string;
     sunPathLabel: string;
     compassLabel: string;
+    /** North, east, south, west: one letter each, drawn in the 3D view. */
+    compassPoints: string[];
     playDayTitle: string;
     pauseDayTitle: string;
     playYearTitle: string;
@@ -2586,6 +2588,7 @@ export const translations: Record<Language, TranslationSchema> = {
       shadowsLabel: 'Shadows',
       sunPathLabel: 'Sun Path',
       compassLabel: 'Compass',
+      compassPoints: ['N', 'E', 'S', 'W'],
       playDayTitle: 'Play diurnal 24-hour sun cycle',
       pauseDayTitle: 'Pause diurnal animation',
       playYearTitle: 'Play seasonal solstice & equinox cycle',
@@ -4047,6 +4050,7 @@ export const translations: Record<Language, TranslationSchema> = {
       shadowsLabel: 'ছায়া',
       sunPathLabel: 'সূর্যের পথ',
       compassLabel: 'কম্পাস',
+      compassPoints: ['উ', 'পূ', 'দ', 'প'],
       playDayTitle: '২৪ ঘণ্টার সূর্য চক্র দেখুন',
       pauseDayTitle: 'সূর্য চক্র থামান',
       playYearTitle: '৩৬৫ দিনের বার্ষিক অয়নান্ত চক্র চালান',
