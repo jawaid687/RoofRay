@@ -97,6 +97,20 @@ export async function runSiteTests() {
   const lightBands = /:root:not\(\.dark\) \.site :is\(([^{]*)\) \{[^}]*background: var\(--concrete\)/.exec(siteCss)?.[1] ?? '';
   assert(['.handover', '.ledger-shade', '.steps > li:nth-child(2)', '.steps > .steps-answer'].every((band) => lightBands.includes(band)), 'Site: the inner pages have no dark bands in light mode');
   assert(/:root\.dark \.site :is\(\.docfigure, \.model-plan\) \.siteplan \{ background:/.test(siteCss), 'Site: the plan drawings are not a light slab in dark mode');
+  // The theme is set before the first paint, by the same rule as the store
+  const boot = /<script data-boot="theme">([\s\S]*?)<\/script>/.exec(readSource('index.html'))?.[1] ?? '';
+  const booted = (saved: string | null, search: string, blocked = false) => {
+    let dark = false; let bar = '#ffffff';
+    const doc = { documentElement: { classList: { add: () => { dark = true; } } }, querySelector: () => ({ setAttribute: (_: string, v: string) => { bar = v; } }) };
+    const storage = { getItem: () => { if (blocked) throw new Error('blocked'); return saved; } };
+    new Function('document', 'localStorage', 'location', boot)(doc, storage, { search });
+    return dark + ' ' + bar;
+  };
+  assert(boot !== '' && booted('{"theme":"dark"}', '') === 'true #121513' && booted(null, '') === 'false #ffffff' && booted('{"theme":"dark"}', '?theme=light') === 'false #ffffff' && booted(null, '?theme=dark') === 'true #121513' && booted('not json', '') === 'false #ffffff' && booted(null, '?theme=dark', true) === 'true #121513', 'Site: the saved theme is applied before the first paint');
+  assert(/<meta name="theme-color" content="#ffffff"/.test(readSource('index.html')) && readSource('src/store/startTheme.ts').includes('theme-color'), 'Site: the browser bar follows the theme');
+  assert(/:root:not\(\.dark\) \.site \.prose aside \{ background: var\(--concrete-lit\)/.test(siteCss), 'Site: docs side notes are light in light mode');
+  assert(/:root\.dark \.site \.pageend \{[^}]*background: var\(--shade\)/.test(siteCss), 'Site: the closing band of inner pages is dark in dark mode');
+  assert(readSource('src/site/drawings/YearArches.tsx').includes('className="arch-empty"') && /:root\.dark \.site \.arch-empty \{ fill:/.test(siteCss), 'Site: unfilled parts of the yearly chart show on the dark band');
 
   // Both languages
   assert(shape(siteCopy.en).join() === shape(siteCopy.bn).join(), 'Site: English and Bangla pages have the same parts');

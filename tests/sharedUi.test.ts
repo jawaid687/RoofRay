@@ -105,6 +105,8 @@ export function runSharedUiTests() {
   assert(button.includes('bg-action text-onaction'), 'The primary button uses the action colour');
 
   console.log(`\n🧩 U3 tests: ${passed} passed, ${failed} failed\n`);
+  const composer = read('src/components/panels/AiAdvisorPanel.tsx').split('{/* Composer Input Box */}')[1]?.slice(0, 300) ?? '';
+  assert(composer.includes('border border-control'), 'Advisor: the message box has a visible edge');
   // Free panel places have to be seen, and told from used ones by more than colour
   const pictogram = read('src/components/charts/index.tsx').split('export function Pictogram')[1] ?? '';
   assert(pictogram.includes('var(--chart-grey)') && pictogram.includes('strokeDasharray') && !pictogram.includes('text-slate-700'), 'Charts: free places in the panel grid are dashed and readable');

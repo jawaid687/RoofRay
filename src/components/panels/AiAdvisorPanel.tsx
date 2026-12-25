@@ -1250,7 +1250,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         )}
 
         {/* Composer Input Box */}
-        <div className="relative flex items-end gap-2 bg-surface-1/90 border border-default rounded-xl p-1.5 focus-within:border-amber-400/80 focus-within:ring-1 focus-within:ring-amber-400/20 transition-all">
+        <div className="relative flex items-end gap-2 bg-surface-1/90 border border-control rounded-xl p-1.5 focus-within:border-amber-400/80 focus-within:ring-1 focus-within:ring-amber-400/20 transition-all">
           <textarea
             ref={textareaRef}
             rows={2}

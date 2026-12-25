@@ -440,6 +440,7 @@ html:has(body.site-mode) { scrollbar-color: #41554d #ffffff; scrollbar-width: au
 :root:not(.dark) .site .noons button:hover { background: var(--line); }
 :root:not(.dark) .site .noons button[aria-pressed='true'] { background: var(--sun); }
 :root:not(.dark) .site .arches-row { border-bottom-color: var(--line); }
+:root:not(.dark) .site .prose aside { background: var(--concrete-lit); color: var(--ink); }
 :root:not(.dark) .site .ledger-shade dl > div { border-color: var(--line); }
 /* White paper on a white band needs an edge */
 :root:not(.dark) .site .sheet-page { border: 1px solid var(--line); }
@@ -458,6 +459,7 @@ html:has(body.site-mode) { scrollbar-color: #41554d #ffffff; scrollbar-width: au
 :root.dark .site .model-plan { background: #2f3633; }
 :root.dark .site :is(.docfigure, .model-plan) .siteplan-roof { fill: #4a5450; }
 :root.dark .site :is(.docfigure, .model-plan) .siteplan-shadow { fill: #050706; fill-opacity: .6; }
+:root.dark .site .arch-empty { fill: #4f675e; }
 /* Words that sit on sunlight stay dark */
 :root.dark .site :is(.skip:focus, .noons button[aria-pressed='true'], .prose > ol > li::before, .docsearch li a:hover, .docsearch li a:focus-visible, .docturn a:hover), :root.dark .site ::selection { color: #19201d; }
 
@@ -465,3 +467,6 @@ html:has(body.site-mode) { scrollbar-color: #41554d #ffffff; scrollbar-width: au
 .site :is(.close, .sitefoot) { --ink: #19201d; --marble: #fdfffe; --shade: #21322c; --lake: #41554d; }
 .site .close { color: var(--ink); border-top-color: #dadfdd; }
 .site .pageend { --ink: #19201d; --marble: #fdfffe; --lake: #41554d; color: var(--ink); }
+/* The inner pages' closing band goes dark with the rest; the landing page's sunset stays as it is */
+:root.dark .site .pageend { --ink: #eaf3ee; --marble: #19201d; background: var(--shade); }
+:root.dark .site .pageend .button:hover { background: #ffffff; }

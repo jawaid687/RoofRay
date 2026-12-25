@@ -3,6 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/solar-favicon.svg" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- Dark before the first paint. Same rule as src/store/usePreferencesStore.ts. -->
+    <style>html.dark { background: #121513; }</style>
+    <script data-boot="theme">
+      (function () {
+        var theme = new URLSearchParams(location.search).get('theme');
+        if (theme !== 'light' && theme !== 'dark') {
+          try { theme = JSON.parse(localStorage.getItem('roofray_ui_preferences')).theme; } catch (e) { theme = 'light'; }
+        }
+        if (theme !== 'dark') return;
+        document.documentElement.classList.add('dark');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121513');
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>RoofRay: plan rooftop solar by where the sun lands</title>
     <meta name="description" content="Move the sun over a 3D roof in Dhaka, see the shade, place solar panels and estimate the output, cost and payback. In English and Bangla." />
