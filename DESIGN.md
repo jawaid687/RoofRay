@@ -260,8 +260,9 @@ sage accent; only the roof data is saturated. White theme by default; dark behin
 **Creative North Star: "The opening"**
 
 Sunlight through a cut in a concrete wall. The site is built from the public architecture of Dhaka: cast
-concrete, white marble bands, lake-green shade, brick and one sunlight yellow. Large circle, triangle and
-arch openings show the sample neighbourhood through a thick wall, lit by the calculated sun over Dhaka.
+concrete, white marble bands, lake-green shade, brick and one sunlight yellow. The live 3D
+neighbourhood fills the first screen edge to edge, lit by the calculated sun over Dhaka. On inner pages, still
+pictures of it sit behind circle, triangle and arch openings in a thick wall.
 
 **Key Characteristics:**
 - Full-width bands of one material each, joined by marble seams; no floating cards.
@@ -330,12 +331,12 @@ A 3.5rem header, the 3D view beside a side panel; a bottom sheet on portrait scr
 - Full-width bands with `site-edge` at the sides and `site-room` above and below. There is no page-wide
   maximum width; text blocks stop at about 24 to 46rem.
 - Most bands are uneven two-column grids, usually 1 to 1.55, with a gap that grows with the window.
-- **First screen:** `max(39rem, 100svh - 4.5rem)`, text on the left (43vw, at most 41rem), the circle on the
-  right (band height less 5.5rem, at most 53vw wide), the day track across the foot.
+- **First screen:** `max(39rem, 100svh - 4.5rem)`, the live scene over the whole band, fading on the left
+  into lit concrete where the text stands (45vw, at most 43rem), the day track across the foot.
 - **Header:** sticky, 4.5rem. On How it works the day track sticks beneath it.
 - **Documentation:** a 19rem menu, a 45rem article and a 13rem page contents. Contents go below 1180px.
-- **At 960px and below:** one column, a 4rem header with a menu button, the circle under the text and wider
-  than the screen, months six to a row, the day track no longer sticky, the documentation menu folded.
+- **At 960px and below:** one column, a 4rem header with a menu button, the scene under the text and as wide
+  as the screen, months six to a row, the day track no longer sticky, the documentation menu folded.
 
 ## Elevation & Depth
 
@@ -381,13 +382,20 @@ lines in documentation, where dense tables sit on a pale ground.
   is the form used on sun. Hover lightens the fill and raises a 5px bar from the bottom edge (350ms,
   ease-out). Secondary actions are underlined text links, 2.75rem high.
 - **Focus:** 3px ink outline, 3px clear; sun on shade, brick, the footer and code.
-- **Openings** (`Opening`): a circle, triangle or arch cut through the wall. The inner faces are drawn from
+- **Live scene** (`RoofModel`): the planner's own colony, houses and trees included. It always fills a plain
+  rectangle that reaches the edge of the screen, never a cut-out shape. Notes pinned to roofs carry figures
+  from the engine.
+- **Openings** (`Opening`): for still pictures on inner pages only. A circle, triangle or arch cut through the wall. The inner faces are drawn from
   the opening's outline and each is blended from shaded to sunlit stone by how directly the sun strikes it,
-  with grain on top. The back edge is shifted up and left, `[-9, -5]` parts of 100 by default. Behind it is
-  the live 3D model or a still; without WebGL the site plan takes the model's place.
+  with grain on top. The back edge is shifted up and left, `[-9, -5]` parts of 100 by default. Without WebGL
+  the site plan takes the live scene's place.
 - **Sun track** (`SunTrack`): the day as a marble band. A 3rem sun slides from sunrise to sunset in
   five-minute steps, sun colour behind it and shade ahead. Time and share of the roof in sun are on the
-  left, 21 December and 21 June on the right. Fully usable by keyboard.
+  left, 21 December and 21 June on the right. Fully usable by keyboard. On the front page the day plays from
+  the moment the page opens, December then June, 24 seconds each, whatever the motion setting: only light
+  and shade move. A pause button stands first in the band, and taking the sun pauses it too.
+- **Sun ranking** (`SunRanking`): every open spot of the sample roof as a bar, least sun to most.
+- **Skyline** (`Skyline`): the colony's outline to scale, in front of the closing sun.
 - **Site plan** (`SitePlan`): the eight sample buildings from above, north up, heights labelled, with
   calculated half-transparent shadows. The sample roof has a sun outline and shows its lit cells.
 - **Roof plan** (`RoofPlan`): the sample roof cell by cell, either now or over a year. The yearly plan reads
@@ -405,7 +413,7 @@ lines in documentation, where dense tables sit on a pale ground.
 - **Logo:** ink on the marble header, pale on the footer.
 
 **The One Sun Rule.** `sunClock.ts` is the only clock. Every live opening, plan and model on a page is lit
-by it; it starts at 2:30 pm on 21 December. Never give a drawing its own time or a made-up light angle.
+by it; it starts at 2:30 pm on 21 December, or at 8 am on the front page, where it plays. Never give a drawing its own time or a made-up light angle.
 
 **The Still Light Rule.** A still carries the light of the time it was taken (`STILL_TIMES`), and the wall
 around it is lit by that sun, not by the page's clock. A new still needs its time recorded there and an

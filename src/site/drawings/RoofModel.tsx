@@ -1,8 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { INITIAL_BUILDINGS } from '../../data/buildings';
+import { COLONY_HOUSES, COLONY_TREES, crownOf, GROUNDS } from '../../data/colony';
 import { getParapetWalls } from '../../simulation/parapets';
+import { buildHouseGeometry } from '../../three/houseGeometry';
+import type { Rect } from '../../three/streetLayout';
 import type { Building } from '../../types';
 import figures from '../figures.json';
 import { MATERIAL } from '../palette';
@@ -13,6 +16,7 @@ const BRICK = new Set(['bldg-5', 'bldg-7', 'bldg-4', 'bldg-6']);
 
 /** Where to stand and what to look at. The first is the live view; the others are for still pictures. */
 export const VIEWS = {
+  home: { eye: [-84, 76, 10], target: [-9, 6, 1], fov: 34 },
   roof: { eye: [-62, 54, 6], target: [-14, 6, -1.5], fov: 34 },
   tank: { eye: [-41, 19, 8], target: [-15, 10.5, -5], fov: 34 },
   panels: { eye: [-20, 27, 5], target: [-12.5, 10, -8.5], fov: 38 },
@@ -50,6 +54,56 @@ function House({ building: b }: { building: Building }) {
       {b.roofObstacles.map((o) => (
         <Block key={o.id} at={[o.relX, b.height + o.height / 2, o.relZ]} size={[o.width, o.height, o.length]} colour="#dfe4e1" />
       ))}
+    </group>
+  );
+}
+
+const HOUSE_COLOURS = { plain: '#dde2df', tile: MATERIAL.brickLit, tin: '#93a39d', glass: '#5f7d76' } as const;
+
+/** Rectangles or crowns of one colour, drawn together. */
+function Many({ places, colour, children }: { places: THREE.Matrix4[]; colour: string; children: ReactNode }) {
+  const mesh = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    places.forEach((m, i) => mesh.current!.setMatrixAt(i, m));
+    mesh.current!.instanceMatrix.needsUpdate = true;
+    mesh.current!.computeBoundingSphere();
+  }, [places]);
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, places.length]} castShadow receiveShadow>
+      {children}
+      <meshStandardMaterial color={colour} roughness={0.95} />
+    </instancedMesh>
+  );
+}
+const slabs = (rects: readonly Rect[], top: number) =>
+  rects.map((r) => new THREE.Matrix4().makeScale(r.maxX - r.minX, top, r.maxZ - r.minZ).setPosition((r.minX + r.maxX) / 2, top / 2, (r.minZ + r.maxZ) / 2));
+
+/** The rest of the colony, from the planner's own plan: houses, trees, roads, hedges and the wall. */
+function Colony() {
+  const houses = useMemo(() => buildHouseGeometry(COLONY_HOUSES), []);
+  useEffect(() => () => Object.values(houses).forEach((g) => g.dispose()), [houses]);
+  const { roads, walls, low, crowns, trunks } = useMemo(() => {
+    const trees = COLONY_TREES.map(crownOf);
+    return {
+      roads: slabs([...Object.values(GROUNDS.roads), GROUNDS.entry], 0.04),
+      walls: slabs(GROUNDS.walls, 1.5),
+      low: slabs(GROUNDS.hedges, 0.8),
+      crowns: trees.map((t) => new THREE.Matrix4().makeScale(t.radius, t.halfHeight, t.radius).setPosition(t.x, t.y, t.z)),
+      trunks: trees.map((t) => new THREE.Matrix4().makeScale(0.3, t.y, 0.3).setPosition(t.x, t.y / 2, t.z)),
+    };
+  }, []);
+  return (
+    <group>
+      {(Object.keys(HOUSE_COLOURS) as (keyof typeof HOUSE_COLOURS)[]).map((part) => (
+        <mesh key={part} geometry={houses[part]} castShadow receiveShadow>
+          <meshStandardMaterial color={HOUSE_COLOURS[part]} roughness={0.95} shadowSide={THREE.DoubleSide} />
+        </mesh>
+      ))}
+      <Many places={roads} colour="#aab5b0"><boxGeometry /></Many>
+      <Many places={walls} colour={MATERIAL.marble}><boxGeometry /></Many>
+      <Many places={low} colour="#4f7d6f"><boxGeometry /></Many>
+      <Many places={crowns} colour={MATERIAL.lake}><icosahedronGeometry args={[1, 1]} /></Many>
+      <Many places={trunks} colour="#6d5a4c"><boxGeometry /></Many>
     </group>
   );
 }
@@ -110,15 +164,15 @@ function Sunlight() {
   return (
     <>
       <hemisphereLight args={['#e4f0ef', '#aab4ae', 1.1 + strength * 0.7]} />
-      <directionalLight ref={light} position={[sun[0] * 120, sun[1] * 120, sun[2] * 120]} color={colour} intensity={3.6 * strength} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.06}>
-        <orthographicCamera attach="shadow-camera" args={[-62, 62, 62, -62, 1, 260]} />
+      <directionalLight ref={light} position={[sun[0] * 120, sun[1] * 120, sun[2] * 120]} color={colour} intensity={3.6 * strength} castShadow shadow-mapSize={[3072, 3072]} shadow-bias={-0.0004} shadow-normalBias={0.06}>
+        <orthographicCamera attach="shadow-camera" args={[-86, 86, 86, -86, 1, 300]} />
       </directionalLight>
     </>
   );
 }
 
 /** Stands a little to the side of the opening as the pointer moves, so the depth of the model reads. */
-function Viewer({ still, view }: { still: boolean; view: View }) {
+function Viewer({ still, view, aside }: { still: boolean; view: View; aside: boolean }) {
   const { camera, invalidate, size } = useThree();
   const aim = useRef(new THREE.Vector2());
   const [eye, target] = useMemo(() => [new THREE.Vector3(...VIEWS[view].eye), new THREE.Vector3(...VIEWS[view].target)], [view]);
@@ -131,7 +185,13 @@ function Viewer({ still, view }: { still: boolean; view: View }) {
     window.addEventListener('pointermove', move, { passive: true });
     return () => window.removeEventListener('pointermove', move);
   }, [still, invalidate]);
-  useEffect(() => invalidate(), [size, invalidate]);
+  // Beside text, the roof stands right of the middle; the scene still fills the whole width.
+  useEffect(() => {
+    const cam = camera as THREE.PerspectiveCamera;
+    if (aside && size.width > 960) cam.setViewOffset(size.width, size.height, -size.width * 0.2, 0, size.width, size.height);
+    else cam.clearViewOffset();
+    invalidate();
+  }, [camera, aside, size, invalidate]);
   useFrame(() => {
     const wanted = eye.clone().add(new THREE.Vector3(aim.current.x * 5, -aim.current.y * 6, aim.current.x * 10));
     const far = camera.position.distanceTo(wanted);
@@ -142,18 +202,49 @@ function Viewer({ still, view }: { still: boolean; view: View }) {
   return null;
 }
 
-export default function RoofModel({ still, label, view = 'roof' }: { still: boolean; label: string; view?: View }) {
+export interface Note { id: string; text: string }
+
+/** Keeps each note over the far edge of its roof as the camera moves. */
+function PinNotes({ notes, marks }: { notes: Note[]; marks: RefObject<(HTMLDivElement | null)[]> }) {
+  const at = useMemo(() => new THREE.Vector3(), []);
+  useFrame(({ camera, size }) => {
+    notes.forEach(({ id }, i) => {
+      const b = INITIAL_BUILDINGS.find((x) => x.id === id)!;
+      at.set(b.position[0] + b.width / 2 - 1, b.height + 0.5, b.position[2]).project(camera);
+      const mark = marks.current[i];
+      if (mark) Object.assign(mark.style, { transform: `translate(${((at.x + 1) / 2) * size.width}px, ${((1 - at.y) / 2) * size.height}px)`, visibility: 'visible' });
+    });
+  });
+  return null;
+}
+
+interface RoofModelProps {
+  still: boolean;
+  label: string;
+  view?: View;
+  /** Stands beside text: keep the roof to the right. */
+  aside?: boolean;
+  notes?: Note[];
+}
+
+export default function RoofModel({ still, label, view = 'roof', aside = false, notes = [] }: RoofModelProps) {
+  const marks = useRef<(HTMLDivElement | null)[]>([]);
   return (
+    <>
     <Canvas shadows frameloop="demand" dpr={[1, 1.75]} camera={{ position: [...VIEWS[view].eye], fov: VIEWS[view].fov, near: 1, far: 400 }} role="img" aria-label={label} fallback={null}>
       <color attach="background" args={['#c9d3ce']} />
-      <Viewer still={still} view={view} />
+      <Viewer still={still} view={view} aside={aside} />
       <Sunlight />
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[400, 400]} />
         <meshStandardMaterial color="#cfd6d2" roughness={1} />
       </mesh>
       {INITIAL_BUILDINGS.map((b) => <House key={b.id} building={b} />)}
+      <Colony />
       <SampleRoof />
+      <PinNotes notes={notes} marks={marks} />
     </Canvas>
+    {notes.map(({ id, text }, i) => <div key={id} ref={(el) => { marks.current[i] = el; }} className={`pin pin-${id}`}><p>{text}</p></div>)}
+    </>
   );
 }

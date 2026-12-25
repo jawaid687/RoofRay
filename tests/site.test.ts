@@ -7,6 +7,8 @@ import { ARTICLES, DOC_GROUPS } from '../src/site/docs/articles';
 import { COLONY_BUILDINGS, COLONY_HOUSES } from '../src/data/colony';
 import { openingFaces, openingOutline, shadowOnRoof, shadowOutline } from '../src/site/geometry';
 import { searchArticles } from '../src/site/docs/search';
+import { nextMinute, useSunClock } from '../src/site/sunClock';
+import { RANKED } from '../src/site/drawings/SunRanking';
 
 /** Every path in a value, with array lengths, so two languages can be compared by shape. */
 function shape(value: unknown, path = ''): string[] {
@@ -51,6 +53,21 @@ export async function runSiteTests() {
   assert(shadowOnRoof({ ...box, height: 4 }, 4, [0, Math.SQRT1_2, Math.SQRT1_2]).length === 0, 'Site: a neighbour no taller than the roof does not shade it');
   const faces = openingFaces(openingOutline('circle'), [-9, -5], [-0.6, 0.6, 0.5]);
   assert(faces.every((f, i) => i === 0 || f.quad[0] !== faces[i - 1].quad[1] || Math.abs(f.light - faces[i - 1].light) < 0.03), 'Site: the light runs smoothly round a circular opening');
+
+  // The front page's day plays from the start, for everyone, and can be stopped
+  assert(useSunClock.getState().playing, 'Site: the day is playing when someone arrives');
+  let at = { minutes: 480, season: 'december' as 'december' | 'june' };
+  const seasons = [at.season];
+  for (let i = 0; i < 60 * 70; i++) {
+    at = nextMinute(at.minutes, at.season, 1000 / 60);
+    if (at.season !== seasons.at(-1)) seasons.push(at.season);
+  }
+  assert(seasons.join() === 'december,june,december,june' || seasons.join() === 'december,june,december', 'Site: it runs through December, then June, and starts again', seasons.join());
+  assert(at.minutes > 300 && at.minutes < 1140, 'Site: the sun stays between sunrise and sunset');
+  const [home, track, player] = ['pages/HomePage.tsx', 'drawings/SunTrack.tsx', 'useDayPlayer.ts'].map((f) => readFileSync(`src/site/${f}`, 'utf8'));
+  assert(!player.includes('prefersStill') && /setPlaying\(!playing\)/.test(track), 'Site: the day plays whatever the motion setting, and has a pause button');
+  assert(!/shape="(circle|triangle|arch)"/.test(home), 'Site: nothing on the front page is cut to a circle, triangle or arch');
+  assert(RANKED.length === saved.cellShare.filter((v: number) => v >= 0).length && RANKED.every((c, i) => i === 0 || c.share >= RANKED[i - 1].share), 'Site: the ranking shows every open spot once, from least to most sun');
 
   // What the text says about the buildings, against the planner's own list
   const said = [...strings(siteCopy), ...['learn', 'tasks', 'reference'].map((f) => readFileSync(`src/site/docs/text/${f}.ts`, 'utf8'))].join('\n');

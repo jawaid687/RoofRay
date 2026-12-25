@@ -58,19 +58,43 @@ export function momentAt(minutes: number, season: Season): SunMoment {
 }
 
 interface SunClock {
+  /** The front page's day runs by itself until someone takes the sun or presses pause. */
+  playing: boolean;
+  setPlaying: (playing: boolean) => void;
   moment: SunMoment;
   setMinutes: (minutes: number) => void;
   setSeason: (season: Season) => void;
 }
 
+/** What a page shows before anyone moves the sun. */
+export const OPENING: [number, Season] = [14 * 60 + 30, 'december'];
+
 export const useSunClock = create<SunClock>((set, get) => ({
-  moment: momentAt(14 * 60 + 30, 'december'),
+  playing: true,
+  setPlaying: (playing) => set({ playing }),
+  moment: momentAt(...OPENING),
   setMinutes: (minutes) => set({ moment: momentAt(minutes, get().moment.season) }),
   setSeason: (season) => {
     const { sunrise, sunset } = momentAt(720, season);
     set({ moment: momentAt(Math.min(Math.max(get().moment.minutes, sunrise), sunset), season) });
   },
 }));
+
+/** One day, sunrise to sunset, on the front page. */
+const DAY_MS = 24_000;
+const DAYLIGHT = Object.fromEntries((['december', 'june'] as Season[]).map((s) => {
+  const { sunrise, sunset } = momentAt(720, s);
+  return [s, [sunrise, sunset]];
+})) as Record<Season, [number, number]>;
+
+/** The playing day `elapsed` milliseconds on. After sunset comes sunrise on the other day of the year. */
+export function nextMinute(minutes: number, season: Season, elapsed: number): { minutes: number; season: Season } {
+  const [sunrise, sunset] = DAYLIGHT[season];
+  const next = minutes + ((sunset - sunrise) * elapsed) / DAY_MS;
+  if (next < sunset) return { minutes: next, season };
+  const other: Season = season === 'december' ? 'june' : 'december';
+  return { minutes: DAYLIGHT[other][0], season: other };
+}
 
 let sweep = 0;
 /** Runs the sun to noon on a day: at once when motion is reduced. */
