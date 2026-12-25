@@ -26,7 +26,10 @@
 5. **Print a one-page report.** One black-and-white A4 page, written for the owner, with a short block for the
    installer.
 
-An optional AI advisor explains the results. It never calculates them.
+Plans save automatically in your browser. Choose a building again and its latest plan for that city comes back,
+or open one of the last five from **Saved plans**. They stay on that device; there is no account.
+
+**Solar Buddy**, an optional AI advisor, explains the results. It never calculates them.
 
 ## The report
 
@@ -53,6 +56,7 @@ Prices, costs and the credit for surplus power can all be changed in the app.
 - **These are estimates, not quotations.** A real installation needs a site survey, a structural check and
   approval from the electricity company.
 - **The buildings are samples**, not real addresses.
+- **Payback time covers the installation cost only.** The 20-year result also counts upkeep and the new inverter.
 - **The default electricity price is one flat rate of ৳10.50 a unit.** Real residential bills in Bangladesh use
   stepped rates, so savings can be higher or lower. Stepped rates are planned; the official ones are recorded in
   [this note](docs/research/bd-residential-tariff-2026.md).
@@ -63,7 +67,7 @@ Prices, costs and the credit for surplus power can all be changed in the app.
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 20 or later.
+You need [Node.js](https://nodejs.org) 22.19 or later.
 
 ```bash
 git clone https://github.com/jawaid687/RoofRay.git
@@ -74,9 +78,9 @@ npm run dev
 
 Open <http://localhost:3000/app>.
 
-### Turn on the AI advisor (optional)
+### Turn on Solar Buddy (optional)
 
-Everything else works without a key. To use the advisor, copy the example file and add a
+Everything else works without a key. To use Solar Buddy, copy the example file and add a
 [Google Gemini key](https://aistudio.google.com):
 
 ```bash
@@ -128,7 +132,9 @@ Google Gemini powers the advisor.
 | `src/optimization` | Automatic panel layout |
 | `src/three` | The 3D scene |
 | `src/components` | Planner, economics, report and other screens |
-| `src/i18n` | English and Bangla text |
+| `src/store` | App state and saved plans |
+| `src/site` | The home page and online documentation |
+| `src/i18n` | English and Bangla text for the planner |
 | `src/rag`, `src/server` | The advisor and its reference library |
 | `src/worker` | The Cloudflare Worker |
 | `tests` | Tests |

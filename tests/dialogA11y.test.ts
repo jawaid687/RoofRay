@@ -87,7 +87,7 @@ export function runDialogA11yTests() {
   // Animation classes are defined
   const twConfig = read('tailwind.config.js');
   const usedAnimations = new Set<string>();
-  for (const f of [...sourceFiles(path.join(root, 'src/components')), ...sourceFiles(path.join(root, 'src/pages'))]) {
+  for (const f of [...sourceFiles(path.join(root, 'src/components')), ...sourceFiles(path.join(root, 'src/site'))]) {
     for (const m of fs.readFileSync(f, 'utf-8').matchAll(/\banimate-(?!spin\b|pulse\b|bounce\b|ping\b)[a-z-]+/g)) usedAnimations.add(m[0]);
   }
   assert(
@@ -118,7 +118,7 @@ export function runDialogA11yTests() {
   const fallback = /\bt\??\.[A-Za-z0-9_]+\??\.[A-Za-z0-9_]+ \|\| ['"]/;
   const offenders: string[] = [];
   const fallbacks: string[] = [];
-  for (const dir of ['src/components', 'src/pages', 'src/three']) {
+  for (const dir of ['src/components', 'src/site', 'src/three']) {
     for (const f of sourceFiles(path.join(root, dir))) {
       const text = fs.readFileSync(f, 'utf-8');
       for (const re of [literal, templateLiteral]) {
