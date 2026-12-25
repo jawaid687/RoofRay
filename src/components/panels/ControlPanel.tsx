@@ -33,6 +33,8 @@ const TAB_PREFIX = 'workspace';
  * "sheet": the same content inside the U4 bottom sheet, tabs row first. A rotation keeps this panel mounted
  * (see WorkspaceSheet); the open tab is also kept in the tab store.
  */
+const SIDE_WIDTHS = 'lg:w-[440px] xl:w-[480px]';
+
 export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' }) {
   const { t } = useLanguage();
   const uiMode = usePreferencesStore((s) => s.uiMode);
@@ -43,7 +45,6 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
   // Manual Studio builds a layout itself, so it only needs the place; the rest need a layout.
   const needsPlan = activeTab === 'manual' ? !ready : activeTab !== 'planner' && !hasLayout;
   const openReport = useReportStore((s) => s.openReport);
-  const [isWide, setIsWide] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
   const setTab = useTabStore((s) => s.setTab);
@@ -94,7 +95,7 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
       className={`workspace-panel ${
         variant === 'sheet'
           ? 'flex-1 min-h-0'
-          : `${isWide && activeTab === 'advisor' ? 'lg:w-[680px] xl:w-[780px] 2xl:w-[860px]' : 'lg:w-[440px] xl:w-[480px]'} glass-panel bg-bg/98 border-l border-default z-10 transition-all duration-300 ease-in-out`
+          : `${SIDE_WIDTHS} glass-panel bg-bg/98 border-l border-default z-10`
       } ${isHidden ? 'hidden' : 'flex'} flex-col overflow-hidden`}
     >
       {/* Top Segmented Tab Switcher */}
@@ -141,11 +142,7 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
         )}
 
         {!needsPlan && activeTab === 'advisor' && (
-          <AiAdvisorPanel
-            onOpenReportModal={openReport}
-            isWide={isWide}
-            onToggleWide={() => setIsWide((prev) => !prev)}
-          />
+          <AiAdvisorPanel onOpenReportModal={openReport} />
         )}
 
         {!needsPlan && activeTab === 'rationale' && (
