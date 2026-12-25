@@ -17,8 +17,8 @@ export function resolveTarget(step: TourStep): { element: HTMLElement | null; pe
   return { element: step.fallback ? findVisible(step.fallback) : null, pending: true };
 }
 
-/** The part of the element a person can see: inside its scrolling ancestors and above whatever covers it. */
-export function visibleBox(element: Element, coveredBy?: string): Box {
+/** The part of the element a person can see: inside its scrolling ancestors. */
+export function visibleBox(element: Element): Box {
   let { left, top, right, bottom } = element.getBoundingClientRect();
   for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
     if (!/auto|scroll|hidden/.test(getComputedStyle(parent).overflowY)) continue;
@@ -28,7 +28,5 @@ export function visibleBox(element: Element, coveredBy?: string): Box {
     top = Math.max(top, clip.top);
     bottom = Math.min(bottom, clip.bottom);
   }
-  const cover = coveredBy ? findVisible(coveredBy)?.getBoundingClientRect() : undefined;
-  if (cover && cover.top > top && cover.left < right && cover.right > left) bottom = Math.min(bottom, cover.top);
   return { left, top, width: Math.max(0, right - left), height: Math.max(0, bottom - top) };
 }

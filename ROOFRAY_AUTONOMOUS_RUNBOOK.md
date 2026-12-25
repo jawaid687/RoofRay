@@ -236,10 +236,24 @@ Open decisions for the owner:
 - Run Demo now always switches to Dhaka and taka (the earlier project is backed up first).
 - SF is no longer the default; `ROOFRAY_HANDOFF.md` figures for "Default San Francisco" are outdated.
 
-## Product tour (2026-12-25)
-One 5-step tour, an optional Manual Studio walkthrough and one Help menu replace the start card, the
-Guide & Help dialog and the section guides. Steps: `src/tour/tourSteps.ts`; wording: `translations.ts` `tour`.
-Raise `TOUR_VERSION` only to offer the tour again to people who already saw it.
+## Product guides (2026-12-25)
+The first-run guide asks for Simple or Advanced, then follows that view. Steps: `src/tour/tourSteps.ts`;
+wording: `translations.ts` `tour`.
+- Simple: building, preset, goal, Optimize. Optimizing ends the guide on Economics.
+- Advanced: the same, then the bill, savings and 20-year view, prices and rates (can be passed over), a quick run through Manual
+  Studio, and back to Economics.
+- "Prices and rates guide" (Economics and Help, Advanced only) runs the second half by itself. Help keeps
+  the full Manual Studio walkthrough.
+- The 20-year card also has Finish. Opening Manual Studio or "Change prices and rates" for the first time
+  starts that tool's own guide, once per browser (`roofray_tour_seen`), unless a guide already showed it.
+- Building, usage and Optimize steps wait for the person and say why. A guide leaves open the tab it ends on.
+Raise `TOUR_VERSION` only to offer the guide again to people who already saw it.
 Open, for the owner:
-- Review the new tour wording, the Bangla especially.
-- Landing and docs buttons say "Guided Tour" / "Automated Tour" but start the demo, not this tour.
+- Review the guide wording, the Bangla especially.
+- `TOUR_VERSION` was not raised, so browsers that finished or skipped the old tour are not invited again;
+  Help still offers the guide. Raising it also needs `remember` in `tourStore.ts` to compare versions.
+- The old step on rotating and zooming the 3D view is not in the new guide.
+- Guided Tour buttons on the landing and docs pages open the guide (`?guide=true`); `?tour=true` is the demo.
+- Run Demo is in Help only, has no key, and waits for the roof check and weather (`docs/run-demo-review.md`).
+- Prices typed in one currency are set aside while the other is used (`pricesSetAside`, saved as the optional
+  `financialParams.setAside`). A project saved earlier with a dollar price in taka cannot be recognised.

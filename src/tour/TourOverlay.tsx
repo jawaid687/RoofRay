@@ -7,7 +7,7 @@ import { useSolarStore } from '../store/useSolarStore';
 import { useReportStore } from '../store/useReportStore';
 import { useBuildingSwitch } from '../store/useBuildingSwitch';
 import { useTourStore } from './tourStore';
-import { TOURS } from './tourSteps';
+import { advance, back, useTourStep, useWaitingFor } from './tourSteps';
 import { findVisible, resolveTarget, visibleBox } from './tourTarget';
 import { EDGE, placeTour } from './tourPosition';
 
@@ -22,18 +22,16 @@ const viewportSize = () => ({
 
 /**
  * The spotlight and its card. It never presses anything: it only points, and lets the person use the
- * highlighted element on steps marked interactive. Steps aside while a real dialog is open.
+ * highlighted element on steps marked interactive, waiting where a step needs that. Steps aside while a real dialog is open.
  */
 export default function TourOverlay() {
-  const tourId = useTourStore((s) => s.tour);
-  const index = useTourStore((s) => s.index);
+  const { step, index, total } = useTourStep();
+  const waiting = useWaitingFor();
   const reportOpen = useReportStore((s) => s.isReportOpen);
   const switchPending = useBuildingSwitch((s) => s.pending !== null);
   const demoShowing = useSolarStore((s) => s.isDemoPlaying || s.demoStep !== 0);
   const { t } = useLanguage();
 
-  const step = tourId ? TOURS[tourId][index] : null;
-  const total = tourId ? TOURS[tourId].length : 0;
   const paused = reportOpen || switchPending;
 
   const cardRef = useRef<HTMLDivElement>(null);
@@ -55,7 +53,10 @@ export default function TourOverlay() {
     };
   }, []);
 
-  useLayoutEffect(() => (paused ? undefined : step?.prepare?.()), [step, paused]);
+  useLayoutEffect(() => {
+    if (!paused) step?.prepare?.();
+  }, [step, paused]);
+  useEffect(() => step?.advanceOn?.(advance), [step]);
 
   // Measure on entry, then only when something moves: no polling.
   useEffect(() => {
@@ -74,7 +75,7 @@ export default function TourOverlay() {
         element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
       const height = cardRef.current?.offsetHeight || 200;
-      const place = placeTour(element ? visibleBox(element, step.coveredBy) : null, { width: CARD_WIDTH, height }, viewportSize(), step.placement);
+      const place = placeTour(element ? visibleBox(element) : null, { width: CARD_WIDTH, height }, viewportSize(), step.placement);
       setView((old) => {
         const next = { stepId: step.id, place, pending };
         return old && JSON.stringify(old) === JSON.stringify(next) ? old : next;
@@ -122,7 +123,7 @@ export default function TourOverlay() {
     (e: KeyboardEvent) => {
       const card = cardRef.current;
       if (!card || !step) return;
-      const { skip, next, previous } = useTourStore.getState();
+      const { skip } = useTourStore.getState();
       const inCard = card.contains(document.activeElement);
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -130,12 +131,13 @@ export default function TourOverlay() {
         skip();
       } else if (inCard && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         e.preventDefault();
-        if (e.key === 'ArrowRight') next(total);
-        else previous();
+        if (e.key === 'ArrowRight') advance();
+        else back();
       } else if (e.key === 'Tab') {
         const target = step.interactive ? resolveTarget(step).element : null;
         const items = [card, target].flatMap((root) =>
-          root ? Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter((el) => el.getClientRects().length > 0) : [],
+          // The highlighted element may itself be the button to press.
+          root ? [root, ...root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter((el) => el.matches(FOCUSABLE_SELECTOR)).filter((el) => el.getClientRects().length > 0) : [],
         );
         const current = items.indexOf(document.activeElement as HTMLElement);
         const to = nextTrapIndex(items.length, current, e.shiftKey) ?? current + (e.shiftKey ? -1 : 1);
@@ -143,7 +145,7 @@ export default function TourOverlay() {
         items[to]?.focus();
       }
     },
-    [step, total],
+    [step],
   );
   useEffect(() => {
     if (!step || paused) return;
@@ -219,6 +221,11 @@ export default function TourOverlay() {
             <p id="tour-body" className="text-sm leading-relaxed text-secondary">
               {body}
             </p>
+            {waiting && (
+              <p id="tour-needs" className="text-xs font-semibold text-accent">
+                {t.tour.waiting[waiting]}
+              </p>
+            )}
             <p id="tour-progress" className="text-xs text-muted tabular-nums">
               {t.tour.progress.replace('{current}', String(index + 1)).replace('{total}', String(total))}
             </p>
@@ -231,8 +238,31 @@ export default function TourOverlay() {
             className="-mr-1.5 -mt-1.5 shrink-0"
           />
         </div>
+        {/* The Planner's own retry lies outside the highlight. */}
+        {waiting === 'checkFailed' && (
+          <Button id="tour-retry" className="mt-3" onClick={() => void useSolarStore.getState().runAnalysisForSelectedBuilding()}>
+            {t.tour.retry}
+          </Button>
+        )}
+        {step.choices && (
+          <div className="mt-3 grid gap-2">
+            {step.choices.map(({ id, pick }, i) => (
+              <button
+                key={id}
+                ref={i === 0 ? primaryRef : undefined}
+                type="button"
+                data-tour-choice={id}
+                onClick={pick}
+                className="min-h-11 rounded-lg border border-control bg-surface-2 px-3 py-2 text-left hover:border-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent transition-colors"
+              >
+                <span className="block text-sm font-semibold text-primary">{t.tour.choices[id].label}</span>
+                <span className="block text-xs text-secondary">{t.tour.choices[id].hint}</span>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="mt-3 flex items-center justify-between gap-2">
-          {last ? (
+          {(last && !waiting) || step.canFinish ? (
             <span />
           ) : (
             <Button id="tour-skip" variant="ghost" size="md" onClick={() => useTourStore.getState().skip()} className="-ml-2 !font-medium">
@@ -241,13 +271,21 @@ export default function TourOverlay() {
           )}
           <div className="flex items-center gap-2">
             {index > 0 && (
-              <Button id="tour-previous" onClick={() => useTourStore.getState().previous()}>
+              <Button id="tour-previous" aria-disabled={waiting === 'placing' || undefined} className="aria-disabled:opacity-50" onClick={back}>
                 {t.tour.previous}
               </Button>
             )}
-            <Button id="tour-next" ref={primaryRef} variant="primary" onClick={() => useTourStore.getState().next(total)}>
-              {last ? t.tour.finish : t.tour.next}
-            </Button>
+            {step.canFinish && (
+              <Button id="tour-finish" variant="primary" onClick={() => useTourStore.getState().finish()}>
+                {t.tour.finish}
+              </Button>
+            )}
+            {!step.choices && (
+              // Still focusable while it waits, so the keyboard keeps its place in the card.
+              <Button id="tour-next" ref={primaryRef} variant="primary" aria-disabled={!!waiting || undefined} aria-describedby={waiting ? 'tour-needs' : undefined} onClick={advance} className="aria-disabled:opacity-50 aria-disabled:cursor-not-allowed">
+                {last ? t.tour.finish : t.tour.next}
+              </Button>
+            )}
           </div>
         </div>
       </div>

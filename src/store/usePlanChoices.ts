@@ -43,11 +43,22 @@ useSolarStore.subscribe((state, previous) => {
 });
 
 /** A layout on the roof means both were settled, however they got there. */
+function settle(choices: Record<Kind, boolean>, selected: boolean, planned: boolean) {
+  // A view reset drops the selection, so an earlier choice no longer counts.
+  const building = choices.building && selected;
+  return { location: choices.location || planned, building: building || planned, ready: (choices.location && building) || planned };
+}
+
 export function useChosen() {
   const location = usePlanChoices((s) => s.location);
-  // A view reset drops the selection, so an earlier choice no longer counts.
+  const building = usePlanChoices((s) => s.building);
   const selected = useSolarStore((s) => s.selectedBuildingId !== null);
-  const building = usePlanChoices((s) => s.building) && selected;
   const planned = useSolarStore((s) => s.placedPanels.length > 0);
-  return { location: location || planned, building: building || planned, ready: (location && building) || planned };
+  return settle({ location, building }, selected, planned);
+}
+
+/** The same answer as `useChosen().ready`, outside a component. */
+export function isPlaceChosen(): boolean {
+  const { selectedBuildingId, placedPanels } = useSolarStore.getState();
+  return settle(usePlanChoices.getState(), selectedBuildingId !== null, placedPanels.length > 0).ready;
 }

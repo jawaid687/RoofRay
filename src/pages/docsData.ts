@@ -703,7 +703,7 @@ export const DOCS_DATA_EN: DocsData = {
   bottomCta: {
     heading: 'Ready to experience RoofRay in action?',
     subheading: 'Launch the 3D studio or test the automated 6-step guided walkthrough now.',
-    tourBtn: 'Run Guided Tour',
+    tourBtn: 'Take the Guided Tour',
     studioBtn: 'Launch Studio',
   },
   footer: {
@@ -1266,7 +1266,7 @@ export const DOCS_DATA_BN: DocsData = {
   bottomCta: {
     heading: 'রুফরে সরাসরি ব্যবহার করতে প্রস্তুত?',
     subheading: 'সরাসরি ৩ডি স্টুডিও চালু করুন অথবা নির্দেশিত ৬-ধাপের ওয়াকথ্রু ট্যুর দেখুন।',
-    tourBtn: 'গাইডেড ট্যুর দেখুন',
+    tourBtn: 'গাইড দেখে শুরু করুন',
     studioBtn: 'স্টুডিও চালু করুন',
   },
   footer: {

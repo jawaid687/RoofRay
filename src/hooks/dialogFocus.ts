@@ -41,7 +41,7 @@ export function onDialogKey(key: string, shiftKey: boolean, focusableCount: numb
 }
 
 /**
- * Whether the app-wide keyboard shortcuts (Delete, Q/E/T, R, H, Space, Ctrl+Z ...) may act on a key press.
+ * Whether the app-wide keyboard shortcuts (Delete, Q/E/T, R, H, Ctrl+Z ...) may act on a key press.
  * They must not fire while a modal dialog is open or while the user types in a field.
  */
 export function shouldHandleGlobalShortcut(

@@ -16,7 +16,7 @@ export const MIN_MONTHLY_KWH = 100;
 export const MAX_MONTHLY_KWH = 25000;
 
 export type PlannerError = 'building' | 'consumption';
-export type PlannerSectionKey = 'location' | 'analysis';
+export type PlannerSectionKey = 'location' | 'analysis' | 'prices';
 
 /** Typed text of the consumption field, valid only while the stored value is still `forValue`. */
 interface ConsumptionDraft {
@@ -41,6 +41,7 @@ interface PlannerState {
   /** Jumps to a step from outside the Planner, stopping at the first earlier step that does not validate. */
   visit: (step: number) => void;
   toggle: (key: PlannerSectionKey) => void;
+  setOpen: (key: PlannerSectionKey, open: boolean) => void;
   typeConsumption: (text: string) => void;
   blurConsumption: () => void;
   choosePreset: (kwh: number) => void;
@@ -85,7 +86,7 @@ const initialState = {
   visitCount: 0,
   furthestStep: 0,
   attemptedStep: null,
-  open: { location: false, analysis: false },
+  open: { location: false, analysis: false, prices: false },
   consumptionDraft: null,
 };
 
@@ -122,6 +123,8 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
   },
 
   toggle: (key) => set((s) => ({ open: { ...s.open, [key]: !s.open[key] } })),
+
+  setOpen: (key, open) => set((s) => (s.open[key] === open ? s : { open: { ...s.open, [key]: open } })),
 
   typeConsumption: (text) => {
     const value = parseMonthlyKWh(text);

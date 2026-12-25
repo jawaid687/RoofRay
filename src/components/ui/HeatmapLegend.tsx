@@ -21,16 +21,18 @@ export function chooseRoofColours(view: 'panels' | 'exposure') {
   }
 }
 
-/** The colour scale: red at the lowest share on this roof, green at the best. */
-function ScaleBar({ start, names }: { start: number; names?: readonly string[] }) {
-  const stops = [0, 0.5, 1].map((t) => shareColour(start + (1 - start) * t, start));
+/** The colour scale: red at the lowest share on this roof, green at the best. No figures until there are any (null). */
+function ScaleBar({ start, names }: { start: number | null; names?: readonly string[] }) {
+  const stops = [0, 0.5, 1].map((t) => shareColour(t, 0));
   return (
     <div>
       <div aria-hidden="true" className="h-2.5 w-full rounded" style={{ background: `linear-gradient(to right, ${stops.join(', ')})` }} />
-      <div className="flex justify-between text-xs text-secondary tabular-nums">
-        <span>{Math.round(start * 100)}%</span>
-        <span>100%</span>
-      </div>
+      {start !== null && (
+        <div className="flex justify-between text-xs text-secondary tabular-nums">
+          <span>{Math.round(start * 100)}%</span>
+          <span>100%</span>
+        </div>
+      )}
       {names && (
         <div className="flex justify-between gap-2 text-xs text-secondary">
           {names.map((name) => (
@@ -159,7 +161,7 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             <div className={compact ? 'col-span-2' : ''}>
               <ScaleBar
                 names={[t.visual.low, t.visual.good, t.visual.excellent]}
-                start={scaleStart((annualAnalysisResult?.cells ?? []).filter((c) => !c.isObstacle).map((c) => c.annualExposureScore))}
+                start={annualAnalysisResult ? scaleStart(annualAnalysisResult.cells.filter((c) => !c.isObstacle).map((c) => c.annualExposureScore)) : null}
               />
             </div>
 

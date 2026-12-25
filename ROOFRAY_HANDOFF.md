@@ -120,7 +120,7 @@ PASS means exercised in the browser with the result checked. "Tests" means cover
 | Report modal: Print/Save PDF, Copy Audit JSON, Escape closes | `SolarReportModal.tsx` | PASS (print call and JSON checked; saved PDF not inspected) |
 | English/Bangla switching | `i18n` | PASS; building names stay English (L3) |
 | Tariff, savings, payback, CO₂, currency BDT/USD | `financial.ts`, `emissions.ts` | PASS |
-| Guided demo (Run Demo or Space) | `startDemoTour` in `useSolarStore.ts`, `DemoTourOverlay.tsx` | PASS: steps 1–6, ends cleanly |
+| Guided demo (Help, Run Demo) | `startDemoTour` in `useSolarStore.ts`, `DemoTourOverlay.tsx` | PASS: steps 1–6, ends cleanly |
 | Landing and docs pages | `src/pages` | PASS |
 | AI advisor | `AiAdvisorPanel.tsx`, worker | UNVERIFIED live (never triggered, to avoid cost) |
 | Desktop widths 1920, 1280, 1024 | layout | PASS except tab overflow at 1024 (L4) |

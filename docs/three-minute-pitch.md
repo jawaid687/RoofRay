@@ -22,7 +22,7 @@
 ## Before You Go On Stage
 
 - Open `/app` in a private window with internet access, so the NASA POWER weather data can load.
-- Choose **Dhaka** in the location list, then click **Run Demo**.
+- Choose **Dhaka** in the location list, then open **Help** (the question mark) and click **Run Demo**.
 - The demo figures below are for exactly that path, with the default sample building (Apex Lofts & Residences). Another city, building or setting gives different figures.
 - The AI advisor answers only if the server has a Gemini API key.
 
@@ -45,7 +45,7 @@ RoofRay gives a first planning estimate in your browser in minutes. It shows sam
 ---
 
 ### [1:00 – 2:00] Product Demonstration
-*(Presenter has chosen Dhaka and clicks **Run Demo**)*
+*(Presenter has chosen Dhaka, opens Help and clicks **Run Demo**)*
 
 "Let’s see it live.
 

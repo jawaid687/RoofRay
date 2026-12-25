@@ -1,12 +1,15 @@
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { usePlannerStore } from '../../store/usePlannerStore';
+import { startOnce } from '../../tour/tourSteps';
+import { useTourStore } from '../../tour/tourStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { localizeStoreMessage } from '../../i18n/localize';
 import { CUSTOM_EMISSION_SOURCE } from '../../calculations/emissions';
 import { MonthlyEnergyChart } from '../economics/MonthlyEnergyChart';
 import { SegmentedControl } from '../ui/SegmentedControl';
-import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, PiggyBank, Hourglass, TrendingUp, PlugZap, Wallet, Coins, CalendarDays, ArrowRight, Zap, PanelTop, Sun } from 'lucide-react';
+import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, PiggyBank, Hourglass, TrendingUp, PlugZap, Wallet, Coins, CalendarDays, ArrowRight, Zap, PanelTop, Sun, Compass } from 'lucide-react';
+import { Button } from '../ui/primitives/Button';
 import { DetailViews } from '../analytics/DetailViews';
 import { Badge, ChartCard, Columns, Donut, Legend, Stat } from '../charts';
 import { getDefaultFinancialParams } from '../../utils/currency';
@@ -27,6 +30,8 @@ interface FinancialSummaryProps {
 export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps) {
   const { t } = useLanguage();
   const advanced = usePreferencesStore((s) => s.uiMode === 'advanced');
+  const pricesOpen = usePlannerStore((s) => s.open.prices);
+  const setOpen = usePlannerStore((s) => s.setOpen);
   const energy = useSolarStore((s) => s.energyProfile);
   const financial = useSolarStore((s) => s.financialResult);
   const environmental = useSolarStore((s) => s.environmentalResult);
@@ -144,6 +149,12 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             {t.optimization.regenerateLayout}
           </button>
         )}
+        {advanced && (
+          <Button data-testid="prices-guide" size="sm" onClick={() => useTourStore.getState().start('economics')}>
+            <Compass className="w-4 h-4 text-accent" aria-hidden="true" />
+            {t.tour.pricesReplay}
+          </Button>
+        )}
         <div className="ml-auto">
           <SegmentedControl
             label={t.financialSummary.currency}
@@ -162,7 +173,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
       )}
 
       {bill && (
-        <dl data-testid="monthly-bill" className="border-y-2 border-accent text-sm">
+        <dl data-testid="monthly-bill" data-tour="econ-bill" className="border-y-2 border-accent text-sm">
           <div className="bill-line flex justify-between gap-3 px-1 py-2.5 border-b border-dashed border-strong">
             <dt className="text-secondary">{copy.billNow}</dt>
             <dd className="font-semibold text-primary tabular-nums">{money(bill.now)}</dd>
@@ -248,14 +259,17 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
       </p>
 
       {advanced && (
-      <details className="rounded-xl border border-default/80 bg-bg/40">
+      <details open={pricesOpen} onToggle={(e) => {
+        setOpen('prices', e.currentTarget.open);
+        if (e.currentTarget.open) startOnce('prices');
+      }} className="rounded-xl border border-default/80 bg-bg/40">
         <summary title={visual.settings} aria-label={visual.settings} className="p-3 list-none cursor-pointer flex items-center justify-center gap-2 text-xs font-semibold text-info">
           <Settings2 className="w-4 h-4" aria-hidden="true" />
           {visual.settings}
         </summary>
           <div className="p-3 border-t border-default/60 space-y-3 text-xs">
             <div className="grid grid-cols-2 gap-2.5">
-              <div>
+              <div data-tour="price-tariff">
                 <label className="text-xs text-secondary tabular-nums block mb-1">
                   {t.financialSummary.electricityTariff} ({currency}/kWh)
                 </label>
@@ -271,7 +285,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                 </span>
               </div>
 
-              <div>
+              <div data-tour="price-cost">
                 <label className="text-xs text-secondary tabular-nums block mb-1">
                   {t.financialSummary.costPerKW} ({currency})
                 </label>
@@ -303,7 +317,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                 </span>
               </div>
 
-              <div>
+              <div data-tour="price-credit">
                 <label className="text-xs text-secondary tabular-nums block mb-1">
                   {t.financialSummary.exportCreditRate}
                 </label>
