@@ -257,3 +257,19 @@ Open, for the owner:
 - Run Demo is in Help only, has no key, and waits for the roof check and weather (`docs/run-demo-review.md`).
 - Prices typed in one currency are set aside while the other is used (`pricesSetAside`, saved as the optional
   `financialParams.setAside`). A project saved earlier with a dollar price in taka cannot be recognised.
+
+## Solar report redesign (2026-12-25, `ui-tweaks`)
+Decided by the owner: one formal A4 page without colour, the statement layout, very little text, for owners
+and installers; "about" figures rounded to three digits in the report only (the app shows ৳11,58,999, the
+report ৳11,60,000). Logic is in `src/utils/reportView.ts`, the page in `src/components/ui/report/ReportSheet.tsx`.
+- A gain is claimed only when the 20-year total is positive. Simple payback and the year the owner stays
+  ahead, upkeep included, are shown together.
+- A short installer block prints in both modes; Advanced adds gaps, yield, losses, ageing and method, and
+  the Copy data button.
+- Removed: inverter size (it was kW / 1.2), ROI, capacity factor, coordinates, document id, CO₂, trees, miles.
+- Fixed: the old report printed only its first page.
+
+Open, for the owner: the default tariff of ৳10.50 matches no residential slab. BERC review order 2026/01
+(4 June 2026) sets 0-50 units at ৳4.63 and 0-75 at ৳5.26 and leaves order 2026/22 otherwise unchanged. The
+higher slabs come from news reports only, order 2026/22 itself was not seen: 76-200 ৳8.50, 201-300 ৳9.10,
+301-400 ৳9.62, 401-600 ৳15.01, above 600 ৳17.35. The calculation was not changed.

@@ -323,91 +323,67 @@ body.app-mode {
 }
 
 /* ========================================================================= */
-/* EXECUTIVE SOLAR REPORT PRINT STYLESHEET */
+/* SOLAR REPORT: one A4 page, black on white in both themes. Sizes are for paper. */
 /* ========================================================================= */
+.report-sheet { --color-accent: 0 0 0; width: 210mm; max-width: 100%; margin: 0 auto; padding: 12mm 15mm; background: #fff; color: #000; font-size: 11pt; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.report-sheet h1 { font-size: 17pt; line-height: 1.25; font-weight: 700; margin-top: 4mm; text-wrap: balance; }
+.report-sheet h2, .report-sheet caption { text-align: left; font-size: 11pt; font-weight: 700; border-bottom: 1pt solid #000; padding-bottom: .8mm; }
+.report-head { display: flex; justify-content: space-between; align-items: center; gap: 5mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #000; }
+.report-head p { text-align: right; font-size: 10pt; line-height: 1.35; }
+.report-notice { margin-top: 2mm; padding: 1.2mm 3mm; border: 1pt solid #000; font-weight: 600; }
+.report-small { font-size: 9pt; line-height: 1.4; }
+.report-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10mm; margin-top: 4mm; align-items: start; }
+.report-row-roof { grid-template-columns: 50mm minmax(0, 1fr); }
+.report-block { margin-top: 4mm; }
+.report-sheet table { width: 100%; border-collapse: collapse; }
+.report-sheet tbody th { text-align: left; font-weight: 400; }
+.report-sheet tbody td { text-align: right; font-weight: 600; white-space: nowrap; }
+.report-sheet tbody tr > * { padding: .8mm 0; border-bottom: .5pt solid #888; }
+.report-sheet tbody .report-total > * { font-size: 13pt; font-weight: 700; }
+.report-sheet tfoot td { padding-top: 1.2mm; }
+.report-timeline { position: relative; margin: 7.5mm 0 9.5mm; height: 4mm; border: 1pt solid #000; }
+.report-timeline i { position: absolute; top: 0; bottom: 0; right: 0; background: #000; }
+.report-timeline b { position: absolute; top: -1.5mm; bottom: -1.5mm; border-left: 1.5pt solid #000; }
+.report-timeline span { position: absolute; white-space: nowrap; font-size: 10pt; line-height: 1.3; }
+.report-timeline .is-above { bottom: 100%; margin-bottom: 1.6mm; }
+.report-timeline .is-below { top: 100%; margin-top: 1.6mm; }
+.report-plan { display: block; width: 100%; max-height: 36mm; margin-top: 2mm; }
+.report-key { display: flex; flex-wrap: wrap; align-items: center; gap: 1mm 3mm; margin-top: 2mm; }
+.report-key span { display: inline-flex; align-items: center; gap: 1.2mm; }
+.report-key i { width: 3mm; height: 3mm; border: .75pt solid #000; }
+.report-key .is-dark { background: #444; }
+.report-months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1mm; margin-top: 1mm; text-align: center; font-size: 8pt; line-height: 1.5; }
+.report-months > div { display: flex; flex-direction: column; justify-content: flex-end; min-height: 21mm; }
+.report-months i { margin: 0 .8mm; background: #000; }
+.report-steps { list-style: decimal; padding-left: 5mm; margin-top: 1.5mm; }
+.report-steps li { padding-left: 1mm; }
+.report-sheet[lang='bn'] .report-steps { list-style: bengali; }
+.report-specs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; font-size: 9.5pt; }
+.report-specs > div { display: flex; justify-content: space-between; gap: 3mm; padding: .7mm 0; border-bottom: .5pt solid #888; }
+.report-specs dd { font-weight: 600; text-align: right; }
+.report-foot { margin-top: 3mm; }
+.report-sign { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 6mm; margin-top: 8mm; }
+.report-sign span { border-top: .75pt solid #000; padding-top: .8mm; }
+@media screen and (max-width: 640px) {
+  .report-sheet { padding: 20px 16px; }
+  .report-row, .report-specs { grid-template-columns: minmax(0, 1fr); }
+  .report-timeline .is-end { display: none; }
+  .report-months { font-size: 7.5pt; gap: 0; }
+  .report-row { gap: 6mm; }
+  .report-timeline span { font-size: 9pt; }
+}
+
 @media print {
-  @page {
-    margin: 12mm 15mm;
-    size: A4 portrait;
-  }
+  @page { margin: 12mm 15mm; size: A4 portrait; }
 
-  /* Reset body and hide web layout chrome */
-  body {
-    background: #ffffff !important;
-    color: #0f172a !important;
-    overflow: visible !important;
-  }
+  body, body.app-mode { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; width: auto !important; }
+  header, nav, aside, canvas, .print-hide, .print\:hidden { display: none !important; }
 
-  body.app-mode {
-    overflow: visible !important;
-    height: auto !important;
-    width: auto !important;
-  }
-
-  /* Hide background elements, navigation, 3D viewport, and modal overlay controls */
-  header,
-  nav,
-  aside,
-  canvas,
-  .print-hide,
-  .print\:hidden {
-    display: none !important;
-  }
-
-  /* Unfold modal container into natural full-width white document */
-  .report-modal-backdrop {
-    position: static !important;
-    background: #ffffff !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    display: block !important;
-    z-index: auto !important;
-  }
-
-  .report-modal-container {
-    max-width: 100% !important;
-    width: 100% !important;
-    max-height: none !important;
-    height: auto !important;
-    overflow: visible !important;
-    box-shadow: none !important;
-    border: none !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-  }
-
-  /* Print-specific card and text overrides */
-  .report-card {
-    background: #f8fafc !important;
-    border: 1px solid #cbd5e1 !important;
-    color: #0f172a !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
-    box-shadow: none !important;
-  }
-
-  .report-card-highlight {
-    background: #f1f5f9 !important;
-    border: 1px solid #94a3b8 !important;
-    color: #0f172a !important;
-  }
-
-  .report-text-muted {
-    color: #475569 !important;
-  }
-
-  .report-text-dark {
-    color: #0f172a !important;
-  }
-
-  .report-border {
-    border-color: #cbd5e1 !important;
-  }
+  /* The report prints alone: everything beside it is hidden, and nothing around it clips or scrolls. */
+  body:has(.report-sheet) *:not(:has(.report-sheet)):not(.report-sheet):not(.report-sheet *) { display: none !important; }
+  body:has(.report-sheet) *:has(.report-sheet) { display: block !important; position: static !important; height: auto !important; max-height: none !important; max-width: none !important; width: auto !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: visible !important; transform: none !important; animation: none !important; filter: none !important; backdrop-filter: none !important; box-shadow: none !important; background: #fff !important; }
+  .report-modal-container { border-radius: 0 !important; }
+  .report-sheet { width: auto; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
 

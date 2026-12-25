@@ -117,6 +117,8 @@ Borders first; one soft shadow on floating panels.
 - **Panel content**: rows slide in on tab change; off for reduced motion.
 - **Monthly bill**: two ruled lines, both marked estimate, with the rate and exclusions stated.
 - **Buttons**: primary filled sage, secondary bordered, ghost; 44px on touch.
+- **Solar report** (`.report-sheet`): one A4 page, black on white in both themes. Ruled tables like a bill, a
+  20-year payback bar, a scale roof plan and monthly bars; labels and figures instead of sentences.
 - **Logo**: a house with a rooftop panel and sun beside the Roofline wordmark, all in one colour (sage); the mark alone on a sage tile is the favicon.
 
 ## Do's and Don'ts
@@ -127,4 +129,4 @@ Borders first; one soft shadow on floating panels.
 
 ### Don't:
 - **Don't** animate behind the 3D view.
-- **Don't** change the printed report's light values.
+- **Don't** add colour, paragraphs or a second page to the printed report.

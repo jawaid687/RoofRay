@@ -57,6 +57,7 @@ import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
 import { runThemeMistTests } from '../../tests/themeMist.test';
 import { runCritiqueAdaptTests } from '../../tests/critiqueAdapt.test';
 import { runCritiqueHardenTests } from '../../tests/critiqueHarden.test';
+import { runReportViewTests } from '../../tests/reportView.test';
 import { runCritiqueTypeTests, runCritiqueLeftoverTests } from '../../tests/critiqueType.test';
 import { runDemoDefaultsTests } from '../../tests/demoDefaults.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
@@ -288,6 +289,11 @@ async function runUnitTests() {
 
   const critiqueHardenResults = runCritiqueHardenTests();
   if (critiqueHardenResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const reportViewResults = runReportViewTests();
+  if (reportViewResults.failed > 0) {
     process.exit(1);
   }
 
