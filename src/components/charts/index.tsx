@@ -123,7 +123,7 @@ export function Columns({ columns, ticks, height = 'h-28' }: { columns: Column[]
             <button key={i} type="button" {...bind(c.tip)} aria-label={c.tip} data-testid="chart-column" onClick={c.onSelect} aria-pressed={c.onSelect ? !!c.selected : undefined} className={`relative flex-1 min-w-0 h-full rounded hover:bg-surface-2 aria-pressed:bg-surface-2 aria-pressed:ring-1 aria-pressed:ring-info ${FOCUS}`}>
               <span
                 className="absolute inset-x-[10%] rounded-sm"
-                style={{ height: `${bar.height}%`, bottom: `${bar.bottom}%`, background: c.color ?? (c.value < 0 ? '#E66767' : 'var(--chart-good)') }}
+                style={{ height: `${bar.height}%`, bottom: `${bar.bottom}%`, background: c.color ?? (c.value < 0 ? 'var(--chart-bad)' : 'var(--chart-good)') }}
               />
             </button>
           );
@@ -163,7 +163,7 @@ export function Pictogram({ icon: Icon, filled, total, tip, tone }: { icon: Luci
     <>
       <button type="button" {...bind(tip)} aria-label={tip} className={`w-full flex flex-wrap justify-center gap-1 ${FOCUS}`}>
         {Array.from({ length: shown }, (_, i) => (
-          <Icon key={i} className={`w-4 h-4 ${i < lit ? tone : 'text-slate-700'}`} aria-hidden="true" />
+          <Icon key={i} className={`w-4 h-4 ${i < lit ? tone : ''}`} style={i < lit ? undefined : { color: 'var(--chart-grey)' }} strokeDasharray={i < lit ? undefined : '3 3'} aria-hidden="true" />
         ))}
       </button>
       {node}

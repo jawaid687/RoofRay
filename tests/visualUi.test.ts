@@ -1,3 +1,4 @@
+import { useLanguage } from '../src/i18n/useLanguage';
 import { ManualLayoutPanel } from '../src/components/panels/ManualLayoutPanel';
 import { showRoofSunMap } from '../src/components/planner/RoofCheck';
 import { SunKey, chooseRoofColours } from '../src/components/ui/HeatmapLegend';
@@ -26,6 +27,10 @@ import { generateSolarRecommendation } from '../src/calculations/recommendation'
 import { __setAnalysisWorkerForTests } from '../src/store/useSolarStore';
 
 export async function runVisualUiTests() {
+  // These checks read the English screen text; the app itself starts in Bangla.
+  const startedIn = { language: useLanguage.getInitialState().language, t: useLanguage.getInitialState().t };
+  Object.assign(useLanguage.getInitialState(), { language: 'en', t: translations.en });
+  useLanguage.getState().setLanguage('en');
   let passed = 0;
   let failed = 0;
   const assert = (ok: boolean, name: string) => {
@@ -217,5 +222,7 @@ export async function runVisualUiTests() {
   assert(!studio.includes('panel-x-1') && !/Analyzes annual|Ctrl\+Z:/.test(visible(studio)), 'No panel ID, description or shortcut list on screen');
 
   console.log(`\n📊 Visual UI tests: ${passed} passed, ${failed} failed\n`);
+  Object.assign(useLanguage.getInitialState(), startedIn);
+  useLanguage.getState().setLanguage(startedIn.language);
   return { passed, failed };
 }

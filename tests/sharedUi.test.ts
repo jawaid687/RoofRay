@@ -90,6 +90,26 @@ export function runSharedUiTests() {
   const button = read('src/components/ui/primitives/Button.tsx');
   assert(button.includes('focus-visible:outline') && read('src/index.css').includes('.ui-touch-target'), 'Buttons have a visible focus ring and a coarse-pointer touch size');
 
+  // Palette "Marble & Ink": the text/fill pairs stay readable in both themes
+  const css = read('src/index.css');
+  const light = css.split(':root.dark')[0], dark = css.split(':root.dark')[1]?.split('\n}')[0] ?? '';
+  const lum = (rgb: number[]) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const pairs = [['on-action', 'color-action'], ['on-action', 'color-action-hover'], ['on-accent', 'color-accent'], ['color-text-primary', 'color-bg'], ['color-text-muted', 'color-surface-2']];
+  for (const [theme, block] of [['light', light], ['dark', dark]]) {
+    for (const [ink, fill] of pairs) {
+      const [a, b] = [ink, fill].map((n) => block.match(new RegExp(`--${n}: (\\d+) (\\d+) (\\d+);`))?.slice(1).map(Number));
+      const ratio = a && b ? (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05) : 0;
+      assert(ratio >= 4.5, `Palette ${theme}: ${ink} on ${fill} reads at 4.5:1`, ratio.toFixed(2));
+    }
+  }
+  assert(button.includes('bg-action text-onaction'), 'The primary button uses the action colour');
+
   console.log(`\n🧩 U3 tests: ${passed} passed, ${failed} failed\n`);
+  const composer = read('src/components/panels/AiAdvisorPanel.tsx').split('{/* Composer Input Box */}')[1]?.slice(0, 300) ?? '';
+  assert(composer.includes('border border-control'), 'Advisor: the message box has a visible edge');
+  // Free panel places have to be seen, and told from used ones by more than colour
+  const pictogram = read('src/components/charts/index.tsx').split('export function Pictogram')[1] ?? '';
+  assert(pictogram.includes('var(--chart-grey)') && pictogram.includes('strokeDasharray') && !pictogram.includes('text-slate-700'), 'Charts: free places in the panel grid are dashed and readable');
+
   return { passed, failed };
 }

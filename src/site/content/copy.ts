@@ -35,7 +35,7 @@ const en: SiteCopy = {
   nav: { label: 'Main', skip: 'Skip to the content', home: 'RoofRay home', how: 'How it works', installers: 'For installers', accuracy: 'Accuracy', docs: 'Docs', about: 'About', privacy: 'Privacy', open: 'Open the planner', menu: 'Menu', close: 'Close', language: 'বাংলা', languageLabel: 'Read this site in Bangla' },
   sun: { play: 'Play the day', pause: 'Pause the day', label: 'Time of day in Dhaka', season: 'Day of the year', december: '21 December', june: '21 June', lit: '{percent}% of the roof in sun' },
   plan: { hint: 'Point at a spot to see what it earns.', blocked: 'Equipment, or the space kept clear around it.', spot: 'This spot gets {share}% of the sun of the best spot.' },
-  arches: { months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], caption: 'Estimated kWh each month. The white line is the {use} kWh this building is assumed to use.' },
+  arches: { months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], caption: 'Estimated kWh each month. The line across marks the {use} kWh this building is assumed to use.' },
   home: {
     title: 'RoofRay: plan rooftop solar by where the sun lands',
     description: 'Move the sun over a 3D roof in Dhaka, see the shade, place solar panels and estimate the output, cost and payback. In English and Bangla.',
@@ -209,7 +209,7 @@ const bn: SiteCopy = {
   nav: { label: 'প্রধান', skip: 'মূল লেখায় যান', home: 'RoofRay-এর প্রথম পাতা', how: 'যেভাবে কাজ করে', installers: 'ইনস্টলারদের জন্য', accuracy: 'নির্ভুলতা', docs: 'সহায়িকা', about: 'পরিচিতি', privacy: 'গোপনীয়তা', open: 'প্ল্যানার খুলুন', menu: 'মেনু', close: 'বন্ধ করুন', language: 'English', languageLabel: 'এই সাইট ইংরেজিতে পড়ুন' },
   sun: { play: 'দিন চালু করুন', pause: 'দিন থামান', label: 'ঢাকায় দিনের সময়', season: 'বছরের দিন', december: '২১ ডিসেম্বর', june: '২১ জুন', lit: 'ছাদের {percent}% অংশে রোদ' },
   plan: { hint: 'কোন জায়গায় কত রোদ, দেখতে সেখানে নির্দেশ করুন।', blocked: 'যন্ত্রপাতি, অথবা তার চারপাশে খালি রাখা জায়গা।', spot: 'সেরা জায়গার তুলনায় এখানে {share}% রোদ পড়ে।' },
-  arches: { months: ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'], caption: 'প্রতি মাসে আনুমানিক কত kWh। সাদা দাগটি এই ভবনের ধরে নেওয়া মাসিক ব্যবহার, {use} kWh।' },
+  arches: { months: ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'], caption: 'প্রতি মাসে আনুমানিক কত kWh। আড়াআড়ি দাগটি এই ভবনের ধরে নেওয়া মাসিক ব্যবহার, {use} kWh।' },
   home: {
     title: 'RoofRay: রোদ দেখে ছাদে সোলারের পরিকল্পনা',
     description: 'ঢাকার একটি ৩ডি ছাদের উপর সূর্য সরান, ছায়া দেখুন, সোলার প্যানেল বসান এবং উৎপাদন, খরচ ও খরচ ওঠার সময় হিসাব করুন। বাংলা ও ইংরেজিতে।',

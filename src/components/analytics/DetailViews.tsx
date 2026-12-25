@@ -99,7 +99,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
             {chart(short.sunlight, (m) => m.sunKWhPerM2, (v) => `${whole(v)} kWh/m²`, 'var(--chart-sun)')}
             <div className="grid grid-cols-2 gap-3">
               {chart(short.cloud, (m) => m.cloudLossPercent, percent, 'var(--chart-grey)')}
-              {chart(short.shade, (m) => m.shadeLossPercent, percent, '#E66767')}
+              {chart(short.shade, (m) => m.shadeLossPercent, percent, 'var(--chart-bad)')}
               {chart(short.heat, (m) => m.cellTemperatureC, (v) => (v === null ? '—' : `${whole(v)} °C`), 'var(--chart-heat)')}
             </div>
             {real && note(short.averages)}
@@ -126,7 +126,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
         return (
           <>
             <Mini label={short.energy} peak={`${whole(best(rows.map((p) => p.annualKWh)))} kWh`} columns={columns((p) => p.annualKWh, (v) => `${whole(v)} kWh`, 'var(--chart-sun)')} />
-            <Mini label={short.shade} peak={percent(best(rows.map((p) => p.shadeLossPercent)))} columns={columns((p) => p.shadeLossPercent, percent, '#E66767')} />
+            <Mini label={short.shade} peak={percent(best(rows.map((p) => p.shadeLossPercent)))} columns={columns((p) => p.shadeLossPercent, percent, 'var(--chart-bad)')} />
             {note(short.pick)}
           </>
         );
@@ -135,8 +135,8 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
         const parts = [
           { label: t.visual.excellent, value: analysis.excellentArea, color: 'var(--chart-good)' },
           { label: t.visual.good, value: analysis.goodArea, color: 'var(--chart-sun)' },
-          { label: t.visual.low, value: analysis.poorArea, color: '#64748B' },
-          { label: t.visual.blocked, value: analysis.obstacleArea, color: '#E66767' },
+          { label: t.visual.low, value: analysis.poorArea, color: 'var(--chart-grey)' },
+          { label: t.visual.blocked, value: analysis.obstacleArea, color: 'var(--chart-bad)' },
         ];
         return (
           <>

@@ -1,3 +1,5 @@
+import { useLanguage } from '../src/i18n/useLanguage';
+import { translations } from '../src/i18n/translations';
 import { usePlannerStore } from '../src/store/usePlannerStore';
 import { RoofCheck } from '../src/components/planner/RoofCheck';
 /** Planner redesign: nothing is pre-picked, lists show names only, and other tabs point back to it. */
@@ -13,6 +15,10 @@ import { PlanFirst } from '../src/components/panels/PlanFirst';
 import { SolarPlanner } from '../src/components/planner/SolarPlanner';
 
 export function runPlannerChoiceTests() {
+  // These checks read the English screen text; the app itself starts in Bangla.
+  const startedIn = { language: useLanguage.getInitialState().language, t: useLanguage.getInitialState().t };
+  Object.assign(useLanguage.getInitialState(), { language: 'en', t: translations.en });
+  useLanguage.getState().setLanguage('en');
   let passed = 0;
   let failed = 0;
   const assert = (ok: boolean, name: string) => {
@@ -94,5 +100,7 @@ export function runPlannerChoiceTests() {
   usePreferencesStore.getState().setUiMode(mode);
   useSolarStore.setState({ placedPanels: panels });
   console.log(`\n🧭 Planner choice tests: ${passed} passed, ${failed} failed\n`);
+  Object.assign(useLanguage.getInitialState(), startedIn);
+  useLanguage.getState().setLanguage(startedIn.language);
   return { passed, failed };
 }

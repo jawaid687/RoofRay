@@ -813,7 +813,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           if (isUser) {
             return (
               <div key={msg.id} className="flex justify-end items-end gap-2 group">
-                <div className="max-w-[85%] sm:max-w-[78%] p-3.5 rounded-xl rounded-tr-sm bg-sky-50 dark:bg-[#141f36] border border-sky-500/30 text-white shadow-sm space-y-1">
+                <div className="max-w-[85%] sm:max-w-[78%] p-3.5 rounded-xl rounded-tr-sm bg-sky-50 dark:bg-surface-2 border border-sky-500/30 text-white shadow-sm space-y-1">
                   <p className="text-sm leading-relaxed whitespace-pre-wrap font-sans text-primary">
                     {msg.text}
                   </p>
@@ -1250,7 +1250,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         )}
 
         {/* Composer Input Box */}
-        <div className="relative flex items-end gap-2 bg-surface-1/90 border border-default rounded-xl p-1.5 focus-within:border-amber-400/80 focus-within:ring-1 focus-within:ring-amber-400/20 transition-all">
+        <div className="relative flex items-end gap-2 bg-surface-1/90 border border-control rounded-xl p-1.5 focus-within:border-amber-400/80 focus-within:ring-1 focus-within:ring-amber-400/20 transition-all">
           <textarea
             ref={textareaRef}
             rows={2}
@@ -1264,7 +1264,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           <button
             onClick={() => handleSendMessage()}
             disabled={!input.trim() || loading}
-            className="p-2 rounded-lg bg-accent hover:bg-accent/90 text-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
+            className="p-2 rounded-lg bg-action hover:bg-action-hover text-onaction font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
             title={t.aiAdvisor.sendTitle}
           >
             {loading ? (

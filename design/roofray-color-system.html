@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoofRay colour system proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;700&family=Anek+Latin:wght@500;650;700&family=Hind+Siliguri:wght@400;600&family=JetBrains+Mono:wght@400;600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#11231f;--ink-2:#2b403a;--muted:#55665f;--control:#6e8079;--border:#dae2de;
+  --surface:#fafcfb;--marble:#f4f7f5;--canvas:#eef2f0;--sunken:#e6ece9;--concrete-lit:#d8ddd9;--concrete:#bcc3bf;
+  --shade:#17342f;--lake:#2d5d55;--sun:#ffc629;--brick:#9c3f2b;--brick-lit:#b9543c;
+  --on-shade:#eef4f1;--on-shade-2:#bdd0c9;
+  --display:'Anek Latin','Anek Bangla',sans-serif;--text:'Public Sans','Hind Siliguri',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--marble);color:var(--ink);font:400 1rem/1.6 var(--text);-webkit-font-smoothing:antialiased}
+::selection{background:var(--sun);color:var(--ink)}
+:focus-visible{outline:3px solid var(--lake);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.4rem,6vw,4.6rem);letter-spacing:-.022em}
+h2{font-size:clamp(1.7rem,3.2vw,2.5rem);margin-bottom:.75rem}
+h3{font-size:1.2rem;margin:2rem 0 .6rem}
+p{margin:.5rem 0;max-width:68ch}
+section,header.top{padding:clamp(2.5rem,6vw,5rem) max(1.25rem,calc((100% - 70rem)/2))}
+header.top{background:var(--shade);color:var(--on-shade);border-bottom:10px solid var(--sun)}
+header.top p{color:var(--on-shade-2);font-size:1.15rem}
+section{border-bottom:10px solid var(--surface)}
+section.alt{background:var(--canvas)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9375rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.6rem .75rem .6rem 0;border-bottom:1px solid var(--concrete);vertical-align:top}
+thead th{border-bottom:3px solid var(--ink)}
+code{font:600 .85em 'JetBrains Mono',ui-monospace,monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:6px}
+.sw{border:0;padding:0;text-align:left;cursor:pointer;background:var(--surface);color:var(--ink);font:inherit;display:block}
+.sw i{display:block;height:5rem;border:1px solid rgb(17 35 31/.14)}
+.sw span{display:block;padding:.5rem .65rem;font-size:.8125rem;line-height:1.4}
+.sw b{display:block;font-size:.9375rem}
+.share{display:flex;height:3.5rem;margin:1rem 0 .5rem}
+.share div{display:flex;align-items:center;padding:0 .7rem;font-weight:600;font-size:.8125rem;white-space:nowrap;overflow:hidden}
+.pill{display:inline-block;min-width:2.2rem;font-weight:700}
+
+/* Landing mock: square, flat, full-width bands */
+.land{border:1px solid var(--concrete);background:var(--concrete-lit)}
+.l-head{display:flex;justify-content:space-between;align-items:center;background:var(--marble);padding-left:1.25rem;height:3.5rem;font:650 1rem var(--display)}
+.l-head nav{display:flex;gap:1.25rem;align-items:center;height:100%}
+.l-head .cta{background:var(--sun);height:100%;display:flex;align-items:center;padding:0 1.25rem}
+.l-hero{padding:2.5rem 1.25rem;background:linear-gradient(100deg,var(--concrete-lit),var(--concrete))}
+.l-hero h3{font-size:clamp(2rem,4.5vw,3.3rem);margin:0;max-width:18ch}
+.l-hero p{color:var(--ink-2)}
+.btn{display:inline-block;font:650 1rem var(--display);padding:.75rem 1.4rem;border:0;background:var(--sun);color:var(--ink)}
+.btn.stone{background:var(--ink);color:var(--marble)}
+.l-band{padding:1.75rem 1.25rem;background:var(--shade);color:var(--on-shade);border-top:10px solid var(--marble);font:500 1.5rem/1.3 var(--display)}
+.l-band b{color:var(--sun)}
+.l-band.brick{background:var(--brick);color:#fff}
+
+/* Planner mock: same hues, soft corners, quiet */
+.plan{--p-bg:var(--canvas);--p-surface:var(--surface);--p-sunken:var(--sunken);--p-ink:var(--ink);--p-muted:var(--muted);--p-border:var(--border);--p-control:var(--control);--p-accent:var(--lake);--p-on-accent:#fff;--p-gain:#1c7348;--p-cost:#b9543c;
+  display:grid;grid-template-columns:minmax(0,1fr) 22rem;background:var(--p-bg);color:var(--p-ink);border:1px solid var(--p-border);margin-top:1rem}
+.plan.dark{--p-bg:#111d1a;--p-surface:#172723;--p-sunken:#1f332e;--p-ink:#eef4f1;--p-muted:#93aca3;--p-border:#2c453e;--p-control:#6f8a82;--p-accent:#8cc4b7;--p-on-accent:#0f1c19;--p-gain:#4ecb8c;--p-cost:#e0785e}
+.p-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.6rem 1rem;background:var(--p-surface);border-bottom:1px solid var(--p-border);font:700 1.1rem var(--display)}
+.seg{display:flex;background:var(--p-sunken);border-radius:8px;padding:3px;font:600 .8125rem var(--text)}
+.seg span,.seg button{padding:.25rem .75rem;border-radius:6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.seg [aria-pressed=true],.seg .on{background:var(--p-accent);color:var(--p-on-accent)}
+.view{display:grid;place-content:center;text-align:center;padding:2rem;color:var(--p-muted);background:var(--p-sunken);min-height:20rem}
+.side{background:var(--p-surface);border-left:1px solid var(--p-border);padding:1rem;font-size:.875rem;line-height:1.4}
+.tabs{display:flex;gap:1rem;border-bottom:1px solid var(--p-border);margin-bottom:.75rem;font-weight:600;color:var(--p-muted)}
+.tabs span{padding-bottom:.45rem}
+.tabs .on{color:var(--p-ink);border-bottom:2px solid var(--p-accent)}
+.bill{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--p-border)}
+.bill:first-of-type{border-top:2px solid var(--p-ink)}
+.bill b{font-variant-numeric:tabular-nums}
+.answer{margin:.75rem 0;font:700 1.6rem var(--display)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{border:1px solid var(--p-border);border-radius:8px;padding:.5rem .65rem}
+.card small{display:block;color:var(--p-muted)}
+.card b{font-size:1.1rem}
+.bars{display:flex;align-items:center;gap:3px;height:5rem;margin-top:.75rem}
+.bars i{flex:1;background:var(--p-gain);align-self:flex-end;margin-bottom:2rem}
+.bars i.neg{background:var(--p-cost);align-self:flex-start;margin:3rem 0 0}
+.roof{display:flex;gap:2px;height:1rem;margin:.75rem 0 .35rem}
+.roof i{border-radius:2px}
+.key{display:flex;flex-wrap:wrap;gap:.25rem .75rem;font-size:.75rem;color:var(--p-muted)}
+.key span::before{content:'';display:inline-block;width:.6rem;height:.6rem;margin-right:.3rem;background:var(--c);box-shadow:0 0 0 1px var(--p-control)}
+.go{width:100%;margin-top:1rem;border-radius:8px}
+.field{display:block;width:100%;margin-top:.6rem;padding:.45rem .6rem;border:1px solid var(--p-control);border-radius:8px;background:var(--p-surface);color:var(--p-ink);font:inherit}
+pre{background:var(--ink);color:var(--on-shade);padding:1.25rem;overflow:auto;font:400 .8125rem/1.6 'JetBrains Mono',ui-monospace,monospace;margin:.75rem 0}
+@media(max-width:800px){.plan{grid-template-columns:1fr}.view{min-height:8rem}.side{border-left:0}.l-head nav span{display:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>One wall, one sun</h1>
+  <p>A single colour system for the RoofRay landing page and planner. The 3D scene, its materials and the roof data colours stay as they are. This is a proposal: no app code has been changed.</p>
+</header>
+
+<section>
+  <h2>Why change anything</h2>
+  <p>The landing page looks made for RoofRay. The planner looks like a tidy general dashboard. A visitor presses a yellow "Open the planner" button and arrives in a sage-green app with no yellow action in it.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Priority</th><th>Problem</th><th>What this system does</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pill">P1</span></td><td>Two unrelated palettes. Only the logo shape, the body font and roof data are shared.</td><td>Both surfaces draw neutrals, greens and sun from one set.</td></tr>
+      <tr><td><span class="pill">P1</span></td><td>Several greens and reds with overlapping jobs (sage, success, chart-good, roof green; danger, <code>#E66767</code>, roof red). "Solar" is brown-gold in one chart and yellow elsewhere.</td><td>One green per job, one red per job, named by meaning.</td></tr>
+      <tr><td><span class="pill">P2</span></td><td>Roof yellow is 1.34:1 on the light panel, and the roof scale relies on red against green.</td><td>Keep the data colours; add 2px gaps, a control-colour ring on key swatches and written labels.</td></tr>
+      <tr><td><span class="pill">P2</span></td><td>About 90 leftover variables named amber, sky and purple that no longer mean those colours.</td><td>Replace with about 20 tokens named by role.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="alt">
+  <h2>The palette</h2>
+  <p>Press a swatch to copy its value.</p>
+  <h3>Ink and stone</h3><div class="grid" data-set="neutral"></div>
+  <h3>Brand</h3><div class="grid" data-set="brand"></div>
+  <h3>Status and charts</h3><div class="grid" data-set="status"></div>
+  <h3>Planner dark theme</h3><div class="grid" data-set="dark"></div>
+  <h3>Roof data (unchanged, shared with the 3D scene)</h3><div class="grid" data-set="roof"></div>
+
+  <h3>How much of each, in the planner</h3>
+  <div class="share">
+    <div style="flex:70;background:var(--surface)">Stone 70%</div>
+    <div style="flex:20;background:var(--ink);color:var(--marble)">Ink 20%</div>
+    <div style="flex:7;background:var(--lake);color:#fff">Lake 7%</div>
+    <div style="flex:3;background:var(--sun)">Sun</div>
+  </div>
+  <p>The landing page uses the same colours at higher volume: shade, brick and sun may each fill a whole band.</p>
+
+  <h3>Rules</h3>
+  <div class="scroll"><table>
+    <tbody>
+      <tr><th>Sun</th><td>Sunlight, and the one main action on a screen. Never a warning, never a card tint. Ink text only.</td></tr>
+      <tr><th>Lake</th><td>Anything you can select or follow: tabs, toggles, links, focus rings. In the planner it replaces sage.</td></tr>
+      <tr><th>Shade and ink</th><td>Dark bands, text, and the secondary filled button.</td></tr>
+      <tr><th>Brick</th><td>Landing only: the yearly-answer band and the current-page mark. It does not mean error.</td></tr>
+      <tr><th>Status</th><td>Success, warning and danger appear only with a word or icon beside them.</td></tr>
+      <tr><th>Roof colours</th><td>Only for roof and panel data. Charts about money use gain and cost.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Landing page</h2>
+  <p>Almost no change: the site is already the source of this system. Its stray hex values move onto tokens.</p>
+  <div class="land">
+    <div class="l-head"><span>roofray</span><nav><span>How it works</span><span>Accuracy</span><span>বাংলা</span><span class="cta">Open the planner</span></nav></div>
+    <div class="l-hero">
+      <h3>See where the sun lands before you buy a panel.</h3>
+      <p>RoofRay finds the shade, places the panels and estimates what they make.</p>
+      <p><span class="btn">Open the planner</span> <span class="btn stone">Take the guided tour</span></p>
+    </div>
+    <div class="l-band">At noon in December, <b>21% of this roof</b> is in the sun.</div>
+    <div class="l-band brick">On the example roof, <b style="color:#fff;text-decoration:underline;text-decoration-color:var(--sun)">26 panels</b> make about 11,800 kWh a year.</div>
+  </div>
+  <p>Sun text on brick measures 4.23:1. It passes for the large sentence it is used in today, so keep it large or switch to white with a sun underline, as shown.</p>
+</section>
+
+<section class="alt">
+  <h2>Planner, without the 3D model</h2>
+  <p>Marble and ink replace off-white and sage. Square corners, grain and seams stay on the landing page; the planner keeps its soft corners and quiet layout. Figures below are illustrative.</p>
+  <div class="seg" style="display:inline-flex"><button id="light" aria-pressed="true">Light</button><button id="dark" aria-pressed="false">Dark</button></div>
+  <div class="plan" id="plan">
+    <div class="p-head"><span>roofray</span><span class="seg"><span class="on">Simple</span><span>Advanced</span></span></div>
+    <div class="view">3D view<br>unchanged</div>
+    <div class="side">
+      <div class="tabs"><span>Planner</span><span class="on">Economics</span><span>Why Plan</span></div>
+      <div class="bill"><span>Monthly bill now (estimate)</span><b>৳18,900</b></div>
+      <div class="bill"><span lang="bn">সৌরবিদ্যুৎসহ (আনুমানিক)</span><b>৳1,703</b></div>
+      <div class="answer">Pays back in 6.5 years</div>
+      <div class="cards">
+        <div class="card"><small>System size</small><b>15.6 kW</b></div>
+        <div class="card"><small>Panels</small><b>39</b></div>
+        <div class="card"><small>Yearly savings</small><b>৳2,06,367</b></div>
+        <div class="card"><small>Setup cost</small><b>৳13,51,000</b></div>
+      </div>
+      <div class="bars" role="img" aria-label="Money over 20 years: paying back, then profit">
+        <i class="neg" style="height:2rem"></i><i class="neg" style="height:1.5rem"></i><i class="neg" style="height:1rem"></i><i class="neg" style="height:.5rem"></i>
+        <i style="height:.4rem"></i><i style="height:.8rem"></i><i style="height:1.3rem"></i><i style="height:1.8rem"></i><i style="height:2.3rem"></i><i style="height:2.8rem"></i>
+      </div>
+      <div class="key"><span style="--c:var(--p-cost)">Still paying back</span><span style="--c:var(--p-gain)">Profit</span></div>
+      <div class="roof" role="img" aria-label="Roof: 68% excellent sun, 14% good, 4% low, 14% blocked"><i style="flex:68;background:#1faa4b"></i><i style="flex:14;background:#ffd21f"></i><i style="flex:4;background:#e53935"></i><i style="flex:14;background:#6b7280"></i></div>
+      <div class="key"><span style="--c:#1faa4b">Excellent 68%</span><span style="--c:#ffd21f">Good 14%</span><span style="--c:#e53935">Low 4%</span><span style="--c:#6b7280">Blocked 14%</span></div>
+      <label><input class="field" value="1800 kWh a month" aria-label="Monthly consumption" readonly></label>
+      <button class="btn go" type="button">Generate solar layout</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Contrast check</h2>
+  <p>Calculated in this page from the values above. Text needs 4.5:1; control borders and chart marks need 3:1.</p>
+  <div class="scroll"><table><thead><tr><th>Pair</th><th>Needs</th><th>Ratio</th><th>Result</th></tr></thead><tbody id="ratios"></tbody></table></div>
+</section>
+
+<section class="alt">
+  <h2>Moving to it</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Planner token today</th><th>Today</th><th>Proposed light</th><th>Proposed dark</th></tr></thead>
+    <tbody>
+      <tr><td>bg</td><td>#eeeee7</td><td>#eef2f0</td><td>#111d1a</td></tr>
+      <tr><td>surface-1</td><td>#f7f6f1</td><td>#fafcfb</td><td>#172723</td></tr>
+      <tr><td>surface-2</td><td>#e8eeea</td><td>#e6ece9</td><td>#1f332e</td></tr>
+      <tr><td>border</td><td>#e0e2da</td><td>#dae2de</td><td>#2c453e</td></tr>
+      <tr><td>border-control</td><td>#76857c</td><td>#6e8079</td><td>#6f8a82</td></tr>
+      <tr><td>text-primary / secondary / muted</td><td>#2b342f / #46524b / #5c675f</td><td>#11231f / #2b403a / #55665f</td><td>#eef4f1 / #bdd0c9 / #93aca3</td></tr>
+      <tr><td>accent (selection, links)</td><td>sage #566f62</td><td>lake #2d5d55</td><td>#8cc4b7</td></tr>
+      <tr><td>main action (new token)</td><td>sage fill</td><td>sun #ffc629</td><td>sun #ffc629</td></tr>
+      <tr><td>success / warning / danger text</td><td>#147337 / #a14d08 / #b91c1c</td><td>#1c7348 / #8a5200 / #b42318</td><td>#4ecb8c / #f2b13d / #ff8f80</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Token block for <code>src/index.css</code> (light)</h3>
+  <pre>--color-bg: 238 242 240;
+--color-surface-1: 250 252 251;
+--color-surface-2: 230 236 233;
+--color-border: 218 226 222;
+--color-border-strong: 188 195 191;
+--color-border-control: 110 128 121;
+--color-text-primary: 17 35 31;
+--color-text-secondary: 43 64 58;
+--color-text-muted: 85 102 95;
+--color-accent: 45 93 85;      /* lake */
+--color-action: 255 198 41;    /* sun, new */
+--color-on-action: 17 35 31;
+--color-success: 28 115 72;
+--color-warning: 138 82 0;
+--color-danger: 180 35 24;
+--chart-solar: #a87100;
+--chart-grid: #6b7280;
+--chart-gain: #1c7348;
+--chart-cost: #b9543c;</pre>
+  <h3>Before adopting</h3>
+  <p>This changes a written rule. <code>DESIGN.md</code> says not to use sage on the site or bring site materials into <code>/app</code>, and "Morning mist" was chosen by the owner. Under this proposal only colours cross over; materials do not. Update <code>DESIGN.md</code> first, then the tokens, then the hard-coded hex values in charts. The printed report stays black on white. Some tests read source and docs as text, so run <code>npm test</code> after each step.</p>
+</section>
+
+<script>
+const sets={
+ neutral:[['Ink','#11231f','Main text'],['Ink soft','#2b403a','Secondary text'],['Muted','#55665f','Captions'],['Control line','#6e8079','Input borders'],['Concrete','#bcc3bf','Landing wall'],['Concrete lit','#d8ddd9','Hero light'],['Border','#dae2de','Dividers'],['Sunken','#e6ece9','Wells, toggles'],['Canvas','#eef2f0','Planner page'],['Marble','#f4f7f5','Header, seams'],['Surface','#fafcfb','Planner panel']],
+ brand:[['Sun','#ffc629','Main action'],['Sun hover','#ffd65c','Hover'],['Sun press','#f0b400','Pressed'],['Lake','#2d5d55','Selection, links'],['Shade','#17342f','Dark bands'],['Brick','#9c3f2b','Landing answer band']],
+ status:[['Success','#1c7348','Saved, gain'],['Warning','#8a5200','Check this'],['Danger','#b42318','Errors'],['Solar series','#a87100','Solar in charts'],['Grid series','#6b7280','From the grid'],['Cost series','#b9543c','Paying back']],
+ dark:[['Canvas','#111d1a','Page'],['Surface','#172723','Panel'],['Raised','#1f332e','Cards'],['Border','#2c453e','Dividers'],['Control line','#6f8a82','Inputs'],['Ink','#eef4f1','Text'],['Muted','#93aca3','Captions'],['Lake lit','#8cc4b7','Selection']],
+ roof:[['Excellent','#1faa4b','Most sun'],['Good','#ffd21f','Good sun'],['Low','#e53935','Low sun'],['Blocked','#6b7280','No panels']]
+};
+document.querySelectorAll('[data-set]').forEach(g=>sets[g.dataset.set].forEach(([n,h,u])=>{
+  const b=document.createElement('button');b.type='button';b.className='sw';
+  b.innerHTML=`<i style="background:${h}"></i><span><b>${n}</b>${u}<br><code>${h}</code></span>`;
+  b.onclick=()=>navigator.clipboard?.writeText(h).then(()=>{const c=b.querySelector('code');c.textContent='Copied';setTimeout(()=>c.textContent=h,900)});
+  g.append(b);
+}));
+const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+[['Ink on surface','#11231f','#fafcfb',4.5],['Muted on canvas','#55665f','#eef2f0',4.5],['Muted on sunken','#55665f','#e6ece9',4.5],['Ink on sun','#11231f','#ffc629',4.5],['White on lake','#ffffff','#2d5d55',4.5],['Success on surface','#1c7348','#fafcfb',4.5],['Warning on surface','#8a5200','#fafcfb',4.5],['Danger on surface','#b42318','#fafcfb',4.5],['Control line on canvas','#6e8079','#eef2f0',3],['Solar series on surface','#a87100','#fafcfb',3],['Cost series on surface','#b9543c','#fafcfb',3],['Ink soft on concrete','#2b403a','#bcc3bf',4.5],['Dark: ink on surface','#eef4f1','#172723',4.5],['Dark: muted on raised','#93aca3','#1f332e',4.5],['Dark: label on lake lit','#0f1c19','#8cc4b7',4.5],['Dark: control line','#6f8a82','#172723',3],['Sun on brick (large text only)','#ffc629','#9c3f2b',3],['Roof yellow on surface (needs a ring)','#ffd21f','#fafcfb',3]].forEach(([n,a,b,need])=>{
+  const x=lum(a),y=lum(b),r=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+  document.getElementById('ratios').insertAdjacentHTML('beforeend',`<tr><td>${n}</td><td>${need}:1</td><td>${r.toFixed(2)}:1</td><td>${r>=need?'Passes':'<b style="color:#b42318">Below</b>'}</td></tr>`);
+});
+for(const id of ['light','dark'])document.getElementById(id).onclick=()=>{
+  document.getElementById('plan').classList.toggle('dark',id==='dark');
+  document.getElementById('light').setAttribute('aria-pressed',id==='light');
+  document.getElementById('dark').setAttribute('aria-pressed',id==='dark');
+};
+</script>
+</body>
+</html>

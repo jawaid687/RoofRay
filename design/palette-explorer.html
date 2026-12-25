@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoofRay palette explorer</title>
+<style>
+/* Explorer chrome: greys only, so it never tints your choice. */
+:root{--u-bg:#f2f2f2;--u-panel:#fff;--u-line:#d4d4d4;--u-ctl:#8a8a8a;--u-ink:#1a1a1a;--u-soft:#555}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:grid;grid-template-columns:17rem minmax(0,1fr) 21rem;grid-template-rows:minmax(0,1fr);background:var(--u-bg);color:var(--u-ink);font:13px/1.45 system-ui,'Noto Sans Bengali',sans-serif}
+button,select,input{font:inherit;color:inherit}
+button,select{background:var(--u-panel);border:1px solid var(--u-ctl);border-radius:4px;padding:.3rem .6rem;cursor:pointer;min-height:2rem}
+button:hover:enabled{background:#e9e9e9}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--u-ink);border-color:var(--u-ink);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #000;outline-offset:2px}
+aside{background:var(--u-panel);overflow:auto;min-height:0}
+#side{border-right:1px solid var(--u-line)}
+#tools{border-left:1px solid var(--u-line);display:flex;flex-direction:column;overflow:hidden}
+h1{font-size:14px;margin:0;padding:.75rem .9rem;border-bottom:1px solid var(--u-line)}
+h2{font-size:13px;margin:1rem 0 .4rem}
+.pal{display:grid;grid-template-columns:1fr auto;gap:.2rem .5rem;padding:.6rem .9rem;border-bottom:1px solid var(--u-line)}
+.pal[data-on=true]{background:#e4e4e4;box-shadow:inset 0 0 0 2px var(--u-ink)}
+.pal .pick{all:unset;cursor:pointer;display:block}
+.pal .pick:focus-visible{outline:2px solid #000}
+.pal b{display:block}
+.pal small{display:block;color:var(--u-soft);line-height:1.4}
+.sw{display:flex;margin:.3rem 0;height:1.1rem;border:1px solid var(--u-line)}
+.sw i{flex:1}
+.fav{border:0;background:none;padding:0;width:1.9rem;font-size:16px;align-self:start}
+.tag{display:inline-block;border:1px solid var(--u-ink);border-radius:3px;padding:0 .3rem;font-size:11px;font-weight:600}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;padding:.5rem;background:var(--u-panel);border-bottom:1px solid var(--u-line)}
+.group{display:flex;gap:1px}
+.group button{border-radius:0}.group button:first-child{border-radius:4px 0 0 4px}.group button:last-child{border-radius:0 4px 4px 0}
+.spacer{flex:1}
+#stage{flex:1;min-height:0;display:flex;gap:.6rem;padding:.6rem;background:var(--u-bg)}
+#stage.max{position:fixed;inset:0;z-index:50}
+.pane{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3rem}
+.cap{display:flex;gap:.5rem;align-items:center;font-weight:600}
+.cap .note{font-weight:400;color:var(--u-soft)}
+.fit{flex:1;min-height:0;position:relative;overflow:hidden}
+.fit iframe,.fit .play{position:absolute;top:0;left:50%;transform-origin:0 0;border:1px solid var(--u-line);background:#fff}
+.tabs{display:flex;border-bottom:1px solid var(--u-line)}
+.tabs button{flex:1;border:0;border-radius:0;border-bottom:2px solid transparent}
+#panel{overflow:auto;padding:0 .9rem 1rem;flex:1}
+.tok{display:grid;grid-template-columns:2rem minmax(0,1fr) 6rem 2rem;gap:.35rem;align-items:center;margin-bottom:.3rem}
+.tok input[type=color]{width:2rem;height:2rem;padding:0;border:1px solid var(--u-ctl);background:none}
+.tok input[type=text]{border:1px solid var(--u-ctl);border-radius:4px;padding:.25rem .35rem;font-family:ui-monospace,monospace;width:100%}
+.tok input[aria-invalid=true]{border:2px solid #000;background:#ddd}
+.tok button{padding:0;min-width:2rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.3rem .25rem;border-bottom:1px solid var(--u-line);vertical-align:top}
+.chip{display:inline-block;width:.8rem;height:.8rem;border:1px solid var(--u-ctl);vertical-align:-1px}
+.fail{font-weight:700;background:#1a1a1a;color:#fff;border-radius:3px;padding:0 .3rem;white-space:nowrap}
+.pass{white-space:nowrap}
+.actions{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
+.select{width:100%;background:var(--u-ink);color:#fff;border-color:var(--u-ink);font-weight:600}
+.select:hover:enabled{background:#000}
+code{font-family:ui-monospace,monospace;background:#e9e9e9;padding:0 .25rem;border-radius:3px}
+#toast{position:fixed;bottom:1rem;left:50%;translate:-50% 0;background:var(--u-ink);color:#fff;padding:.5rem .9rem;border-radius:4px;z-index:60}
+#toast:empty{display:none}
+
+/* Component playground: everything below is coloured only by --t-* tokens. */
+.play{overflow:auto;background:var(--t-bg)!important;color:var(--t-text);font:14px/1.45 'Public Sans','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;padding:20px;container-type:inline-size}
+.play h3{font-size:16px;margin:24px 0 8px}
+.play .p-nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--t-surface);border:1px solid var(--t-border);border-radius:8px;padding:10px 16px}
+.play .logo{color:var(--t-secondary);font-weight:700;font-size:18px}
+.play .p-nav a{color:var(--t-text2);text-decoration:none;padding:6px 0}
+.play .p-nav a.on{color:var(--t-text);border-bottom:2px solid var(--t-secondary)}
+.play .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.play .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@container (max-width:900px){.play .cols{grid-template-columns:1fr 1fr}}
+@container (max-width:560px){.play .cols{grid-template-columns:1fr}}
+.play .box{background:var(--t-surface);border:1px solid var(--t-border);border-radius:12px;padding:14px;min-width:0}
+.play .btn{border-radius:8px;border:1px solid transparent;padding:8px 14px;font-weight:600;background:var(--t-primary);color:var(--t-onPrimary);min-height:38px}
+.play .btn:hover:enabled,.play .btn.is-hover{background:var(--t-primaryHover);color:var(--t-onPrimary)}
+.play .btn.sec{background:var(--t-sunken);color:var(--t-text);border-color:var(--t-control)}
+.play .btn.ghost{background:transparent;color:var(--t-secondary)}
+.play .btn.ghost:hover:enabled{background:var(--t-sunken);color:var(--t-secondary)}
+.play .btn.danger{background:var(--t-surface);color:var(--t-error);border-color:var(--t-error)}
+.play .btn:disabled{opacity:.45;cursor:not-allowed}
+.play :focus-visible,.play .is-focus{outline:2px solid var(--t-focus);outline-offset:2px}
+.play label{display:block;font-weight:600;margin:8px 0 3px}
+.play input[type=text],.play select{width:100%;background:var(--t-elevated);color:var(--t-text);border:1px solid var(--t-control);border-radius:8px;padding:8px 10px}
+.play input::placeholder{color:var(--t-muted)}
+.play input.bad{border:2px solid var(--t-error)}
+.play input:disabled{background:var(--t-sunken);color:var(--t-muted)}
+.play .err{color:var(--t-error);font-size:12px}
+.play .muted{color:var(--t-muted);font-size:12px}
+.play .text2{color:var(--t-text2)}
+.play .menu{background:var(--t-elevated);border:1px solid var(--t-border);border-radius:8px;padding:4px;margin-top:6px;box-shadow:0 8px 20px -10px rgb(0 0 0/.4)}
+.play .menu div{padding:7px 10px;border-radius:6px}
+.play .menu .on{background:var(--t-secondary);color:var(--t-onSecondary)}
+.play .menu .hov{background:var(--t-sunken)}
+.play .seg{display:inline-flex;background:var(--t-sunken);border-radius:8px;padding:3px}
+.play .seg button{border:0;background:none;color:var(--t-text2);min-height:30px;border-radius:6px}
+.play .seg button[aria-pressed=true]{background:var(--t-secondary);color:var(--t-onSecondary)}
+.play input[type=checkbox],.play input[type=radio]{accent-color:var(--t-secondary);width:16px;height:16px;vertical-align:-3px}
+.play .bill{display:flex;justify-content:space-between;border-bottom:1px solid var(--t-border);padding:8px 0}
+.play .bill.top{border-top:2px solid var(--t-text)}
+.play .metric{background:var(--t-elevated);border:1px solid var(--t-border);border-radius:8px;padding:8px 10px}
+.play .metric small{display:block;color:var(--t-muted)}.play .metric b{font-size:18px}
+.play .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.play table th,.play table td{border-color:var(--t-border);padding:7px 6px}
+.play tr.sel{background:var(--t-sunken);box-shadow:inset 0 0 0 2px var(--t-secondary)}
+.play .alert{display:flex;gap:8px;border:1px solid currentColor;border-radius:8px;padding:8px 10px;margin-bottom:6px}
+.play .alert span{color:var(--t-text)}
+.play .bars{display:flex;align-items:flex-end;gap:3px;height:90px}
+.play .bars i{flex:1;background:var(--t-chart1);border-radius:2px 2px 0 0}
+.play .bars i.g{background:var(--t-chart2)}
+.play .zero{display:flex;gap:3px;height:90px}
+.play .zero i{flex:1;background:var(--t-chart3);height:var(--h);margin-top:calc(55px - var(--h))}
+.play .zero i.neg{background:var(--t-chart4);margin-top:55px}
+.play .key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--t-text2);margin-top:6px}
+.play .key i{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid var(--t-control);background:var(--c)}
+.play .roof{display:flex;gap:2px;height:16px}
+.play .donut{width:90px;height:90px;border-radius:50%;background:conic-gradient(var(--t-chart1) 0 62%,var(--t-chart5) 62% 78%,var(--t-chart6) 78% 86%,var(--t-chart2) 86% 100%);-webkit-mask:radial-gradient(circle,transparent 26px,#000 27px);mask:radial-gradient(circle,transparent 26px,#000 27px)}
+.play .tip{display:inline-block;background:var(--t-text);color:var(--t-surface);border-radius:6px;padding:5px 9px;font-size:12px}
+.play .modal{background:color-mix(in srgb,var(--t-text) 45%,transparent);border-radius:12px;padding:20px}
+.play .modal>div{background:var(--t-elevated);color:var(--t-text);border-radius:12px;padding:16px}
+.play dialog{background:var(--t-elevated);color:var(--t-text);border:1px solid var(--t-border);border-radius:12px;max-width:22rem}
+.play dialog::backdrop{background:rgb(0 0 0/.5)}
+.play .sun-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--t-accent) 40%,var(--t-band) 40%);position:relative}
+.play .sun-track::after{content:'';position:absolute;left:40%;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--t-accent);border:3px solid var(--t-surface);box-shadow:0 0 0 2px var(--t-text);translate:-50% 0}
+.play .band{border-radius:8px;padding:14px;background:var(--t-band);color:var(--t-onBand)}
+.play .band.st{background:var(--t-statement);color:var(--t-onStatement)}
+.play .band b{color:var(--t-accentOnBand)}.play .band.st b{color:var(--t-figure)}
+.play .band small{color:var(--t-onBandSoft);display:block}.play .band.st small{color:var(--t-onStatement)}
+.play .scale{display:flex;height:28px;margin-bottom:4px}.play .scale i{flex:1}
+@media(max-width:1100px){body{display:flex;flex-direction:column;height:auto}aside{max-height:22rem}main{height:85vh;min-height:30rem}#tools{max-height:none;overflow:visible}}
+</style>
+</head>
+<body>
+<aside id="side" aria-label="Palettes"><h1>RoofRay palettes</h1><div id="list"></div></aside>
+<main>
+  <div class="bar" role="toolbar" aria-label="Preview controls">
+    <span class="group" id="views"><button data-view="planner">Planner</button><button data-view="landing">Landing page</button><button data-view="components">Components</button></span>
+    <span class="group" id="modes"><button data-mode="light">Light</button><button data-mode="dark">Dark</button></span>
+    <span class="group" id="devices"><button data-device="desktop">Desktop</button><button data-device="tablet">Tablet</button><button data-device="mobile">Mobile</button></span>
+    <span class="spacer"></span>
+    <button id="prev" aria-label="Previous palette">← Prev</button>
+    <button id="next" aria-label="Next palette">Next →</button>
+    <button id="original" aria-pressed="false">Show original</button>
+    <button id="split" aria-pressed="false">Side by side</button>
+    <select id="against" aria-label="Compare against" hidden></select>
+    <button id="full">Fullscreen</button>
+  </div>
+  <div id="stage"></div>
+</main>
+<aside id="tools" aria-label="Palette tools">
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="custom">Colours</button><button role="tab" data-tab="access">Contrast</button><button role="tab" data-tab="rate">Ratings</button><button role="tab" data-tab="choose">Select</button>
+  </div>
+  <div id="panel" role="tabpanel"></div>
+</aside>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ---------- colour maths ---------- */
+const hex2rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgb=h=>hex2rgb(h).join(' ');
+const lum=h=>{const c=hex2rgb(h).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function ok(L,C,H){ // OKLCH → hex, lowering chroma until it fits sRGB
+  for(let c=C;;c-=.004){
+    const a=Math.max(c,0)*Math.cos(H*Math.PI/180),b=Math.max(c,0)*Math.sin(H*Math.PI/180);
+    const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+    const lin=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+    if(c<=0||lin.every(v=>v>=-.0005&&v<=1.0005))
+      return '#'+lin.map(v=>{v=Math.min(1,Math.max(0,v));v=v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;return Math.round(v*255).toString(16).padStart(2,'0')}).join('');
+  }
+}
+/* Walk lightness away from the backgrounds until the colour reaches the target on all of them. */
+function solve(L,C,H,against,target,dir){let out=ok(L,C,H);while(L>.05&&L<.99&&against.some(bg=>ratio(out,bg)<target)){L+=dir*.005;out=ok(L,C,H)}return out}
+const onColour=bg=>ratio('#ffffff',bg)>=ratio('#141414',bg)?'#ffffff':'#141414';
+
+/* ---------- palettes: a few seeds each; every token is derived from them ---------- */
+// n neutral [hue,chroma] · p primary [L,C,H,darkL] · s secondary [C,H] · a accent [L,C,H] · st statement band [L,C,H] · b dark band [H,C] · e error hue · k status chroma
+const SEEDS=[
+ {id:'marble-ink',name:'Marble & Ink',dir:'Refined Minimal',n:[165,.005],p:[.29,.03,170,.9],s:[.05,170],a:[.84,.15,82],st:[.31,.03,170],b:[170,.025],why:'White marble and green-black ink, with sun kept for sunlight only. The roof data becomes the brightest thing on screen.',risk:'Quiet: the main button reads as serious more than inviting.',r:[4,4,5,5,3,5,5,4]},
+ {id:'harbour-brass',name:'Harbour & Brass',dir:'Premium Enterprise',n:[245,.01],p:[.34,.075,252,.76],s:[.085,248],a:[.77,.11,82],st:[.35,.075,22],b:[252,.055],why:'Deep navy with brass and an oxblood statement band. Reads like an engineering firm an installer would hand to a client.',risk:'Leaves behind the lake and brick identity; feels less like solar.',r:[3,4,5,5,3,4,5,4]},
+ {id:'grid-signal',name:'Grid Signal',dir:'Modern Technology',n:[222,.007],p:[.5,.095,212,.8],s:[.09,214],a:[.87,.17,100],st:[.26,.02,230],b:[230,.018],why:'Graphite with an instrument teal and a sharp meter yellow. Says measurement and simulation.',risk:'Closest of the ten to a generic software look.',r:[3,4,4,4,2,4,4,5]},
+ {id:'brick-jute',name:'Brick & Jute',dir:'Earthy and Organic',n:[78,.012],p:[.5,.12,40,.73],s:[.065,115],a:[.79,.12,75],st:[.43,.11,38],b:[115,.04],e:12,why:'Fired brick, jute and field olive: the materials of the roofs themselves.',risk:'Brick actions sit near the red of a poor roof; warm neutrals mute the sky in the 3D view.',r:[4,3,4,4,4,4,3,3]},
+ {id:'morning-edition',name:'Morning Edition',dir:'Warm Editorial',n:[65,.007],p:[.41,.13,18,.74],s:[.08,258],a:[.81,.15,68],st:[.39,.11,18],b:[258,.055],e:32,why:'Oxblood and ink blue with marigold, like a well printed newspaper report. Suits the printable estimate.',risk:'Red-family actions can read as warning in a financial screen.',r:[3,4,5,4,4,3,4,3]},
+ {id:'overcast',name:'Overcast',dir:'Scandinavian Minimalism',n:[235,.012],p:[.5,.06,242,.8],s:[.06,242],a:[.83,.07,78],st:[.47,.045,180],b:[242,.028],k:.8,why:'Cool daylight greys, one slate blue and a birch accent. Very low fatigue for long layout sessions.',risk:'Sunlight itself looks pale; weakest first impression for a demo.',r:[2,3,4,4,3,5,5,4]},
+ {id:'signboard',name:'Signboard',dir:'Bold and Confident',n:[95,.003],p:[.53,.19,33,.7],s:[.012,80],a:[.87,.17,92],st:[.52,.18,33],b:[80,.006],e:8,why:'Black, vermilion and sun yellow, after hand-painted Dhaka shop signs. Actions cannot be missed.',risk:'Tiring over long sessions; vermilion competes with the error red and poor-roof red.',r:[3,5,4,3,5,3,2,4]},
+ {id:'cast-concrete',name:'Cast Concrete',dir:'Sophisticated Monochrome',n:[100,0],p:[.23,0,0,.92],s:[0,0],a:[.9,0,0],st:[.33,0,0],b:[100,0],why:'Greys only. Colour is left entirely to data and status, so green, yellow and red mean something every time.',risk:'No brand colour; sunlight on the landing page turns white.',r:[2,3,5,4,3,5,4,4]},
+ {id:'lake-sun',name:'Lake & Sun',dir:'Nature and Sustainability',n:[168,.008],p:[.85,.16,84,.85],s:[.06,182],a:[.85,.16,84],st:[.46,.12,35],b:[178,.045],why:'The landing page materials carried into the planner: marble, lake green, brick and one sunlight yellow for the main action.',risk:'Yellow actions sit beside the yellow of a good roof, so roof data always needs its key.',r:[5,5,5,4,4,5,4,4]},
+ {id:'nil-marigold',name:'Indigo Dye',dir:'Creative Wildcard',n:[285,.008],p:[.41,.13,272,.76],s:[.12,272],a:[.81,.16,66],st:[.47,.14,6],b:[276,.07],why:'Bengal indigo (nil) with marigold and a deep rose band. Rooted in Bangladesh and unlike other solar sites.',risk:'Blue-violet sits far from the green solar convention and the current logo colour.',r:[4,4,5,4,5,4,3,4]}
+];
+const CRITERIA=['Brand relevance','Visual hierarchy','Readability','Professional appearance','Distinctiveness','Visual consistency','Long-term usage','Light and dark quality'];
+const TOP=[['lake-sun','Best fit for the product and the least work to adopt, because the landing page already uses it. Cost: yellow has to be disciplined, since good roofs are yellow too.'],['marble-ink','Calmest and most durable; data stands out furthest. Cost: less memorable, and the call to action is weaker than in Lake & Sun.'],['nil-marigold','Most distinctive and locally rooted, strong in both modes. Cost: a real rebrand, including logo colour and the site stills.']];
+
+function derive(s,mode){
+  const d=mode==='dark',[nh,nc]=s.n,n=(L,m=1)=>ok(L,nc*m,nh),[bh,bc]=s.b,k=s.k||1,t={};
+  t.bg=n(d?.19:.962);t.surface=n(d?.228:.985);t.elevated=n(d?.272:.998,.5);t.sunken=n(d?.262:.938,1.2);
+  t.wall=n(d?.175:.805,1.4);t.wallLit=n(d?.215:.885,1.2);
+  t.border=n(d?.35:.9,1.4);t.borderStrong=n(d?.44:.83,1.6);
+  const all=[t.bg,t.surface,t.elevated,t.sunken],dir=d?1:-1;
+  t.text=n(d?.955:.235,2.2);t.text2=solve(d?.84:.39,nc*2.4,nh,[...all,t.wallLit],7,dir);
+  t.muted=solve(d?.7:.52,nc*2,nh,all,4.6,dir);
+  t.control=solve(d?.55:.62,nc*2,nh,[t.surface,t.bg,t.elevated],3.1,dir);
+  t.secondary=solve(d?.78:.48,s.s[0],s.s[1],all,4.6,dir);t.onSecondary=d?solve(.2,s.s[0]*.4,s.s[1],[t.secondary],4.6,-1):onColour(t.secondary);
+  const pl=d?s.p[3]:s.p[0];
+  t.primary=ok(pl,s.p[1],s.p[2]);t.onPrimary=onColour(t.primary);
+  t.primaryHover=ok(t.onPrimary==='#ffffff'?pl-.06:Math.min(.97,pl+.045),s.p[1],s.p[2]);
+  t.accent=ok(s.a[0],s.a[1],s.a[2]);t.onAccent=onColour(t.accent);
+  t.focus=t.secondary;
+  for(const [name,h,c,L] of [['success',150,.11,.5],['warning',68,.12,.52],['error',s.e??27,.17,.5],['info',236,.09,.5]])
+    t[name]=solve(d?.78:L,c*k,h,all,4.6,dir);
+  t.band=ok(d?.285:.3,bc,bh);t.bandAlt=ok(d?.37:.43,bc*1.1,bh);t.onBand=n(.96);
+  t.onBandSoft=solve(.82,nc*2,nh,[t.band],4.6,1);
+  t.statement=ok(d?Math.min(s.st[0],.38):s.st[0],s.st[1],s.st[2]);t.onStatement=onColour(t.statement);
+  t.figure=ratio(t.accent,t.statement)>=3?t.accent:t.onStatement;
+  t.accentOnBand=ratio(t.accent,t.band)>=4.5?t.accent:t.onBand;
+  const mark=(L,c,h)=>solve(d?.72:L,c,h,[t.surface],3.1,dir);
+  t.chart1=s.id==='cast-concrete'?mark(.35,0,0):mark(.66,Math.min(s.a[1],.14),s.a[2]);
+  t.chart2=mark(.56,nc*1.5,nh);t.chart3=mark(.52,.11*k,150);t.chart4=mark(.56,.14*k,s.e??32);t.chart5=mark(.45,s.s[0],s.s[1]);t.chart6=mark(.66,.15*k,48);
+  return t;
+}
+/* Today's values, copied from src/index.css and src/site/site.css. */
+const site={accent:'#ffc629',onAccent:'#11231f',wall:'#bcc3bf',wallLit:'#d8ddd9',band:'#17342f',bandAlt:'#2d5d55',onBand:'#eef4f1',onBandSoft:'#bdd0c9',statement:'#9c3f2b',onStatement:'#ffffff',figure:'#ffc629',accentOnBand:'#ffc629'};
+const ORIGINAL={id:'original',name:'Original',dir:'Today',
+ light:{...site,bg:'#eeeee7',surface:'#f7f6f1',elevated:'#ffffff',sunken:'#e8eeea',border:'#e0e2da',borderStrong:'#c5cbc1',control:'#76857c',text:'#2b342f',text2:'#46524b',muted:'#5c675f',primary:'#566f62',primaryHover:'#4a6456',onPrimary:'#ffffff',secondary:'#4a6456',onSecondary:'#ffffff',focus:'#4a6456',success:'#147337',warning:'#a14d08',error:'#b91c1c',info:'#3f5f58',chart1:'#b7791f',chart2:'#64748b',chart3:'#178a5b',chart4:'#e66767',chart5:'#4f6f68',chart6:'#ea580c'},
+ dark:{...site,bg:'#252c29',surface:'#2b332f',elevated:'#35403a',sunken:'#35403a',border:'#3f4b45',borderStrong:'#55645c',control:'#7f9187',text:'#e6ebe8',text2:'#bcc8c1',muted:'#a3b0a9',primary:'#a3bcae',primaryHover:'#b4ccbf',onPrimary:'#14221c',secondary:'#b4ccbf',onSecondary:'#14221c',focus:'#b4ccbf',success:'#22c55e',warning:'#f59e0b',error:'#fc9e9e',info:'#9fc4bb',chart1:'#fbbf24',chart2:'#94a3b8',chart3:'#34b37e',chart4:'#e66767',chart5:'#9fc4bb',chart6:'#f97316'}};
+const PALETTES=SEEDS.map(s=>({...s,light:derive(s,'light'),dark:derive(s,'dark')}));
+const byId=id=>id==='original'?ORIGINAL:PALETTES.find(p=>p.id===id);
+const LABELS={primary:'Primary (main action)',primaryHover:'Primary hover',onPrimary:'Text on primary',secondary:'Secondary (selection, links)',onSecondary:'Text on secondary',accent:'Accent (sunlight)',onAccent:'Text on accent',bg:'Background',surface:'Surface',elevated:'Elevated surface',sunken:'Sunken surface',text:'Primary text',text2:'Secondary text',muted:'Muted text',border:'Border',borderStrong:'Strong border',control:'Input border',focus:'Focus ring',success:'Success',warning:'Warning',error:'Error',info:'Information',chart1:'Chart: solar',chart2:'Chart: grid',chart3:'Chart: gain',chart4:'Chart: cost',chart5:'Chart: series 5',chart6:'Chart: heat',wall:'Site wall',wallLit:'Site wall, lit',band:'Site dark band',bandAlt:'Site band partner',onBand:'Text on band',onBandSoft:'Soft text on band',statement:'Site statement band',onStatement:'Text on statement',figure:'Figure on statement',accentOnBand:'Highlight on band'};
+
+/* ---------- state ---------- */
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const S={id:'lake-sun',mode:'light',view:'planner',device:'desktop',split:false,against:'original',original:false,tab:'custom',edits:load('rr-edits',{}),favs:load('rr-favs',[]),...load('rr-state',{})};
+const remember=()=>save('rr-state',{id:S.id,mode:S.mode,view:S.view,device:S.device,tab:S.tab});
+const tokens=(id,mode=S.mode)=>({...byId(id)[mode],...(S.edits[id]?.[mode]||{})});
+const DEVICES={desktop:[1440,900],tablet:[834,1112],mobile:[390,844]};
+const $=s=>document.querySelector(s);
+const el=(tag,attrs={},html='')=>{const e=document.createElement(tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));e.innerHTML=html;return e};
+let toastTimer;const toast=m=>{$('#toast').textContent=m;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',2500)};
+
+/* ---------- theme override for the real app (never touches source) ---------- */
+function themeCss(t,mode){
+  const v=(o)=>Object.entries(o).map(([k,c])=>`--${k}:${c};`).join('');
+  const tint=(c)=>ok(mode==='dark'?.3:.945,.03,hueOf(c));
+  const planner={'color-bg':rgb(t.bg),'color-surface-1':rgb(t.surface),'color-surface-2':rgb(t.sunken),'color-border':rgb(t.border),'color-border-strong':rgb(t.borderStrong),'color-border-control':rgb(t.control),'color-text-primary':rgb(t.text),'color-text-secondary':rgb(t.text2),'color-text-muted':rgb(t.muted),'color-accent':rgb(t.secondary),'color-success':rgb(t.success),'color-warning':rgb(t.warning),'color-danger':rgb(t.error),'color-danger-text':rgb(t.error),'color-info':rgb(t.info),'ink':rgb(t.text),'on-accent':rgb(t.onSecondary),
+    'text-accent':rgb(t.secondary),'text-success':rgb(t.success),'text-warning':rgb(t.warning),'text-info':rgb(t.info),'chart-sun':t.chart1,'chart-grey':t.chart2,'chart-good':t.chart3,'chart-heat':t.chart6,'chart-other':t.borderStrong,'chart-track':t.border,'scrollbar-track':t.bg,'scrollbar-thumb':t.borderStrong,'scrollbar-thumb-hover':t.control,'card-hover-bg':t.elevated};
+  for(const [k,c] of [['100',t.text],['200',t.text],['300',t.text2],['400',t.text2],['500',t.muted],['700',t.borderStrong]])planner['text-slate-'+k]=rgb(c);
+  for(const [name,c] of [['amber',t.secondary],['purple',t.secondary],['emerald',t.success],['sky',t.info],['cyan',t.info],['red',t.error],['rose',t.error]])for(const k of ['200','300','400','500'])planner[`text-${name}-${k}`]=rgb(c);
+  for(const [k,c] of [['500',t.control],['600',t.borderStrong],['700',t.borderStrong],['800',t.border],['850',t.border],['900',t.border],['950',t.bg]])planner['border-slate-'+k]=rgb(c);
+  for(const [k,c] of [['600',t.control],['700',t.borderStrong],['800',t.border],['850',t.sunken],['900',t.bg],['950',t.surface]])planner['bg-slate-'+k]=rgb(c);
+  for(const [name,c] of [['amber',t.sunken],['sky',t.sunken],['purple',t.sunken],['emerald',tint(t.success)],['red',tint(t.error)]])for(const k of ['800','900','950']){const x=name==='amber'&&k==='950'?tint(t.warning):c;planner[`bg-${name}-${k}`]=rgb(x);planner[`border-${name}-${k}`]=rgb(k==='950'?x:t.borderStrong)}
+  const sunHover=ok(mode==='dark'?.9:.89,.12,hueOf(t.accent));
+  return `
+html:root:root{color-scheme:${mode};${v(planner)}}
+html .workspace-panel button.bg-accent:not([aria-pressed]):not([aria-checked]):not([role=tab]),html [data-testid=demo-tour] button.bg-accent,html #tour-invite button.bg-accent{background-color:${t.primary}!important;color:${t.onPrimary}!important}
+html .workspace-panel button.bg-accent:not([aria-pressed]):hover:enabled,html #tour-invite button.bg-accent:hover{background-color:${t.primaryHover}!important}
+html .text-onaccent{color:${t.onSecondary}}
+html [style*="rgb(230, 103, 103)"]{background:${t.chart4}!important}
+html [style*="rgb(100, 116, 139)"]{background:${t.chart2}!important}
+/* public site */
+html body.site-mode{background:${t.wall}}
+html:has(body.site-mode){scrollbar-color:${t.bandAlt} ${t.wall};color-scheme:${mode}}
+html .site{--concrete:${t.wall};--concrete-lit:${t.wallLit};--marble:${t.surface};--shade:${t.band};--lake:${t.bandAlt};--sun:${t.accent};--brick:${t.statement};--ink:${t.text};--ink-soft:${t.text2};--on-shade:${t.onBand};--on-shade-soft:${t.onBandSoft};--color-accent:${rgb(t.text)}}
+html .site .sitefoot{--color-accent:${rgb(t.onBand)}}
+html .site .button:not(.button-stone),html .site .sitehead .sitehead-open{background:${t.primary};color:${t.onPrimary}}
+html .site .button:not(.button-stone):hover,html .site .sitehead .sitehead-open:hover{background:${t.primaryHover}}
+html .site .button-stone,html .site .close .button,html .site .pageend .button{background:${t.text};color:${t.surface}}
+html .site .button-stone:hover,html .site .close .button:hover,html .site .pageend .button:hover{background:${mode==='dark'?t.text2:t.bandAlt}}
+html .site .shade,html .site .sitefoot,html .site .handover,html .site .ledger-shade,html .site .prose aside,html .site .steps>li:nth-child(2){color:${t.onBand}}
+html .site .shade-now b{color:${t.accentOnBand}}
+html .site .noons button{color:${t.onBand}}
+html .site .noons button[aria-pressed=true]{color:${t.onAccent}}
+html .site .noons button:hover:not([aria-pressed=true]){background:${t.bandAlt}}
+html .site .answer,html .site .steps>.steps-answer{color:${t.onStatement}}
+html .site .answer-statement strong{color:${t.figure}}
+html .site .pageend,html .site .close h2,html .site .close p,html .site .skip:focus,html .site ::selection,html .site .docsearch li a:hover,html .site .docturn a:hover,html .site .prose>ol>li::before{color:${t.onAccent}}
+html .site .prose pre{background:${t.band};color:${t.onBand}}
+html .site .docs{background:${t.bg}}
+html .site .shade-plan svg{background:${t.bandAlt}}
+html .site .roofplan svg,html .site .docfigure .siteplan{background:${t.wallLit}}
+html .site .siteplan-unlit{fill:${t.bandAlt}}
+html .site .siteplan text{fill:${t.text};stroke:${t.surface}}
+html .site .model-plan{background:${t.wall}}
+html .site .hero-scene::after{background:linear-gradient(90deg,${t.wallLit}f7 0 28%,${t.wallLit}cc 40%,transparent 54%)}
+@media(max-width:960px){html .site .hero-scene::after{background:linear-gradient(${t.wallLit}e6,transparent 12%)}}
+html .site .docsearch input::placeholder{color:${t.muted}}
+html .site :is(.prose,.dochome) :is(th,td,li a){border-color:${t.control}}
+html .site .skyline-house{fill:${t.band}}
+html .site .scale i{background:linear-gradient(90deg,#e53935,#ffd21f,#1faa4b)}
+html .site [fill="#ffc629" i]{fill:${t.accent}} html .site [stroke="#ffc629" i]{stroke:${t.accent}}
+html .site [fill="#2d4a44" i]{fill:${t.bandAlt}}
+html .site [fill="#4c1c12" i]{fill:${ok(.25,.06,hueOf(t.statement))}}
+html .site [fill="#fff3cf" i]{fill:${sunHover}}
+html .site [fill="#f4f7f5" i]{fill:${t.surface}} html .site [stroke="#f4f7f5" i]{stroke:${t.surface}}
+html .site [fill="#e9eeeb" i]{fill:${t.wallLit}}`;
+}
+function hueOf(h){const [r,g,b]=hex2rgb(h).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return Math.atan2(.0259040371*l+.7827717662*m-.808675766*s,1.9779984951*l-2.428592205*m+.4505937099*s)*180/Math.PI}
+
+function paint(pane){
+  const t=tokens(pane.id);
+  if(pane.node.tagName!=='IFRAME'){for(const [k,v] of Object.entries(t))pane.node.style.setProperty('--t-'+k,v);return}
+  const doc=pane.node.contentDocument;
+  if(!doc?.documentElement)return;
+  doc.documentElement.classList.toggle('dark',S.mode==='dark');
+  let style=doc.getElementById('palette-override');
+  if(!style){style=doc.createElement('style');style.id='palette-override';doc.documentElement.append(style)}
+  // "Original" injects nothing; the site has no dark theme, so its original stays light.
+  style.textContent=pane.id==='original'&&!S.edits.original?.[S.mode]?'':themeCss(t,S.mode);
+}
+
+/* Put a sample plan on screen once, so charts and panels are there to judge. */
+function seedPlanner(frame){
+  let tries=0;
+  const timer=setInterval(()=>{
+    const doc=frame.contentDocument;
+    if(++tries>60||!doc||!frame.isConnected)return clearInterval(timer);
+    const skip=[...doc.querySelectorAll('#tour-invite button')].find(b=>/^(Skip|এড়িয়ে)/.test(b.textContent.trim()));
+    skip?.click();
+    const building=doc.querySelectorAll('select')[1];
+    if(!building)return;
+    if(!building.value){
+      Object.getOwnPropertyDescriptor(frame.contentWindow.HTMLSelectElement.prototype,'value').set.call(building,'bldg-1');
+      building.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+      return;
+    }
+    // First visit: generate (which opens Economics). Later visits restore the plan, so open Economics directly.
+    const buttons=[...doc.querySelectorAll('button')],named=text=>buttons.find(b=>b.textContent.trim()===text);
+    const go=named('Generate Solar Layout')||named('Economics');
+    if(!go)return;
+    go.click();
+    clearInterval(timer);
+  },500);
+}
+
+/* ---------- playground ---------- */
+function playground(){
+  const months=[44,52,66,70,68,50,46,48,52,56,48,42];
+  const shade=(t,i)=>`<i style="background:var(--t-${t});opacity:1"></i>`;
+  const root=el('div',{class:'play'},`
+  <nav class="p-nav" aria-label="Sample navigation"><span class="logo">roofray</span><a href="#" class="on">Planner</a><a href="#">Economics</a><a href="#">Why Plan</a><a href="#">Solar Buddy</a><span lang="bn" class="muted">বাংলা</span></nav>
+  <h3>Buttons and states</h3>
+  <div class="row"><button class="btn">Generate solar layout</button><button class="btn is-hover">Hover</button><button class="btn is-focus">Focused</button><button class="btn sec">Report</button><button class="btn ghost">Skip</button><button class="btn danger">✕ Clear layout</button><button class="btn" disabled>Disabled</button></div>
+  <h3>Forms, menus and selection</h3>
+  <div class="cols">
+    <div class="box"><label>Monthly consumption<input type="text" value="950 kWh"></label><label>Focused field<input type="text" class="is-focus" value="Dhaka"></label><label>Tariff<input type="text" class="bad" value="-4" aria-invalid="true"></label><div class="err">⚠ Error: enter a price above 0.</div><label>Disabled<input type="text" disabled value="Choose a building first"></label><label>Placeholder<input type="text" placeholder="Search the docs"></label></div>
+    <div class="box"><label>Location<select><option>Dhaka</option><option>Phoenix</option><option>London</option></select></label><div class="menu"><div class="on">✓ Cover my use</div><div class="hov">Most power</div><div>Lowest cost</div></div>
+      <label>View</label><span class="seg"><button aria-pressed="true">Simple</button><button aria-pressed="false">Advanced</button></span>
+      <p><label><input type="checkbox" checked> Show shade</label><label><input type="radio" name="g" checked> Best value</label><label><input type="radio" name="g"> Most power</label></p></div>
+    <div class="box"><div class="bill top"><span>Monthly bill now (estimate)</span><b>৳9,975</b></div><div class="bill"><span lang="bn">সৌরবিদ্যুৎসহ (আনুমানিক)</span><b>৳1,703</b></div><p class="muted">Average month at ৳10.5 per kWh.</p><div class="two"><div class="metric"><small>System size</small><b>10.4 kW</b></div><div class="metric"><small>Panels</small><b>26</b></div><div class="metric"><small>Payback time</small><b>7.5 years</b></div><div class="metric"><small>Energy a year</small><b>11,800 kWh</b></div></div><p class="text2">Secondary text explains a figure. <a href="#" style="color:var(--t-secondary)">A link to every assumption</a></p></div>
+  </div>
+  <h3>Charts</h3>
+  <div class="cols">
+    <div class="box"><b>Month by month</b><div class="bars">${months.map(v=>`<i style="height:${v}%"></i><i class="g" style="height:54%"></i>`).join('')}</div><div class="key"><span><i style="--c:var(--t-chart1)"></i>Solar</span><span><i style="--c:var(--t-chart2)"></i>Your use</span></div></div>
+    <div class="box"><b>Money over 20 years</b><div class="zero">${[30,24,18,12,6].map(h=>`<i class="neg" style="--h:${h}px"></i>`).join('')}${[6,11,16,21,26,31,36,42,48,54].map(h=>`<i style="--h:${h}px"></i>`).join('')}</div><div class="key"><span><i style="--c:var(--t-chart4)"></i>Below line: paying back</span><span><i style="--c:var(--t-chart3)"></i>Above line: profit</span></div></div>
+    <div class="box"><b>Where the energy goes</b><div class="row"><div class="donut" role="img" aria-label="Used 62%, spare 16%, heat 8%, grid 14%"></div><div class="key" style="flex-direction:column"><span><i style="--c:var(--t-chart1)"></i>Used 62%</span><span><i style="--c:var(--t-chart5)"></i>Spare 16%</span><span><i style="--c:var(--t-chart6)"></i>Heat loss 8%</span><span><i style="--c:var(--t-chart2)"></i>Grid 14%</span></div></div></div>
+  </div>
+  <h3>RoofRay pieces</h3>
+  <div class="cols">
+    <div class="box"><b>Your roof</b><p class="muted">Data colours are fixed: they match the 3D roof.</p><div class="roof"><i style="flex:68;background:#1faa4b"></i><i style="flex:14;background:#ffd21f"></i><i style="flex:4;background:#e53935"></i><i style="flex:14;background:#6b7280"></i></div><div class="key"><span><i style="--c:#1faa4b"></i>Excellent 68%</span><span><i style="--c:#ffd21f"></i>Good 14%</span><span><i style="--c:#e53935"></i>Low 4%</span><span><i style="--c:#6b7280"></i>Blocked 14%</span></div></div>
+    <div class="box"><div class="row" style="justify-content:space-between"><b style="font-size:20px">13:00</b><span class="muted">June 21</span></div><div class="sun-track" style="margin:14px 0"></div><span class="tip">Panel 7 · 96% of best</span> <span class="muted">● ● ○ ○ step 2 of 4</span></div>
+    <div class="box"><b>Panel 7</b><div class="bill"><span>Yearly energy</span><b>468 kWh</b></div><div class="bill"><span>Lost to shade</span><b>4%</b></div><div class="row" style="margin-top:8px"><button class="btn sec">Remove panel</button></div></div>
+  </div>
+  <h3>Table and alerts</h3>
+  <div class="cols">
+    <div class="box" style="grid-column:span 2"><table><thead><tr><th>City</th><th>RoofRay</th><th>PVGIS</th><th>Difference</th></tr></thead><tbody><tr class="sel"><td>✓ Dhaka</td><td>1,315</td><td>1,325</td><td>−0.8%</td></tr><tr><td>Phoenix</td><td>1,726</td><td>1,708</td><td>+1.1%</td></tr><tr><td>London</td><td>968</td><td>944</td><td>+2.5%</td></tr></tbody></table></div>
+    <div><div class="alert" style="color:var(--t-success)">✓<span><b>Saved.</b> Your project is stored.</span></div><div class="alert" style="color:var(--t-warning)">▲<span><b>Warning.</b> Using clear-sky weather.</span></div><div class="alert" style="color:var(--t-error)">✕<span><b>Error.</b> Could not load weather. Retry.</span></div><div class="alert" style="color:var(--t-info)">ⓘ<span><b>Note.</b> Buildings are samples.</span></div></div>
+  </div>
+  <h3>Modal</h3>
+  <div class="modal"><div><b>Switch building?</b><p class="text2">Your manual panel layout for this roof will be cleared.</p><div class="row"><button class="btn open-dialog">Open as real modal</button><button class="btn sec">Keep this roof</button></div></div></div>
+  <dialog><b>Switch building?</b><p>Your manual panel layout will be cleared.</p><button class="btn close-dialog">Close</button></dialog>
+  <h3>Landing page bands</h3>
+  <div class="cols"><div class="band">At noon in December, <b>21% of this roof</b> is in the sun.<small>Roof area alone would never tell you that.</small></div><div class="band st">About <b>26 panels</b> make 11,800 kWh a year.<small>An estimate, not a quotation.</small></div><div class="box" style="background:var(--t-wall)">Site wall</div></div>
+  <h3>Scales (50 to 900)</h3><div class="scales"></div>`);
+  root.querySelector('.open-dialog').onclick=()=>root.querySelector('dialog').showModal();
+  root.querySelector('.close-dialog').onclick=()=>root.querySelector('dialog').close();
+  root.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()});
+  return root;
+}
+const STEPS=[[50,.975],[100,.94],[200,.88],[300,.8],[400,.71],[500,.62],[600,.53],[700,.44],[800,.34],[900,.24]];
+function scales(id){const s=SEEDS.find(x=>x.id===id);if(!s)return null;const ramp=(c,h)=>Object.fromEntries(STEPS.map(([k,L])=>[k,ok(L,c*(L>.92||L<.3?.5:1),h)]));return{neutral:ramp(s.n[1]*1.5,s.n[0]),primary:ramp(s.p[1],s.p[2]),secondary:ramp(s.s[0],s.s[1])}}
+function paintScales(pane){const box=pane.node.querySelector?.('.scales');if(!box)return;const sc=scales(pane.id);
+  box.innerHTML=sc?Object.entries(sc).map(([n,r])=>`<div class="muted">${n}</div><div class="scale">${Object.entries(r).map(([k,c])=>`<i style="background:${c}" title="${n}-${k} ${c}"></i>`).join('')}</div>`).join(''):'<p class="muted">The current app has no defined scales.</p>'}
+
+/* ---------- stage ---------- */
+let panes=[],stageKey='';
+function paneIds(){return S.split?[S.against,S.original?'original':S.id]:[S.original?'original':S.id]}
+function buildStage(){
+  const ids=paneIds(),key=S.view+ids.length,stage=$('#stage');
+  if(key!==stageKey){
+    stageKey=key;stage.innerHTML='';
+    panes=ids.map(id=>{
+      const wrap=el('section',{class:'pane'},'<div class="cap"><span class="name"></span><span class="note"></span></div><div class="fit"></div>');
+      let node;
+      if(S.view==='components')node=playground();
+      else{node=el('iframe',{title:'App preview',allow:'fullscreen'});const pane={id};
+        node.addEventListener('load',()=>{const p=panes.find(x=>x.node===node);if(!p)return;paint(p);
+          node.contentDocument.addEventListener('keydown',keys);
+          // Route styles arrive after load; repaint once more so the override stays last.
+          setTimeout(()=>paint(p),600);
+          // The 3D canvas can stay unpainted in a scaled frame until it is told to re-measure.
+          for(const ms of [1500,5000,10000])setTimeout(()=>node.contentWindow?.dispatchEvent(new Event('resize')),ms);if(S.view==='planner')seedPlanner(node)});
+        node.src=S.view==='planner'?'/app':'/'}
+      wrap.querySelector('.fit').append(node);stage.append(wrap);
+      return{id,node,wrap};
+    });
+  }
+  panes.forEach((p,i)=>{p.id=ids[i];const pal=byId(p.id);
+    p.wrap.querySelector('.name').textContent=(S.split?(i?'B: ':'A: '):'')+pal.name;
+    p.wrap.querySelector('.note').textContent=S.view==='landing'&&S.mode==='dark'?(p.id==='original'?'the site has no dark theme today':'proposed dark site'):S.view==='components'?'':'3D scene colours unchanged';
+    paint(p);paintScales(p)});
+  fit();
+}
+function fit(){
+  const [w,h]=DEVICES[S.device];
+  panes.forEach(p=>{const box=p.wrap.querySelector('.fit'),k=Math.min(1,box.clientWidth/w,box.clientHeight/h)||1;
+    // The playground fills the height and scrolls; the app keeps the device's true viewport.
+    const height=S.view==='components'?box.clientHeight/k:h;
+    Object.assign(p.node.style,{width:w+'px',height:height+'px',transform:`scale(${k}) translateX(-50%)`})});
+}
+new ResizeObserver(fit).observe($('#stage'));
+
+/* ---------- sidebar, tools ---------- */
+function renderList(){
+  const list=$('#list');list.innerHTML='';
+  PALETTES.forEach((p,i)=>{
+    const rank=TOP.findIndex(x=>x[0]===p.id),fav=S.favs.includes(p.id),t=tokens(p.id);
+    const row=el('div',{class:'pal','data-on':p.id===S.id},`<button class="pick" aria-current="${p.id===S.id}"><b>${i+1}. ${p.name}</b><small>${p.dir} ${rank>=0?`<span class="tag">Recommended ${rank+1}</span>`:''}</small><span class="sw" aria-hidden="true">${['primary','secondary','accent','bg','surface','text','statement','band'].map(k=>`<i style="background:${t[k]}"></i>`).join('')}</span><small>${p.why}</small></button><button class="fav" aria-pressed="false" aria-label="Favourite ${p.name}" title="Favourite">${fav?'★':'☆'}</button>`);
+    row.querySelector('.pick').onclick=()=>choose(p.id);
+    row.querySelector('.fav').onclick=()=>{S.favs=fav?S.favs.filter(x=>x!==p.id):[...S.favs,p.id];save('rr-favs',S.favs);renderList()};
+    list.append(row);
+  });
+}
+function choose(id){S.id=id;S.original=false;remember();update();$('#list [data-on=true]')?.scrollIntoView({block:'nearest'})}
+function step(by){const i=PALETTES.findIndex(p=>p.id===S.id);choose(PALETTES[(i+by+PALETTES.length)%PALETTES.length].id)}
+
+const PAIRS=[['Text on background','text','bg',4.5],['Text on surface','text','surface',4.5],['Text on elevated','text','elevated',4.5],['Secondary text on surface','text2','surface',4.5],['Muted text on background','muted','bg',4.5],['Muted text on sunken','muted','sunken',4.5],['Label on primary','onPrimary','primary',4.5],['Label on primary hover','onPrimary','primaryHover',4.5],['Label on secondary (selected)','onSecondary','secondary',4.5],['Link on surface','secondary','surface',4.5],['Label on accent','onAccent','accent',4.5],['Success text','success','surface',4.5],['Warning text','warning','surface',4.5],['Error text','error','surface',4.5],['Information text','info','surface',4.5],['Text on dark band','onBand','band',4.5],['Soft text on dark band','onBandSoft','band',4.5],['Text on statement band','onStatement','statement',4.5],['Large figure on statement','figure','statement',3],['Input border','control','surface',3],['Focus ring on background','focus','bg',3],['Chart: solar','chart1','surface',3],['Chart: grid','chart2','surface',3],['Chart: gain','chart3','surface',3],['Chart: cost','chart4','surface',3],['Chart: series 5','chart5','surface',3],['Chart: heat','chart6','surface',3]];
+function measure(id,mode){const t=tokens(id,mode);return PAIRS.map(([label,f,b,need])=>({label,fg:t[f],bg:t[b],need,r:ratio(t[f],t[b])}))}
+const summary=(id,mode)=>{const m=measure(id,mode),text=m.filter(x=>x.need===4.5);return{aa:m.filter(x=>x.r>=x.need).length,all:m.length,aaa:text.filter(x=>x.r>=7).length,text:text.length}};
+const flag=(pass)=>pass?'<span class="pass">✓ Pass</span>':'<span class="fail">✕ Fail</span>';
+
+function renderPanel(){
+  const panel=$('#panel'),id=S.id,p=byId(id);
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  const head=`<h2>${p.name} <span style="font-weight:400">· ${S.mode} · <code>${id}</code></span></h2>`;
+  if(S.tab==='custom'){
+    const t=tokens(id);
+    panel.innerHTML=head+`<div class="actions"><button data-do="reset">Reset palette</button><button data-do="css">Export CSS variables</button><button data-do="json">Export JSON tokens</button></div>`+Object.keys(LABELS).map(k=>`<div class="tok" data-k="${k}"><input type="color" value="${t[k]}" aria-label="${LABELS[k]} picker"><span>${LABELS[k]}</span><input type="text" value="${t[k]}" aria-label="${LABELS[k]} hex" spellcheck="false" maxlength="7"><button data-do="copy" title="Copy ${LABELS[k]}" aria-label="Copy ${LABELS[k]}">⧉</button></div>`).join('');
+  }else if(S.tab==='access'){
+    const m=measure(id,S.mode),fails=m.filter(x=>x.r<x.need),sum=summary(id,S.mode);
+    panel.innerHTML=head+`<p><b>Measured</b> with the WCAG 2.x formula from the colours on screen. ${sum.aa} of ${sum.all} pairs meet AA; ${sum.aaa} of ${sum.text} text pairs also meet AAA.</p>`+
+      (fails.length?`<p><span class="fail">✕ Inaccessible</span> ${fails.map(x=>x.label).join(', ')}.</p>`:'<p>✓ No failing pair in this mode.</p>')+
+      `<table><thead><tr><th>Pair</th><th>Ratio</th><th>AA</th><th>AAA</th></tr></thead><tbody>${m.map(x=>`<tr><td><span class="chip" style="background:${x.fg}"></span><span class="chip" style="background:${x.bg}"></span> ${x.label}${x.need===3?' (3:1)':''}</td><td>${x.r.toFixed(2)}</td><td>${flag(x.r>=x.need)}</td><td>${x.need===3?'n/a':flag(x.r>=7)}</td></tr>`).join('')}</tbody></table>
+      <h2>Colour is never the only signal</h2><p>In the component view, status has an icon and a word, errors have text, selection has a tick or fill, and payback uses position above or below a line.</p>
+      <p><b>Fixed roof colours</b> on this surface (not changed by any palette):</p><table><tbody>${[['Excellent','#1faa4b'],['Good','#ffd21f'],['Low','#e53935'],['Blocked','#6b7280']].map(([n,c])=>{const r=ratio(c,tokens(id).surface);return`<tr><td><span class="chip" style="background:${c}"></span> ${n}</td><td>${r.toFixed(2)}</td><td>${r>=3?'✓':'<span class="fail">Needs outline and label</span>'}</td></tr>`}).join('')}</tbody></table>
+      <p>Green and red roofs are hard to tell apart with red-green colour blindness. That is true under every palette and needs labels or patterns on the roof itself.</p>`;
+  }else if(S.tab==='rate'){
+    const i=SEEDS.findIndex(x=>x.id===id),s=SEEDS[i];
+    const avg=x=>(x.r.reduce((a,b)=>a+b)/x.r.length).toFixed(1);
+    panel.innerHTML=head+`<p>${s.why}</p><p><b>Tradeoff:</b> ${s.risk}</p>
+      <h2>Design ratings: my judgement, not a measurement</h2><table><tbody>${CRITERIA.map((c,j)=>`<tr><td>${c}</td><td>${s.r[j]} / 5</td></tr>`).join('')}<tr><th>Average</th><th>${avg(s)} / 5</th></tr></tbody></table>
+      <h2>Accessibility: measured</h2><table><thead><tr><th>Mode</th><th>AA pairs</th><th>AAA text</th></tr></thead><tbody>${['light','dark'].map(m=>{const q=summary(id,m);return`<tr><td>${m}</td><td>${q.aa}/${q.all}</td><td>${q.aaa}/${q.text}</td></tr>`}).join('')}</tbody></table>
+      <h2>My top three</h2>${TOP.map(([tid,why],n)=>`<p><button data-go="${tid}">${n+1}. ${byId(tid).name}</button><br>${why}</p>`).join('')}
+      <h2>All palettes</h2><table><thead><tr><th>Palette</th><th>Rating</th><th>AA light</th><th>AA dark</th></tr></thead><tbody>${[...SEEDS,ORIGINAL].map(x=>{const a=summary(x.id,'light'),b=summary(x.id,'dark');return`<tr><td>${x.name}</td><td>${x.r?avg(x):'not rated'}</td><td>${a.aa}/${a.all}</td><td>${b.aa}/${b.all}</td></tr>`}).join('')}</tbody></table>`;
+  }else{
+    const saved=load('rr-selection',null);
+    panel.innerHTML=head+`<p>Selecting saves this palette, with any colours you changed, in this browser and in <code>design/palette-selection.json</code>. Nothing in the app changes.</p><button class="select" data-do="select">Select this palette</button>`+
+      (saved?`<h2>Your selection: ${saved.name}</h2><p>Tell Claude: <code>Implement palette ${saved.id}</code></p><p>Saved ${new Date(saved.selectedAt).toLocaleString()}${Object.keys(saved.customised).length?' with your colour changes':''}.</p><div class="actions"><button data-do="copyid">Copy that sentence</button><button data-do="download">Download selection JSON</button></div>`:'<p>No palette selected yet.</p>');
+  }
+}
+$('#panel').addEventListener('input',e=>{
+  const row=e.target.closest('.tok');if(!row)return;
+  const v=e.target.value.trim().toLowerCase(),valid=/^#[0-9a-f]{6}$/.test(v),[picker,text]=row.querySelectorAll('input');
+  text.setAttribute('aria-invalid',!valid);
+  if(!valid)return;
+  if(e.target===picker)text.value=v;else picker.value=v;
+  ((S.edits[S.id]??={})[S.mode]??={})[row.dataset.k]=v;save('rr-edits',S.edits);
+  buildStage();renderList();
+});
+$('#panel').addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');if(go)return choose(go.dataset.go);
+  const b=e.target.closest('[data-do]');if(!b)return;
+  const act=b.dataset.do,id=S.id;
+  if(act==='reset'){delete S.edits[id];save('rr-edits',S.edits);update();toast('Palette reset')}
+  if(act==='copy')copy(tokens(id)[b.closest('.tok').dataset.k]);
+  if(act==='css'){const css=exportCss(id);download(`roofray-${id}.css`,css,'text/css');copy(css,'CSS downloaded and copied')}
+  if(act==='json'){download(`roofray-${id}.tokens.json`,JSON.stringify(exportJson(id),null,2),'application/json');toast('JSON tokens downloaded')}
+  if(act==='select')select();
+  if(act==='copyid')copy('Implement palette '+load('rr-selection').id);
+  if(act==='download')download('palette-selection.json',JSON.stringify(load('rr-selection'),null,2),'application/json');
+});
+const kebab=k=>k.replace(/([a-z])([A-Z0-9])/g,'$1-$2').toLowerCase();
+function exportCss(id){
+  const block=(sel,m)=>`${sel} {\n${Object.entries(tokens(id,m)).map(([k,v])=>`  --rr-${kebab(k)}: ${v};`).join('\n')}\n}`;
+  const sc=scales(id),ramp=sc?'\n:root {\n'+Object.entries(sc).flatMap(([n,r])=>Object.entries(r).map(([k,v])=>`  --rr-${n}-${k}: ${v};`)).join('\n')+'\n}':'';
+  return `/* RoofRay palette: ${byId(id).name} (${id}) */\n${block(':root','light')}\n${block(':root.dark','dark')}${ramp}\n`;
+}
+function exportJson(id){
+  const group=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{$type:'color',$value:v}]));
+  return{name:byId(id).name,id,light:group(tokens(id,'light')),dark:group(tokens(id,'dark')),scales:scales(id)&&Object.fromEntries(Object.entries(scales(id)).map(([n,r])=>[n,group(r)])),fixedRoofData:group({excellent:'#1faa4b',good:'#ffd21f',low:'#e53935',blocked:'#6b7280'})};
+}
+function download(name,text,type){const a=el('a',{href:URL.createObjectURL(new Blob([text],{type})),download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function copy(text,message){
+  try{await navigator.clipboard.writeText(text)}catch{const a=el('textarea');a.value=text;document.body.append(a);a.select();const done=document.execCommand('copy');a.remove();if(!done)return toast('Copy blocked by the browser. Value: '+text.slice(0,60))}
+  toast(message||'Copied '+(text.length<40?text:''));
+}
+async function select(){
+  const id=S.id,sel={id,name:byId(id).name,selectedAt:new Date().toISOString(),modeViewed:S.mode,customised:S.edits[id]||{},tokens:{light:tokens(id,'light'),dark:tokens(id,'dark')}};
+  save('rr-selection',sel);
+  let onDisk=false;try{onDisk=(await fetch('/selection',{method:'POST',body:JSON.stringify(sel)})).ok}catch{}
+  renderPanel();toast(`${sel.name} selected${onDisk?' and written to design/palette-selection.json':'; saved in this browser only'}`);
+}
+
+/* ---------- controls ---------- */
+function update(){
+  for(const [attr,val] of [['view',S.view],['mode',S.mode],['device',S.device]])document.querySelectorAll(`[data-${attr}]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===val));
+  $('#original').setAttribute('aria-pressed',S.original);$('#split').setAttribute('aria-pressed',S.split);$('#against').hidden=!S.split;
+  buildStage();renderList();renderPanel();
+}
+for(const [sel,key] of [['#views','view'],['#modes','mode'],['#devices','device']])$(sel).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset[key];remember();update()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){S.tab=b.dataset.tab;remember();renderPanel()}};
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+$('#original').onclick=()=>{S.original=!S.original;update()};
+$('#split').onclick=()=>{S.split=!S.split;update()};
+$('#against').innerHTML=[ORIGINAL,...PALETTES].map(p=>`<option value="${p.id}">Compare with ${p.name}</option>`).join('');
+$('#against').onchange=e=>{S.against=e.target.value;update()};
+function maximise(on){$('#stage').classList.toggle('max',on);fit()}
+$('#full').onclick=async()=>{const stage=$('#stage');maximise(true);try{await stage.requestFullscreen()}catch{}toast('Press Esc to leave fullscreen')};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)maximise(false)});
+function keys(e){
+  if(e.key==='Escape')return maximise(false);
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.target.closest?.('input,select,textarea,[role=slider],[role=tab],dialog'))return;
+  if(e.key==='ArrowRight'){e.preventDefault();step(1)}
+  if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
+}
+document.addEventListener('keydown',keys);
+update();
+</script>
+</body>
+</html>
