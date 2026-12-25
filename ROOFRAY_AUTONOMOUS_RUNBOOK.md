@@ -357,3 +357,9 @@ empty space at the sides.
 - Fixed after a browser check at 320 to 2560 px: the tower's note no longer runs off windows under 1,200 px, the day
   controls keep one height on phones, the closing sun stands above its heading at 320 px, and the plan shown without 3D
   fits beside the text. Checked in Chrome only.
+
+
+## Gemini production configuration repair (2026-12-26)
+- Live Worker health reported a configured API key and `gemini-2.5-flash`; a sample Solar Buddy question returned MODEL_UNAVAILABLE (provider HTTP 404).
+- Google recommends newer models; align both Wrangler production and preview vars with the existing application default `gemini-3.5-flash-lite`. Keep the secret unchanged. Added deterministic model parity assertions to the existing advisor suite.
+- Offline configuration regression: both checks failed before and passed after. Full app/build tests were unavailable in the remote connector workspace. Production deployment and generation verification require owner approval.

@@ -11,13 +11,13 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
-    "GEMINI_MODEL": "gemini-2.5-flash"
+    "GEMINI_MODEL": "gemini-3.5-flash-lite"
   },
   // Branch preview builds (`wrangler preview`) need their own copy of the vars. No API key is
   // given to previews, so the AI advisor reports itself as not set up there.
   "previews": {
     "vars": {
-      "GEMINI_MODEL": "gemini-2.5-flash"
+      "GEMINI_MODEL": "gemini-3.5-flash-lite"
     }
   },
   "observability": {
