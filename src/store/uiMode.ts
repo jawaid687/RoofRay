@@ -2,7 +2,7 @@ import { usePreferencesStore, UiMode } from './usePreferencesStore';
 import { useSolarStore } from './useSolarStore';
 import { useGuidanceStore } from './useGuidanceStore';
 
-export const WORKSPACE_TABS = ['planner', 'manual', 'analytics', 'advisor', 'rationale'] as const;
+export const WORKSPACE_TABS = ['planner', 'manual', 'analytics', 'rationale', 'advisor'] as const;
 export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
 
 /** Simple hides only the engineering tools; every other tab is shared by both views. */

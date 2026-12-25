@@ -26,8 +26,9 @@ import { useChosen } from '../../store/usePlanChoices';
  * body sits in a section of the bottom sheet instead, opened from the sheet's title row.
  */
 export function ViewportControls() {
-  // Open beside a wide 3D view, folded on a narrow one so it does not hide the roof.
-  const [isExpanded, setIsExpanded] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches);
+  // Folded until asked for, so the roof and its sun map are what the person sees.
+  const [isExpanded, setIsExpanded] = useState(false);
+  const buildingChosen = useChosen().building;
 
   return (
     <div
@@ -45,6 +46,11 @@ export function ViewportControls() {
       </div>
 
       {/* Minimised: one button with the time, which brings the card back */}
+      {!isExpanded && buildingChosen && (
+        <div data-testid="folded-key" className="hidden lg:block w-72 max-w-full pointer-events-auto glass-panel bg-surface-1/95 rounded-xl shadow-xl empty:hidden has-[>:empty]:hidden">
+          <SunKey compact />
+        </div>
+      )}
       {!isExpanded && (
         <SunControlsToggle expanded={false} onToggle={() => setIsExpanded(true)} className="shadow-xl pointer-events-auto" />
       )}

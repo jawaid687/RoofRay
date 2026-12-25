@@ -72,8 +72,8 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
     { id: 'planner', label: t.app.plannerTab, icon: <Building2 className="w-3.5 h-3.5" /> },
     { id: 'manual', label: t.app.manualTab, icon: <MousePointer className="w-3.5 h-3.5" /> },
     { id: 'analytics', label: t.app.analyticsTab, icon: <BarChart3 className="w-3.5 h-3.5" /> },
-    { id: 'advisor', label: t.app.aiAdvisorTab, icon: <MessageCircle className="w-3.5 h-3.5" /> },
     { id: 'rationale', label: t.app.rationaleTab, icon: <HelpCircle className="w-3.5 h-3.5" /> },
+    { id: 'advisor', label: t.app.aiAdvisorTab, icon: <MessageCircle className="w-3.5 h-3.5" /> },
   ].filter((item) => isTabVisible(item.id as WorkspaceTab, uiMode)) as TabItem<WorkspaceTab>[];
 
   const handleTabChange = (tab: WorkspaceTab) => {

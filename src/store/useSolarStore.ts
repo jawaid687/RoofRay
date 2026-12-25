@@ -599,7 +599,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     showHeatmap: true,
     showShadows: true,
     showObstacles: true,
-    showSunPath: true,
+    // On a phone the arc crosses the roof itself, so it starts off there; the sun panel turns it on.
+    showSunPath: !(typeof window !== 'undefined' && window.matchMedia?.('(max-width: 1023px)').matches),
     showCompass: true,
 
     isPlayingDay: false,

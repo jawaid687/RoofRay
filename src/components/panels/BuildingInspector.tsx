@@ -45,20 +45,11 @@ export function BuildingPicker({ error }: { error: string | null }) {
         <p id="planner-building-error" role="alert" className="text-xs text-danger">{error}</p>
       )}
       {building && (
-        <dl data-testid="building-facts" className="grid grid-cols-3 gap-2 text-center">
-          {[
-            [t.visual.width, `${building.width} m`],
-            [t.visual.length, `${building.length} m`],
-            [t.visual.height, `${building.height} m`],
-            [t.visual.roofArea, `${roofArea(building.width, building.length)} m²`],
-            [t.visual.obstacles, String(building.roofObstacles.length)],
-          ].map(([label, value]) => (
-            <div key={label} className="min-w-0 rounded-lg bg-surface-1 border border-default p-2">
-              <dt className="text-[11px] text-muted leading-snug">{label}</dt>
-              <dd className="text-sm font-bold text-primary tabular-nums">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <p data-testid="building-facts" className="text-xs text-secondary tabular-nums">
+          {t.visual.roofArea} <strong className="text-primary">{roofArea(building.width, building.length)} m²</strong>
+          {' · '}
+          {t.visual.obstacles} <strong className="text-primary">{building.roofObstacles.length}</strong>
+        </p>
       )}
       <p className="text-[11px] text-muted">{t.visual.samples}</p>
     </div>

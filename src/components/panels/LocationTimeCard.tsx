@@ -12,6 +12,9 @@ import {
 } from 'lucide-react';
 
 /** City choice: the only location input most people need. */
+/** Geometry check sites: still valid in links and saved projects, not offered to owners. */
+const HIDDEN_PRESETS = ['equator', 'cancer'];
+
 export function LocationPicker() {
   const { t } = useLanguage();
   const location = useSolarStore((s) => s.location);
@@ -45,7 +48,7 @@ export function LocationPicker() {
       >
         {!chosen && <option value="">{t.visual.chooseLocation}</option>}
         <optgroup label={t.locationTime.bdDivisionsLabel}>{CITY_PRESETS.filter((c) => c.country === 'Bangladesh').map(option)}</optgroup>
-        <optgroup label={t.locationTime.globalSitesLabel}>{CITY_PRESETS.filter((c) => c.country !== 'Bangladesh').map(option)}</optgroup>
+        <optgroup label={t.locationTime.globalSitesLabel}>{CITY_PRESETS.filter((c) => c.country !== 'Bangladesh' && (!HIDDEN_PRESETS.includes(c.id) || c.id === presetId)).map(option)}</optgroup>
         {chosen && !presetId && (
           <option value="custom">{localizeCity(location.city, t)} ({t.locationTime.customLocation})</option>
         )}

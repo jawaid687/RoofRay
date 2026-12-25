@@ -49,7 +49,7 @@ export function runPlannerChoiceTests() {
   const place = render(LocationPicker);
   const building = render(BuildingPicker, { error: null });
   assert(!/°/.test(place), 'Simple shows no coordinates');
-  assert(/Width/.test(building) && /Height/.test(building) && /m²/.test(building), 'A chosen building shows its dimensions');
+  assert(/Roof area/.test(building) && /m²/.test(building) && !/Height/.test(building), 'A chosen building shows its roof area in one line');
   const flow = render(SimpleFlow);
   assert(flow.includes('planner-consumption') && flow.includes('data-testid="generate-layout"') && flow.includes('planner-location'), 'Choosing, checking and designing are on one page');
 
