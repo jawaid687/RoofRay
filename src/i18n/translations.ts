@@ -173,6 +173,8 @@ export interface TranslationSchema {
     analyticsTab: string;
     rationaleTab: string;
     aiAdvisorTab: string;
+    skipToPlanner: string;
+    sceneLabel: string;
     workspaceTabs: string;
     uiModeLabel: string;
     uiModeSimple: string;
@@ -1520,6 +1522,8 @@ export const translations: Record<Language, TranslationSchema> = {
       analyticsTab: 'Economics',
       rationaleTab: 'Why Plan',
       aiAdvisorTab: 'Solar Buddy',
+      skipToPlanner: 'Skip to planner',
+      sceneLabel: '3D view of the sample buildings and their roofs',
       workspaceTabs: 'Workspace sections',
       uiModeLabel: 'View mode',
       uiModeSimple: 'Simple',
@@ -2807,7 +2811,7 @@ export const translations: Record<Language, TranslationSchema> = {
     },
     buildingSwitch: {
       title: 'Switch buildings?',
-      description: 'Save your current panel layout before opening another building.',
+      description: 'Your current panel layout will be saved before the other building opens.',
       saveAndSwitch: 'Save & Switch',
       stayHere: 'Stay Here',
       saveFailed: 'Your layout could not be saved for this switch. It is still open here.',
@@ -2986,6 +2990,8 @@ export const translations: Record<Language, TranslationSchema> = {
       analyticsTab: 'অর্থনীতি',
       rationaleTab: 'কেন এই পরিকল্পনা',
       aiAdvisorTab: 'সোলার বন্ধু',
+      skipToPlanner: 'প্ল্যানারে যান',
+      sceneLabel: 'নমুনা ভবন ও ছাদের ৩ডি দৃশ্য',
       workspaceTabs: 'কাজের বিভাগ',
       uiModeLabel: 'দেখার ধরন',
       uiModeSimple: 'সহজ',
@@ -4273,7 +4279,7 @@ export const translations: Record<Language, TranslationSchema> = {
     },
     buildingSwitch: {
       title: 'অন্য ভবনে যাবেন?',
-      description: 'অন্য ভবন খোলার আগে বর্তমান প্যানেল বিন্যাসটি সংরক্ষণ করুন।',
+      description: 'অন্য ভবন খোলার আগে আপনার বর্তমান প্যানেল বিন্যাস সংরক্ষণ করা হবে।',
       saveAndSwitch: 'সংরক্ষণ করে বদলান',
       stayHere: 'এখানেই থাকুন',
       saveFailed: 'এই পরিবর্তনের জন্য প্যানেল বিন্যাসটি সংরক্ষণ করা যায়নি। বিন্যাসটি এখানেই খোলা আছে।',

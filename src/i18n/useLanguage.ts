@@ -44,3 +44,11 @@ export const useLanguage = create<LanguageStore>((set) => ({
     });
   },
 }));
+
+/** Screen readers pronounce the page by this attribute, so it follows the language shown. */
+function declareLanguage(language: Language) {
+  if (typeof document !== 'undefined' && document.documentElement) document.documentElement.lang = language;
+}
+
+declareLanguage(initialLanguage);
+useLanguage.subscribe((state) => declareLanguage(state.language));

@@ -1,5 +1,6 @@
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { usePlannerStore } from '../../store/usePlannerStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { localizeStoreMessage } from '../../i18n/localize';
 import { CUSTOM_EMISSION_SOURCE } from '../../calculations/emissions';
@@ -127,6 +128,16 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
               pct: Math.round((energy.annualGenerationKWh / needTargetShortfall.targetAnnualKWh) * 1000) / 10,
             })}
           />
+        )}
+        {isOutdated && (
+          <button
+            type="button"
+            data-testid="regenerate-outdated"
+            onClick={() => usePlannerStore.getState().generate()}
+            className="px-3 py-1.5 max-lg:min-h-11 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 text-xs font-bold"
+          >
+            {t.optimization.regenerateLayout}
+          </button>
         )}
         <div className="ml-auto">
           <SegmentedControl

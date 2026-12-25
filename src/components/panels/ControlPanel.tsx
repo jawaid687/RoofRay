@@ -86,6 +86,8 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
 
   return (
     <aside
+      id="planner-panel"
+      tabIndex={-1}
       className={`workspace-panel ${
         variant === 'sheet'
           ? 'flex-1 min-h-0'

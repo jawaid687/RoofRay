@@ -60,7 +60,7 @@ export function EnergyDemandCard() {
         <div className="flex items-center justify-between text-xs text-secondary">
           <span>{t.energyDemand.annualConsumption}</span>
           <span className="font-bold font-mono text-accent">
-            {(monthlyConsumptionKWh * 12).toLocaleString()} {t.common.kwhPerYear}
+            {invalid ? '—' : `${(monthlyConsumptionKWh * 12).toLocaleString()} ${t.common.kwhPerYear}`}
           </span>
         </div>
       </div>

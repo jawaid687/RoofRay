@@ -185,6 +185,10 @@ export function App() {
 
   return (
     <div className="app-shell fixed inset-0 w-screen flex flex-col bg-bg text-primary overflow-hidden font-sans">
+      <a href="#planner-panel" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[80] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950">
+        {t.app.skipToPlanner}
+      </a>
+      <h1 className="sr-only">RoofRay</h1>
       {/* Top Application Navigation Bar */}
       <Header />
 
@@ -196,7 +200,9 @@ export function App() {
         {/* 3D Interactive Viewport: left on wide and landscape screens, full size under the sheet on portrait ones */}
         <div ref={setViewport} className="workspace-viewport relative overflow-hidden bg-bg">
           {/* Three.js R3F 3D Canvas */}
-          <Scene />
+          <div role="img" aria-label={t.app.sceneLabel} className="absolute inset-0">
+            <Scene />
+          </div>
 
           {overlays.cameraReset === 'chip' && <CameraResetChip />}
 

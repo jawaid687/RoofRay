@@ -53,6 +53,7 @@ import { runCritiqueLayoutTests } from '../../tests/critiqueLayout.test';
 import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
 import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
 import { runCritiqueAdaptTests } from '../../tests/critiqueAdapt.test';
+import { runCritiqueHardenTests } from '../../tests/critiqueHarden.test';
 import { runDemoDefaultsTests } from '../../tests/demoDefaults.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
@@ -263,6 +264,11 @@ async function runUnitTests() {
 
   const critiqueAdaptResults = runCritiqueAdaptTests();
   if (critiqueAdaptResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueHardenResults = runCritiqueHardenTests();
+  if (critiqueHardenResults.failed > 0) {
     process.exit(1);
   }
 
