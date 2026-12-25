@@ -5,6 +5,7 @@ import { generateSolarRecommendation } from '../../calculations/recommendation';
 import { CheckCircle2, AlertOctagon, Cpu, HelpCircle, Building2, AlertTriangle, ArrowRight, Grid2x2, House, PanelTop, PlugZap, Sun, Zap, type LucideIcon } from 'lucide-react';
 import { Badge, ChartCard, Columns, Donut, Legend, Pictogram, SplitBar, Stat } from '../charts';
 import { panelDetail } from '../../utils/detailView';
+import { ROOF_COLORS } from '../../utils/roofColors';
 
 interface RecommendationCardProps {
   onNavigateToPlanner?: () => void;
@@ -75,13 +76,15 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
   }
 
   const roof = [
-    { label: visual.excellent, value: analysis.excellentArea, color: 'var(--chart-good)' },
-    { label: visual.good, value: analysis.goodArea, color: '#C98500' },
-    { label: visual.low, value: analysis.poorArea, color: '#64748B' },
-    { label: visual.blocked, value: analysis.obstacleArea, color: '#E66767' },
+    { label: visual.excellent, value: analysis.excellentArea, color: ROOF_COLORS.excellent },
+    { label: visual.good, value: analysis.goodArea, color: ROOF_COLORS.good },
+    { label: visual.low, value: analysis.poorArea, color: ROOF_COLORS.low },
+    { label: visual.blocked, value: analysis.obstacleArea, color: ROOF_COLORS.blocked },
   ];
   const rest = analysis.totalRoofArea - roof.reduce((sum, r) => sum + r.value, 0);
-  const slices = [...roof, { label: visual.other, value: Math.max(0, rest), color: 'var(--chart-other)' }].map((r) => ({
+  const parts = [...roof, { label: visual.other, value: Math.max(0, rest), color: 'var(--chart-other)' }];
+  const slices = parts.map((r) => ({
+    label: r.label,
     value: r.value,
     color: r.color,
     tip: `${r.label}\n${num(r.value)} m² · ${Math.round((r.value / analysis.totalRoofArea) * 100)}%`,
@@ -120,7 +123,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
 
       <ChartCard icon={House} title={visual.titles.roof} note={visual.notes.roof}>
         <SplitBar slices={slices} />
-        <Legend items={roof} />
+        <Legend items={slices.filter((s) => s.value > 0)} />
       </ChartCard>
 
       <div className="grid grid-cols-2 gap-2">
@@ -139,7 +142,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
         </ChartCard>
       </div>
 
-      <ChartCard icon={AlertOctagon} title={visual.titles.shade} note={visual.notes.shade}>
+      <ChartCard icon={AlertOctagon} title={visual.titles.shade} note={visual.notes.shade} aside={<span data-testid="shade-peak" className="text-xs text-muted tabular-nums">0–{Math.max(0, ...panels.map((p) => p.shadeLossPercent ?? 0)).toFixed(0)}%</span>}>
         <Columns
           columns={panels.map((p) => ({
             value: p.shadeLossPercent ?? 0,

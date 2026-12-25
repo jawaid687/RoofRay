@@ -1,3 +1,4 @@
+import { ROOF_COLORS } from '../../utils/roofColors';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { RotateCcw } from 'lucide-react';
@@ -80,7 +81,7 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
         {heatmapMode === 'live' ? (
           <div className="space-y-1.5 font-mono text-xs">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.excellent }}></span>
               <span className="text-secondary font-sans">{t.heatmapLegend.litBySun}</span>
               <span className="text-success ml-auto font-mono text-xs">
                 {liveShading ? `${liveShading.litCellsCount} ${t.planner.expert.cells}` : t.heatmapLegend.unobstructed}
@@ -88,7 +89,7 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.low }}></span>
               <span className="text-secondary font-sans">{t.heatmapLegend.inShadow}</span>
               <span className="text-danger ml-auto font-mono text-xs">
                 {liveShading ? `${liveShading.shadedCellsCount} ${t.planner.expert.cells}` : t.heatmapLegend.occluded}
@@ -96,7 +97,7 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm bg-slate-600 border border-slate-500"></span>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.blocked }}></span>
               <span className="text-secondary font-sans">{t.heatmapLegend.rooftopObstacle}</span>
               <span className="text-secondary ml-auto font-mono text-xs">{t.heatmapLegend.blocked}</span>
             </div>
@@ -123,7 +124,7 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             </div>
 
             <div className="flex items-center gap-2 pt-1 border-t border-default">
-              <span className="w-2.5 h-2.5 rounded-sm bg-slate-600 border border-slate-500"></span>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.blocked }}></span>
               <span className="text-secondary font-sans">{t.heatmapLegend.rooftopObstacle}</span>
               <span className="text-secondary ml-auto font-mono text-xs">{t.heatmapLegend.blocked}</span>
             </div>
@@ -140,26 +141,26 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             )}
 
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>
-              <span className="text-secondary font-sans">{t.heatmapLegend.excellentExposure}</span>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.excellent }}></span>
+              <span className="text-secondary font-sans">{t.visual.excellent}</span>
               <span className="text-secondary ml-auto font-mono text-xs">≥ 80%</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm bg-accent"></span>
-              <span className="text-secondary font-sans">{t.heatmapLegend.goodExposure}</span>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.good }}></span>
+              <span className="text-secondary font-sans">{t.visual.good}</span>
               <span className="text-secondary ml-auto font-mono text-xs">60–79%</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>
-              <span className="text-secondary font-sans">{t.heatmapLegend.poorShaded}</span>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.low }}></span>
+              <span className="text-secondary font-sans">{t.visual.low}</span>
               <span className="text-secondary ml-auto font-mono text-xs">&lt; 60%</span>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm bg-slate-600 border border-slate-500"></span>
-              <span className="text-secondary font-sans">{t.heatmapLegend.obstacleZone}</span>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.blocked }}></span>
+              <span className="text-secondary font-sans">{t.visual.blocked}</span>
               <span className="text-secondary ml-auto font-mono text-xs">{t.heatmapLegend.blocked}</span>
             </div>
 

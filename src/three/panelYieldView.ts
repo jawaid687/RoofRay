@@ -34,8 +34,8 @@ export function getRelativeYield(annualKWh: number | undefined, bestKWh: number)
   return Math.max(0, Math.min(1, (r - YIELD_SCALE_FLOOR) / (1 - YIELD_SCALE_FLOOR)));
 }
 
-/** Red (low) -> amber -> green (best). Same stops as the legend gradient. */
-export const YIELD_COLOR_STOPS = ['#ef4444', '#f59e0b', '#22c55e'] as const;
+/** One hue, pale (low) to deep (best), so it cannot be read as the sun map. Same stops as the legend. */
+export const YIELD_COLOR_STOPS = ['#bae6fd', '#3b82f6', '#1e3a8a'] as const;
 
 export function getYieldColor(t: number): THREE.Color {
   const stops = YIELD_COLOR_STOPS.map((c) => new THREE.Color(c));

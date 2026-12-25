@@ -174,7 +174,7 @@ export async function runVisualUiTests() {
   const brief = toHtml(h(SunKey, { compact: true }));
   stores.forEach((store, n) => Object.assign(store.getInitialState(), kept[n]));
   assert((key.match(/aria-pressed="true"/g) ?? []).length === 1 && (key.match(/aria-pressed="false"/g) ?? []).length === 1, 'The switch has two sides with one selected');
-  assert(['Excellent Exposure', 'Good Exposure', 'Obstacle Zone'].every((t) => brief.includes(t)) && !brief.includes('Annual Average') && !brief.includes('Recommended Zone') && key.includes('Annual Average'), 'The key that opens by itself is short, so it does not cover the roof');
+  assert(['Excellent sun', 'Good sun', 'Blocked by objects'].every((t) => brief.includes(t)) && !brief.includes('Annual Average') && !brief.includes('Recommended Zone') && key.includes('Annual Average'), 'The key that opens by itself is short, so it does not cover the roof');
 
   // Coming back to the Planner must not wipe the panel colours of a generated layout.
   useSolarStore.setState({ placedPanels: [{ id: 'p', annualKWh: 400 }] as any });

@@ -1,3 +1,4 @@
+import { ROOF_COLORS } from '../utils/roofColors';
 import { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { Building, SolarAnalysisResult } from '../types';
@@ -49,14 +50,14 @@ export function RoofHeatmap({ building, analysis }: RoofHeatmapProps) {
     const colors = new Float32Array(count * 3);
 
     // Color swatches
-    const colorLit = new THREE.Color('#10b981');      // Emerald Green
-    const colorShaded = new THREE.Color('#ef4444');   // Crimson Red
-    const colorObstacle = new THREE.Color('#475569'); // Slate Grey
+    const colorLit = new THREE.Color(ROOF_COLORS.excellent);
+    const colorShaded = new THREE.Color(ROOF_COLORS.low);
+    const colorObstacle = new THREE.Color(ROOF_COLORS.blocked);
 
     const colorMap = {
-      excellent: new THREE.Color('#10b981'), // Green >= 80%
-      good: new THREE.Color('#f59e0b'),      // Amber 60-80%
-      poor: new THREE.Color('#ef4444'),      // Red < 60%
+      excellent: new THREE.Color(ROOF_COLORS.excellent), // >= 80%
+      good: new THREE.Color(ROOF_COLORS.good),           // 60-80%
+      poor: new THREE.Color(ROOF_COLORS.low),            // < 60%
       obstacle: colorObstacle,
     };
 
