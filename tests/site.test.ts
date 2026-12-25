@@ -96,7 +96,7 @@ export async function runSiteTests() {
   assert(/:root\.dark \.site \.prose pre \{[^}]*background: var\(--concrete-lit\); color: var\(--ink\)/.test(siteCss), 'Site: code boxes stay readable in dark mode');
   const lightBands = /:root:not\(\.dark\) \.site :is\(([^{]*)\) \{[^}]*background: var\(--concrete\)/.exec(siteCss)?.[1] ?? '';
   assert(['.handover', '.ledger-shade', '.steps > li:nth-child(2)', '.steps > .steps-answer'].every((band) => lightBands.includes(band)), 'Site: the inner pages have no dark bands in light mode');
-  assert(/:root\.dark \.site :is\(\.docfigure, \.model-plan\) \.siteplan \{ background:/.test(siteCss), 'Site: the plan drawings are not a light slab in dark mode');
+  assert(/:root\.dark \.site :is\(\.docfigure, \.model-plan, \.shade-plan, \.steps\) \.siteplan \{ background:/.test(siteCss), 'Site: the plan drawings are not a light slab in dark mode');
   // The theme is set before the first paint, by the same rule as the store
   const boot = /<script data-boot="theme">([\s\S]*?)<\/script>/.exec(readSource('index.html'))?.[1] ?? '';
   const booted = (saved: string | null, search: string, blocked = false) => {
@@ -109,8 +109,16 @@ export async function runSiteTests() {
   assert(boot !== '' && booted('{"theme":"dark"}', '') === 'true #121513' && booted(null, '') === 'false #ffffff' && booted('{"theme":"dark"}', '?theme=light') === 'false #ffffff' && booted(null, '?theme=dark') === 'true #121513' && booted('not json', '') === 'false #ffffff' && booted(null, '?theme=dark', true) === 'true #121513', 'Site: the saved theme is applied before the first paint');
   assert(/<meta name="theme-color" content="#ffffff"/.test(readSource('index.html')) && readSource('src/store/startTheme.ts').includes('theme-color'), 'Site: the browser bar follows the theme');
   assert(/:root:not\(\.dark\) \.site \.prose aside \{ background: var\(--concrete-lit\)/.test(siteCss), 'Site: docs side notes are light in light mode');
-  assert(/:root\.dark \.site \.pageend \{[^}]*background: var\(--shade\)/.test(siteCss), 'Site: the closing band of inner pages is dark in dark mode');
-  assert(readSource('src/site/drawings/YearArches.tsx').includes('className="arch-empty"') && /:root\.dark \.site \.arch-empty \{ fill:/.test(siteCss), 'Site: unfilled parts of the yearly chart show on the dark band');
+  // Dark mode: the bands sit on the system page colour, parted by the seam line, not on greens of their own
+  const darkBands = /:root\.dark \.site :is\(([^{]*)\) \{ background: var\(--concrete\); \}/.exec(siteCss)?.[1] ?? '';
+  assert(['.shade', '.answer', '.handover', '.ledger-shade', '.steps > li:nth-child(2)', '.steps > .steps-answer', '.pageend'].every((band) => darkBands.includes(band)), 'Site: in dark mode the bands use the page colour');
+  assert(readSource('src/site/drawings/YearArches.tsx').includes('className="arch-empty"') && /:root\.dark \.site \.arch-empty \{ fill: var\(--concrete-lit\); \}/.test(siteCss), 'Site: unfilled parts of the yearly chart stay quiet in dark mode');
+  assert(/:root:not\(\.dark\) \.site \.arch-empty \{ fill: var\(--concrete-lit\); \}/.test(siteCss) && /:root:not\(\.dark\) \.site \.arch-use \{ stroke: var\(--ink\); \}/.test(siteCss) && readSource('src/site/drawings/YearArches.tsx').includes('className="arch-use"'), 'Site: in light mode the chart has pale unfilled parts and a line that still shows');
+  assert(/:is\(\.shade-now b, \.answer-statement strong\) \{[^}]*text-decoration-color: var\(--sun\)/.test(siteCss) && !/:is\(\.shade-now b, \.answer-statement strong\) \{[^}]*gradient/.test(siteCss), 'Site: figures are underlined, not painted over');
+  assert(/:root:not\(\.dark\) \.site \.shade-plan svg \{ background: var\(--concrete-lit\); \}/.test(siteCss), 'Site: the December map is not a dark slab in light mode');
+  assert(/:root:not\(\.dark\) \.site :is\(\.spots, \.doors\) \{ background: #f7fbf9; \}/.test(siteCss), 'Site: alternate light sections carry the palette surface');
+  assert(/:root\.dark \.site \{[^}]*--primary: #fbc044;[^}]*--on-primary: #19201d;/.test(siteCss), 'Site: the main button is yellow in dark mode');
+  assert(![siteCopy.en.arches.caption, siteCopy.bn.arches.caption].some((c) => /white|সাদা/i.test(c)), 'Site: the chart caption names no line colour, which differs by theme');
 
   // Both languages
   assert(shape(siteCopy.en).join() === shape(siteCopy.bn).join(), 'Site: English and Bangla pages have the same parts');

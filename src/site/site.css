@@ -435,18 +435,24 @@ html:has(body.site-mode) { scrollbar-color: #41554d #ffffff; scrollbar-width: au
 /* Light: the bands under the first screen are white, with yellow kept as a mark behind the figures */
 :root:not(.dark) .site :is(.shade, .answer, .handover, .ledger-shade, .steps > li:nth-child(2), .steps > .steps-answer) { --on-shade: var(--ink); --on-shade-soft: var(--ink-soft); background: var(--concrete); color: var(--ink); }
 :root:not(.dark) .site :is(.shade, .answer, .handover, .ledger-shade, .steps > li:nth-child(2), .steps > .steps-answer) :focus-visible { outline-color: var(--ink); }
-:root:not(.dark) .site :is(.shade-now b, .answer-statement strong) { color: var(--ink); background: linear-gradient(transparent 64%, var(--sun) 64%); }
+:root:not(.dark) .site :is(.shade-now b, .answer-statement strong) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: .12em; text-underline-offset: .28em; }
 :root:not(.dark) .site .noons button { background: var(--concrete-lit); }
 :root:not(.dark) .site .noons button:hover { background: var(--line); }
 :root:not(.dark) .site .noons button[aria-pressed='true'] { background: var(--sun); }
 :root:not(.dark) .site .arches-row { border-bottom-color: var(--line); }
 :root:not(.dark) .site .prose aside { background: var(--concrete-lit); color: var(--ink); }
 :root:not(.dark) .site .ledger-shade dl > div { border-color: var(--line); }
+:root:not(.dark) .site .arch-empty { fill: var(--concrete-lit); }
+:root:not(.dark) .site .arch-use { stroke: var(--ink); }
+:root:not(.dark) .site .shade-plan svg { background: var(--concrete-lit); }
+:root:not(.dark) .site .shade-plan .siteplan-shadow { fill-opacity: .6; }
+/* Every other section takes the palette's surface, so they part without a band */
+:root:not(.dark) .site :is(.spots, .doors) { background: #f7fbf9; }
 /* White paper on a white band needs an edge */
 :root:not(.dark) .site .sheet-page { border: 1px solid var(--line); }
 
 /* Dark: the same materials after sunset */
-:root.dark .site { --concrete: #121513; --concrete-lit: #222524; --marble: #1a1e1c; --ink: #eaf3ee; --ink-soft: #c4cdc8; --line: #373c3a; --primary: #cce5db; --primary-hover: #daf4ea; --on-primary: #141414; --shade: #1d2e28; --lake: #31453d; --color-accent: 234 243 238; --seam: 1px solid var(--line); }
+:root.dark .site { --concrete: #121513; --concrete-lit: #222524; --marble: #1a1e1c; --ink: #eaf3ee; --ink-soft: #c4cdc8; --line: #373c3a; --primary: #fbc044; --primary-hover: #ffd475; --on-primary: #19201d; --shade: #1d2e28; --lake: #31453d; --color-accent: 234 243 238; --seam: 1px solid var(--line); }
 :root.dark body.site-mode { background: #121513; }
 :root.dark:has(body.site-mode) { scrollbar-color: #4f675e #121513; color-scheme: dark; }
 :root.dark .site .hero-scene::after { background: linear-gradient(90deg, rgb(18 21 19 / .97) 0 28%, rgb(18 21 19 / .8) 40%, transparent 54%); }
@@ -455,11 +461,15 @@ html:has(body.site-mode) { scrollbar-color: #41554d #ffffff; scrollbar-width: au
 :root.dark .site .docsearch input::placeholder { color: var(--ink-soft); }
 :root.dark .site .prose pre { background: var(--concrete-lit); color: var(--ink); }
 /* Plan drawings: lighter roofs and black shadows, so both still read on a dark ground */
-:root.dark .site :is(.docfigure, .model-plan) .siteplan { background: #2f3633; }
-:root.dark .site .model-plan { background: #2f3633; }
-:root.dark .site :is(.docfigure, .model-plan) .siteplan-roof { fill: #4a5450; }
-:root.dark .site :is(.docfigure, .model-plan) .siteplan-shadow { fill: #050706; fill-opacity: .6; }
-:root.dark .site .arch-empty { fill: #4f675e; }
+:root.dark .site :is(.docfigure, .model-plan, .shade-plan, .steps) .siteplan { background: #2f3633; }
+:root.dark .site :is(.model-plan, .shade-plan svg) { background: #2f3633; }
+:root.dark .site :is(.docfigure, .model-plan, .shade-plan, .steps) .siteplan-roof { fill: #4a5450; }
+:root.dark .site :is(.docfigure, .model-plan, .shade-plan, .steps) .siteplan-shadow { fill: #050706; fill-opacity: .6; }
+:root.dark .site .arch-empty { fill: var(--concrete-lit); }
+/* The bands sit on the page colour, parted by the seam line */
+:root.dark .site :is(.shade, .answer, .handover, .ledger-shade, .steps > li:nth-child(2), .steps > .steps-answer, .pageend) { background: var(--concrete); }
+:root.dark .site .ledger-shade dl > div { border-color: var(--line); }
+:root.dark .site .sheet-page { border: 1px solid var(--line); }
 /* Words that sit on sunlight stay dark */
 :root.dark .site :is(.skip:focus, .noons button[aria-pressed='true'], .prose > ol > li::before, .docsearch li a:hover, .docsearch li a:focus-visible, .docturn a:hover), :root.dark .site ::selection { color: #19201d; }
 
@@ -468,5 +478,6 @@ html:has(body.site-mode) { scrollbar-color: #41554d #ffffff; scrollbar-width: au
 .site .close { color: var(--ink); border-top-color: #dadfdd; }
 .site .pageend { --ink: #19201d; --marble: #fdfffe; --lake: #41554d; color: var(--ink); }
 /* The inner pages' closing band goes dark with the rest; the landing page's sunset stays as it is */
-:root.dark .site .pageend { --ink: #eaf3ee; --marble: #19201d; background: var(--shade); }
+:root.dark .site .pageend { --ink: #eaf3ee; --marble: #19201d; }
+:root.dark .site .pageend .button { background: var(--sun); color: #19201d; }
 :root.dark .site .pageend .button:hover { background: #ffffff; }
