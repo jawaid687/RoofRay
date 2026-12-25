@@ -16,7 +16,7 @@
 
 ## What it does
 
-1. **Pick a roof.** Choose a city and one of eight sample buildings.
+1. **Pick a roof.** Choose a city and one of 30 sample buildings: eight larger ones and 22 houses with flat or sloped roofs.
 2. **See the sun and shade.** Move through the day or the year and watch shadows from roof equipment and
    neighbouring buildings cross the roof.
 3. **Get a panel layout.** RoofRay places panels to meet your electricity use, give the best value, keep the

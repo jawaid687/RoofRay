@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ThreeEvent, useThree } from '@react-three/fiber';
-import { Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { Raycaster, Vector2, type Ray } from 'three';
 import type { OrbitControls } from 'three-stdlib';
 import { useSolarStore } from '../store/useSolarStore';
 import { canEditByHand } from '../store/uiMode';
-import { PlacedPanel } from '../types';
+import { hitRoof } from '../simulation/roofShape';
+import { Building, PlacedPanel } from '../types';
 
 type MovePreview = ReturnType<ReturnType<typeof useSolarStore.getState>['previewPanelMove']>;
 type MoveFeedback =
@@ -15,7 +16,7 @@ type MoveFeedback =
 const DRAG_THRESHOLD_PX = 4;
 const FEEDBACK_DURATION_MS = 4000;
 
-export function usePanelMove(panel: PlacedPanel, roofHeight: number, buildingPosition: readonly [number, number, number]) {
+export function usePanelMove(panel: PlacedPanel, building: Building) {
   const camera = useThree((state) => state.camera);
   const canvas = useThree((state) => state.gl.domElement);
   const controls = useThree((state) => state.controls) as OrbitControls | null;
@@ -41,12 +42,11 @@ export function usePanelMove(panel: PlacedPanel, roofHeight: number, buildingPos
       event.shiftKey || event.ctrlKey || event.metaKey || event.altKey ||
       !canEditByHand()) return;
 
-    const [buildingX, buildingY, buildingZ] = buildingPosition;
-    const roof = new Plane(new Vector3(0, 1, 0), -(buildingY + roofHeight));
-    const intersection = new Vector3();
-    if (!event.ray.intersectPlane(roof, intersection)) return;
-    const grabOffsetX = panel.localX - (intersection.x - buildingX);
-    const grabOffsetZ = panel.localZ - (intersection.z - buildingZ);
+    const onRoof = (ray: Ray) => hitRoof(building, ray.origin.toArray(), ray.direction.toArray());
+    const grabbed = onRoof(event.ray);
+    if (!grabbed) return;
+    const grabOffsetX = panel.localX - grabbed.x;
+    const grabOffsetZ = panel.localZ - grabbed.z;
     const { pointerId, clientX, clientY } = event.nativeEvent;
     const { selectedBuildingId } = useSolarStore.getState();
     const raycaster = new Raycaster();
@@ -80,11 +80,12 @@ export function usePanelMove(panel: PlacedPanel, roofHeight: number, buildingPos
       const y = (pointer.clientY - rect.top) / rect.height;
       if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return null;
       raycaster.setFromCamera(ndc.set(x * 2 - 1, 1 - y * 2), camera);
-      if (!raycaster.ray.intersectPlane(roof, intersection)) return null;
+      const spot = onRoof(raycaster.ray);
+      if (!spot) return null;
       return useSolarStore.getState().previewPanelMove(
         panel.id,
-        intersection.x - buildingX + grabOffsetX,
-        intersection.z - buildingZ + grabOffsetZ,
+        spot.x + grabOffsetX,
+        spot.z + grabOffsetZ,
       );
     };
 

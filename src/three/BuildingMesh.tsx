@@ -23,6 +23,9 @@ import {
   PARAPET_COPING_MATERIAL_PROPS,
 } from './visualAssets';
 import { buildingStyle, facadeTrim } from './buildingStyles';
+import { isColonyHouse } from '../data/colony';
+import { getRoofSolids, getRoofTop } from '../simulation/roofShape';
+import { slopeEdges, slopeSurface } from './panelPose';
 
 /** Height of the light coping cap drawn inside the top of the physical parapet wall. */
 const PARAPET_COPING_M = 0.06;
@@ -93,6 +96,32 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
   const outlineColor = '#0369a1';
   const facadeEmissive = isSelected ? '#38bdf8' : hovered ? '#f59e0b' : '#000000';
   const facadeEmissiveIntensity = isSelected ? 0.06 : hovered ? 0.05 : 0;
+
+  // Colony houses are drawn together by Houses; here they only get what the pointer needs. Hidden
+  // meshes still catch the pointer.
+  const house = isColonyHouse(building);
+  const sloped = useMemo(() => {
+    const shape = getRoofSolids(building);
+    return shape && { walls: shape.walls, surface: slopeSurface(building), edges: slopeEdges(building) };
+  }, [building]);
+  useEffect(() => () => {
+    sloped?.surface.dispose();
+    sloped?.edges.dispose();
+  }, [sloped]);
+  const walls = sloped?.walls ?? { minX: -width / 2, maxX: width / 2, minZ: -length / 2, maxZ: length / 2 };
+  const hover = {
+    onPointerOver: (e: any) => {
+      e.stopPropagation();
+      setHovered(true);
+      setHoveredBuilding(building.id);
+      document.body.style.cursor = 'pointer';
+    },
+    onPointerOut: () => {
+      setHovered(false);
+      setHoveredBuilding(null);
+      document.body.style.cursor = 'default';
+    },
+  };
 
   const handleRoofPointerMove = (e: any) => {
     if (!isSelected) return;
@@ -204,9 +233,11 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
     <group position={[x, y, z]}>
       {/* Main Building Structure */}
       <mesh
-        position={[0, height / 2, 0]}
+        visible={!house}
+        position={[(walls.minX + walls.maxX) / 2, height / 2, (walls.minZ + walls.maxZ) / 2]}
         castShadow
         receiveShadow
+        {...hover}
         onClick={(e) => {
           e.stopPropagation();
           // Re-selecting clears the layout, so ignore orbit drags and clicks on the current building.
@@ -219,19 +250,8 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
           if (viewGesture.isTouch() && dismissInspectedFirst()) return;
           requestBuildingSwitch(building.id);
         }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHovered(true);
-          setHoveredBuilding(building.id);
-          document.body.style.cursor = 'pointer';
-        }}
-        onPointerOut={() => {
-          setHovered(false);
-          setHoveredBuilding(null);
-          document.body.style.cursor = 'default';
-        }}
       >
-        <boxGeometry args={[width, height, length]} />
+        <boxGeometry args={[walls.maxX - walls.minX, height, walls.maxZ - walls.minZ]} />
         {/* Box faces: 0 +X, 1 -X, 2 top, 3 bottom, 4 +Z, 5 -Z */}
         {[0, 1, 4, 5].map((i) => (
           <meshStandardMaterial
@@ -249,18 +269,21 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
       </mesh>
 
       {/* Ground-floor plinth band (decorative, not a shading occluder) */}
-      <mesh position={[0, 0.45, 0]} receiveShadow>
+      <mesh visible={!house} position={[0, 0.45, 0]} receiveShadow>
         <boxGeometry args={[width + 0.08, 0.9, length + 0.08]} />
         <meshStandardMaterial color="#a29d91" roughness={0.9} metalness={0.05} />
       </mesh>
 
-      <FacadeTrim building={building} />
+      {!house && <FacadeTrim building={building} />}
 
-      {/* Rooftop Base Surface (Flat roof) */}
+      {/* Roof surface: flat, or following the slopes */}
       <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[0, height + 0.01, 0]}
+        visible={!house}
+        rotation={sloped ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+        position={[0, sloped ? 0.01 : height + 0.01, 0]}
+        geometry={sloped?.surface}
         receiveShadow
+        {...(house && !(isSelected && placementMode !== 'select') && hover)}
         onClick={handleRoofClick}
         onPointerMove={handleRoofPointerMove}
         onPointerDown={handleRoofPointerDown}
@@ -272,7 +295,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
           }
         }}
       >
-        <planeGeometry args={[width, length]} />
+        {!sloped && <planeGeometry args={[width, length]} />}
         <meshStandardMaterial
           map={roofMembrane}
           color="#d2cec2"
@@ -284,8 +307,9 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
       {/* Invisible Interactive Top Hit Plane (Ensures continuous raycasting over obstacles and heatmaps) */}
       {isSelected && (placementMode === 'place' || placementMode === 'fill') && (
         <mesh
-          position={[0, height + 0.08, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, sloped ? 0.08 : height + 0.08, 0]}
+          rotation={sloped ? [0, 0, 0] : [-Math.PI / 2, 0, 0]}
+          geometry={sloped?.surface}
           onClick={handleRoofClick}
           onPointerMove={handleRoofPointerMove}
           onPointerDown={handleRoofPointerDown}
@@ -302,7 +326,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
             }
           }}
         >
-          <planeGeometry args={[width, length]} />
+          {!sloped && <planeGeometry args={[width, length]} />}
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
         </mesh>
       )}
@@ -320,7 +344,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
           const centerZ = (minZ + maxZ) / 2;
 
           return (
-            <group position={[centerX, height + 0.12, centerZ]}>
+            <group position={[centerX, getRoofTop(building) + 0.12, centerZ]}>
               <mesh>
                 <boxGeometry args={[boxW, 0.05, boxL]} />
                 <meshStandardMaterial color="#0284c7" transparent opacity={0.35} depthWrite={false} />
@@ -335,7 +359,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
       )}
 
       {/* Roof Parapet Rim (Edge perimeter) */}
-      <group position={[0, height, 0]}>
+      <group visible={!house} position={[0, height, 0]}>
         {/* Each wall = masonry body + light coping cap. Together they fill exactly the physical
             wall box the raycaster uses (same footprint, same total height). */}
         {parapetWalls.map((wall) => {
@@ -355,6 +379,14 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
           );
         })}
       </group>
+
+      {/* A house shows it is under the pointer, or chosen, by its roof line */}
+      {house && (hovered || isSelected) && (
+        <lineSegments position={[0, sloped ? 0.05 : height + (building.parapetHeight ?? 0) + 0.02, 0]} geometry={sloped?.edges} raycast={() => null}>
+          {!sloped && <edgesGeometry args={[new THREE.BoxGeometry(width, 0.02, length)]} />}
+          <lineBasicMaterial color={isSelected ? outlineColor : '#b45309'} />
+        </lineSegments>
+      )}
 
       {/* Selected Indicator Outline Ring / Ground Marker */}
       {isSelected && (
@@ -379,7 +411,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
       )}
 
       {/* Rooftop Obstacles */}
-      {showObstacles &&
+      {showObstacles && !house &&
         building.roofObstacles.map((obs) => (
           <ObstacleMesh
             key={obs.id}
@@ -399,8 +431,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
           <SolarPanelMemo
             key={panel.id}
             panel={panel}
-            roofHeight={height}
-            buildingPosition={position}
+            building={building}
           />
         ))}
 

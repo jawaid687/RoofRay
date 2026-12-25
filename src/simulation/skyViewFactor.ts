@@ -15,12 +15,12 @@
  * dropped (369 remain at a 10° tilt facing the equator). Resolution: against the analytic uniform-horizon cases
  * (horizon 3–60°, tilt 0°, 10° and 30°) the error is at most 0.017 SVF (tests/yieldAccuracyAudit);
  * the azimuth resolution of real, non-uniform horizons is one 22.5° sector. Each ray starts at the cell origin (already
- * lifted 0.08 m by the caller) and is tested against the same occluder boxes as the sun rays
+ * lifted 0.08 m by the caller) and is tested against the same occluders as the sun rays
  * (neighbouring buildings, rooftop obstacles, the building's own parapet walls) with the same
  * slab test and limits (0.05–500 m).
  *
  * Approximations: the sky is isotropic (no circumsolar or horizon brightening, no Hay–Davies),
- * occluders are boxes, and a ray at a cell centre stands for its whole solid-angle cell.
+ * occluders are simple solids, and a ray at a cell centre stands for its whole solid-angle cell.
  */
 
 import { intersectRayBox, OccluderBox } from './shadowRaycaster';
@@ -86,17 +86,16 @@ export function skyViewFactorForHorizon(raySet: SkyViewRaySet, horizonElevationR
 
 /**
  * Sky-view factor of every cell. `origins` is flattened [x, y, z, ...] (already lifted), `skip`
- * marks obstacle cells (SVF 0, never used), `boxes` the occluders flattened as
- * [minX, minY, minZ, maxX, maxY, maxZ, ...].
+ * marks obstacle cells (SVF 0, never used).
  */
 export function computeSkyViewFactors(
   origins: ArrayLike<number>,
   skip: ArrayLike<number>,
-  boxes: ArrayLike<number>,
+  occluders: readonly OccluderBox[],
   raySet: SkyViewRaySet
 ): Float64Array {
   const numCells = skip.length;
-  const numBoxes = Math.floor(boxes.length / 6);
+  const numBoxes = occluders.length;
   const out = new Float64Array(numCells);
   const inv = new Float64Array(raySet.count * 3);
   for (let r = 0; r < raySet.count; r++) {
@@ -105,8 +104,6 @@ export function computeSkyViewFactors(
       inv[r * 3 + a] = Math.abs(d) > 1e-9 ? 1 / d : 1e9;
     }
   }
-  // One reused box object, refilled from the flat buffer (no inner-loop allocation).
-  const box: { -readonly [K in keyof OccluderBox]: OccluderBox[K] } = { id: '', name: '', minX: 0, minY: 0, minZ: 0, maxX: 0, maxY: 0, maxZ: 0 };
   for (let i = 0; i < numCells; i++) {
     if (skip[i] === 1) continue;
     if (numBoxes === 0 || raySet.totalWeight <= 0) {
@@ -118,10 +115,7 @@ export function computeSkyViewFactors(
     for (let r = 0; r < raySet.count; r++) {
       const ix = inv[r * 3], iy = inv[r * 3 + 1], iz = inv[r * 3 + 2];
       for (let o = 0; o < numBoxes; o++) {
-        const b = o * 6;
-        box.minX = boxes[b]; box.minY = boxes[b + 1]; box.minZ = boxes[b + 2];
-        box.maxX = boxes[b + 3]; box.maxY = boxes[b + 4]; box.maxZ = boxes[b + 5];
-        if (intersectRayBox(ox, oy, oz, ix, iy, iz, box, 0.05, 500)) {
+        if (intersectRayBox(ox, oy, oz, ix, iy, iz, occluders[o], 0.05, 500)) {
           blockedWeight += raySet.weights[r];
           break;
         }

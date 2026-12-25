@@ -173,7 +173,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
         <>
           <ul className="grid grid-cols-3 gap-2">
             <Tile icon={TrendingDown} value={`${Math.round(A.systemLossFraction * 100)}%`} label={short.loss} />
-            <Tile icon={Triangle} value={`${A.installedPanelTiltDeg}°`} label={short.tilt} />
+            <Tile icon={Triangle} value={[...new Set(panels.map((p) => `${Math.round(p.tiltDegrees)}°`))].join(' / ')} label={short.tilt} />
             <Tile icon={Tag} value={`${financial.tariffPerKWh ?? '—'} ${currency}`} label={short.price} />
             <Tile icon={PlugZap} value={`${Math.round((financial.exportCreditRatio ?? 0.5) * 100)}%`} label={short.export} />
             <Tile icon={BatteryCharging} value={`${financial.degradationRatePercent ?? 0.5}%`} label={short.ageing} />

@@ -3,6 +3,8 @@ import { useTourStore } from '../../tour/tourStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { PANEL_TYPES } from '../../data/panelTypes';
+import { localizeBuildingName } from '../../i18n/localize';
+import { getRoofAreaM2, getRoofPlanes } from '../../simulation/roofShape';
 import {
   Sparkles,
   Bot,
@@ -445,7 +447,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         height: building.height,
         roofType: building.roofType,
         obstaclesCount: building.roofObstacles.length,
-        roofOrientation: building.roofType === 'flat' ? 'horizontal flat (0° tilt)' : building.roofType,
+        roofOrientation: getRoofPlanes(building).map((p) => `${Math.round(p.tiltDeg)}° slope facing ${Math.round(p.azimuthDeg)}°`).join(', ') || 'horizontal flat (0° tilt)',
         roofAzimuthDeg: location.northOffsetDeg || 0,
         city: building.city || (building.id === 'bldg-2' ? 'Rajshahi' : undefined),
         country: building.country || (building.id === 'bldg-2' ? 'Bangladesh' : undefined),
@@ -470,7 +472,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
         : liveShading
         ? {
             annualExposurePercent: undefined,
-            unshadedAreaM2: Math.round(building.width * building.length * liveShading.litRatio * 10) / 10,
+            unshadedAreaM2: Math.round(getRoofAreaM2(building) * liveShading.litRatio * 10) / 10,
             liveExposurePercent: Math.round(liveShading.litRatio * 100),
           }
         : undefined,
@@ -625,7 +627,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <h3 className="text-xs font-bold text-white truncate flex items-center gap-1">
-                <span>{building.name}</span>
+                <span>{localizeBuildingName(building, t)}</span>
                 <span className="text-muted font-normal">·</span>
                 <span className="text-secondary font-medium">{location.city}, {location.country}</span>
               </h3>

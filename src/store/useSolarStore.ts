@@ -19,7 +19,8 @@ import {
   PlacementMode,
   CurrencyCode,
 } from '../types';
-import { INITIAL_BUILDINGS } from '../data/buildings';
+import { COLONY_BUILDINGS, findBuilding } from '../data/colony';
+import { installedTiltAt } from '../simulation/roofShape';
 import { PANEL_TYPES } from '../data/panelTypes';
 import { CITY_PRESETS, DEFAULT_CITY, SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { useTabStore } from './useTabStore';
@@ -110,13 +111,14 @@ function getYieldContextFromState(state: {
 function applyCanonicalYields(
   panels: readonly PlacedPanel[], ctx: PanelYieldContext | null, changedIds?: ReadonlySet<string>
 ): PlacedPanel[] {
+  const building = ctx ? findBuilding(ctx.annualAnalysis.buildingId) : undefined;
   return panels.map((p) => {
     if (changedIds && !changedIds.has(p.id)) return p;
     const { annualKWh, monthlyKWh, unshadedAnnualKWh, unshadedMonthlyKWh, yieldBasis, yieldModelVersion, ...rest } = p;
     const result = ctx
       ? estimatePanelYield(
           {
-            footprint: getPanelBounds(p.localX, p.localZ, p.width, p.length),
+            footprint: getPanelBounds(p.localX, p.localZ, p.width, p.length, building),
             ratedPowerW: p.wattage,
             tiltDeg: p.tiltDegrees,
           },
@@ -514,7 +516,7 @@ function clearDemoSchedule() {
 }
 
 export const useSolarStore = create<SolarStoreState>((set, get) => {
-  const initialBuildings = INITIAL_BUILDINGS;
+  const initialBuildings = COLONY_BUILDINGS;
   let initialTarget = initialBuildings[0]; // Apex Lofts default fallback
 
   if (typeof window !== 'undefined') {
@@ -1776,13 +1778,14 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         liveShadingCells
       );
 
-      const bounds = getPanelBounds(snappedX, snappedZ, width, length);
+      const bounds = getPanelBounds(snappedX, snappedZ, width, length, bldg);
       const potential = evaluatePanelSolarPotential(
         bounds,
         cells,
         getYieldContextFromState(state),
         liveShadingCells,
-        panelType.wattage
+        panelType.wattage,
+        installedTiltAt(bldg, snappedX, snappedZ)
       );
 
       let isLitNow = false;
@@ -1848,7 +1851,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
       let exposureScore = panel.exposureScore;
       if (exposureScore === undefined) {
-        const bounds = getPanelBounds(panel.localX, panel.localZ, panel.width, panel.length);
+        const bounds = getPanelBounds(panel.localX, panel.localZ, panel.width, panel.length, bldg);
         exposureScore = evaluatePanelSolarPotential(
           bounds,
           cells,
@@ -1859,7 +1862,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
       // Yield always comes from the canonical model, never from a value supplied by the caller.
       const [panelWithMetrics] = applyCanonicalYields(
-        [{ ...panel, exposureScore }],
+        [{ ...panel, tiltDegrees: installedTiltAt(bldg, panel.localX, panel.localZ), exposureScore }],
         getYieldContextFromState(state)
       );
 
@@ -2214,9 +2217,10 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       if (!panel || !preview?.validation.isValid || preview.isOrigin) return false;
       const { localX, localZ, validation } = preview;
 
+      const building = state.getSelectedBuilding()!;
       const updatedPanels = state.placedPanels.map((p) => {
         if (p.id !== id) return p;
-        return { ...p, localX, localZ, exposureScore: validation.exposureScore };
+        return { ...p, localX, localZ, tiltDegrees: installedTiltAt(building, localX, localZ), exposureScore: validation.exposureScore };
       });
       state.setPlacedPanelsWithHistory(updatedPanels, new Set([id]));
       return true;

@@ -1029,6 +1029,17 @@ export interface TranslationSchema {
     twentyYearNetBenefit: string;
     projectRoi: string;
   };
+  /** The model colony: house names and roof kinds. */
+  colony: {
+    locale: string;
+    house: string;
+    buildings: string;
+    houses: string;
+    roof: string;
+    roofs: Record<'flat' | 'gable' | 'hip' | 'cross' | 'gambrel' | 'shed', string>;
+    east: string;
+    west: string;
+  };
   report: {
     title: string;
     print: string;
@@ -1147,6 +1158,7 @@ export interface TranslationSchema {
     ghostClickToPlace: string;
     ghostBlocked: string;
     ghostSetbackRule: string;
+    ghostSlopeRule: string;
     ghostObstacleRule: string;
     ghostOverlapRule: string;
   };
@@ -1631,6 +1643,7 @@ export const translations: Record<Language, TranslationSchema> = {
         parapet: 'Parapet',
         utility_room: 'utility room',
         skylight: 'skylight',
+        chimney: 'chimney',
       },
     },
     solarAnalysis: {
@@ -2406,6 +2419,16 @@ export const translations: Record<Language, TranslationSchema> = {
       twentyYearNetBenefit: '20-Year Net Benefit',
       projectRoi: 'Project ROI',
     },
+    colony: {
+      locale: 'en-US',
+      house: 'House {n}',
+      buildings: 'Buildings',
+      houses: 'Houses',
+      roof: 'Roof',
+      roofs: { flat: 'Flat', gable: 'Gable', hip: 'Hip', cross: 'L-shaped gable', gambrel: 'Barn style', shed: 'Single slope' },
+      east: 'East',
+      west: 'West',
+    },
     report: {
       title: 'Solar report',
       print: 'Print / Save PDF',
@@ -2524,6 +2547,7 @@ export const translations: Record<Language, TranslationSchema> = {
       ghostClickToPlace: 'Click to place • Q / E rotate',
       ghostBlocked: 'Placement blocked at this spot.',
       ghostSetbackRule: 'Keep panels ≥ 0.8m from perimeter.',
+      ghostSlopeRule: 'Keep the panel on one slope, off ridges and edges.',
       ghostObstacleRule: 'Maintain ≥ 0.5m obstacle buffer.',
       ghostOverlapRule: 'Overlaps existing solar panel.',
     },
@@ -3093,6 +3117,7 @@ export const translations: Record<Language, TranslationSchema> = {
         parapet: 'প্যারাফেট',
         utility_room: 'ইউটিলিটি রুম',
         skylight: 'স্কাইলাইট',
+        chimney: 'চিমনি',
       },
     },
     solarAnalysis: {
@@ -3868,6 +3893,16 @@ export const translations: Record<Language, TranslationSchema> = {
       twentyYearNetBenefit: '২০ বছরের মোট নিট সুবিধা',
       projectRoi: 'প্রকল্পের আরওআই (ROI)',
     },
+    colony: {
+      locale: 'bn-BD',
+      house: 'বাড়ি {n}',
+      buildings: 'ভবন',
+      houses: 'বাড়ি',
+      roof: 'ছাদ',
+      roofs: { flat: 'সমতল', gable: 'দোচালা', hip: 'চৌচালা', cross: 'এল আকৃতির দোচালা', gambrel: 'গোলাঘর ধাঁচের', shed: 'একচালা' },
+      east: 'পূর্ব',
+      west: 'পশ্চিম',
+    },
     report: {
       title: 'সোলার রিপোর্ট',
       print: 'প্রিন্ট / PDF সংরক্ষণ',
@@ -3986,6 +4021,7 @@ export const translations: Record<Language, TranslationSchema> = {
       ghostClickToPlace: 'বসাতে ক্লিক করুন • Q / E ঘোরান',
       ghostBlocked: 'এই জায়গায় প্যানেল বসানো যাবে না।',
       ghostSetbackRule: 'ছাদের কিনারা থেকে প্যানেল ≥ 0.8m দূরে রাখুন।',
+      ghostSlopeRule: 'প্যানেলটি এক ঢালেই রাখুন, ছাদের মাথা ও কিনারা থেকে সরিয়ে।',
       ghostObstacleRule: 'বাধা থেকে ≥ 0.5m দূরত্ব রাখুন।',
       ghostOverlapRule: 'আগে বসানো প্যানেলের ওপর পড়ছে।',
     },

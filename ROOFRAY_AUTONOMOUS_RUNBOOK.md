@@ -294,3 +294,18 @@ type and location from `computeDerivedSnapshots` in `useSolarStore.ts`; the pric
 then text in both languages, advisor wording, `corpus.ts:69` (2024 rates) and the pitch, whose figures are tested
 in `publicClaims.test.ts`.
 Rough effect on the demo, not from the app: average about ৳13 a unit, payback about 6 years instead of 7.5.
+
+## Model colony (2026-12-25, `ui-tweaks`)
+The owner asked for a model colony where every building can be chosen and is part of the solar calculations. This
+replaces "no extra buildings outside the ring road" and the "pitched roofs" non-goal.
+
+- `src/data/colony.ts`: the eight buildings (`INITIAL_BUILDINGS`, unchanged) and 22 houses = `COLONY_BUILDINGS`.
+- `src/simulation/roofShape.ts`: slopes, heights and solids, used by shading, placement and drawing alike.
+- Each slope is analysed at its own tilt and azimuth (`AnnualAnalysisOutput.planes`). Exposure scores compare with
+  the best slope of the roof. Panels lie flush, 0.3 m clear of ridges.
+- Tree crowns count as solid ellipsoids. All houses and trees stay below the lowest of the eight roofs, so the
+  yearly results of the eight are byte-identical to before.
+- Snapshots: tags `snapshot/before-3d-redesign` and `snapshot/3d-neighbourhood-v1`.
+
+Decided without asking (reversible; owner to confirm): house default use 650 kWh (one floor) or 950 kWh (two floors),
+from the existing presets; the 0.3 m ridge clearance; the names "House 1" to "House 22"; the gate sign "Model Colony".

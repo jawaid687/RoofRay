@@ -1,9 +1,9 @@
 /**
- * Draws the houses of suburb.ts as four merged shapes, one per material, so a whole neighbourhood
+ * Draws the houses of data/colony.ts as four merged shapes, one per material, so a whole neighbourhood
  * costs four draw calls. Colour is per vertex; roof texture coordinates are in metres.
  */
 import * as THREE from 'three';
-import { EAVES, WING_REACH, type House } from './suburb';
+import { EAVES, FLAT_ROOF, HOUSE_LIMIT, WING_REACH, type House } from '../data/colony';
 
 export type HousePart = 'plain' | 'tile' | 'tin' | 'glass';
 type P = [number, number, number];
@@ -173,7 +173,7 @@ function buildHouse(parts: Record<HousePart, Faces>, house: House, doorColour: s
     }
     case 'flat': {
       // The common concrete house: parapet, stair room and water tank
-      const parapet = 0.55;
+      const { parapet } = FLAT_ROOF;
       box(0, h, 0, w + 0.5, 0.18, d + 0.5, TRIM);
       box(0, h + 0.18, 0, w - 0.3, 0.02, d - 0.3, house.roofColour);
       for (const s of [1, -1]) {
@@ -193,7 +193,7 @@ function buildHouse(parts: Record<HousePart, Faces>, house: House, doorColour: s
   box(doorX, 0, doorWall, 1.3, 2.3, 0.14, TRIM);
   box(doorX, 0.02, doorWall + 0.03, 1.02, 2.12, 0.16, doorColour);
   for (let storey = 0; storey < house.storeys; storey++) {
-    const y = 1 + storey * 2.6;
+    const y = Math.min(1 + storey * 2.6, h - 1.75); // frames stay under the eaves
     const sides = roof === 'cross' ? [] : [-w * 0.31, w * 0.31];
     for (const at of sides) window('front', at, y, 1.7, 1.35, d / 2);
     if (storey > 0) window('front', 0, y, 1.3, 1.35, d / 2);
@@ -209,7 +209,7 @@ function buildHouse(parts: Record<HousePart, Faces>, house: House, doorColour: s
   }
   if (house.chimney) {
     const base = h + rise * 0.3;
-    box(w * 0.3, base, -d * 0.16, 0.8, Math.min(top + 0.4, 7.35) - base, 0.7, '#8a4b3a');
+    box(w * 0.3, base, -d * 0.16, 0.8, Math.min(top + 0.4, HOUSE_LIMIT) - base, 0.7, '#8a4b3a');
   }
 
   // Front path to the road

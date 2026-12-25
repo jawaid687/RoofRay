@@ -8,6 +8,7 @@ import { Building, RoofCell, CellExposureClassification, LiveShadingResult } fro
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { calculateSunPosition } from './sunPosition';
 import { getParapetHeight, getParapetWalls } from './parapets';
+import { getRoofSolids } from './roofShape';
 
 export interface OccluderBox {
   readonly id: string;
@@ -18,6 +19,10 @@ export interface OccluderBox {
   readonly maxX: number;
   readonly maxY: number;
   readonly maxZ: number;
+  /** Sloped roofs: the solid is the part of the box under every plane y = c + a·x + b·z (world). */
+  readonly caps?: readonly { readonly a: number; readonly b: number; readonly c: number }[];
+  /** Tree crowns: the solid is the ellipsoid that fills the box. */
+  readonly round?: boolean;
 }
 
 /**
@@ -25,6 +30,7 @@ export interface OccluderBox {
  * - Neighboring buildings (full structure volume)
  * - Rooftop obstacles on neighbor buildings
  * - Rooftop obstacles on the target building (cast shadows on own roof)
+ * - Sloped roofs, as the solids of ./roofShape, and tree crowns
  * - Roof-edge parapets (same geometry the 3D view draws, see ./parapets):
  *   - target building: its four walls, which shade its own roof cells;
  *   - neighbours: the volume is raised by the parapet height. For a ray from outside the
@@ -43,17 +49,49 @@ export function buildNeighborhoodOccluders(
     const isTarget = bldg.id === targetBuildingId;
     const [bx, by, bz] = bldg.position;
 
+    // A sloped roof shades its neighbours and its own other slopes; the walls under it only neighbours
+    const sloped = getRoofSolids(bldg);
+    if (sloped) {
+      sloped.solids.forEach((s, i) => {
+        occluders.push({
+          id: `roof-${bldg.id}-${i}`,
+          name: bldg.name,
+          minX: bx + s.minX,
+          minY: by + s.base,
+          minZ: bz + s.minZ,
+          maxX: bx + s.maxX,
+          maxY: by + s.top,
+          maxZ: bz + s.maxZ,
+          caps: s.caps.map(({ a, b: slopeZ, c }) => ({ a, b: slopeZ, c: c + by - a * bx - slopeZ * bz })),
+        });
+      });
+    }
+    for (const [i, t] of (bldg.trees ?? []).entries()) {
+      occluders.push({
+        id: `tree-${bldg.id}-${i}`,
+        name: 'Tree',
+        minX: t.x - t.radius,
+        minY: t.y - t.halfHeight,
+        minZ: t.z - t.radius,
+        maxX: t.x + t.radius,
+        maxY: t.y + t.halfHeight,
+        maxZ: t.z + t.radius,
+        round: true,
+      });
+    }
+
     if (!isTarget) {
+      const walls = sloped?.walls ?? { minX: -bldg.width / 2, maxX: bldg.width / 2, minZ: -bldg.length / 2, maxZ: bldg.length / 2 };
       // Neighboring building volume
       occluders.push({
         id: `bldg-${bldg.id}`,
         name: bldg.name,
-        minX: bx - bldg.width / 2,
+        minX: bx + walls.minX,
         minY: by,
-        minZ: bz - bldg.length / 2,
-        maxX: bx + bldg.width / 2,
+        minZ: bz + walls.minZ,
+        maxX: bx + walls.maxX,
         maxY: by + bldg.height + getParapetHeight(bldg),
-        maxZ: bz + bldg.length / 2,
+        maxZ: bz + walls.maxZ,
       });
 
       // Rooftop obstacles on neighboring building
@@ -161,8 +199,52 @@ export function intersectRayBox(
   const tmax = tmaxY < t6 ? tmaxY : t6;
 
   if (tmin > tmax) return false;
+  if (!(tmax >= minDist && tmin <= maxDist)) return false;
+  return box.caps || box.round ? hitsSolid(ox, oy, oz, 1 / invDx, 1 / invDy, 1 / invDz, box, tmin, tmax, minDist, maxDist) : true;
+}
+
+/** The ray is inside the box from tmin to tmax: does it also meet the sloped or round solid in it? */
+function hitsSolid(
+  ox: number, oy: number, oz: number, dx: number, dy: number, dz: number,
+  box: OccluderBox, tmin: number, tmax: number, minDist: number, maxDist: number
+): boolean {
+  if (box.round) {
+    const rx = (box.maxX - box.minX) / 2, ry = (box.maxY - box.minY) / 2, rz = (box.maxZ - box.minZ) / 2;
+    const px = (ox - (box.minX + box.maxX) / 2) / rx, py = (oy - (box.minY + box.maxY) / 2) / ry, pz = (oz - (box.minZ + box.maxZ) / 2) / rz;
+    const qx = dx / rx, qy = dy / ry, qz = dz / rz;
+    const a = qx * qx + qy * qy + qz * qz;
+    const b = px * qx + py * qy + pz * qz;
+    const c = px * px + py * py + pz * pz - 1;
+    const root = b * b - a * c;
+    if (root <= 0) return false;
+    const reach = Math.sqrt(root);
+    return (-b + reach) / a >= minDist && (-b - reach) / a <= maxDist;
+  }
+  for (const cap of box.caps!) {
+    // Height above the plane at the origin, and how fast it grows along the ray
+    const above = oy - (cap.c + cap.a * ox + cap.b * oz);
+    const rate = dy - cap.a * dx - cap.b * dz;
+    if (Math.abs(rate) < 1e-12) {
+      if (above > 0) return false;
+    } else if (rate > 0) {
+      tmax = Math.min(tmax, -above / rate);
+    } else {
+      tmin = Math.max(tmin, -above / rate);
+    }
+    if (tmin > tmax) return false;
+  }
   return tmax >= minDist && tmin <= maxDist;
 }
+
+/**
+ * Leaves out what cannot matter: light only comes from above, so nothing that ends below the lowest
+ * roof cell can shade it.
+ */
+export function occludersAbove(occluders: OccluderBox[], lowestOriginY: number): OccluderBox[] {
+  return occluders.filter((o) => o.maxY > lowestOriginY);
+}
+
+const lowestOrigin = (cells: readonly RoofCell[]) => cells.reduce((low, c) => Math.min(low, c.worldY), Infinity);
 
 /**
  * Computes instantaneous live shading for all roof cells of the target building
@@ -204,7 +286,7 @@ export function calculateLiveShading(
     };
   }
 
-  const occluders = buildNeighborhoodOccluders(allBuildings, targetBuilding.id);
+  const occluders = occludersAbove(buildNeighborhoodOccluders(allBuildings, targetBuilding.id), lowestOrigin(cells));
   const numOccluders = occluders.length;
 
   const [dx, dy, dz] = sunVector;
@@ -267,7 +349,7 @@ export function analyzeRoofExposure(
   cells: readonly RoofCell[],
   sampleTimes: readonly number[] = SIMULATION_ASSUMPTIONS.analysisTimes
 ): RoofCell[] {
-  const occluders = buildNeighborhoodOccluders(allBuildings, targetBuilding.id);
+  const occluders = occludersAbove(buildNeighborhoodOccluders(allBuildings, targetBuilding.id), lowestOrigin(cells));
   const numOccluders = occluders.length;
 
   // Precompute ray directions and inverses for each sample time

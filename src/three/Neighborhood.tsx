@@ -3,7 +3,9 @@ import { useSolarStore } from '../store/useSolarStore';
 import * as THREE from 'three';
 import { GROUND_RADIUS } from './SkyDome';
 import { Houses } from './Houses';
-import { buildSuburb } from './suburb';
+import { ColonyGrounds } from './ColonyGrounds';
+import { INITIAL_BUILDINGS } from '../data/buildings';
+import { COLONY_HOUSES, COLONY_TREES } from '../data/colony';
 import { BuildingMesh } from './BuildingMesh';
 import { buildStreetLayout, TREE_TRUNK_RADIUS, type Rect, type Tree } from './streetLayout';
 import { TreeModels } from './assets/AssetModel';
@@ -55,8 +57,8 @@ function SimpleTrees({ trees }: { trees: Tree[] }) {
 export function Neighborhood() {
   const buildings = useSolarStore((s) => s.buildings);
 
-  const streets = useMemo(() => buildStreetLayout(buildings), [buildings]);
-  const suburb = useMemo(() => buildSuburb(buildings), [buildings]);
+  // The ring road goes round the eight buildings in the middle; the houses stand outside it
+  const streets = useMemo(() => buildStreetLayout(INITIAL_BUILDINGS), []);
 
   return (
     <group>
@@ -82,14 +84,15 @@ export function Neighborhood() {
         </GroundRect>
       ))}
 
-      {/* Trees: each shape is drawn once for all its copies. Visual only; they cast no shade on the numbers. */}
+      {/* Trees: each shape is drawn once for all its copies. Their crowns are counted as shade (data/colony.ts). */}
       {TREE_VARIANTS.map((id, variant) => {
-        const trees = [...streets.trees, ...suburb.trees].filter((t) => t.variant === variant);
+        const trees = COLONY_TREES.filter((t) => t.variant === variant);
         return <TreeModels key={id} id={id} trees={trees} fallback={<SimpleTrees trees={trees} />} />;
       })}
 
-      {/* Ordinary houses across the road, with pitched and flat roofs */}
-      <Houses houses={suburb.houses} />
+      {/* The colony's plots, gate, greens and houses */}
+      <ColonyGrounds />
+      <Houses houses={COLONY_HOUSES} />
 
       {/* Render All Neighborhood Buildings */}
       {buildings.map((bldg) => (

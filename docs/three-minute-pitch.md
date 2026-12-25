@@ -40,7 +40,7 @@ Yet today, rooftop solar planning is plagued by manual friction. Conducting a pr
 ### [0:30 – 1:00] Solution: Introducing RoofRay
 "Meet **RoofRay**: a 3D solar planning and simulation tool for rooftops, with an optional AI advisor.
 
-RoofRay gives a first planning estimate in your browser in minutes. It shows sample rooftops as interactive 3D models, traces sun rays across a 0.8-meter grid to find shading, moves the sun and shadows using NOAA solar position equations, and places panels in sunny spots while keeping a 0.8-meter edge setback and clearance around rooftop equipment. Today it works with eight sample buildings."
+RoofRay gives a first planning estimate in your browser in minutes. It shows sample rooftops as interactive 3D models, traces sun rays across a 0.8-meter grid to find shading, moves the sun and shadows using NOAA solar position equations, and places panels in sunny spots while keeping a 0.8-meter edge setback and clearance around rooftop equipment. Today it works with 30 sample buildings."
 
 ---
 

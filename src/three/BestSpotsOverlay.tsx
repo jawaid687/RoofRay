@@ -3,7 +3,7 @@ import { Html } from '@react-three/drei';
 import { useSolarStore } from '../store/useSolarStore';
 import { Building, PlacedPanel } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
-import { getEquatorFacingAzimuthDeg, getPanelSceneQuaternion } from '../simulation/panelOrientation';
+import { panelPose } from './panelPose';
 
 interface BestSpotsOverlayProps {
   building: Building;
@@ -22,24 +22,20 @@ export function BestSpotsOverlay({ building }: BestSpotsOverlayProps) {
   }
 
   const panelType = getCurrentPanelType();
-  const panelQuaternion = getPanelSceneQuaternion(
-    SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
-    getEquatorFacingAzimuthDeg(latitude),
-    northOffsetDeg
-  );
 
   return (
     <group>
       {bestSpotsList.map((spot, index) => {
         const rank = index + 1;
         const isTop3 = rank <= 3;
+        const pose = panelPose(building, spot.localX, spot.localZ, latitude, northOffsetDeg);
         const color = isTop3 ? '#fbbf24' : '#38bdf8'; // Gold for top 3, Cyan for others
 
         return (
           <group
             key={`best-spot-${spot.localX}-${spot.localZ}`}
-            position={[spot.localX, building.height + 0.15, spot.localZ]}
-            quaternion={panelQuaternion}
+            position={[spot.localX, pose.height + 0.15, spot.localZ]}
+            quaternion={pose.quaternion}
           >
             {/* Clickable transparent target box */}
             <mesh

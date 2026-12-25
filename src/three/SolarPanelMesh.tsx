@@ -3,9 +3,9 @@ import React, { useRef } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
-import { PlacedPanel } from '../types';
+import { Building, PlacedPanel } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
-import { getEquatorFacingAzimuthDeg, getPanelSceneQuaternion, getPanelFacingZSign } from '../simulation/panelOrientation';
+import { panelPose } from './panelPose';
 import {
   getPvGlassMaterial,
   PANEL_FRAME_MATERIAL,
@@ -33,13 +33,12 @@ import { canEditByHand } from '../store/uiMode';
 
 interface SolarPanelMeshProps {
   panel: PlacedPanel;
-  roofHeight: number;
-  buildingPosition?: readonly [number, number, number];
+  building: Building;
 }
 
 const ignoreRaycast = () => null;
 
-export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0] }: SolarPanelMeshProps) {
+export function SolarPanelMesh({ panel, building }: SolarPanelMeshProps) {
   const selectedPanelIds = useSolarStore((s) => s.selectedPanelIds);
   const setSelectedPanelIds = useSolarStore((s) => s.setSelectedPanelIds);
   const placementMode = useSolarStore((s) => s.placementMode);
@@ -59,7 +58,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const isSelected = selectedPanelIds.includes(panel.id);
   const isLowExposure = panel.exposureScore < 0.60;
 
-  const { feedback, startMove } = usePanelMove(panel, roofHeight, buildingPosition);
+  const { feedback, startMove } = usePanelMove(panel, building);
   const { t } = useLanguage();
   const preview = feedback && feedback.kind !== 'cancelled' ? feedback.preview : null;
   const validation = preview?.validation;
@@ -71,6 +70,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   } else if (feedback) {
     switch (validation?.rejectionReason) {
       case 'outside_setback': moveMessage = t.panelYield.ghostSetbackRule; break;
+      case 'slope_edge': moveMessage = t.panelYield.ghostSlopeRule; break;
       case 'obstacle_collision': moveMessage = t.panelYield.ghostObstacleRule; break;
       case 'panel_collision': moveMessage = t.panelYield.ghostOverlapRule; break;
       default: moveMessage = validation?.isValid ? t.manualLayout.moveReady : t.panelYield.ghostBlocked;
@@ -90,12 +90,12 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
     return [left, top];
   };
 
-  // Canonical orientation shared with the yield model: tilted toward the Equator
+  // Orientation shared with the yield model: flush on a slope, otherwise tilted toward the Equator
   // (South in the Northern Hemisphere, North in the Southern Hemisphere).
-  const azimuthDeg = getEquatorFacingAzimuthDeg(latitude);
-  const panelQuaternion = getPanelSceneQuaternion(panel.tiltDegrees, azimuthDeg, northOffsetDeg);
+  const pose = panelPose(building, panel.localX, panel.localZ, latitude, northOffsetDeg);
   // Taller racking legs go under the raised (pole-side) edge, opposite the facing direction.
-  const raisedEdgeZ = -getPanelFacingZSign(panel.tiltDegrees, azimuthDeg, northOffsetDeg);
+  const raisedEdgeZ = pose.raisedEdgeZ ?? 1;
+  const target = preview && panelPose(building, preview.localX, preview.localZ, latitude, northOffsetDeg);
   const frameHeight = 0.04;
 
   const handlePointerDown = (e: ThreeEvent<PointerEvent>) => {
@@ -128,8 +128,8 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
 
   const renderedPanel = (
     <group
-      position={[panel.localX, roofHeight + 0.14, panel.localZ]}
-      quaternion={panelQuaternion}
+      position={[panel.localX, pose.height + 0.14, panel.localZ]}
+      quaternion={pose.quaternion}
       onPointerDown={handlePointerDown}
       onClick={handleTap}
       onPointerOver={(e) => {
@@ -233,8 +233,8 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
         </lineSegments>
       )}
 
-      {/* Structural Racking Stanchions / Feet */}
-      <group position={[0, -0.08, 0]}>
+      {/* Structural Racking Stanchions / Feet (a panel on a slope lies on its rails) */}
+      <group visible={pose.raisedEdgeZ !== null} position={[0, -0.08, 0]}>
         {/* Back legs (raised edge) */}
         <mesh
           position={[-panel.width * 0.35, -0.03, raisedEdgeZ * panel.length * 0.35]}
@@ -273,14 +273,14 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   return (
     <>
       {renderedPanel}
-      {feedback?.kind === 'moving' && feedback.preview && (
+      {feedback?.kind === 'moving' && feedback.preview && target && (
         <mesh
-          position={[feedback.preview.localX, roofHeight + 0.06, feedback.preview.localZ]}
-          rotation={[-Math.PI / 2, 0, 0]}
+          position={[feedback.preview.localX, target.height + 0.06, feedback.preview.localZ]}
+          quaternion={target.raisedEdgeZ === null ? target.quaternion : [0, 0, 0, 1]}
           renderOrder={3}
           raycast={ignoreRaycast}
         >
-          <planeGeometry args={[panel.width, panel.length]} />
+          <boxGeometry args={[panel.width, 0.002, panel.length]} />
           <meshBasicMaterial
             color={feedback.preview.isOrigin ? '#38bdf8' : feedback.preview.validation.isValid ? '#34d399' : '#fb7185'}
             transparent opacity={0.64} depthTest={false} depthWrite={false}

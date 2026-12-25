@@ -1,10 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { buildHouseGeometry } from './houseGeometry';
-import type { House } from './suburb';
+import type { House } from '../data/colony';
 import { getRoofTileTexture, getTinTexture } from './visualAssets';
 
-/** The houses across the road. Scenery: they cannot be chosen and are too low to shade a solar roof. */
+/** The colony's houses, drawn together. BuildingMesh adds what makes each one answer the pointer. */
 export function Houses({ houses }: { houses: House[] }) {
   const parts = useMemo(() => buildHouseGeometry(houses), [houses]);
   useEffect(() => () => Object.values(parts).forEach((g) => g.dispose()), [parts]);
