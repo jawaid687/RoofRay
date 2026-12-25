@@ -19,10 +19,6 @@ export interface SolarAdvisorRequest {
     obstaclesCount: number;
     roofOrientation?: string;
     roofAzimuthDeg?: number;
-    city?: string;
-    country?: string;
-    latitude?: number;
-    longitude?: number;
   };
   location: {
     city: string;
@@ -512,16 +508,6 @@ export function detectExplicitLocationInQuery(query?: string): DetectedLocation 
     }
   }
 
-  if (/\b(meridian commercial tower|meridian tower)\b/i.test(lower)) {
-    return {
-      city: 'Rajshahi',
-      country: 'Bangladesh',
-      latitude: 24.3636,
-      longitude: 88.6241,
-      hemisphere: 'Northern',
-    };
-  }
-
   if (/\b(bangladesh|bd)\b/i.test(lower)) {
     return {
       country: 'Bangladesh',
@@ -584,23 +570,11 @@ export function detectExplicitLocationInQuery(query?: string): DetectedLocation 
 export function resolveLocationReconciliation(payload: SolarAdvisorRequest): LocationReconciliation {
   const queryLoc = detectExplicitLocationInQuery(payload.userQuestion);
 
-  // Single Source of Truth: Check if selected building configuration defines its own location (e.g. Meridian Commercial Tower in Rajshahi)
-  const isMeridianTower =
-    payload.selectedBuilding?.name?.toLowerCase().includes('meridian') ||
-    payload.selectedBuilding?.id === 'bldg-2';
-
-  const buildingCity =
-    payload.selectedBuilding?.city ||
-    (isMeridianTower ? 'Rajshahi' : payload.location?.city || '');
-  const buildingCountry =
-    payload.selectedBuilding?.country ||
-    (isMeridianTower ? 'Bangladesh' : payload.location?.country || '');
-  const buildingLat =
-    payload.selectedBuilding?.latitude ??
-    (isMeridianTower ? 24.3636 : typeof payload.location?.latitude === 'number' ? payload.location.latitude : 0);
-  const buildingLon =
-    payload.selectedBuilding?.longitude ??
-    (isMeridianTower ? 88.6241 : typeof payload.location?.longitude === 'number' ? payload.location.longitude : 0);
+  // The selected location is where every building stands: the planner's sun, weather and money use it too.
+  const buildingCity = payload.location?.city || '';
+  const buildingCountry = payload.location?.country || '';
+  const buildingLat = typeof payload.location?.latitude === 'number' ? payload.location.latitude : 0;
+  const buildingLon = typeof payload.location?.longitude === 'number' ? payload.location.longitude : 0;
   const buildingHemisphere = buildingLat >= 0 ? 'Northern' : 'Southern';
 
   if (!queryLoc) {

@@ -1939,7 +1939,7 @@ export const translations: Record<Language, TranslationSchema> = {
       },
       buildingDescriptions: {
         'bldg-3': '3-story residential complex located northwest of Meridian Tower. Demonstrates partial shading along its southern boundary.',
-        'bldg-2': '8-story commercial glass tower located in Rajshahi, Bangladesh (24.3636°N, 88.6241°E), casting prominent dynamic shadows across neighboring low-rise roofs.',
+        'bldg-2': '8-story commercial glass tower casting prominent dynamic shadows across neighboring low-rise roofs.',
         'bldg-1': 'Corporate office with a broad rectangular roof and minimal obstruction, ideal for high solar yield demonstration.',
         'bldg-4': 'R&D facility with large unobstructed southern exposure ideal for commercial solar optimization modes.',
         'bldg-5': 'Municipal public archive with high sun clearance throughout midday.',
@@ -3418,7 +3418,7 @@ export const translations: Record<Language, TranslationSchema> = {
       },
       buildingDescriptions: {
         'bldg-3': 'মেরিডিয়ান টাওয়ারের উত্তর-পশ্চিমে ৩ তলা আবাসিক কমপ্লেক্স। দক্ষিণ প্রান্তে আংশিক ছায়া পড়ার উদাহরণ দেখায়।',
-        'bldg-2': 'বাংলাদেশের রাজশাহীতে (24.3636°N, 88.6241°E) ৮ তলা বাণিজ্যিক কাচের টাওয়ার, যা আশপাশের নিচু ছাদগুলোতে উল্লেখযোগ্য চলমান ছায়া ফেলে।',
+        'bldg-2': '৮ তলা বাণিজ্যিক কাচের টাওয়ার, যা আশপাশের নিচু ছাদগুলোতে উল্লেখযোগ্য চলমান ছায়া ফেলে।',
         'bldg-1': 'প্রশস্ত আয়তাকার ছাদ ও খুব কম প্রতিবন্ধকতাসহ কর্পোরেট অফিস, বেশি সৌর উৎপাদন দেখানোর জন্য আদর্শ।',
         'bldg-4': 'দক্ষিণমুখী বড় খোলা ছাদসহ গবেষণা ও উন্নয়ন ভবন, বাণিজ্যিক সৌর অপ্টিমাইজেশন মোডের জন্য আদর্শ।',
         'bldg-5': 'পৌরসভার সরকারি আর্কাইভ, দুপুরজুড়ে প্রচুর রোদ পায়।',
