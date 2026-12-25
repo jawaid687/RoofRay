@@ -111,7 +111,7 @@
   --glow-shadow: 0 2px 12px -4px rgb(15 23 42 / 0.12);
   --glow-shadow-lg: 0 4px 20px -4px rgb(15 23 42 / 0.14);
   --card-hover-bg: rgb(255 255 255);
-  --spotlight-scrim: rgb(15 23 42 / 0.45);
+  --spotlight-scrim: rgb(15 23 42 / 0.55);
 
   /* One source of truth for the app header and the area under it. */
   --header-height: 3.5rem;
@@ -411,19 +411,6 @@ body.app-mode {
 }
 
 
-@media (prefers-reduced-motion: no-preference) {
-  .start-card-enter {
-    animation: start-card-in 200ms ease-out;
-  }
-}
-
-@keyframes start-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
 /* Planner workspace (U4). App.tsx sets data-layout on .workspace from the window size:
    "sheet" on portrait screens below 1024px (phones, portrait tablets): the 3D view fills the area under
    the header and the bottom sheet (Sheet.tsx, position fixed) overlays it, so moving the sheet never
@@ -474,30 +461,16 @@ body.app-mode {
   }
 }
 
-@media (orientation: landscape) and (max-width: 1023px) and (max-height: 600px) {
-  /* Tighter first-run card where height is scarce. */
-  #start-card {
-    top: 0.25rem;
-    left: 0.25rem;
-  }
-
-  #start-card button {
-    padding-top: 0.25rem;
-    padding-bottom: 0.25rem;
-  }
-}
-
-/* While the first-run card floats over a small 3D view, the yield toggle moves beside the sun button
-   The demo banner does the same. */
+/* While the demo banner floats over a small 3D view, the yield toggle moves beside the sun button. */
 @media (max-width: 1023px) {
-  .workspace-viewport:has(> #start-card, > #demo-banner) #yield-legend {
+  .workspace-viewport:has(> #demo-banner) #yield-legend {
     top: auto;
     bottom: 0.5rem;
     width: auto;
     max-width: calc(100% - 8.5rem);
   }
 
-  .workspace-viewport:has(> #start-card, > #demo-banner) #yield-legend > div {
+  .workspace-viewport:has(> #demo-banner) #yield-legend > div {
     display: none;
   }
 }
@@ -536,28 +509,17 @@ body.app-mode {
   }
 }
 
-/* Wide screens: the first-run card ends above the sun controls, and drops below the yield toggle
-   when a layout exists. The demo banner moves where it cannot reach either legend. */
-@media (min-width: 1024px) {
-  .workspace-viewport > #start-card {
-    max-height: calc(100% - 17rem);
-  }
-
-  .workspace-viewport:has(> #yield-legend) > #start-card {
-    top: 7.25rem;
-    max-height: calc(100% - 20.75rem);
-  }
-
-  .workspace-viewport:has(> #start-card) > #yield-legend > div {
-    display: none;
-  }
-}
-
+/* Wide screens: the demo banner moves where it cannot reach either legend. */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .workspace-viewport > #demo-banner {
     top: auto;
     bottom: 14rem;
   }
+}
+
+/* Until the tour invitation is answered it has the view's top right corner to itself. */
+.workspace-viewport:has(> #tour-invite) > #yield-legend {
+  display: none;
 }
 
 /* Where a finger tap landed on the 3D view. */
@@ -583,7 +545,7 @@ body.app-mode {
 }
 
 @media (max-width: 1023px) {
-  .workspace-viewport:has(> #panel-inspect) > :is(#yield-legend, #start-card, #demo-banner),
+  .workspace-viewport:has(> #panel-inspect) > :is(#yield-legend, #tour-invite, #demo-banner),
   .workspace-viewport:has(> #panel-inspect) :is(#sun-controls, #sun-controls-toggle) {
     display: none;
   }
@@ -592,8 +554,7 @@ body.app-mode {
 /* Finger-sized targets on touch screens. Mouse layouts are untouched. */
 @media (pointer: coarse) {
   :is(#sun-controls, #yield-legend, .manual-studio, .planner-nav) button,
-  [data-tour='heatmap-legend'] > button,
-  #start-card button[aria-label] {
+  [data-tour='heatmap-legend'] > button {
     min-height: 2.75rem;
     min-width: 2.75rem;
   }
@@ -605,14 +566,6 @@ body.app-mode {
 
   :is(#sun-controls, .manual-studio) button {
     justify-content: center;
-  }
-
-  /* The close button grows without making the card taller */
-  #start-card button[aria-label] {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-block: -0.125rem;
   }
 
   /* A taller hit area around the same thin slider track */
@@ -628,27 +581,6 @@ body.app-mode {
   #sun-controls input[type='range'] {
     height: 1.75rem;
     padding-block: 0.6875rem;
-  }
-}
-
-/* The first-run card's buttons stay compact; an invisible margin makes them 44px to a finger. */
-@media (pointer: coarse) {
-  #start-card button {
-    position: relative;
-  }
-
-  #start-card button::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: max(100%, 2.75rem);
-    height: max(100%, 2.75rem);
-    transform: translate(-50%, -50%);
-  }
-
-  #start-card #start-card-body button {
-    min-height: 2.75rem;
   }
 }
 
@@ -668,21 +600,6 @@ body.app-mode {
 
   .workspace-viewport > #yield-legend > div > div:not(:first-child) {
     display: none;
-  }
-}
-
-/* Wide touch screens: the taller yield toggle and sun panel must still clear the first-run card. */
-@media (pointer: coarse) and (min-width: 1024px) {
-  .workspace-viewport:has(> #start-card) > #yield-legend {
-    padding: 0.125rem 0.5rem;
-  }
-
-  .workspace-viewport > #start-card {
-    max-height: calc(100% - 22.5rem);
-  }
-
-  .workspace-viewport:has(> #yield-legend) > #start-card {
-    max-height: calc(100% - 26.25rem);
   }
 }
 
@@ -802,13 +719,6 @@ body.app-mode {
   }
 }
 
-/* U4: in the phone sheet the first-run card has room for real 44px buttons (no invisible margin needed) */
-@media (pointer: coarse) {
-  #workspace-sheet #start-card button {
-    min-height: 2.75rem;
-  }
-}
-
 /* U4 header menu items: full-width rows with the icon first, not centred like the header's icon buttons */
 @media (pointer: coarse) {
   .app-shell > header [role='menu'] button {
@@ -831,18 +741,6 @@ body.app-mode {
 
   .app-shell > header > div:last-child {
     gap: 0.125rem;
-  }
-}
-
-/* Smallest phones: the introduction, once opened, may use the whole view so its text is readable. */
-@media (max-width: 599px) and (max-height: 600px) {
-  .workspace-viewport > #start-card:has(#start-card-toggle[aria-expanded='true']) {
-    max-height: calc(100% - 1rem);
-    z-index: 40;
-  }
-
-  .workspace-viewport:has(#start-card-toggle[aria-expanded='true']) #sun-controls-toggle {
-    display: none;
   }
 }
 

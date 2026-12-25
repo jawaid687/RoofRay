@@ -4,16 +4,17 @@ import { getSheetHeights, SheetSnap } from '../ui/primitives/sheetSnap';
 import type { WorkspaceLayout } from './workspaceLayout';
 import { ControlPanel } from '../panels/ControlPanel';
 import { PanelInspectCard } from '../ui/PanelInspectCard';
-import { StartCard } from '../ui/StartCard';
+import { TourInvite } from '../../tour/TourInvite';
+import { useTourStore } from '../../tour/tourStore';
+import { TOURS } from '../../tour/tourSteps';
 import { DemoTourOverlay } from '../ui/DemoTourOverlay';
 import { SunControlsBody, SunControlsToggle } from './ViewportControls';
 import { useLanguage } from '../../i18n/useLanguage';
-import { useGuidanceStore } from '../../store/useGuidanceStore';
+import { useTabStore } from '../../store/useTabStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { usePanelInspect } from '../../three/panelInspect';
-import { WORKSPACE_SHEET_PEEK_PX, getInitialSheetSnap, guideNeedsSunControls, sheetSnapAfterInspect, sheetSnapForGuide, sheetSnapForSunControls, sheetViewShiftPx } from './workspaceLayout';
+import { WORKSPACE_SHEET_PEEK_PX, getInitialSheetSnap, sheetSnapAfterInspect, sheetSnapForSunControls, sheetViewShiftPx } from './workspaceLayout';
 import { useSheetViewShift } from './useWorkspaceLayout';
-import { getTutorialSteps } from '../../config/tutorialContent';
 
 /** Matches the header's h-header (56 px); the full snap stops below it. */
 const HEADER_PX = 56;
@@ -22,7 +23,7 @@ const HEADER_PX = 56;
  * U4: the one bottom sheet of the phone and portrait-tablet workspace. It overlays the 3D view (the
  * canvas is never resized). Title row: the open tab's name (the demo banner while the demo runs) and
  * the sun/time button. Below it, in order: the tapped panel's figures, the sun controls when opened,
- * the first-run card, then the workspace tabs and the open tab's content, which scrolls on its own.
+ * the tour invitation, then the workspace tabs and the open tab's content, which scrolls on its own.
  *
  * It is rendered in both layouts at the same place in the tree: in the side layout the sheet is
  * "inline" (display: contents) and only the ControlPanel shows, beside the 3D view. So rotating across
@@ -31,7 +32,7 @@ const HEADER_PX = 56;
 export function WorkspaceSheet({ layout }: { layout: WorkspaceLayout }) {
   const isSheet = layout === 'sheet';
   const { t } = useLanguage();
-  const activeTab = useGuidanceStore((s) => s.activeSectionTab);
+  const activeTab = useTabStore((s) => s.tab);
   const panelId = usePanelInspect((s) => s.panelId);
   const panelInspected = useSolarStore((s) => !!panelId && s.selectedPanelIds.includes(panelId));
   const demoShowing = useSolarStore((s) => s.isDemoPlaying || s.demoStep !== 0);
@@ -63,19 +64,18 @@ export function WorkspaceSheet({ layout }: { layout: WorkspaceLayout }) {
     if (demoStep === 6) setSnap('half');
   }, [demoStep]);
 
-  // A guide or the reopened start card must be in view: lift the sheet, and open the sun controls
-  // for the steps that point at them.
-  const guideSection = useGuidanceStore((s) => s.activeTutorial);
-  const guideStep = useGuidanceStore((s) => s.tutorialStepIndex);
-  const startCardOpen = useGuidanceStore((s) => s.isStartCardOpen);
-  const wasStartCardOpen = useRef(startCardOpen);
+  // The tour moves the sheet so its target shows, and puts it back afterwards.
+  const tourSheet = useTourStore((s) => (s.tour ? TOURS[s.tour][s.index].sheet : null));
+  const beforeTour = useRef<SheetSnap | null>(null);
   useEffect(() => {
-    const reopened = startCardOpen && !wasStartCardOpen.current;
-    wasStartCardOpen.current = startCardOpen;
-    if (!isSheet || (!guideSection && !reopened)) return;
-    setSnap((s) => sheetSnapForGuide(s));
-    if (guideSection && guideNeedsSunControls(getTutorialSteps(guideSection, 'en')[guideStep]?.targetSelector)) setSunOpen(true);
-  }, [guideSection, guideStep, startCardOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!tourSheet) {
+      if (beforeTour.current) setSnap(beforeTour.current);
+      beforeTour.current = null;
+      return;
+    }
+    beforeTour.current ??= snap;
+    setSnap(tourSheet);
+  }, [tourSheet]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const tabLabel: Record<string, string> = {
     planner: t.app.plannerTab,
@@ -120,7 +120,7 @@ export function WorkspaceSheet({ layout }: { layout: WorkspaceLayout }) {
             <SunControlsBody />
           </div>
         )}
-        {isSheet && <StartCard placement="sheet" />}
+        {isSheet && <TourInvite placement="sheet" />}
       </div>
       <ControlPanel variant={isSheet ? 'sheet' : 'side'} />
     </Sheet>

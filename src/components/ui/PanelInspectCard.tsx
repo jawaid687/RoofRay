@@ -61,8 +61,8 @@ export function PanelInspectCard({ placement = 'canvas' }: { placement?: 'canvas
         type="button"
         id="panel-inspect-close"
         onClick={clearPanelSelection}
-        aria-label={t.onboarding.close}
-        title={t.onboarding.close}
+        aria-label={t.tour.close}
+        title={t.tour.close}
         className="col-start-2 row-start-1 max-lg:row-span-2 w-11 h-11 flex items-center justify-center rounded-lg text-secondary hover:text-white"
       >
         <X className="w-4 h-4" />

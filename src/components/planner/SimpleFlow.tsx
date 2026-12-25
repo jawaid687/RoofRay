@@ -14,7 +14,7 @@ export function SimpleFlow() {
   const { ready } = useChosen();
   const custom = useSolarStore((s) => hasCustomSettings(s, useSolarStore.getInitialState()));
   return (
-    <div data-testid="simple-flow" className="flex-1 min-h-0 flex flex-col">
+    <div data-testid="simple-flow" data-tour="planner" className="flex-1 min-h-0 flex flex-col">
       <h2 className="sr-only">{t.app.plannerTab}</h2>
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-4 space-y-4">
         <LocationPicker />

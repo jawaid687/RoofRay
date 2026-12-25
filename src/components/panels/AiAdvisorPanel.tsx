@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { useTourStore } from '../../tour/tourStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { PANEL_TYPES } from '../../data/panelTypes';
@@ -50,6 +51,8 @@ interface ChatMessage {
   userPromptOriginal?: string;
 }
 
+let chatHeldForTour: ChatMessage[] | null = null;
+
 export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAdvisorPanelProps) {
   const { language, t } = useLanguage();
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
@@ -69,7 +72,16 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
   const analysis = selectedBuildingId ? analysisResults[selectedBuildingId] : undefined;
 
   // Conversational State
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => chatHeldForTour ?? []);
+  // The product tour switches tabs, which unmounts this panel: the conversation must survive that.
+  const latestMessages = useRef(messages);
+  latestMessages.current = messages;
+  useEffect(() => {
+    chatHeldForTour = null;
+    return () => {
+      if (useTourStore.getState().tour) chatHeldForTour = latestMessages.current;
+    };
+  }, []);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

@@ -17,7 +17,7 @@ export function BuildingPicker({ error }: { error: string | null }) {
   const building = chosen ? buildings.find((b) => b.id === selectedBuildingId) : undefined;
 
   return (
-    <div data-tour="building-inspector" className="space-y-1.5">
+    <div data-tour="building" className="space-y-1.5">
       <label htmlFor="planner-building" className="text-xs font-semibold text-secondary flex items-center justify-between gap-2">
         <span className="flex items-center gap-1.5">
           <Building2 className="w-4 h-4 text-info" />

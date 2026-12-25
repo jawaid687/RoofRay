@@ -12,7 +12,7 @@ import { RoofHeatmap } from './RoofHeatmap';
 import { PanelGhost } from './PanelGhost';
 import { isDragRelease, viewGesture } from './touchGesture';
 import { clearPanelSelection, dismissInspectedFirst } from './panelInspect';
-import { useGuidanceStore } from '../store/useGuidanceStore';
+import { useTabStore } from '../store/useTabStore';
 import { BestSpotsOverlay } from './BestSpotsOverlay';
 import { AssetModel } from './assets/AssetModel';
 import { OBSTACLE_ASSETS, placeOnRoof } from './assets/manifest';
@@ -51,7 +51,7 @@ interface BuildingMeshProps {
 const CLICK_SLOP_PX = 4;
 
 /** On touch, panels are placed only while Manual Studio is the open tab. */
-const canPlaceHere = () => !viewGesture.isTouch() || useGuidanceStore.getState().activeSectionTab === 'manual';
+const canPlaceHere = () => !viewGesture.isTouch() || useTabStore.getState().tab === 'manual';
 
 export function BuildingMesh({ building }: BuildingMeshProps) {
   const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);

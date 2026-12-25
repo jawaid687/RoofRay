@@ -77,7 +77,7 @@ export function SolarPlanner() {
   ];
 
   return (
-    <div data-testid="solar-planner" className="flex-1 min-h-0 flex flex-col">
+    <div data-testid="solar-planner" data-tour="planner" className="flex-1 min-h-0 flex flex-col">
       <nav aria-label={t.app.plannerTab} className="planner-nav shrink-0 px-4 pt-3 pb-2 border-b border-default">
         <ol className="grid grid-cols-2 gap-2">
           {steps.map((meta, i) => {

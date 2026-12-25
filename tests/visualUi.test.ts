@@ -21,7 +21,7 @@ import { donutArcs, signedScale, nextTab, previousTab, TAB_FLOW } from '../src/u
 import { translations } from '../src/i18n/translations';
 import { useSolarStore } from '../src/store/useSolarStore';
 import { usePlannerStore } from '../src/store/usePlannerStore';
-import { useGuidanceStore } from '../src/store/useGuidanceStore';
+import { useTabStore } from '../src/store/useTabStore';
 import { generateSolarRecommendation } from '../src/calculations/recommendation';
 import { __setAnalysisWorkerForTests } from '../src/store/useSolarStore';
 
@@ -77,12 +77,12 @@ export async function runVisualUiTests() {
 
   __setAnalysisWorkerForTests(null);
   usePlannerStore.getState().reset();
-  useGuidanceStore.getState().notifyTabChange('planner');
+  useTabStore.getState().setTab('planner');
   useSolarStore.getState().selectBuilding(useSolarStore.getState().buildings[0].id);
   await useSolarStore.getState().runAnalysisForSelectedBuilding();
   await usePlannerStore.getState().generate();
   assert(useSolarStore.getState().placedPanels.length > 0, 'A layout was generated');
-  assert(useGuidanceStore.getState().activeSectionTab === 'analytics', 'Generating a layout opens Economics');
+  assert(useTabStore.getState().tab === 'analytics', 'Generating a layout opens Economics');
 
   // Economics, rendered from the generated layout. Server rendering reads a store's initial state,
   // so point that at the live state while rendering.

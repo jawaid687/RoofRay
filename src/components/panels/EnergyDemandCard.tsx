@@ -24,7 +24,7 @@ export function EnergyDemandCard() {
   ];
 
   return (
-    <div className="space-y-5">
+    <div data-tour="usage" className="space-y-5">
       <div className="space-y-1.5">
         <label htmlFor="planner-consumption" className="text-xs font-semibold text-secondary flex items-center gap-1.5">
           <Zap className="w-4 h-4 text-accent" />

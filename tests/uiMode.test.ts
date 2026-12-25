@@ -1,12 +1,11 @@
 /** U5: Simple / Advanced view preference. It is a view setting and must never change project data. */
 import { canEditByHand, manualEditingEnabled } from '../src/store/uiMode';
 import { trackStaticMode } from '../src/components/layout/heatmapToggle';
-import { guideNeedsSunControls, sheetSnapForGuide } from '../src/components/layout/workspaceLayout';
 import { createPreferencesStore, UI_PREFERENCES_KEY } from '../src/store/usePreferencesStore';
 import { isTabVisible, resolveTab, switchUiMode, visibleTabs, WORKSPACE_TABS } from '../src/store/uiMode';
 import { usePreferencesStore } from '../src/store/usePreferencesStore';
 import { useSolarStore } from '../src/store/useSolarStore';
-import { useGuidanceStore } from '../src/store/useGuidanceStore';
+import { useTabStore } from '../src/store/useTabStore';
 
 export function runUiModeTests() {
   let passed = 0;
@@ -49,31 +48,28 @@ export function runUiModeTests() {
     return JSON.stringify([s.placedPanels, s.monthlyConsumptionKWh, s.customElectricityTariff, s.selectedBuildingId, s.location, s.optimizationMode]);
   };
   solar.getState().setPlacementMode('place');
-  useGuidanceStore.getState().notifyTabChange('manual');
+  useTabStore.getState().setTab('manual');
   usePreferencesStore.getState().setUiMode('advanced');
   const before = snapshot();
   switchUiMode('simple');
   assert(solar.getState().placementMode === 'select', 'UI mode: switching to Simple turns off manual placement');
-  assert(useGuidanceStore.getState().activeSectionTab === 'planner', 'UI mode: switching to Simple leaves the Manual Studio tab');
+  assert(useTabStore.getState().tab === 'planner', 'UI mode: switching to Simple leaves the Manual Studio tab');
   switchUiMode('advanced');
   assert(snapshot() === before && usePreferencesStore.getState().uiMode === 'advanced', 'UI mode: switching back and forth changes no project data');
 
   assert(!manualEditingEnabled('simple') && manualEditingEnabled('advanced'), 'UI mode: panel editing keys work only in Advanced Studio');
   // Panels move only inside Manual Studio, and its placement tools do not follow you out.
-  const guide = useGuidanceStore.getState();
-  guide.notifyTabChange('manual');
+  const tabs = useTabStore.getState();
+  tabs.setTab('manual');
   assert(canEditByHand(), 'UI mode: panels can be moved in Manual Studio');
   solar.getState().setPlacementMode('place');
   for (const tab of ['planner', 'analytics', 'advisor', 'rationale'] as const) {
-    guide.notifyTabChange(tab);
+    tabs.setTab(tab);
     assert(!canEditByHand(), `UI mode: panels cannot be moved from the ${tab} tab`);
   }
   assert(solar.getState().placementMode === 'select', 'UI mode: leaving Manual Studio ends placing, so a roof click adds nothing');
   trackStaticMode('monthly');
   assert(trackStaticMode('live') === 'monthly', 'Heatmap toggle: the last static view is remembered across remounts');
-  assert(sheetSnapForGuide('peek') === 'half' && sheetSnapForGuide('full') === 'full', 'Sheet: a guide lifts a peeking sheet');
-  assert(guideNeedsSunControls('[data-tour="sun-simulation"]') && guideNeedsSunControls('[data-tour="viz-controls"]') && !guideNeedsSunControls('[data-tour="building-selector"]'), 'Sheet: sun guide steps open the sun controls');
-
   console.log(`\n🎛️ UI mode tests: ${passed} passed, ${failed} failed\n`);
   // Theme: white by default, dark kept as a choice; a view setting like the UI mode.
   const themes = memory();

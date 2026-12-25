@@ -73,9 +73,8 @@ export function runDialogA11yTests() {
   // Dialog roles
   for (const [file, labelId] of [
     ['src/components/ui/SolarReportModal.tsx', 'report-modal-title'],
-    ['src/components/ui/GuideHelpModal.tsx', 'guide-help-title'],
   ] as const) {
-    // Both modals use the shared Dialog shell (U3), which holds the role, aria-modal, focus and backdrop handling
+    // Modals use the shared Dialog shell (U3), which holds the role, aria-modal, focus and backdrop handling
     const src = read(file);
     const shell = read('src/components/ui/primitives/Dialog.tsx');
     assert(

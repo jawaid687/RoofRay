@@ -235,3 +235,11 @@ Open decisions for the owner:
 - F27: unit symbols (kW, m²) and building names stay Latin in Bangla.
 - Run Demo now always switches to Dhaka and taka (the earlier project is backed up first).
 - SF is no longer the default; `ROOFRAY_HANDOFF.md` figures for "Default San Francisco" are outdated.
+
+## Product tour (2026-12-25)
+One 5-step tour, an optional Manual Studio walkthrough and one Help menu replace the start card, the
+Guide & Help dialog and the section guides. Steps: `src/tour/tourSteps.ts`; wording: `translations.ts` `tour`.
+Raise `TOUR_VERSION` only to offer the tour again to people who already saw it.
+Open, for the owner:
+- Review the new tour wording, the Bangla especially.
+- Landing and docs buttons say "Guided Tour" / "Automated Tour" but start the demo, not this tour.

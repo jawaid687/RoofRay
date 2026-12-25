@@ -36,7 +36,7 @@ import { runCameraFocusTests } from '../../tests/cameraFocus.test';
 import { runPlannerTests } from '../../tests/planner.test';
 import { runDialogA11yTests } from '../../tests/dialogA11y.test';
 import { runSharedUiTests } from '../../tests/sharedUi.test';
-import { runOnboardingTests } from '../../tests/onboarding.test';
+import { runTourTests } from '../../tests/tour.test';
 import { runEconomicsTests } from '../../tests/economics.test';
 import { runVisualUiTests } from '../../tests/visualUi.test';
 import { runPlannerChoiceTests } from '../../tests/plannerChoices.test';
@@ -174,8 +174,8 @@ async function runUnitTests() {
     process.exit(1);
   }
 
-  const onboardingResults = await runOnboardingTests();
-  if (onboardingResults.failed > 0) {
+  const tourResults = await runTourTests();
+  if (tourResults.failed > 0) {
     process.exit(1);
   }
 
