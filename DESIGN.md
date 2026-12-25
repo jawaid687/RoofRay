@@ -117,7 +117,7 @@ Borders first; one soft shadow on floating panels.
 - **Panel content**: rows slide in on tab change; off for reduced motion.
 - **Monthly bill**: two ruled lines, both marked estimate, with the rate and exclusions stated.
 - **Buttons**: primary filled sage, secondary bordered, ghost; 44px on touch.
-- **Logo**: the lowercase Roofline wordmark in sage, used alone; the drawn r in a sage tile is the favicon.
+- **Logo**: a house with a rooftop panel and sun beside the Roofline wordmark, all in one colour (sage); the mark alone on a sage tile is the favicon.
 
 ## Do's and Don'ts
 
