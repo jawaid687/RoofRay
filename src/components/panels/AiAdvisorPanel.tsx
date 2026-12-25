@@ -244,10 +244,6 @@ export function AiAdvisorPanel({ onOpenReportModal }: AiAdvisorPanelProps) {
         obstaclesCount: building.roofObstacles.length,
         roofOrientation: getRoofPlanes(building).map((p) => `${Math.round(p.tiltDeg)}° slope facing ${Math.round(p.azimuthDeg)}°`).join(', ') || 'horizontal flat (0° tilt)',
         roofAzimuthDeg: location.northOffsetDeg || 0,
-        city: building.city || (building.id === 'bldg-2' ? 'Rajshahi' : undefined),
-        country: building.country || (building.id === 'bldg-2' ? 'Bangladesh' : undefined),
-        latitude: building.latitude ?? (building.id === 'bldg-2' ? 24.3636 : undefined),
-        longitude: building.longitude ?? (building.id === 'bldg-2' ? 88.6241 : undefined),
       },
       location: {
         city: location.city,

@@ -11,6 +11,7 @@ import {
   detectExplicitLocationInQuery,
   resolveLocationReconciliation,
 } from '../src/server/advisorService';
+import { COLONY_BUILDINGS } from '../src/data/colony';
 import { KNOWLEDGE_CORPUS } from '../src/rag/knowledge/corpus';
 import { calculateEmissions } from '../src/calculations/emissions';
 import { LexicalRetrievalEngine } from '../src/rag/retrievalEngine';
@@ -551,34 +552,53 @@ export async function runAiAdvisorTests() {
       '11.6: Grid emission factor explicitly cites 2021-2023 reporting period'
     );
 
-    // 11.7: Rajshahi vs Dhaka location synchronization for Meridian Commercial Tower
-    const meridianPayload: SolarAdvisorRequest = {
-      ...validPayload,
-      selectedBuilding: {
-        id: 'bldg-2',
-        name: 'Meridian Commercial Tower',
-        width: 14,
-        length: 15,
-        height: 26,
-        roofType: 'flat',
-        obstaclesCount: 2,
-        city: 'Rajshahi',
-        country: 'Bangladesh',
-        latitude: 24.3636,
-        longitude: 88.6241,
-      },
-      userQuestion: 'What is the optimal solar panel orientation for Meridian Commercial Tower in Bangladesh?',
+    // 11.7: the advisor follows the selected city for every building; only a place named in the question overrides it
+    const sfCity = { city: 'San Francisco', country: 'United States', latitude: 37.7749, longitude: -122.4194, timezone: 'America/Los_Angeles' };
+    const asSelected = (b: (typeof COLONY_BUILDINGS)[number]) => ({
+      ...validPayload.selectedBuilding,
+      id: b.id,
+      name: b.name,
+    });
+    const followsSf = (selectedBuilding: SolarAdvisorRequest['selectedBuilding'], userQuestion = 'Is solar worth it on this roof?') => {
+      const r = resolveLocationReconciliation({ ...validPayload, location: sfCity, selectedBuilding, userQuestion });
+      return !r.hasLocationConflict && r.effectiveTargetLocation.city === 'San Francisco' && r.effectiveTargetLocation.latitude === sfCity.latitude;
     };
-    const meridianRecon = resolveLocationReconciliation(meridianPayload);
+    const meridian = asSelected(COLONY_BUILDINGS.find((b) => b.id === 'bldg-2')!);
+    assert(followsSf(meridian), '11.7: Meridian Commercial Tower follows the selected city');
+
+    const strays = COLONY_BUILDINGS.filter((b) => !followsSf(asSelected(b))).map((b) => b.id);
+    assert(COLONY_BUILDINGS.length > 8 && strays.length === 0, '11.7: Every building follows the selected city', strays.join(', '));
+
+    // An older open tab may still send a location with the building; the selected city wins
+    const stale = { ...meridian, city: 'Rajshahi', country: 'Bangladesh', latitude: 24.3636, longitude: 88.6241 };
+    assert(followsSf(stale), '11.7: A location sent with the building is ignored');
+
+    const own = COLONY_BUILDINGS.filter((b) => ['city', 'country', 'latitude', 'longitude'].some((k) => k in b)).map((b) => b.id);
+    assert(own.length === 0, '11.7: No building carries a location of its own', own.join(', '));
+
+    assert(detectExplicitLocationInQuery('Is Meridian Commercial Tower good for solar?') === null, '11.7: A building name is not read as a place');
+    assert(followsSf(meridian, 'Is Meridian Tower good for solar?'), '11.7: Naming Meridian Tower keeps the selected city');
+
+    const asked = resolveLocationReconciliation({ ...validPayload, location: sfCity, selectedBuilding: meridian, userQuestion: 'What would Meridian Tower produce in Rajshahi?' });
+    assert(asked.hasLocationConflict && asked.effectiveTargetLocation.city === 'Rajshahi', '11.7: A city named in the question is still respected');
+
+    const shown = [readFileSync('src/data/buildings.ts', 'utf8'), readFileSync('src/i18n/translations.ts', 'utf8')]
+      .flatMap((source) => source.split('\n').filter((line) => /'bldg-2':|8-story commercial/.test(line)));
+    assert(shown.length === 3 && !shown.some((line) => /Rajshahi|রাজশাহী|24\.3636/.test(line)), '11.7: No Meridian description names a fixed city');
+
+    mockGeminiSuccess();
+    await handleSolarAdvisorRequest({ ...validPayload, location: sfCity, selectedBuilding: stale, userQuestion: 'Is solar worth it on this roof?' }, dummyKey);
+    const meridianPrompt: string = capturedBody?.system_instruction?.parts?.[0]?.text || '';
     assert(
-      meridianRecon.effectiveTargetLocation.city === 'Rajshahi' &&
-      meridianRecon.effectiveTargetLocation.latitude === 24.3636 &&
-      meridianRecon.effectiveTargetLocation.country === 'Bangladesh',
-      '11.7: Meridian Commercial Tower synchronizes to Rajshahi, Bangladesh (24.3636°N, 88.6241°E)'
+      meridianPrompt.includes('Building: "Meridian Commercial Tower" in its active location of San Francisco, United States'),
+      '11.7: The prompt places Meridian Tower in the selected city'
     );
+
+    const panelSource = readFileSync('src/components/panels/AiAdvisorPanel.tsx', 'utf8');
+    const sentBuilding = panelSource.split('selectedBuilding: {')[1]?.split('location: {')[0] ?? '';
     assert(
-      meridianRecon.hasLocationConflict === false,
-      '11.7: Query for Meridian Tower does not falsely conflict or default to Dhaka'
+      sentBuilding.includes('obstaclesCount') && !/city|country|latitude|longitude|bldg-2/.test(sentBuilding),
+      '11.7: The panel sends no location with the building'
     );
 
     // 11.8: Missing interval consumption data financial disclosure
