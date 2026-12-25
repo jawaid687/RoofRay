@@ -13,6 +13,13 @@
   "vars": {
     "GEMINI_MODEL": "gemini-2.5-flash"
   },
+  // Branch preview builds (`wrangler preview`) need their own copy of the vars. No API key is
+  // given to previews, so the AI advisor reports itself as not set up there.
+  "previews": {
+    "vars": {
+      "GEMINI_MODEL": "gemini-2.5-flash"
+    }
+  },
   "observability": {
     "enabled": true
   }
