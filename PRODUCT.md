@@ -46,7 +46,7 @@ buildings) produces every figure. The AI advisor explains those results and neve
 ## Brand Commitments
 
 - Name: RoofRay, with the existing logo.
-- White theme by default; dark theme kept as a toggle.
+- Light theme by default; dark theme kept as a toggle.
 
 ## Evidence on Hand
 
