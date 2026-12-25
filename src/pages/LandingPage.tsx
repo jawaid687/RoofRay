@@ -23,6 +23,7 @@ import {
   Scale,
   Sliders,
 } from 'lucide-react';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 // Isometric projection helper from 3D space to 2D SVG coordinates
 // North: -Z, South: +Z, East: +X, West: -X, Up: +Y
@@ -308,7 +309,7 @@ export function LandingPage() {
   const isDaylight = vy > 0.04;
 
   return (
-    <div className="min-h-screen bg-[#080c15] text-slate-100 font-sans selection:bg-amber-500/20 selection:text-amber-200 overflow-x-hidden">
+    <div className="min-h-screen bg-bg dark:bg-[#080c15] text-slate-100 font-sans selection:bg-amber-500/20 selection:text-amber-200 overflow-x-hidden">
       {/* Subtle CAD Grid Ambient Background */}
       <div className="fixed inset-0 pointer-events-none z-0 cad-grid-bg opacity-40" />
 
@@ -323,11 +324,6 @@ export function LandingPage() {
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             <RoofRayLogo size={32} />
-            <div className="flex flex-col">
-              <span className="text-base font-bold tracking-tight text-white font-sans flex items-center gap-1.5">
-                RoofRay
-              </span>
-            </div>
           </div>
 
           {/* Desktop Navigation Links */}
@@ -382,6 +378,8 @@ export function LandingPage() {
 
           {/* Language Switcher & Launch App Button */}
           <div className="flex items-center gap-3">
+            <ThemeToggle />
+
             <button
               onClick={toggleLanguage}
               className="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-semibold text-slate-300 hover:text-white hover:border-slate-600 transition-all"
@@ -392,7 +390,7 @@ export function LandingPage() {
 
             <button
               onClick={() => handleLaunchApp()}
-              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-colors shadow-sm active:scale-95"
+              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-bg bg-amber-400 hover:bg-accent/90 transition-colors shadow-sm active:scale-95"
             >
               <span>{t.nav.launchApp}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -411,7 +409,7 @@ export function LandingPage() {
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-800 bg-[#080c15] px-4 pt-3 pb-5 space-y-3">
+          <div className="md:hidden border-t border-slate-800 bg-surface-1 dark:bg-[#080c15] px-4 pt-3 pb-5 space-y-3">
             <button
               onClick={() => scrollToSection('features')}
               className="block w-full text-left py-2 text-sm text-slate-300 hover:text-amber-400"
@@ -447,7 +445,7 @@ export function LandingPage() {
             </button>
             <button
               onClick={() => handleLaunchApp()}
-              className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-colors"
+              className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-bg bg-amber-400 hover:bg-accent/90 transition-colors"
             >
               {t.nav.launchApp}
             </button>
@@ -487,7 +485,7 @@ export function LandingPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
             <button
               onClick={() => handleLaunchApp(false)}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-all flex items-center justify-center gap-2 active:scale-95 shadow-sm"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold text-bg bg-amber-400 hover:bg-accent/90 transition-all flex items-center justify-center gap-2 active:scale-95 shadow-sm"
             >
               <Sun className="w-4 h-4 fill-slate-950" />
               <span>{t.hero.ctaPrimary}</span>
@@ -529,9 +527,9 @@ export function LandingPage() {
         {/* ========================================================================= */}
         {/* INTERACTIVE 3D SOLAR DIGITAL TWIN HERO PREVIEW */}
         {/* ========================================================================= */}
-        <div className="mt-12 max-w-5xl mx-auto rounded-2xl bg-[#0b1120] border border-slate-800 shadow-2xl overflow-hidden">
+        <div className="mt-12 max-w-5xl mx-auto rounded-2xl bg-surface-1 dark:bg-[#0b1120] border border-slate-800 shadow-2xl overflow-hidden">
           {/* Studio Header Bar */}
-          <div className="px-4 py-3 bg-[#0e1628] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="px-4 py-3 bg-surface-2 dark:bg-[#0e1628] border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -549,7 +547,7 @@ export function LandingPage() {
                 onClick={() => setHeroMode('raycast')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all ${
                   heroMode === 'raycast'
-                    ? 'bg-amber-400 text-slate-950 font-semibold shadow-sm'
+                    ? 'bg-amber-400 text-bg font-semibold shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -559,7 +557,7 @@ export function LandingPage() {
                 onClick={() => setHeroMode('annual')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all ${
                   heroMode === 'annual'
-                    ? 'bg-amber-400 text-slate-950 font-semibold shadow-sm'
+                    ? 'bg-amber-400 text-bg font-semibold shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -569,7 +567,7 @@ export function LandingPage() {
                 onClick={() => setHeroMode('pv')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all ${
                   heroMode === 'pv'
-                    ? 'bg-amber-400 text-slate-950 font-semibold shadow-sm'
+                    ? 'bg-amber-400 text-bg font-semibold shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -579,12 +577,12 @@ export function LandingPage() {
           </div>
 
           {/* Interactive Rooftop Simulation Canvas View */}
-          <div className="relative aspect-[16/9] bg-[#070b14] overflow-hidden flex items-center justify-center p-4 sm:p-6 cad-grid-dense">
+          <div className="relative aspect-[16/9] bg-bg dark:bg-[#070b14] overflow-hidden flex items-center justify-center p-4 sm:p-6 cad-grid-dense">
             {/* Background Sky Grid Horizon */}
-            <div className="absolute inset-0 bg-gradient-to-b from-[#0c1527]/70 via-transparent to-[#070b14] pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-b from-sky-500/10 via-transparent to-bg dark:from-[#0c1527]/70 dark:to-[#070b14] pointer-events-none" />
 
             {/* Simulated Celestial Sun Telemetry Pill */}
-            <div className="absolute top-4 right-4 sm:right-6 z-20 flex items-center gap-2 bg-[#0d1628]/95 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-300 shadow-lg">
+            <div className="absolute top-4 right-4 sm:right-6 z-20 flex items-center gap-2 bg-surface-1/95 dark:bg-[#0d1628]/95 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-300 shadow-lg">
               <Sun className={`w-3.5 h-3.5 ${isDaylight ? 'text-amber-400' : 'text-muted'}`} />
               <span>
                 {Math.floor(heroHour)}:{String(Math.floor((heroHour % 1) * 60)).padStart(2, '0')} {heroHour >= 12 ? 'PM' : 'AM'}
@@ -594,7 +592,7 @@ export function LandingPage() {
             </div>
 
             {/* True North Orientation Marker in Viewport */}
-            <div className="absolute top-4 left-4 z-20 hidden sm:flex items-center gap-1.5 bg-[#0d1628]/90 border border-slate-800 rounded-md px-2 py-1 text-xs font-mono text-slate-400">
+            <div className="absolute top-4 left-4 z-20 hidden sm:flex items-center gap-1.5 bg-surface-1/90 dark:bg-[#0d1628]/90 border border-slate-800 rounded-md px-2 py-1 text-xs font-mono text-slate-400">
               <Compass className="w-3 h-3 text-sky-400" />
               <span>True North (-Z)</span>
             </div>
@@ -627,7 +625,7 @@ export function LandingPage() {
                 {/* Sky Dome Sun Trajectory Arc */}
                 <path
                   d="M70,70 Q220,10 370,70"
-                  stroke="#1e293b"
+                  className="stroke-[#cbd5e1] dark:stroke-[#1e293b]"
                   strokeWidth="1.2"
                   strokeDasharray="3,3"
                 />
@@ -646,28 +644,26 @@ export function LandingPage() {
                       strokeOpacity="0.4"
                     />
                     <circle cx={sunSvgX} cy={sunSvgY} r="18" fill="url(#sun-glow)" />
-                    <circle cx={sunSvgX} cy={sunSvgY} r="5" fill="#fef08a" />
+                    <circle cx={sunSvgX} cy={sunSvgY} r="5" className="fill-[#f59e0b] dark:fill-[#fef08a]" />
                   </>
                 )}
 
                 {/* Ground plane shadow footprint */}
                 <polygon
                   points={buildingGeometry.groundShadow}
-                  fill="#030712"
+                  className="fill-[#cbd5e1] dark:fill-[#030712]"
                   fillOpacity="0.65"
                 />
 
                 {/* Building Extrusion Walls (South and East Facades) */}
                 <polygon
                   points={buildingGeometry.southWall}
-                  fill="#152238"
-                  stroke="#1e293b"
+                  className="fill-[#cbd5e1] dark:fill-[#152238] stroke-[#94a3b8] dark:stroke-[#1e293b]"
                   strokeWidth="1.2"
                 />
                 <polygon
                   points={buildingGeometry.eastWall}
-                  fill="#0f192b"
-                  stroke="#1e293b"
+                  className="fill-[#b6c3d6] dark:fill-[#0f192b] stroke-[#94a3b8] dark:stroke-[#1e293b]"
                   strokeWidth="1.2"
                 />
 
@@ -677,7 +673,7 @@ export function LandingPage() {
                   y1={projectIso(-7.5, -2.5, 9.0)[1]}
                   x2={projectIso(7.5, -2.5, 9.0)[0]}
                   y2={projectIso(7.5, -2.5, 9.0)[1]}
-                  stroke="#1e293b"
+                  className="stroke-[#cbd5e1] dark:stroke-[#1e293b]"
                   strokeWidth="0.8"
                 />
                 <line
@@ -685,15 +681,16 @@ export function LandingPage() {
                   y1={projectIso(-7.5, -5.0, 9.0)[1]}
                   x2={projectIso(7.5, -5.0, 9.0)[0]}
                   y2={projectIso(7.5, -5.0, 9.0)[1]}
-                  stroke="#1e293b"
+                  className="stroke-[#cbd5e1] dark:stroke-[#1e293b]"
                   strokeWidth="0.8"
                 />
 
                 {/* Rooftop Base Surface (15m x 18m) */}
                 <polygon
                   points={buildingGeometry.roofPolygon}
-                  fill={heroMode === 'annual' ? '#0d1f3c' : '#101b30'}
-                  stroke="#38bdf8"
+                  className={`stroke-[#0284c7] dark:stroke-[#38bdf8] ${
+                    heroMode === 'annual' ? 'fill-[#dbeafe] dark:fill-[#0d1f3c]' : 'fill-[#e8f0fa] dark:fill-[#101b30]'
+                  }`}
                   strokeWidth="1.5"
                 />
 
@@ -719,7 +716,7 @@ export function LandingPage() {
                         cx={cell.iso[0]}
                         cy={cell.iso[1]}
                         r="1.0"
-                        fill="#38bdf8"
+                        className="fill-[#0284c7] dark:fill-[#38bdf8]"
                         fillOpacity="0.25"
                       />
                     ))}
@@ -740,7 +737,7 @@ export function LandingPage() {
                           <polygon
                             key={`shadow-${obs.id}`}
                             points={obs.shadowPoints}
-                            fill="#020617"
+                            className="fill-[#475569] dark:fill-[#020617]"
                             fillOpacity="0.75"
                           />
                         ) : null
@@ -787,8 +784,7 @@ export function LandingPage() {
                       <polygon
                         key={`pv-${idx}`}
                         points={m.points}
-                        fill="#0b213b"
-                        stroke="#38bdf8"
+                        className="fill-[#1e4976] dark:fill-[#0b213b] stroke-[#0284c7] dark:stroke-[#38bdf8]"
                         strokeWidth="0.9"
                       />
                     ))}
@@ -803,22 +799,19 @@ export function LandingPage() {
                     {/* South Facing Wall */}
                     <polygon
                       points={obs.southFace}
-                      fill="#334155"
-                      stroke="#475569"
+                      className="fill-[#94a3b8] dark:fill-[#334155] stroke-[#64748b] dark:stroke-[#475569]"
                       strokeWidth="0.8"
                     />
                     {/* East Facing Wall */}
                     <polygon
                       points={obs.eastFace}
-                      fill="#1e293b"
-                      stroke="#334155"
+                      className="fill-[#64748b] dark:fill-[#1e293b] stroke-[#475569] dark:stroke-[#334155]"
                       strokeWidth="0.8"
                     />
                     {/* Top Surface */}
                     <polygon
                       points={obs.topFace}
-                      fill="#64748b"
-                      stroke="#94a3b8"
+                      className="fill-[#cbd5e1] dark:fill-[#64748b] stroke-[#64748b] dark:stroke-[#94a3b8]"
                       strokeWidth="0.9"
                     />
 
@@ -828,8 +821,7 @@ export function LandingPage() {
                         cx={(projectIso(2.5, 1.5, 2.0)[0])}
                         cy={(projectIso(2.5, 1.5, 2.0)[1])}
                         r="3.5"
-                        fill="#1e293b"
-                        stroke="#475569"
+                        className="fill-[#475569] dark:fill-[#1e293b] stroke-[#334155] dark:stroke-[#475569]"
                         strokeWidth="0.6"
                       />
                     )}
@@ -841,7 +833,7 @@ export function LandingPage() {
                   <text
                     x={buildingGeometry.northMarker[0] - 3}
                     y={buildingGeometry.northMarker[1] - 4}
-                    fill="#38bdf8"
+                    className="fill-[#0284c7] dark:fill-[#38bdf8]"
                     fontSize="12"
                     fontFamily="monospace"
                     fontWeight="bold"
@@ -853,7 +845,7 @@ export function LandingPage() {
                     y1={buildingGeometry.northMarker[1] + 3}
                     x2={buildingGeometry.northMarker[0]}
                     y2={buildingGeometry.northMarker[1] - 3}
-                    stroke="#38bdf8"
+                    className="stroke-[#0284c7] dark:stroke-[#38bdf8]"
                     strokeWidth="1.2"
                   />
                 </g>
@@ -861,7 +853,7 @@ export function LandingPage() {
             </div>
 
             {/* Precision HUD Telemetry Readout */}
-            <div className="absolute bottom-4 left-4 z-20 flex flex-col gap-1 text-xs font-mono text-slate-300 bg-[#0d1628]/95 border border-slate-800 p-2.5 rounded-lg shadow-xl backdrop-blur-sm">
+            <div className="absolute bottom-4 left-4 z-20 flex flex-col gap-1 text-xs font-mono text-slate-300 bg-surface-1/95 dark:bg-[#0d1628]/95 border border-slate-800 p-2.5 rounded-lg shadow-xl backdrop-blur-sm">
               <div className="text-xs text-slate-400 uppercase tracking-wider font-semibold">
                 Telemetry Readout
               </div>
@@ -885,14 +877,14 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="absolute bottom-4 right-4 z-20 hidden sm:flex items-center gap-2 bg-[#0d1628]/95 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-300 shadow-xl backdrop-blur-sm">
+            <div className="absolute bottom-4 right-4 z-20 hidden sm:flex items-center gap-2 bg-surface-1/95 dark:bg-[#0d1628]/95 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-300 shadow-xl backdrop-blur-sm">
               <Scale className="w-3.5 h-3.5 text-amber-400" />
               <span>Net Metering Estimate</span>
             </div>
           </div>
 
           {/* Interactive Sun Scrubber Bar */}
-          <div className="px-5 py-3 bg-[#0d1628] border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="px-5 py-3 bg-surface-2 dark:bg-[#0d1628] border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs">
             <div className="flex items-center gap-3 flex-1 min-w-[280px]">
               {/* Play / Pause diurnal loop button */}
               <button
@@ -938,7 +930,7 @@ export function LandingPage() {
                   }}
                   className={`px-1.5 py-0.5 rounded border transition-colors ${
                     Math.abs(heroHour - 9) < 0.25
-                      ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                      ? 'bg-amber-400 text-bg border-amber-400 font-bold'
                       : 'border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -951,7 +943,7 @@ export function LandingPage() {
                   }}
                   className={`px-1.5 py-0.5 rounded border transition-colors ${
                     Math.abs(heroHour - 12.5) < 0.25
-                      ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                      ? 'bg-amber-400 text-bg border-amber-400 font-bold'
                       : 'border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -964,7 +956,7 @@ export function LandingPage() {
                   }}
                   className={`px-1.5 py-0.5 rounded border transition-colors ${
                     Math.abs(heroHour - 15.5) < 0.25
-                      ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                      ? 'bg-amber-400 text-bg border-amber-400 font-bold'
                       : 'border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -977,7 +969,7 @@ export function LandingPage() {
                   }}
                   className={`px-1.5 py-0.5 rounded border transition-colors ${
                     Math.abs(heroHour - 18) < 0.25
-                      ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                      ? 'bg-amber-400 text-bg border-amber-400 font-bold'
                       : 'border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -989,7 +981,7 @@ export function LandingPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleLaunchApp(false)}
-                className="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                className="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-accent/90 text-bg font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
                 <Play className="w-3 h-3 fill-current" />
                 <span>Launch Studio</span>
@@ -1002,7 +994,7 @@ export function LandingPage() {
       {/* ========================================================================= */}
       {/* C. PROBLEM AND SOLUTION: ARCHITECTURAL COMPARISON */}
       {/* ========================================================================= */}
-      <section className="py-20 bg-[#0b101d] border-y border-slate-800/80 relative z-10">
+      <section className="py-20 bg-surface-2 dark:bg-[#0b101d] border-y border-slate-800/80 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="text-xs font-mono font-semibold text-amber-400 uppercase tracking-wider">
@@ -1018,7 +1010,7 @@ export function LandingPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Card 1 */}
-            <div className="p-6 rounded-2xl bg-[#080c15] border border-slate-800 space-y-4">
+            <div className="p-6 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-4">
               <div className="space-y-1">
                 <span className="text-xs font-mono font-semibold text-rose-400 uppercase tracking-wider">
                   {t.problemSolution.problemBadge} 01
@@ -1037,7 +1029,7 @@ export function LandingPage() {
             </div>
 
             {/* Card 2 */}
-            <div className="p-6 rounded-2xl bg-[#080c15] border border-slate-800 space-y-4">
+            <div className="p-6 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-4">
               <div className="space-y-1">
                 <span className="text-xs font-mono font-semibold text-rose-400 uppercase tracking-wider">
                   {t.problemSolution.problemBadge} 02
@@ -1056,7 +1048,7 @@ export function LandingPage() {
             </div>
 
             {/* Card 3 */}
-            <div className="p-6 rounded-2xl bg-[#080c15] border border-slate-800 space-y-4">
+            <div className="p-6 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-4">
               <div className="space-y-1">
                 <span className="text-xs font-mono font-semibold text-rose-400 uppercase tracking-wider">
                   {t.problemSolution.problemBadge} 03
@@ -1075,7 +1067,7 @@ export function LandingPage() {
             </div>
 
             {/* Card 4 */}
-            <div className="p-6 rounded-2xl bg-[#080c15] border border-slate-800 space-y-4">
+            <div className="p-6 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-4">
               <div className="space-y-1">
                 <span className="text-xs font-mono font-semibold text-rose-400 uppercase tracking-wider">
                   {t.problemSolution.problemBadge} 04
@@ -1114,7 +1106,7 @@ export function LandingPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {/* Feature 1 */}
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 hover:border-slate-700 transition-all space-y-2.5">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none hover:border-slate-700 transition-all space-y-2.5">
             <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <Layers className="w-4 h-4" />
             </div>
@@ -1123,7 +1115,7 @@ export function LandingPage() {
           </div>
 
           {/* Feature 2 */}
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 hover:border-slate-700 transition-all space-y-2.5">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none hover:border-slate-700 transition-all space-y-2.5">
             <div className="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
               <Sun className="w-4 h-4" />
             </div>
@@ -1132,7 +1124,7 @@ export function LandingPage() {
           </div>
 
           {/* Feature 3 */}
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 hover:border-slate-700 transition-all space-y-2.5">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none hover:border-slate-700 transition-all space-y-2.5">
             <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
               <BarChart3 className="w-4 h-4" />
             </div>
@@ -1141,7 +1133,7 @@ export function LandingPage() {
           </div>
 
           {/* Feature 4 */}
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 hover:border-slate-700 transition-all space-y-2.5">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none hover:border-slate-700 transition-all space-y-2.5">
             <div className="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
               <Compass className="w-4 h-4" />
             </div>
@@ -1150,7 +1142,7 @@ export function LandingPage() {
           </div>
 
           {/* Feature 5 */}
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 hover:border-slate-700 transition-all space-y-2.5">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none hover:border-slate-700 transition-all space-y-2.5">
             <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <Zap className="w-4 h-4" />
             </div>
@@ -1159,7 +1151,7 @@ export function LandingPage() {
           </div>
 
           {/* Feature 6 */}
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 hover:border-slate-700 transition-all space-y-2.5">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none hover:border-slate-700 transition-all space-y-2.5">
             <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
               <Scale className="w-4 h-4" />
             </div>
@@ -1168,7 +1160,7 @@ export function LandingPage() {
           </div>
 
           {/* Feature 7 (Full row) */}
-          <div className="p-6 rounded-2xl bg-[#0e1628] border border-slate-800 space-y-3 md:col-span-2 lg:col-span-3">
+          <div className="p-6 rounded-2xl bg-surface-1 dark:bg-[#0e1628] border border-slate-800 shadow-sm dark:shadow-none space-y-3 md:col-span-2 lg:col-span-3">
             <div className="flex items-center gap-2">
               <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
                 <Cpu className="w-4 h-4" />
@@ -1190,7 +1182,7 @@ export function LandingPage() {
       {/* ========================================================================= */}
       {/* E. HOW IT WORKS */}
       {/* ========================================================================= */}
-      <section id="workflow" className="py-20 bg-[#0b101d] border-y border-slate-800/80 relative z-10">
+      <section id="workflow" className="py-20 bg-surface-2 dark:bg-[#0b101d] border-y border-slate-800/80 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="text-xs font-mono font-semibold text-amber-400 uppercase tracking-wider">
@@ -1205,7 +1197,7 @@ export function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            <div className="p-5 rounded-2xl bg-[#080c15] border border-slate-800 space-y-2.5">
+            <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-2.5">
               <div className="w-7 h-7 rounded-md bg-slate-900 border border-slate-800 text-amber-400 font-bold text-xs font-mono flex items-center justify-center">
                 1
               </div>
@@ -1213,7 +1205,7 @@ export function LandingPage() {
               <p className="text-xs text-slate-400 leading-relaxed">{t.workflow.step1Desc}</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080c15] border border-slate-800 space-y-2.5">
+            <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-2.5">
               <div className="w-7 h-7 rounded-md bg-slate-900 border border-slate-800 text-sky-400 font-bold text-xs font-mono flex items-center justify-center">
                 2
               </div>
@@ -1221,7 +1213,7 @@ export function LandingPage() {
               <p className="text-xs text-slate-400 leading-relaxed">{t.workflow.step2Desc}</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080c15] border border-slate-800 space-y-2.5">
+            <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-2.5">
               <div className="w-7 h-7 rounded-md bg-slate-900 border border-slate-800 text-emerald-400 font-bold text-xs font-mono flex items-center justify-center">
                 3
               </div>
@@ -1229,7 +1221,7 @@ export function LandingPage() {
               <p className="text-xs text-slate-400 leading-relaxed">{t.workflow.step3Desc}</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080c15] border border-slate-800 space-y-2.5">
+            <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-2.5">
               <div className="w-7 h-7 rounded-md bg-slate-900 border border-slate-800 text-amber-400 font-bold text-xs font-mono flex items-center justify-center">
                 4
               </div>
@@ -1257,7 +1249,7 @@ export function LandingPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 space-y-2">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none space-y-2">
             <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
               <Cpu className="w-4 h-4" />
             </div>
@@ -1265,7 +1257,7 @@ export function LandingPage() {
             <p className="text-xs text-slate-400 leading-relaxed">{t.aiTech.groundingDesc}</p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 space-y-2">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none space-y-2">
             <div className="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
               <Database className="w-4 h-4" />
             </div>
@@ -1273,7 +1265,7 @@ export function LandingPage() {
             <p className="text-xs text-slate-400 leading-relaxed">{t.aiTech.ragDesc}</p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 space-y-2">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none space-y-2">
             <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
               <ShieldCheck className="w-4 h-4" />
             </div>
@@ -1281,7 +1273,7 @@ export function LandingPage() {
             <p className="text-xs text-slate-400 leading-relaxed">{t.aiTech.deterministicDesc}</p>
           </div>
 
-          <div className="p-5 rounded-2xl bg-[#0b101d] border border-slate-800 space-y-2">
+          <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#0b101d] border border-slate-800 shadow-sm dark:shadow-none space-y-2">
             <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300">
               <Scale className="w-4 h-4" />
             </div>
@@ -1294,7 +1286,7 @@ export function LandingPage() {
       {/* ========================================================================= */}
       {/* G. BANGLADESH AND GLOBAL IMPACT */}
       {/* ========================================================================= */}
-      <section id="impact" className="py-20 bg-[#0b101d] border-y border-slate-800/80 relative z-10">
+      <section id="impact" className="py-20 bg-surface-2 dark:bg-[#0b101d] border-y border-slate-800/80 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-2">
             <span className="text-xs font-mono font-semibold text-emerald-400 uppercase tracking-wider">
@@ -1309,22 +1301,22 @@ export function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 text-xs">
-            <div className="p-5 rounded-2xl bg-[#080c15] border border-slate-800 space-y-2">
+            <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-2">
               <div className="text-emerald-400 font-bold text-sm">{t.impact.bdTitle}</div>
               <p className="text-slate-400 leading-relaxed">{t.impact.bdDesc}</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080c15] border border-slate-800 space-y-2">
+            <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-2">
               <div className="text-sky-400 font-bold text-sm">{t.impact.globalTitle}</div>
               <p className="text-slate-400 leading-relaxed">{t.impact.globalDesc}</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080c15] border border-slate-800 space-y-2">
+            <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-2">
               <div className="text-amber-400 font-bold text-sm">{t.impact.netMeteringTitle}</div>
               <p className="text-slate-400 leading-relaxed">{t.impact.netMeteringDesc}</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#080c15] border border-slate-800 space-y-2">
+            <div className="p-5 rounded-2xl bg-surface-1 dark:bg-[#080c15] border border-slate-800 shadow-sm dark:shadow-none space-y-2">
               <div className="text-emerald-400 font-bold text-sm">{t.impact.co2Title}</div>
               <p className="text-slate-400 leading-relaxed">{t.impact.co2Desc}</p>
             </div>
@@ -1336,7 +1328,7 @@ export function LandingPage() {
       {/* H. FINAL CTA */}
       {/* ========================================================================= */}
       <section className="py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-        <div className="p-8 sm:p-12 rounded-2xl bg-[#0e1628] border border-slate-800 space-y-5 shadow-xl">
+        <div className="p-8 sm:p-12 rounded-2xl bg-surface-1 dark:bg-[#0e1628] border border-slate-800 space-y-5 shadow-xl">
           <div className="w-12 h-12 mx-auto rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
             <Sun className="w-6 h-6" />
           </div>
@@ -1353,7 +1345,7 @@ export function LandingPage() {
           <div className="pt-2">
             <button
               onClick={() => handleLaunchApp(false)}
-              className="px-6 py-3 rounded-xl text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-all inline-flex items-center gap-2 active:scale-95 shadow-sm"
+              className="px-6 py-3 rounded-xl text-sm font-bold text-bg bg-amber-400 hover:bg-accent/90 transition-all inline-flex items-center gap-2 active:scale-95 shadow-sm"
             >
               <span>{t.cta.button}</span>
               <ArrowRight className="w-4 h-4" />
@@ -1365,14 +1357,11 @@ export function LandingPage() {
       {/* ========================================================================= */}
       {/* I. FOOTER */}
       {/* ========================================================================= */}
-      <footer className="border-t border-slate-800/80 bg-[#060911] text-xs text-muted py-12 relative z-10">
+      <footer className="border-t border-slate-800/80 bg-surface-2 dark:bg-[#060911] text-xs text-muted py-12 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2.5">
               <RoofRayLogo size={28} />
-              <span className="text-sm font-bold text-white font-sans">
-                RoofRay
-              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400">

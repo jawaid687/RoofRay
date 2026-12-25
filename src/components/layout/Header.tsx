@@ -1,25 +1,21 @@
 import { useSolarStore } from '../../store/useSolarStore';
-import { useBuildingSwitch } from '../../store/useBuildingSwitch';
 import { useGuidanceStore } from '../../store/useGuidanceStore';
 import { useRouter } from '../../router/Router';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useEffect, useRef, useState } from 'react';
-import { Play, RotateCcw, Building2, Home, FileText, HelpCircle, BookOpen, Menu, Languages, SlidersHorizontal } from 'lucide-react';
+import { Play, RotateCcw, Home, FileText, HelpCircle, BookOpen, Menu, Languages, SlidersHorizontal } from 'lucide-react';
 import { useReportStore } from '../../store/useReportStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { switchUiMode } from '../../store/uiMode';
 import { SegmentedControl } from '../ui/SegmentedControl';
 import { RoofRayLogo } from '../ui/RoofRayLogo';
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { headerMenuKeyAction } from './workspaceLayout';
 
 export function Header() {
-  const selectedBuildingId = useSolarStore((s) => s.selectedBuildingId);
-  const buildings = useSolarStore((s) => s.buildings);
-  const selectedBuilding = buildings.find((b) => b.id === selectedBuildingId);
   const resetToDefaultView = useSolarStore((s) => s.resetToDefaultView);
   const startDemoTour = useSolarStore((s) => s.startDemoTour);
   const isDemoPlaying = useSolarStore((s) => s.isDemoPlaying);
-  const requestBuildingSwitch = useBuildingSwitch((s) => s.request);
   const openHelpModal = useGuidanceStore((s) => s.openHelpModal);
 
   const { navigate } = useRouter();
@@ -30,41 +26,22 @@ export function Header() {
   return (
     <>
       <header className="h-header w-full glass-panel border-b border-default bg-bg/95 px-4 max-[399px]:px-2 sm:px-5 flex items-center justify-between z-[45] shrink-0">
-        {/* Brand & Building Selection */}
+        {/* Brand */}
         <div className="flex items-center gap-3 sm:gap-4">
           <div
             className="flex items-center gap-2.5 cursor-pointer group"
             onClick={() => navigate('/')}
             title={t.nav.landingTitle}
           >
-            <RoofRayLogo size={28} />
-            <span className="text-base font-bold tracking-tight text-white font-sans max-[399px]:sr-only">
-              RoofRay
-            </span>
+            <RoofRayLogo size={28} className="max-[339px]:sr-only" />
+            <img src="/solar-favicon.svg" alt="" className="hidden max-[339px]:block w-7 h-7" />
           </div>
 
-          {/* Building Selector Dropdown */}
-          <div data-tour="building-selector" className="hidden lg:flex items-center ml-2 pl-3 border-l border-default">
-            <div className="flex items-center gap-2 text-xs text-secondary">
-              <Building2 className="w-3.5 h-3.5 text-accent" />
-              <span className="hidden xl:inline text-secondary text-xs whitespace-nowrap">{t.nav.activeBuilding}</span>
-              <select
-                value={selectedBuilding?.id || ''}
-                onChange={(e) => requestBuildingSwitch(e.target.value)}
-                className="bg-surface-1 border border-control rounded-md px-2.5 py-1 text-xs text-primary focus:outline-none focus:border-amber-400 font-medium cursor-pointer"
-              >
-                {buildings.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name} ({b.width}m × {b.length}m)
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
         </div>
 
         {/* Phones (below 640px): every action is in one menu, so the header stays one compact row */}
-        <div className="sm:hidden">
+        <div className="sm:hidden flex items-center gap-2">
+          <ThemeToggle className="w-11 h-11 flex items-center justify-center" />
           <HeaderMenu />
         </div>
 
@@ -91,6 +68,8 @@ export function Header() {
             ]}
           />
 
+          <ThemeToggle />
+
           {/* Language Switcher */}
           <button
             onClick={toggleLanguage}
@@ -104,11 +83,12 @@ export function Header() {
           {/* Export Report Button */}
           <button
             onClick={openReport}
-            className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-primary text-xs font-medium transition-all"
+            className="p-2 rounded-lg border border-default bg-surface-1/80 hover:bg-slate-800 text-primary text-xs font-medium transition-all flex items-center gap-1.5"
             title={t.nav.exportReport}
             aria-label={t.nav.exportReport}
           >
             <FileText className="w-4 h-4 text-info" />
+            <span className="hidden xl:inline">{t.nav.exportReport}</span>
           </button>
 
           {/* Documentation Button */}
@@ -151,7 +131,7 @@ export function Header() {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-all ${
               isDemoPlaying
                 ? 'bg-amber-600/50 text-amber-200 cursor-not-allowed'
-                : 'bg-accent hover:bg-amber-300 text-slate-950 font-bold active:scale-95'
+                : 'bg-accent hover:bg-accent/90 text-bg font-bold active:scale-95'
             }`}
             title={t.nav.runDemo}
             aria-label={t.nav.runDemo}

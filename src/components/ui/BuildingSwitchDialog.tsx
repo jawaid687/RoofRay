@@ -13,7 +13,7 @@ export function BuildingSwitchDialog() {
     <Dialog
       onClose={cancel}
       labelledBy="building-switch-title"
-      backdropClassName="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
+      backdropClassName="fixed inset-0 z-[70] flex items-center justify-center bg-[rgb(15_23_42/0.4)] dark:bg-black/60 p-4"
       className="glass-panel w-full max-w-sm rounded-2xl border border-default bg-surface-1 p-5 text-primary shadow-2xl"
     >
       <h2 id="building-switch-title" className="text-lg font-semibold">{copy.title}</h2>

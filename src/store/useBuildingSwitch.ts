@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { getProjectPersistence } from './projectPersistence';
 import { useSolarStore } from './useSolarStore';
+import { usePlanChoices } from './usePlanChoices';
 
 interface BuildingSwitchState {
   pending: { from: string | null; to: string } | null;
@@ -15,6 +16,8 @@ export const useBuildingSwitch = create<BuildingSwitchState>((set, get) => ({
   pending: null,
   saveFailed: false,
   request: (buildingId) => {
+    // Picking the building the engine already holds still counts as picking it.
+    usePlanChoices.getState().choose('building');
     const project = useSolarStore.getState();
     if (get().pending || buildingId === project.selectedBuildingId) return;
     if (project.placedPanels.length === 0) {

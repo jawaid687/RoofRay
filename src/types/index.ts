@@ -245,4 +245,6 @@ export interface SolarRecommendation {
   keyPoints: string[];
   exclusions: string[];
   technicalHighlights: string[];
+  /** The same reasons in a few words each, in the same order, for the on-screen list. */
+  brief: Record<'keyPoints' | 'exclusions' | 'technicalHighlights', { name: string; note: string }[]>;
 }

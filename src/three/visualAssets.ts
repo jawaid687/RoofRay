@@ -43,33 +43,35 @@ function seeded(seed: number) {
  * One facade bay: 3 m wide x 3.2 m storey. Light-neutral so the building's own colour tints it.
  * Glazed ribbon window, spandrel band and a subtle mullion.
  */
-export function getFacadeBayTexture(): THREE.CanvasTexture | null {
-  return canvasTexture('facade-bay', [256, 256], (ctx, w, h) => {
+export function getFacadeBayTexture(light = false): THREE.CanvasTexture | null {
+  // White theme: pale sky-blue glazing, so the ribbon windows do not read as dark strips
+  const [top, middle, bottom] = light ? ['#dce9e4', '#c2d6cf', '#abc3bb'] : ['#66756e', '#35433d', '#232d29'];
+  return canvasTexture(light ? 'facade-bay-light' : 'facade-bay', [256, 256], (ctx, w, h) => {
     const rnd = seeded(7);
-    ctx.fillStyle = '#d9dee5';
+    ctx.fillStyle = '#e2ddd2';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 900; i++) {
       const v = 200 + Math.floor(rnd() * 40);
-      ctx.fillStyle = `rgba(${v},${v},${v + 4},0.25)`;
+      ctx.fillStyle = `rgba(${v + 4},${v},${v - 6},0.25)`;
       ctx.fillRect(rnd() * w, rnd() * h, 2, 2);
     }
     // Floor slab / spandrel band
-    ctx.fillStyle = '#b9c0c9';
+    ctx.fillStyle = '#c6c0b2';
     ctx.fillRect(0, h - 34, w, 34);
     ctx.fillStyle = 'rgba(0,0,0,0.18)';
     ctx.fillRect(0, h - 34, w, 3);
     // Window opening (dark reflective glass with a sky gradient)
     const wx = 26, wy = 46, ww = w - 52, wh = h - 104;
-    ctx.fillStyle = '#8b939e';
+    ctx.fillStyle = '#99948a';
     ctx.fillRect(wx - 5, wy - 5, ww + 10, wh + 10);
     const glass = ctx.createLinearGradient(0, wy, 0, wy + wh);
-    glass.addColorStop(0, '#5b7088');
-    glass.addColorStop(0.55, '#2c3b4f');
-    glass.addColorStop(1, '#1c2735');
+    glass.addColorStop(0, top);
+    glass.addColorStop(0.55, middle);
+    glass.addColorStop(1, bottom);
     ctx.fillStyle = glass;
     ctx.fillRect(wx, wy, ww, wh);
     // Mullion and transom
-    ctx.fillStyle = '#9aa3ae';
+    ctx.fillStyle = '#a9a497';
     ctx.fillRect(w / 2 - 3, wy, 6, wh);
     ctx.fillRect(wx, wy + wh * 0.72, ww, 4);
     // Glass reflection streak
@@ -171,5 +173,5 @@ export const PANEL_FRAME_SELECTED_MATERIAL = new THREE.MeshStandardMaterial({ co
 export const PANEL_FRAME_LOW_MATERIAL = new THREE.MeshStandardMaterial({ color: '#f87171', roughness: 0.35, metalness: 0.7 });
 export const RACKING_MATERIAL = new THREE.MeshStandardMaterial({ color: '#8d98a6', roughness: 0.42, metalness: 0.85 });
 
-export const PARAPET_BODY_MATERIAL_PROPS = { color: '#6b7787', roughness: 0.82, metalness: 0.04 } as const;
-export const PARAPET_COPING_MATERIAL_PROPS = { color: '#c4cad2', roughness: 0.6, metalness: 0.08 } as const;
+export const PARAPET_BODY_MATERIAL_PROPS = { color: '#8b877c', roughness: 0.82, metalness: 0.04 } as const;
+export const PARAPET_COPING_MATERIAL_PROPS = { color: '#d8d5ca', roughness: 0.6, metalness: 0.08 } as const;

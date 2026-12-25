@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T00:00:00Z",
+  "title": "Design System: RoofRay",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "panel",
+        "value": "0 4px 16px -6px rgb(15 23 42 / 0.14)",
+        "purpose": "Floating panels"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "side-panel",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action of a step.",
+      "html": "<button class=\"ds-primary\">Generate Solar Layout</button>",
+      "css": ".ds-primary{background:#566f62;color:#ffffff;border:0;border-radius:8px;padding:8px 12px;font-weight:600}.ds-primary:focus-visible{outline:2px solid #4a6456;outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Other actions.",
+      "html": "<button class=\"ds-secondary\">Report</button>",
+      "css": ".ds-secondary{background:#e8eeea;color:#2b342f;border:1px solid #e0e2da;border-radius:8px;padding:8px 12px;font-weight:600}.ds-secondary:hover{border-color:#c5cbc1}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Morning mist",
+    "overview": "A quiet, bill-like planner around a still 3D roof, with one sage accent and flat roof data.",
+    "keyCharacteristics": [
+      "One accent",
+      "Flat roof data",
+      "Motion on the panel only"
+    ],
+    "rules": [
+      {
+        "name": "The Flat Data Rule",
+        "body": "Roof colours are solid bands, never blended.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep English and Bangla parity."
+    ],
+    "donts": [
+      "Don't animate behind the 3D view."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "f4cdf576398754fabb2edbe7610928a56582ce12762b8770d0509e1dc50bcfe0"
+  }
+}

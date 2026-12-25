@@ -47,7 +47,7 @@ export function runSimpleFlowTests() {
   const initial = useSolarStore.getInitialState();
   assert(!hasCustomSettings(initial, initial), 'Simple flow: defaults are not "custom settings"');
   assert(hasCustomSettings({ ...initial, customElectricityTariff: 9 }, initial), 'Simple flow: an Advanced tariff is reported');
-  assert(hasCustomSettings({ ...initial, optimizationMode: initial.optimizationMode === 'balanced' ? 'max_generation' : 'balanced' } as never, initial), 'Simple flow: a changed layout goal is reported');
+  assert(!hasCustomSettings({ ...initial, optimizationMode: initial.optimizationMode === 'balanced' ? 'max_generation' : 'balanced' } as never, initial), 'Simple flow: the goal is chosen in Simple Mode, so it is not an Advanced setting');
 
   useSolarStore.setState({ layoutStatus: initial.layoutStatus, placedPanels: [] });
   useSimpleFlowStore.getState().setStep(0);

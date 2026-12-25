@@ -52,8 +52,8 @@ RoofRay gives a first planning estimate in your browser in minutes. It shows sam
 1. **Location:** We have chosen Dhaka. Money is shown in Bangladeshi Taka, and the sun path follows Dhaka’s latitude.
 2. **Shadows:** As the sun moves through the day, shadows from neighbouring buildings and rooftop equipment sweep across the roof.
 3. **Annual analysis:** RoofRay divides the roof into 396 cells and checks all twelve months, rating each open cell as excellent, good or poor.
-4. **Panel layout:** To meet this sample building’s assumed use of 950 kilowatt-hours a month, it places 22 panels of 450 watts, 9.9 kilowatts in total.
-5. **Economics:** The estimate is about 11,500 kilowatt-hours a year. At an assumed tariff of ৳10.50 per kilowatt-hour and our assumed installation cost, simple payback is about 7.2 years. If the tariff is missing, RoofRay shows no payback figure rather than inventing one."
+4. **Panel layout:** To meet this sample building’s assumed use of 950 kilowatt-hours a month, it places 26 panels of 400 watts, 10.4 kilowatts in total.
+5. **Economics:** The estimate is about 11,800 kilowatt-hours a year. At an assumed tariff of ৳10.50 per kilowatt-hour and our assumed installation cost, simple payback is about 7.5 years. If the tariff is missing, RoofRay shows no payback figure rather than inventing one."
 
 ---
 

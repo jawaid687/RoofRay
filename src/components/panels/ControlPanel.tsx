@@ -12,12 +12,18 @@ import { useReportStore } from '../../store/useReportStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { isTabVisible, resolveTab, WorkspaceTab } from '../../store/uiMode';
 import { Tabs, TabItem, tabId, tabPanelId } from '../ui/primitives/Tabs';
+import { TabFlowBar } from './TabFlowBar';
+import { PlanFirst } from './PlanFirst';
+import { useSolarStore } from '../../store/useSolarStore';
+import { useChosen } from '../../store/usePlanChoices';
+import { Badge } from '../charts';
 import {
   Building2,
-  Sparkles,
+  MessageCircle,
   BarChart3,
   HelpCircle,
   MousePointer,
+  BookCheck,
 } from 'lucide-react';
 
 const TAB_PREFIX = 'workspace';
@@ -32,6 +38,10 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
   const uiMode = usePreferencesStore((s) => s.uiMode);
   const [selectedTab, setActiveTab] = useState<WorkspaceTab>(() => useGuidanceStore.getState().activeSectionTab ?? 'planner');
   const activeTab = resolveTab(selectedTab, uiMode);
+  const hasLayout = useSolarStore((s) => s.placedPanels.length > 0);
+  const { ready } = useChosen();
+  // Manual Studio builds a layout itself, so it only needs the place; the rest need a layout.
+  const needsPlan = activeTab === 'manual' ? !ready : activeTab !== 'planner' && !hasLayout;
   const openReport = useReportStore((s) => s.openReport);
   const [isWide, setIsWide] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -62,8 +72,8 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
     { id: 'planner', label: t.app.plannerTab, icon: <Building2 className="w-3.5 h-3.5" /> },
     { id: 'manual', label: t.app.manualTab, icon: <MousePointer className="w-3.5 h-3.5" /> },
     { id: 'analytics', label: t.app.analyticsTab, icon: <BarChart3 className="w-3.5 h-3.5" /> },
-    { id: 'advisor', label: t.app.aiAdvisorTab, icon: <Sparkles className="w-3.5 h-3.5 text-accent" /> },
     { id: 'rationale', label: t.app.rationaleTab, icon: <HelpCircle className="w-3.5 h-3.5" /> },
+    { id: 'advisor', label: t.app.aiAdvisorTab, icon: <MessageCircle className="w-3.5 h-3.5" /> },
   ].filter((item) => isTabVisible(item.id as WorkspaceTab, uiMode)) as TabItem<WorkspaceTab>[];
 
   const handleTabChange = (tab: WorkspaceTab) => {
@@ -76,6 +86,8 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
 
   return (
     <aside
+      id="planner-panel"
+      tabIndex={-1}
       className={`workspace-panel ${
         variant === 'sheet'
           ? 'flex-1 min-h-0'
@@ -89,11 +101,14 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
         onChange={handleTabChange}
         label={t.app.workspaceTabs}
         idPrefix={TAB_PREFIX}
-        className="flex border-b border-default bg-bg p-1.5 gap-1 shrink-0 overflow-x-auto"
+        className={`flex border-b border-default px-1.5 gap-1 shrink-0 overflow-x-auto max-sm:[&>button]:px-1 max-sm:[&_svg]:hidden ${
+          tabItems.length > 4 ? '[&_svg]:hidden [&>button]:px-1' : ''
+        }`}
       />
 
       {/* Content Body with Guaranteed Scroll Reset */}
       <div
+        key={activeTab}
         ref={scrollContainerRef}
         id={tabPanelId(TAB_PREFIX)}
         role="tabpanel"
@@ -104,26 +119,25 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
             : 'overflow-y-auto p-3.5 space-y-3'
         }`}
       >
+        {needsPlan && <PlanFirst onGo={() => handleTabChange('planner')} />}
+
         {activeTab === 'planner' && (uiMode === 'simple' ? <SimpleFlow /> : <SolarPlanner />)}
 
-        {activeTab === 'manual' && (
+        {!needsPlan && activeTab === 'manual' && (
           <div className="space-y-4">
             <ManualLayoutPanel />
           </div>
         )}
 
-        {activeTab === 'analytics' && (
+        {!needsPlan && activeTab === 'analytics' && (
           <div className="space-y-3">
             <FinancialSummary onNavigateToPlanner={() => handleTabChange('planner')} />
             {uiMode === 'advanced' && <DetailViews />}
-            <div className="p-2.5 rounded-lg bg-surface-1 border border-default/80 text-xs text-secondary flex items-center justify-between">
-              <span className="font-medium text-secondary">{t.controlPanel.engineeringAssumptions}</span>
-              <span className="font-mono text-info">NREL • SREDA • NOAA</span>
-            </div>
+            {uiMode === 'advanced' && <Badge icon={BookCheck} label={t.controlPanel.engineeringAssumptions} tip="NREL • SREDA • NOAA" tone="text-info" />}
           </div>
         )}
 
-        {activeTab === 'advisor' && (
+        {!needsPlan && activeTab === 'advisor' && (
           <AiAdvisorPanel
             onOpenReportModal={openReport}
             isWide={isWide}
@@ -131,12 +145,14 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
           />
         )}
 
-        {activeTab === 'rationale' && (
+        {!needsPlan && activeTab === 'rationale' && (
           <div className="space-y-4">
             <RecommendationCard onNavigateToPlanner={() => handleTabChange('planner')} />
           </div>
         )}
       </div>
+
+      <TabFlowBar tab={activeTab} items={tabItems} onGo={handleTabChange} />
     </aside>
   );
 }

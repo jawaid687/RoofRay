@@ -52,18 +52,17 @@ export function runMobileLayoutTests() {
   assert(read('index.html').includes('viewport-fit=cover') && css.includes('env(safe-area-inset-bottom)'), 'Safe areas are covered');
 
   const sun = read('src/components/layout/ViewportControls.tsx');
-  assert(sun.includes('lg:block') && sun.includes('id="sun-controls-toggle"') && sun.includes('lg:hidden'), 'Sun controls fold to a button on narrow screens only');
-  assert(read('src/components/ui/HeatmapLegend.tsx').includes('lg:block lg:mt-0'), 'The heatmap key folds on narrow screens only');
+  assert(sun.includes('(min-width: 1024px)') && sun.includes('id="sun-controls-toggle"'), 'Sun controls start folded on narrow screens and can be minimised on any');
 
   const startCard = read('src/components/ui/StartCard.tsx');
   assert(startCard.includes('return viewport ? createPortal(card, viewport) : null;'), 'The first-run card floats in the 3D view at every width');
   assert(!/className="start-card-enter[^"]*shrink-0/.test(startCard) && startCard.includes('max-lg:max-h-[calc(100%-4rem)]'), 'The card takes no layout height and stays clear of the sun button');
   assert(startCard.includes('id="start-card-body" className="min-h-0 overflow-y-auto lg:contents"'), 'The expanded card scrolls inside its bounds on narrow screens');
   assert(css.includes('.workspace-viewport:has(> #start-card, > #demo-banner) #yield-legend'), 'The yield toggle moves clear of the card and the demo banner');
-  assert(read('src/components/layout/Header.tsx').includes('max-[399px]:sr-only'), 'The wordmark gives way to header actions on small phones');
+  assert(read('src/components/layout/Header.tsx').includes('max-[339px]:sr-only'), 'The wordmark gives way to header actions on small phones');
 
   const planner = read('src/components/planner/SolarPlanner.tsx');
-  assert(planner.includes('!isWide && step === PLANNER_STEPS.review') && planner.includes('isWide && step === PLANNER_STEPS.review && <LayoutFeedback />'), 'Narrow screens show the result in the scrolling body, wide ones in the footer');
+  assert(planner.includes('!isWide && step === PLANNER_STEPS.energy') && planner.includes('isWide && step === PLANNER_STEPS.energy && <LayoutFeedback />'), 'Narrow screens show the result in the scrolling body, wide ones in the footer');
   assert(planner.includes('min-h-11 min-w-11') && planner.includes('max-[359px]:sr-only'), 'Back stays a 44px target and keeps its name on the smallest phones');
   assert(css.includes('@media (max-width: 1023px) and (max-height: 700px)') && css.includes('li:not(.is-current) .planner-step-title'), 'Short screens get a one-line step strip');
   assert(css.includes('.workspace-viewport:has(> #yield-legend) > #start-card') && css.includes('.workspace-viewport:has(> #start-card) > #yield-legend > div'), 'On wide screens the card sits below the yield toggle');

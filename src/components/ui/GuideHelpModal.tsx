@@ -176,7 +176,7 @@ export function GuideHelpModal() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 flex items-center gap-1.5 transition-all active:scale-95 ${
                     completed
                       ? 'bg-surface-2 hover:bg-slate-700 text-primary border border-strong'
-                      : 'bg-accent hover:bg-amber-300 text-slate-950 font-bold'
+                      : 'bg-accent hover:bg-accent/90 text-bg font-bold'
                   }`}
                 >
                   {completed ? (

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { Language, translations, TranslationSchema } from './translations';
 
+
 interface LanguageStore {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -43,3 +44,13 @@ export const useLanguage = create<LanguageStore>((set) => ({
     });
   },
 }));
+
+/** Screen readers pronounce the page by this attribute, so it follows the language shown. */
+function declareLanguage(language: Language) {
+  if (typeof document === 'undefined' || !document.documentElement) return;
+  document.documentElement.lang = language;
+  document.title = translations[language].app.documentTitle;
+}
+
+declareLanguage(initialLanguage);
+useLanguage.subscribe((state) => declareLanguage(state.language));

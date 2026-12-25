@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { tabIndexForKey } from './tabKeys';
 
 export interface TabItem<T extends string> {
@@ -30,6 +30,22 @@ export const tabPanelId = (prefix: string) => `${prefix}-panel`;
 export function Tabs<T extends string>({ items, value, onChange, label, idPrefix, className = '' }: TabsProps<T>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
+  const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+
+  // The highlight follows the selected tab; re-measured when labels (language) or the row width change.
+  useLayoutEffect(() => {
+    const el = refs.current[items.findIndex((item) => item.id === value)];
+    const row = el?.parentElement;
+    if (!el || !row) return;
+    const measure = () => setThumb({ left: el.offsetLeft, width: el.offsetWidth });
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    refs.current.forEach((button) => button && observer.observe(button));
+    return () => observer.disconnect();
+  }, [items, value]);
+
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     const current = refs.current.findIndex((el) => el === document.activeElement);
     const next = tabIndexForKey(e.key, current, items.length);
@@ -39,7 +55,14 @@ export function Tabs<T extends string>({ items, value, onChange, label, idPrefix
   };
 
   return (
-    <div role="tablist" aria-label={label} aria-orientation="horizontal" onKeyDown={onKeyDown} className={className}>
+    <div role="tablist" aria-label={label} aria-orientation="horizontal" onKeyDown={onKeyDown} className={`relative ${className}`}>
+      {thumb && (
+        <span
+          aria-hidden="true"
+          className="absolute left-0 bottom-0 h-0.5 rounded-full bg-accent transition-[transform,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          style={{ width: thumb.width, transform: `translateX(${thumb.left}px)` }}
+        />
+      )}
       {items.map((item, i) => {
         const selected = item.id === value;
         return (
@@ -55,10 +78,8 @@ export function Tabs<T extends string>({ items, value, onChange, label, idPrefix
             aria-controls={tabPanelId(idPrefix)}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
-              selected
-                ? 'bg-surface-2 text-accent font-semibold border border-strong/80 shadow-sm'
-                : 'text-secondary hover:text-primary hover:bg-surface-1/60 border border-transparent font-medium'
+            className={`flex-1 py-3 px-2 max-lg:min-h-11 text-xs flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+              selected ? 'text-accent font-semibold' : 'text-secondary hover:text-primary font-medium'
             }`}
           >
             {item.icon}

@@ -9,43 +9,52 @@ import {
   Sun,
   Eye,
   EyeOff,
-  Layers,
   Sunrise,
   Sunset,
   Play,
   Pause,
   RotateCw,
   Compass as CompassIcon,
+  Info,
+  Minus,
 } from 'lucide-react';
+import { SunKey } from '../ui/HeatmapLegend';
+import { useChosen } from '../../store/usePlanChoices';
+import { usePreferencesStore } from '../../store/usePreferencesStore';
 
 /**
  * Sun and time controls over the 3D view (side layouts). On a portrait phone or tablet (U4) the same
  * body sits in a section of the bottom sheet instead, opened from the sheet's title row.
  */
 export function ViewportControls() {
+  // Folded until asked for, so the roof and its sun map are what the person sees.
   const [isExpanded, setIsExpanded] = useState(false);
+  const buildingChosen = useChosen().building;
 
   return (
     <div
       className={`absolute bottom-2 left-2 right-2 lg:bottom-5 lg:right-auto lg:left-5 pointer-events-none flex flex-col items-start justify-end gap-1 ${
-        isExpanded ? 'max-lg:top-2 z-30 lg:z-10' : 'z-10'
+        isExpanded ? 'top-2 z-30 lg:z-10' : 'z-10'
       }`}
     >
       <div
         id="sun-controls"
-        className={`glass-panel bg-surface-1/95 rounded-xl p-3 shadow-xl border border-default/90 max-w-xl w-full min-h-0 overflow-y-auto pointer-events-auto lg:block ${
+        className={`glass-panel bg-surface-1/95 rounded-xl p-3 shadow-xl border border-default/90 max-w-xl w-full min-h-0 overflow-y-auto pointer-events-auto ${
           isExpanded ? 'block' : 'hidden'
         }`}
       >
-        <SunControlsBody />
+        <SunControlsBody onMinimize={() => setIsExpanded(false)} />
       </div>
 
-      {/* Narrow screens: one button, so the controls never hide the roof unless asked for */}
-      <SunControlsToggle
-        expanded={isExpanded}
-        onToggle={() => setIsExpanded(!isExpanded)}
-        className="lg:hidden shadow-xl pointer-events-auto"
-      />
+      {/* Minimised: one button with the time, which brings the card back */}
+      {!isExpanded && buildingChosen && (
+        <div data-testid="folded-key" className="hidden lg:block w-72 max-w-full pointer-events-auto glass-panel bg-surface-1/95 rounded-xl shadow-xl empty:hidden has-[>:empty]:hidden">
+          <SunKey compact />
+        </div>
+      )}
+      {!isExpanded && (
+        <SunControlsToggle expanded={false} onToggle={() => setIsExpanded(true)} className="shadow-xl pointer-events-auto" />
+      )}
     </div>
   );
 }
@@ -63,7 +72,7 @@ export function SunControlsToggle({ expanded, onToggle, className = '' }: { expa
       aria-controls="sun-controls"
       aria-label={t.viewportControls.noaaSunModel}
       title={t.viewportControls.noaaSunModel}
-      className={`shrink-0 h-11 px-3 rounded-xl glass-panel bg-surface-1/95 border border-default flex items-center gap-2 text-xs font-mono font-bold text-accent ${className}`}
+      className={`shrink-0 h-11 px-3 rounded-xl glass-panel bg-surface-1/95 border border-default flex items-center gap-2 text-xs tabular-nums font-bold text-accent ${className}`}
     >
       <Sun className="w-4 h-4" />
       <span>{formattedTime}</span>
@@ -73,13 +82,19 @@ export function SunControlsToggle({ expanded, onToggle, className = '' }: { expa
 }
 
 /** Time, date, playback and scene toggles: the content of #sun-controls in every layout. */
-export function SunControlsBody() {
+export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
   const { t, language } = useLanguage();
+  const buildingChosen = useChosen().building;
+  // Sun angles are engineering detail: Advanced Studio only.
+  const advanced = usePreferencesStore((s) => s.uiMode === 'advanced');
+  // Until the person presses the button, the key is open beside the 3D view and closed on phones.
+  const [keyChoice, setShowKey] = useState<boolean | null>(null);
+  const showKey = keyChoice ?? (buildingChosen && typeof window !== 'undefined' && window.matchMedia?.('(min-width: 1024px)').matches === true);
+  const hasBuilding = useSolarStore((s) => !!s.selectedBuildingId);
   const dateTime = useSolarStore((s) => s.dateTime);
   const timeDecimal = useSolarStore((s) => s.dateTime.timeDecimal);
   const setTimeOfDay = useSolarStore((s) => s.setTimeOfDay);
   const sunState = useSolarStore((s) => s.sunState);
-  const showHeatmap = useSolarStore((s) => s.showHeatmap);
   const setShowHeatmap = useSolarStore((s) => s.setShowHeatmap);
   const showShadows = useSolarStore((s) => s.showShadows);
   const setShowShadows = useSolarStore((s) => s.setShowShadows);
@@ -137,7 +152,7 @@ export function SunControlsBody() {
           <Sun className="w-3.5 h-3.5 text-accent" />
           <span className="font-semibold text-primary">{t.viewportControls.noaaSunModel}</span>
           <span
-            className={`font-mono px-2 py-0.5 rounded text-xs font-medium border transition-colors ${
+            className={`tabular-nums px-2 py-0.5 rounded text-xs font-medium border transition-colors ${
               isPlayingYear
                 ? 'bg-sky-500/20 text-info border-sky-400/40 shadow-sm'
                 : 'bg-surface-1/80 text-secondary border-strong/80'
@@ -146,9 +161,39 @@ export function SunControlsBody() {
           >
             {formattedDate}
           </span>
-          <span className="font-mono text-accent font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-xs">
+          <span className="tabular-nums text-accent font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-xs">
             {sunState.formattedTime}
           </span>
+          {hasBuilding && (
+            <button
+              type="button"
+              data-testid="sun-key-button"
+              data-tour="heatmap-legend"
+              // The short key that opened by itself opens in full on the first press.
+              onClick={() => setShowKey(keyChoice === null && showKey ? true : !showKey)}
+              aria-expanded={showKey}
+              aria-controls="sun-key"
+              aria-label={t.app.legendChip}
+              title={t.app.legendChip}
+              className={`p-1.5 max-lg:min-h-11 max-lg:min-w-11 flex items-center justify-center rounded-md border ${showKey ? 'bg-accent text-bg border-accent' : 'border-strong/80 text-info'}`}
+            >
+              <Info className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+          {onMinimize && (
+            <button
+              type="button"
+              data-testid="sun-minimize"
+              onClick={onMinimize}
+              aria-controls="sun-controls"
+              aria-expanded
+              aria-label={t.visual.minimize}
+              title={t.visual.minimize}
+              className="p-1.5 max-lg:min-h-11 max-lg:min-w-11 flex items-center justify-center rounded-md border border-strong/80 text-secondary hover:text-primary"
+            >
+              <Minus className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Play Day & Play Year Animation Controls (FR-2.4) */}
@@ -157,7 +202,7 @@ export function SunControlsBody() {
             onClick={togglePlayDay}
             className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
               isPlayingDay
-                ? 'bg-accent text-slate-950 font-bold shadow-sm'
+                ? 'bg-accent text-bg font-bold shadow-sm'
                 : 'bg-surface-1/80 hover:bg-slate-800 text-secondary border border-strong/80'
             }`}
             title={isPlayingDay ? t.viewportControls.pause : t.viewportControls.playDay}
@@ -188,25 +233,30 @@ export function SunControlsBody() {
           />
         </div>
 
-        <div className="flex items-center gap-2.5 text-xs text-secondary font-mono">
-          <span title={vc.elevationTitle}>{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
-          <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
-        </div>
+        {advanced && (
+          <div className="flex items-center gap-2.5 text-xs text-secondary tabular-nums">
+            <span title={vc.elevationTitle}>{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
+            <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
+          </div>
+        )}
       </div>
+
+      {showKey && hasBuilding && <SunKey compact={keyChoice === null} />}
 
       {/* Time Slider (00:00 to 24:00) */}
       <div className="flex items-center gap-2.5">
-        <span className="text-xs font-mono text-secondary w-8">00:00</span>
+        <span className="text-xs tabular-nums text-secondary w-8">00:00</span>
         <input
           type="range"
           min={0}
           max={24}
           step={0.1}
           value={timeDecimal}
+          aria-label={t.panelYield.timeOfDay}
           onChange={(e) => setTimeOfDay(parseFloat(e.target.value))}
           className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-amber-400 hover:accent-amber-300"
         />
-        <span className="text-xs font-mono text-secondary w-8 text-right">24:00</span>
+        <span className="text-xs tabular-nums text-secondary w-8 text-right">24:00</span>
       </div>
 
       {/* Date sweep: scrub the day of the year to watch the sun and roof shadows move */}
@@ -215,7 +265,7 @@ export function SunControlsBody() {
       {/* Quick Sun Anchors & Scene Toggles */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-default/60">
         {/* Quick Astronomical Solar Anchors */}
-        <div className="flex items-center gap-1.5 text-xs font-mono">
+        <div className="flex items-center gap-1.5 text-xs tabular-nums">
           {sunState.sunrise && (
             <button
               onClick={handleJumpSunrise}
@@ -258,7 +308,10 @@ export function SunControlsBody() {
         <div data-tour="viz-controls" className="flex items-center gap-1">
           {/* Heatmap Mode Quick Toggle */}
           <button
-            onClick={() => setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode))}
+            onClick={() => {
+              setHeatmapMode(nextQuickHeatmapMode(heatmapMode, lastStaticMode));
+              setShowHeatmap(true); // the only on-screen way to bring a hidden roof colouring back
+            }}
             className={`flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition-colors ${
               heatmapMode === 'live'
                 ? 'bg-surface-2 text-success border border-emerald-500/40'
@@ -268,21 +321,7 @@ export function SunControlsBody() {
             aria-label={vc.toggleHeatmapMode}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${heatmapMode === 'live' ? 'bg-emerald-400' : 'bg-accent'}`} />
-            <span className="text-xs font-mono">{heatmapModeLabel}</span>
-          </button>
-
-          {/* Heatmap Visibility Toggle */}
-          <button
-            onClick={() => setShowHeatmap(!showHeatmap)}
-            className={`p-1.5 rounded-md text-xs transition-colors ${
-              showHeatmap
-                ? 'bg-surface-2 text-info border border-sky-500/40'
-                : 'bg-surface-1/60 text-muted border border-default'
-            }`}
-            title={showHeatmap ? vc.hideHeatmapTitle : vc.showHeatmapTitle}
-            aria-label={vc.toggleHeatmap}
-          >
-            <Layers className="w-3.5 h-3.5" />
+            <span className="text-xs tabular-nums">{heatmapModeLabel}</span>
           </button>
 
           {/* Dynamic Shadows Toggle */}
@@ -350,7 +389,7 @@ function DateSweepRow() {
 
   return (
     <div className="flex items-center gap-2.5">
-      <span className="text-xs font-mono text-secondary w-8 whitespace-nowrap">{monthLabel(0)}</span>
+      <span className="text-xs tabular-nums text-secondary w-8 whitespace-nowrap">{monthLabel(0)}</span>
       <input
         type="range"
         min={1}
@@ -365,7 +404,7 @@ function DateSweepRow() {
         title={t.panelYield.dateSweepHint}
         className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-sky-400 hover:accent-sky-300"
       />
-      <span className="text-xs font-mono text-secondary w-8 text-right whitespace-nowrap">{monthLabel(11)}</span>
+      <span className="text-xs tabular-nums text-secondary w-8 text-right whitespace-nowrap">{monthLabel(11)}</span>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 /** U5: Simple / Advanced view preference. It is a view setting and must never change project data. */
-import { manualEditingEnabled } from '../src/store/uiMode';
+import { canEditByHand, manualEditingEnabled } from '../src/store/uiMode';
 import { trackStaticMode } from '../src/components/layout/heatmapToggle';
 import { guideNeedsSunControls, sheetSnapForGuide } from '../src/components/layout/workspaceLayout';
 import { createPreferencesStore, UI_PREFERENCES_KEY } from '../src/store/usePreferencesStore';
@@ -59,11 +59,33 @@ export function runUiModeTests() {
   assert(snapshot() === before && usePreferencesStore.getState().uiMode === 'advanced', 'UI mode: switching back and forth changes no project data');
 
   assert(!manualEditingEnabled('simple') && manualEditingEnabled('advanced'), 'UI mode: panel editing keys work only in Advanced Studio');
+  // Panels move only inside Manual Studio, and its placement tools do not follow you out.
+  const guide = useGuidanceStore.getState();
+  guide.notifyTabChange('manual');
+  assert(canEditByHand(), 'UI mode: panels can be moved in Manual Studio');
+  solar.getState().setPlacementMode('place');
+  for (const tab of ['planner', 'analytics', 'advisor', 'rationale'] as const) {
+    guide.notifyTabChange(tab);
+    assert(!canEditByHand(), `UI mode: panels cannot be moved from the ${tab} tab`);
+  }
+  assert(solar.getState().placementMode === 'select', 'UI mode: leaving Manual Studio ends placing, so a roof click adds nothing');
   trackStaticMode('monthly');
   assert(trackStaticMode('live') === 'monthly', 'Heatmap toggle: the last static view is remembered across remounts');
   assert(sheetSnapForGuide('peek') === 'half' && sheetSnapForGuide('full') === 'full', 'Sheet: a guide lifts a peeking sheet');
   assert(guideNeedsSunControls('[data-tour="sun-simulation"]') && guideNeedsSunControls('[data-tour="viz-controls"]') && !guideNeedsSunControls('[data-tour="building-selector"]'), 'Sheet: sun guide steps open the sun controls');
 
   console.log(`\n🎛️ UI mode tests: ${passed} passed, ${failed} failed\n`);
+  // Theme: white by default, dark kept as a choice; a view setting like the UI mode.
+  const themes = memory();
+  const themed = createPreferencesStore(themes, '');
+  assert(themed.getState().theme === 'light', 'Theme: light is the default');
+  themed.getState().toggleTheme();
+  assert(createPreferencesStore(themes, '').getState().theme === 'dark', 'Theme: dark survives a reload');
+  themed.getState().setUiMode('advanced');
+  const kept = createPreferencesStore(themes, '').getState();
+  assert(kept.theme === 'dark' && kept.uiMode === 'advanced', 'Theme: saving one preference keeps the other');
+  assert(createPreferencesStore(themes, '?theme=light').getState().theme === 'light', 'Theme: ?theme= sets the starting theme');
+  assert(createPreferencesStore(memory({ [UI_PREFERENCES_KEY]: '{"uiMode":"advanced","theme":"pink"}' }), '').getState().theme === 'light', 'Theme: an unknown value falls back to light');
+
   return { passed, failed };
 }

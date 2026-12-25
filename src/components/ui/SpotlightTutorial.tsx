@@ -219,7 +219,7 @@ export function SpotlightTutorial() {
             width: `${targetRect.width + 12}px`,
             height: `${targetRect.height + 12}px`,
             borderRadius: '14px',
-            boxShadow: '0 0 0 9999px rgba(2, 6, 23, 0.65), 0 0 24px rgba(168, 85, 247, 0.5)',
+            boxShadow: '0 0 0 9999px var(--spotlight-scrim), 0 0 24px rgba(168, 85, 247, 0.5)',
             border: '2px solid rgba(168, 85, 247, 0.85)',
             pointerEvents: 'none',
             zIndex: 45,
@@ -292,7 +292,7 @@ export function SpotlightTutorial() {
               <button
                 id="spotlight-finish-btn"
                 onClick={finishTutorial}
-                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-bg font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>{t.tourUI.finish}</span>
@@ -301,7 +301,7 @@ export function SpotlightTutorial() {
               <button
                 id="spotlight-next-btn"
                 onClick={() => nextTutorialStep(totalSteps)}
-                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-bg font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
                 <span>{t.tourUI.next}</span>
                 <ChevronRight className="w-3.5 h-3.5" />

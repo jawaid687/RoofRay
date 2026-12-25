@@ -683,7 +683,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
       {/* Inquiry Location Discrepancy Banner */}
       {inquiryLocation && inquiryLocation !== `${location.city}, ${location.country}` && (
-        <div className="shrink-0 px-3 py-1.5 bg-amber-950/30 border-b border-amber-800/40 text-xs text-amber-200 flex items-center justify-between">
+        <div className="shrink-0 px-3 py-1.5 bg-warning/10 border-b border-warning/40 text-xs text-primary flex items-center justify-between">
           <div className="flex items-center gap-1.5 truncate">
             <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
             <span>
@@ -712,7 +712,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
             </button>
             <button
               onClick={handleClearConversation}
-              className="px-2.5 py-1 rounded-md text-xs text-white bg-red-600 hover:bg-red-500 font-semibold"
+              className="px-2.5 py-1 rounded-md text-xs text-onaccent bg-red-600 hover:bg-red-500 font-semibold"
             >
               Clear
             </button>
@@ -799,7 +799,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           if (isUser) {
             return (
               <div key={msg.id} className="flex justify-end items-end gap-2 group">
-                <div className="max-w-[85%] sm:max-w-[78%] p-3.5 rounded-xl rounded-tr-sm bg-[#141f36] border border-sky-500/30 text-white shadow-sm space-y-1">
+                <div className="max-w-[85%] sm:max-w-[78%] p-3.5 rounded-xl rounded-tr-sm bg-sky-50 dark:bg-[#141f36] border border-sky-500/30 text-white shadow-sm space-y-1">
                   <p className="text-sm leading-relaxed whitespace-pre-wrap font-sans text-primary">
                     {msg.text}
                   </p>
@@ -1150,7 +1150,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
                       {msg.userPromptOriginal && (
                         <button
                           onClick={() => handleRetryLast(msg.userPromptOriginal)}
-                          className="px-2.5 py-1 rounded bg-red-800/50 hover:bg-red-700/60 text-xs font-bold text-white shrink-0"
+                          className="px-2.5 py-1 rounded bg-red-800/50 hover:bg-red-700 dark:hover:bg-red-700/60 hover:text-onaccent text-xs font-bold text-white shrink-0"
                         >
                           Retry
                         </button>
@@ -1250,7 +1250,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           <button
             onClick={() => handleSendMessage()}
             disabled={!input.trim() || loading}
-            className="p-2 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
+            className="p-2 rounded-lg bg-accent hover:bg-accent/90 text-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
             title={t.aiAdvisor.sendTitle}
           >
             {loading ? (

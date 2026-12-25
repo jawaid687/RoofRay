@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Building2, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Sun, X, Zap } from 'lucide-react';
 import { useGuidanceStore, START_CARD_STEP_COUNT } from '../../store/useGuidanceStore';
-import { showPlannerStep, usePlannerStore } from '../../store/usePlannerStore';
+import { PLANNER_STEPS, showPlannerStep, usePlannerStore } from '../../store/usePlannerStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { useWideScreen } from './useWideScreen';
@@ -11,13 +11,13 @@ import { useWideScreen } from './useWideScreen';
 const PAGES = [
   { key: 'building', plannerStep: 'location', Icon: Building2 },
   { key: 'energy', plannerStep: 'energy', Icon: Zap },
-  { key: 'solar', plannerStep: 'review', Icon: Sun },
+  { key: 'solar', plannerStep: 'energy', Icon: Sun },
 ] as const;
 
 const SECONDARY =
   'rounded-lg border border-control bg-surface-2 text-primary hover:border-accent transition-colors';
 const PRIMARY =
-  'px-3.5 py-2 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1 transition-colors';
+  'px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-bg text-xs font-bold flex items-center gap-1 transition-colors';
 
 /**
  * The one first-run introduction. It is not a dialog: nothing behind it is covered by a backdrop
@@ -45,13 +45,13 @@ export function StartCard({ viewport = null, placement = 'canvas' }: { viewport?
 
   if (!isOpen || isDemoShowing) return null;
 
-  const showPage = isWide || isExpanded;
+  const showPage = isExpanded;
 
   const copy = t.onboarding;
   const { key, plannerStep: plannerKey, Icon } = PAGES[index];
   const page = copy.steps[key];
   const isLast = index === START_CARD_STEP_COUNT - 1;
-  const onStep = activeTab === 'planner' && plannerStep === index;
+  const onStep = activeTab === 'planner' && plannerStep === PLANNER_STEPS[plannerKey];
   const fill = (text: string) =>
     text
       .replace('{generate}', t.optimization.runOptimization)
@@ -210,7 +210,7 @@ export function StartCard({ viewport = null, placement = 'canvas' }: { viewport?
 
       <div className="shrink-0 border-t border-default px-4 py-2.5 max-lg:px-3 max-lg:py-1.5 lg:px-5 space-y-2">
         {isWide && showPage && pager}
-        {!isWide && (
+        {(!isWide || !showPage) && (
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"

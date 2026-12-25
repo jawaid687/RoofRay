@@ -96,7 +96,7 @@ export function SolarAnalysisCard() {
           className={`flex-1 py-2.5 px-4 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 shadow-lg transition-all ${isBusy
               ? 'bg-surface-2 text-secondary cursor-wait'
               : isStale
-                ? 'bg-accent hover:bg-amber-300 text-slate-950 active:scale-[0.99]'
+                ? 'bg-accent hover:bg-accent/90 text-bg active:scale-[0.99]'
                 : 'bg-info hover:bg-sky-300 text-slate-950 active:scale-[0.99]'
             }`}
         >
@@ -162,7 +162,7 @@ export function SolarAnalysisCard() {
 
       {/* Stale Geometry Advisory */}
       {isStale && (
-        <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-800/60 text-xs text-amber-200 flex items-start gap-2.5">
+        <div className="p-3 rounded-xl bg-warning/10 border border-warning/50 text-xs text-primary flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 text-accent shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <div className="font-bold text-accent">
@@ -229,17 +229,20 @@ export function SolarAnalysisCard() {
                 <div className="w-full h-2.5 rounded-full bg-surface-2 overflow-hidden flex">
                   <div
                     style={{ width: `${(analysis.excellentArea / analysis.totalRoofArea) * 100}%` }}
-                    className="bg-emerald-500 h-full"
+                    className="h-full"
+                    data-roof="excellent"
                     title={t.planner.expert.excellentTip.replace('{area}', String(analysis.excellentArea))}
                   />
                   <div
                     style={{ width: `${(analysis.goodArea / analysis.totalRoofArea) * 100}%` }}
-                    className="bg-amber-500 h-full"
+                    className="h-full"
+                    data-roof="good"
                     title={t.planner.expert.goodTip.replace('{area}', String(analysis.goodArea))}
                   />
                   <div
                     style={{ width: `${(analysis.poorArea / analysis.totalRoofArea) * 100}%` }}
-                    className="bg-red-500 h-full"
+                    className="h-full"
+                    data-roof="low"
                     title={t.planner.expert.poorTip.replace('{area}', String(analysis.poorArea))}
                   />
                   <div
@@ -251,15 +254,15 @@ export function SolarAnalysisCard() {
 
                 <div className="flex items-center justify-between text-xs text-secondary font-mono">
                   <span className="flex items-center gap-1 text-success">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                    <span className="w-1.5 h-1.5 rounded-full inline-block" data-roof="excellent" />
                     {analysis.excellentArea} m² {t.solarAnalysis.excShort}
                   </span>
                   <span className="flex items-center gap-1 text-accent">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" />
+                    <span className="w-1.5 h-1.5 rounded-full inline-block" data-roof="good" />
                     {analysis.goodArea} m² {t.solarAnalysis.goodShort}
                   </span>
                   <span className="flex items-center gap-1 text-danger">
-                    <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
+                    <span className="w-1.5 h-1.5 rounded-full inline-block" data-roof="low" />
                     {analysis.poorArea} m² {t.solarAnalysis.shadedShort}
                   </span>
                   <span className="flex items-center gap-1 text-secondary">

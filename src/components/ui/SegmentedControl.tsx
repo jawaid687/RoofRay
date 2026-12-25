@@ -30,7 +30,7 @@ export function SegmentedControl<T extends string | number>({
           onClick={() => onChange(option.value)}
           aria-pressed={value === option.value}
           title={option.title}
-          className={`px-2 py-0.5 rounded text-xs font-semibold font-mono whitespace-nowrap transition-colors ${
+          className={`px-2 py-0.5 max-lg:min-h-11 max-lg:min-w-11 rounded text-xs font-semibold tabular-nums whitespace-nowrap transition-colors ${
             value === option.value ? 'bg-accent text-bg' : 'text-secondary hover:text-primary'
           }`}
         >

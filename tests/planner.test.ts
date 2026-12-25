@@ -1,5 +1,5 @@
 /**
- * P2.3: the Planner as three steps. Navigation, validation and the generate action are checked
+ * P2.3: the Planner as two steps. Navigation, validation and the generate action are checked
  * through the stores; the planning inputs themselves must be untouched by moving between steps.
  */
 import { translations } from '../src/i18n/translations';
@@ -21,7 +21,7 @@ function leafKeys(value: unknown, path = ''): [string, string][] {
 }
 
 export async function runPlannerTests() {
-  console.log('🧭 Starting P2.3 Three-Step Planner Tests...\n');
+  console.log('🧭 Starting P2.3 Two-Step Planner Tests...\n');
 
   let passed = 0;
   let failed = 0;
@@ -70,13 +70,12 @@ export async function runPlannerTests() {
   assert(planner().step === 1 && planner().furthestStep === 1, 'Continue moves to step 2 and marks step 1 completed');
   planner().next();
   planner().next();
-  assert(planner().step === 2 && planner().furthestStep === 2, 'Continue stops at step 3');
-  planner().back();
+  assert(planner().step === 1 && planner().furthestStep === 1, 'Continue stops at step 2, the last one');
   planner().back();
   planner().back();
   assert(planner().step === 0, 'Back returns to step 1 and stops there');
-  planner().goTo(2);
-  assert(planner().step === 2, 'A completed step can be reopened from the progress bar');
+  planner().goTo(1);
+  assert(planner().step === 1, 'A completed step can be reopened from the progress bar');
   assert(inputs() === before, 'Moving between steps changes nothing the user entered');
 
   // Missing building blocks step 1
@@ -97,26 +96,18 @@ export async function runPlannerTests() {
   assert(planner().step === 1 && planner().attemptedStep === 1, 'Continue with invalid consumption stays on step 2');
   planner().back();
   assert(getConsumptionText(planner().consumptionDraft, stored) === '', 'Back keeps what was typed');
-  planner().goTo(2);
-  assert(planner().step === 0, 'Step 3 is not reachable before step 2 was passed');
-  planner().next();
   planner().typeConsumption('9');
   assert(solar().monthlyConsumptionKWh === stored && getConsumptionText(planner().consumptionDraft, stored) === '9', 'A half-typed number is not rewritten while typing');
   planner().typeConsumption('1200');
   assert(solar().monthlyConsumptionKWh === 1200, 'A valid number is saved to the solar store');
-  planner().next();
-  assert(planner().step === 2, 'A valid number lets Continue pass');
+  assert(getStepError(PLANNER_STEPS.energy, true, '1200') === null, 'A valid number passes step 2');
   solar().setMonthlyConsumption(650);
   assert(getConsumptionText(planner().consumptionDraft, 650) === '650', 'A value set elsewhere replaces the typed text');
   planner().choosePreset(950);
   assert(solar().monthlyConsumptionKWh === 950 && planner().consumptionDraft === null, 'A preset sets the value');
 
-  // A step that stops validating is caught when jumping forward or generating
-  planner().goTo(1);
+  // A value that stops validating is caught when generating
   planner().typeConsumption('5');
-  planner().goTo(0);
-  planner().goTo(2);
-  assert(planner().step === 1 && planner().attemptedStep === 1, 'Jumping past an invalid step lands on it');
   planner().goTo(0);
   await planner().generate();
   assert(planner().step === 1 && solar().placedPanels.length === 0, 'Generate with an invalid input shows that step and generates nothing');
@@ -138,7 +129,7 @@ export async function runPlannerTests() {
   assert(inputs() === advanced && solar().dateTime.timeDecimal === 9.5, 'Opening and closing Advanced settings keeps the entered values');
 
   // Generation
-  planner().goTo(2);
+  planner().goTo(1);
   solar().setSelectedPanelType('panel-450w');
   solar().setOptimizationMode('max_generation');
   useSolarStore.setState({ analysisStatus: 'stale' });
@@ -156,12 +147,44 @@ export async function runPlannerTests() {
   assert(calls === 1, 'A double submit runs the generation once');
   assert(solar().layoutStatus === 'generated' && solar().placedPanels.length > 0, 'Generate runs the existing layout workflow');
   assert(solar().roofFocusRequest?.buildingId === 'bldg-3', 'The camera focus request from P2.2 is still made');
-  assert(planner().step === 2 && solar().monthlyConsumptionKWh === 950 && solar().selectedPanelTypeId === 'panel-450w', 'The plan is kept after generating');
+  assert(planner().step === 1 && solar().monthlyConsumptionKWh === 950 && solar().selectedPanelTypeId === 'panel-400w', 'Generate always uses the one panel size');
+
+  // One panel size: every new layout uses it, not only the ones made by the Generate button.
+  const offered = () => solar().placedPanels.length > 0 && solar().placedPanels.every((p) => p.wattage === 400);
+  solar().setSelectedPanelType('panel-450w');
+  const realTimeout = globalThis.setTimeout;
+  const demoSteps: Array<{ run: () => unknown; ms?: number }> = [];
+  globalThis.setTimeout = ((run: () => unknown, ms?: number) => (demoSteps.push({ run, ms }), 0)) as unknown as typeof setTimeout;
+  solar().startDemoTour();
+  globalThis.setTimeout = realTimeout;
+  let demoType = '';
+  useSolarStore.setState({ generateSolarLayout: async () => void (demoType = solar().selectedPanelTypeId) });
+  await demoSteps.find((s) => s.ms === 7800)!.run();
+  useSolarStore.setState({ generateSolarLayout: original });
+  solar().stopDemoTour();
+  assert(demoType === 'panel-400w', 'The demo layout uses the one panel size');
+
+  await solar().runAnalysisForSelectedBuilding();
+  for (const [name, start] of [
+    ['A first suggested panel', () => solar().suggestNextManualPanel()],
+    ['A filled area', () => solar().fillAreaManual({ minX: -20, maxX: 20, minZ: -20, maxZ: 20 })],
+    ['The placement preview', () => solar().updateGhostPosition(0, 0)],
+  ] as const) {
+    solar().clearAllPanels();
+    solar().setSelectedPanelType('panel-450w');
+    start();
+    assert(solar().selectedPanelTypeId === 'panel-400w' && (name === 'The placement preview' || offered()), `${name} on an empty roof uses the one panel size`);
+  }
+  solar().setSelectedPanelType('panel-450w');
+  useSolarStore.setState({ placedPanels: [{ id: 'saved-450', localX: 0, localZ: 0, width: 1.13, length: 1.76, exposureScore: 0.9, orientation: 'portrait', wattage: 450 }] as any });
+  solar().updateGhostPosition(3, 3);
+  assert(solar().selectedPanelTypeId === 'panel-450w', 'A saved layout of another size keeps it while it is edited by hand');
+  solar().clearAllPanels();
 
   // Demo and tutorial move the planner to what they are showing
   planner().reset();
   useSolarStore.setState({ demoStep: 5 });
-  assert(planner().step === 2, 'The guided demo opens step 3 when it generates');
+  assert(planner().step === 1, 'The guided demo opens step 2 when it generates');
   useSolarStore.setState({ demoStep: 0 });
   useGuidanceStore.setState({ activeTutorial: 'planner', tutorialStepIndex: 0 });
   assert(planner().step === 0, 'The planner tutorial opens step 1');

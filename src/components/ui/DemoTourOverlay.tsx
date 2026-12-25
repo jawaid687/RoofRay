@@ -34,11 +34,11 @@ export function DemoTourOverlay({ placement = 'canvas' }: { placement?: 'canvas'
         <div className="flex-1 min-w-0">
           <div className="font-semibold text-primary flex items-center gap-2">
             <span className="truncate">{t.demoTour.title}</span>
-            <span className="shrink-0 text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent font-mono">
+            <span className="shrink-0 text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent tabular-nums">
               {t.demoTour.step} {demoStep}/6
             </span>
           </div>
-          <div className="text-xs font-normal text-secondary font-mono mt-0.5 line-clamp-2">{demoStatusText}</div>
+          <div className="text-xs font-normal text-secondary tabular-nums mt-0.5 line-clamp-2">{demoStatusText}</div>
         </div>
         <button
           type="button"
@@ -67,11 +67,11 @@ export function DemoTourOverlay({ placement = 'canvas' }: { placement?: 'canvas'
         <div className="max-lg:flex-1 max-lg:min-w-0">
           <div className="font-semibold text-primary flex items-center gap-2">
             <span>{t.demoTour.title}</span>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent font-mono">
+            <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-accent tabular-nums">
               {t.demoTour.step} {demoStep}/6
             </span>
           </div>
-          <div className="text-xs text-secondary font-mono mt-0.5 max-w-md max-lg:line-clamp-2">
+          <div className="text-xs text-secondary tabular-nums mt-0.5 max-w-md max-lg:line-clamp-2">
             {demoStatusText}
           </div>
         </div>

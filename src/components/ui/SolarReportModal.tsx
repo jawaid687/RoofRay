@@ -160,11 +160,11 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
     <Dialog
       onClose={onClose}
       labelledBy="report-modal-title"
-      backdropClassName="report-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto"
-      className="report-modal-container relative w-full max-w-4xl bg-[#0d1424] border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-auto text-slate-100 max-h-[92vh] flex flex-col print:bg-white print:text-slate-900 print:border-none print:shadow-none print:max-h-none print:overflow-visible">
+      backdropClassName="report-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[rgb(15_23_42/0.55)] dark:bg-slate-950/85 backdrop-blur-md overflow-y-auto"
+      className="report-modal-container relative w-full max-w-4xl bg-white dark:bg-[#0d1424] border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-auto text-slate-100 max-h-[92vh] flex flex-col print:bg-white print:text-slate-900 print:border-none print:shadow-none print:max-h-none print:overflow-visible">
         
         {/* Sticky Header / Action Toolbar */}
-        <div className="px-6 py-4 bg-[#0a0f1d] border-b border-slate-800 flex items-center justify-between gap-4 shrink-0 print:hidden">
+        <div className="px-6 py-4 bg-slate-100 dark:bg-[#0a0f1d] border-b border-slate-800 flex items-center justify-between gap-4 shrink-0 print:hidden">
           <div className="flex items-center gap-3">
             <RoofRayLogo size={32} />
             <div>
@@ -189,7 +189,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             </button>
             <button
               onClick={handlePrint}
-              className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-md shadow-amber-500/20"
+              className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-bg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-md shadow-amber-500/20"
               title={t.solarReportModal.printTitle}
               aria-label={t.solarReportModal.printLabel}
             >
@@ -240,7 +240,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {/* Metric 1: System Size */}
-              <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-medium text-slate-400 report-text-muted block">
                     {t.solarReportModal.systemSizeLabel}
@@ -256,7 +256,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               </div>
 
               {/* Metric 2: Annual Generation */}
-              <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-medium text-slate-400 report-text-muted block">
                     {t.solarReportModal.annualYieldLabel}
@@ -273,7 +273,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               </div>
 
               {/* Metric 3: Turnkey CapEx */}
-              <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-medium text-slate-400 report-text-muted block">
                     {t.solarReportModal.turnkeyCapexLabel}
@@ -291,7 +291,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               </div>
 
               {/* Metric 4: 20-Year Net Benefit */}
-              <div className="p-4 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border flex flex-col justify-between">
                 <div>
                   <span className="text-xs font-medium text-slate-400 report-text-muted block">
                     {t.solarReportModal.netValue20}
@@ -312,7 +312,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             {/* Left: Rooftop & Boundary Spatial Data */}
-            <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border">
               <div className="flex items-center gap-2 font-semibold text-slate-200 report-text-dark text-xs mb-3">
                 <Building2 className="w-4 h-4 text-sky-400" />
                 <span>{t.solarReportModal.rooftopLocationProfileTitle}</span>
@@ -347,7 +347,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             </div>
 
             {/* Right: Photovoltaic Hardware & Energy Profile */}
-            <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border">
               <div className="flex items-center gap-2 font-semibold text-slate-200 report-text-dark text-xs mb-3">
                 <SunMedium className="w-4 h-4 text-amber-400" />
                 <span>{t.solarReportModal.solarPVTechLayoutTitle}</span>
@@ -388,7 +388,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             {/* Financial Performance */}
-            <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border">
               <div className="flex items-center gap-2 font-semibold text-slate-200 report-text-dark text-xs mb-3">
                 <TrendingUp className="w-4 h-4 text-emerald-400" />
                 <span>{t.solarReportModal.financialProjection}</span>
@@ -433,7 +433,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             </div>
 
             {/* Environmental Sustainability */}
-            <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border">
               <div className="flex items-center gap-2 font-semibold text-slate-200 report-text-dark text-xs mb-3">
                 <Leaf className="w-4 h-4 text-emerald-400" />
                 <span>{t.solarReportModal.environmentalImpact}</span>
@@ -476,7 +476,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
 
           {/* Engineering Narrative & Directives */}
           {recommendation && (
-            <div className="p-5 rounded-2xl bg-[#090e1a] report-card border border-slate-800 report-border space-y-3">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#090e1a] report-card border border-slate-800 report-border space-y-3">
               <div className="flex items-center gap-2 font-semibold text-amber-400 print:text-amber-700 text-xs">
                 <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>{recommendation.headline}</span>
@@ -497,7 +497,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
           )}
 
           {/* Statutory Disclaimers & Methodology Citations */}
-          <div className="p-4 rounded-2xl bg-[#070b14] report-card border border-slate-800/80 report-border text-xs text-slate-400 report-text-muted space-y-2 leading-relaxed">
+          <div className="p-4 rounded-2xl bg-slate-100 dark:bg-[#070b14] report-card border border-slate-800/80 report-border text-xs text-slate-400 report-text-muted space-y-2 leading-relaxed">
             <div className="flex items-center gap-1.5 font-semibold text-slate-300 report-text-dark text-xs">
               <FileCheck className="w-3.5 h-3.5 text-sky-400" />
               <span>{t.solarReportModal.statutoryDisclaimersTitle}</span>

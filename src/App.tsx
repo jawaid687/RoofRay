@@ -3,7 +3,7 @@ import { Header } from './components/layout/Header';
 import { Scene } from './three/Scene';
 import { ViewportControls } from './components/layout/ViewportControls';
 import { PanelInspectCard } from './components/ui/PanelInspectCard';
-import { CameraResetChip, HeatmapLegend, LegendChip } from './components/ui/HeatmapLegend';
+import { CameraResetChip } from './components/ui/HeatmapLegend';
 import { DemoTourOverlay } from './components/ui/DemoTourOverlay';
 import { StartCard } from './components/ui/StartCard';
 import { SpotlightTutorial } from './components/ui/SpotlightTutorial';
@@ -21,8 +21,7 @@ import { useBuildingSwitch } from './store/useBuildingSwitch';
 import { WorkspaceSheet } from './components/layout/WorkspaceSheet';
 import { useWorkspaceLayout } from './components/layout/useWorkspaceLayout';
 import { getOverlayPlan } from './components/layout/workspaceLayout';
-import { manualEditingEnabled } from './store/uiMode';
-import { usePreferencesStore } from './store/usePreferencesStore';
+import { canEditByHand } from './store/uiMode';
 
 export function App() {
   const { t } = useLanguage();
@@ -134,8 +133,8 @@ export function App() {
         return;
       }
 
-      // Simple Mode has no hand editing, so its keys do nothing there
-      const canEdit = manualEditingEnabled(usePreferencesStore.getState().uiMode);
+      // Hand-editing keys work only in Manual Studio
+      const canEdit = canEditByHand();
 
       // Select All panels
       if (canEdit && (e.ctrlKey || e.metaKey) && (e.key === 'a' || e.key === 'A')) {
@@ -186,6 +185,10 @@ export function App() {
 
   return (
     <div className="app-shell fixed inset-0 w-screen flex flex-col bg-bg text-primary overflow-hidden font-sans">
+      <a href="#planner-panel" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[80] focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950">
+        {t.app.skipToPlanner}
+      </a>
+      <h1 className="sr-only">RoofRay</h1>
       {/* Top Application Navigation Bar */}
       <Header />
 
@@ -197,10 +200,10 @@ export function App() {
         {/* 3D Interactive Viewport: left on wide and landscape screens, full size under the sheet on portrait ones */}
         <div ref={setViewport} className="workspace-viewport relative overflow-hidden bg-bg">
           {/* Three.js R3F 3D Canvas */}
-          <Scene />
+          <div role="group" aria-label={t.app.sceneLabel} className="absolute inset-0">
+            <Scene />
+          </div>
 
-          {/* Legends: floating in side layouts; one key chip on phones */}
-          {overlays.legend === 'floating' ? <HeatmapLegend /> : <LegendChip />}
           {overlays.cameraReset === 'chip' && <CameraResetChip />}
 
           {/* Tapped panel details (touch) */}
@@ -217,7 +220,7 @@ export function App() {
           {overlays.mouseHint && (
             <div
               data-tour="camera-controls"
-              className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs font-mono text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
+              className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs tabular-nums text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
             >
               <span>{t.viewportControls.mouseRotate}</span>
               <span>•</span>

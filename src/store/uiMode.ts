@@ -2,7 +2,7 @@ import { usePreferencesStore, UiMode } from './usePreferencesStore';
 import { useSolarStore } from './useSolarStore';
 import { useGuidanceStore } from './useGuidanceStore';
 
-export const WORKSPACE_TABS = ['planner', 'manual', 'analytics', 'advisor', 'rationale'] as const;
+export const WORKSPACE_TABS = ['planner', 'manual', 'analytics', 'rationale', 'advisor'] as const;
 export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
 
 /** Simple hides only the engineering tools; every other tab is shared by both views. */
@@ -25,3 +25,13 @@ export function switchUiMode(mode: UiMode): void {
 
 /** Editing the layout by hand (keys and panel dragging) is hidden in Simple Mode. */
 export const manualEditingEnabled = (mode: UiMode): boolean => mode === 'advanced';
+
+/** Moving, rotating and deleting panels belong to Manual Studio; other tabs only look at the roof. */
+export const canEditByHand = (): boolean =>
+  manualEditingEnabled(usePreferencesStore.getState().uiMode) && useGuidanceStore.getState().activeSectionTab === 'manual';
+
+// A placing tool left on would keep adding panels from another tab's clicks.
+useGuidanceStore.subscribe((state, previous) => {
+  if (previous.activeSectionTab !== 'manual' || state.activeSectionTab === 'manual') return;
+  if (useSolarStore.getState().placementMode !== 'select') useSolarStore.getState().setPlacementMode('select');
+});

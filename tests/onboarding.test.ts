@@ -136,16 +136,17 @@ export async function runOnboardingTests() {
     guide().notifyTabChange('analytics');
     showPlannerStep(1);
     assert(guide().activeSectionTab === 'planner' && planner().step === 1, 'Page 2 opens Planner step 2');
-    showPlannerStep(2);
-    assert(planner().step === 2 && planner().furthestStep === 2, 'Page 3 opens Planner step 3');
+    showPlannerStep(1);
+    assert(planner().step === 1 && planner().furthestStep === 1, 'Page 3 opens Planner step 2, where the layout is generated');
     showPlannerStep(0);
-    assert(planner().step === 0 && planner().furthestStep === 2, 'Page 1 opens Planner step 1 and keeps progress');
+    assert(planner().step === 0 && planner().furthestStep === 1, 'Page 1 opens Planner step 1 and keeps progress');
     assert(inputs() === before, 'Moving through the introduction changes no planner data');
 
     planner().reset();
-    planner().typeConsumption('');
-    showPlannerStep(2);
-    assert(planner().step === 1 && planner().attemptedStep === 1, 'An unanswered earlier step is shown instead of being skipped');
+    solar().resetToDefaultView();
+    showPlannerStep(1);
+    assert(planner().step === 0 && planner().attemptedStep === 0, 'An unanswered earlier step is shown instead of being skipped');
+    solar().selectBuilding('bldg-3');
     planner().reset();
 
     // Only the user's own successful Generate completes the introduction

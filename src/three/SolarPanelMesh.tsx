@@ -1,3 +1,4 @@
+import { shareColour, scaleStart } from '../utils/roofColors';
 import React, { useRef } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
@@ -15,7 +16,8 @@ import {
 import {
   usePanelYieldView,
   getBestPanelKWh,
-  getRelativeYield,
+  getYieldShare,
+  getWorstPanelKWh,
   getYieldOverlayMaterial,
   placeHoverCard,
 } from './panelYieldView';
@@ -27,6 +29,7 @@ type CalculatePosition = NonNullable<React.ComponentProps<typeof Html>['calculat
 import { PanelDetails } from '../components/ui/PanelDetails';
 import { panelDetailRows } from '../components/ui/panelDetailRows';
 import { usePanelMove } from './usePanelMove';
+import { canEditByHand } from '../store/uiMode';
 
 interface SolarPanelMeshProps {
   panel: PlacedPanel;
@@ -48,6 +51,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
   const isHovered = usePanelYieldView((s) => s.hoveredPanelId === panel.id);
   const setHoveredPanelId = usePanelYieldView((s) => s.setHoveredPanelId);
   const bestKWh = useSolarStore((s) => getBestPanelKWh(s.placedPanels));
+  const worstKWh = useSolarStore((s) => getWorstPanelKWh(s.placedPanels));
   const systemSavings = useSolarStore((s) => s.financialResult?.annualSavings ?? 0);
   const systemKWh = useSolarStore((s) => s.energyProfile?.annualGenerationKWh ?? 0);
   const currency = useSolarStore((s) => s.financialResult?.currency ?? s.currency);
@@ -124,7 +128,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
 
   const renderedPanel = (
     <group
-      position={[panel.localX, roofHeight + 0.14, panel.localZ]}
+      position={[panel.localX, roofHeight + (isHovered ? 0.34 : 0.14), panel.localZ]}
       quaternion={panelQuaternion}
       onPointerDown={handlePointerDown}
       onClick={handleTap}
@@ -136,7 +140,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
         }
         if (placementMode === 'select') {
           e.stopPropagation();
-          document.body.style.cursor = 'grab';
+          document.body.style.cursor = canEditByHand() ? 'grab' : 'pointer';
         }
       }}
       onPointerOut={() => {
@@ -176,7 +180,9 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
       {yieldViewEnabled && panel.annualKWh !== undefined && bestKWh > 0 && (
         <mesh
           position={[0, frameHeight / 2 + 0.016, 0]}
-          material={getYieldOverlayMaterial(getRelativeYield(panel.annualKWh, bestKWh))}
+          material={getYieldOverlayMaterial(
+            shareColour(getYieldShare(panel.annualKWh, bestKWh), scaleStart([getYieldShare(worstKWh, bestKWh)])),
+          )}
           renderOrder={2}
         >
           <boxGeometry args={[panel.width - 0.03, 0.002, panel.length - 0.03]} />

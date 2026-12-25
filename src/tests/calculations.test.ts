@@ -38,6 +38,8 @@ import { runDialogA11yTests } from '../../tests/dialogA11y.test';
 import { runSharedUiTests } from '../../tests/sharedUi.test';
 import { runOnboardingTests } from '../../tests/onboarding.test';
 import { runEconomicsTests } from '../../tests/economics.test';
+import { runVisualUiTests } from '../../tests/visualUi.test';
+import { runPlannerChoiceTests } from '../../tests/plannerChoices.test';
 import { runMobileLayoutTests } from '../../tests/mobileLayout.test';
 import { runWorkspaceLayoutTests } from '../../tests/workspaceLayout.test';
 import { runUiModeTests } from '../../tests/uiMode.test';
@@ -47,6 +49,14 @@ import { runStreetLayoutTests } from '../../tests/streetLayout.test';
 import { runAssetPipelineTests } from '../../tests/assetPipeline.test';
 import { runBuildingLayoutTests } from '../../tests/buildingLayout.test';
 import { runPublicClaimsTests } from '../../tests/publicClaims.test';
+import { runCritiqueLayoutTests } from '../../tests/critiqueLayout.test';
+import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
+import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
+import { runThemeMistTests } from '../../tests/themeMist.test';
+import { runCritiqueAdaptTests } from '../../tests/critiqueAdapt.test';
+import { runCritiqueHardenTests } from '../../tests/critiqueHarden.test';
+import { runCritiqueTypeTests, runCritiqueLeftoverTests } from '../../tests/critiqueType.test';
+import { runDemoDefaultsTests } from '../../tests/demoDefaults.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
 import { runProjectPersistenceTests } from '../../tests/projectPersistence.test';
@@ -174,6 +184,16 @@ async function runUnitTests() {
     process.exit(1);
   }
 
+  const visualResults = await runVisualUiTests();
+  if (visualResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const choiceResults = runPlannerChoiceTests();
+  if (choiceResults.failed > 0) {
+    process.exit(1);
+  }
+
   const touchResults = runTouchInteractionTests();
   if (touchResults.failed > 0) {
     process.exit(1);
@@ -221,6 +241,51 @@ async function runUnitTests() {
 
   const claimResults = await runPublicClaimsTests();
   if (claimResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const demoDefaultResults = await runDemoDefaultsTests();
+  if (demoDefaultResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueLayoutResults = runCritiqueLayoutTests();
+  if (critiqueLayoutResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueCopyResults = runCritiqueCopyTests();
+  if (critiqueCopyResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueColorsResults = runCritiqueColorsTests();
+  if (critiqueColorsResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const themeMistResults = runThemeMistTests();
+  if (themeMistResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueAdaptResults = runCritiqueAdaptTests();
+  if (critiqueAdaptResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueHardenResults = runCritiqueHardenTests();
+  if (critiqueHardenResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueTypeResults = runCritiqueTypeTests();
+  if (critiqueTypeResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const leftoverResults = runCritiqueLeftoverTests();
+  if (leftoverResults.failed > 0) {
     process.exit(1);
   }
 

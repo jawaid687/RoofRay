@@ -13,7 +13,7 @@ export const TUTORIAL_STEPS_EN: Record<TutorialSectionKey, TutorialStep[]> = {
   planner: [
     {
       id: 'planner-building',
-      targetSelector: '[data-tour="building-selector"]',
+      targetSelector: '[data-tour="building-inspector"]',
       badge: 'Planner Guide',
       title: '1. Building Selection',
       content: 'Select your target rooftop from 8 neighborhood buildings. Switch buildings to analyze different architectural profiles, lengths, widths, and roof geometries.',
@@ -164,7 +164,7 @@ export const TUTORIAL_STEPS_EN: Record<TutorialSectionKey, TutorialStep[]> = {
     {
       id: 'advisor-chat',
       targetSelector: '[data-tour="advisor-chat"]',
-      badge: 'AI Advisor Guide',
+      badge: 'Solar Buddy Guide',
       title: '1. Conversational AI Solar Engineer',
       content: 'Type any technical or financial question in the chat composer. Click suggested quick questions tailored to your building\'s location (e.g. Bangladesh SREDA 2025 guidelines or California NEM 3.0).\n\nExample prompt: "Analyze my rooftop solar viability, optimal panel placement, annual energy generation, financial returns and engineering limitations."',
       position: 'left',
@@ -172,7 +172,7 @@ export const TUTORIAL_STEPS_EN: Record<TutorialSectionKey, TutorialStep[]> = {
     {
       id: 'advisor-context',
       targetSelector: '[data-tour="advisor-context"]',
-      badge: 'AI Advisor Guide',
+      badge: 'Solar Buddy Guide',
       title: '2. Real-Time 3D Context Sync',
       content: 'The AI automatically receives your active 3D building dimensions, geographic coordinates, installed capacity, and raycast shading exposure percentages.',
       position: 'left',
@@ -180,7 +180,7 @@ export const TUTORIAL_STEPS_EN: Record<TutorialSectionKey, TutorialStep[]> = {
     {
       id: 'advisor-recommendations',
       targetSelector: '[data-tour="advisor-recommendations"]',
-      badge: 'AI Advisor Guide',
+      badge: 'Solar Buddy Guide',
       title: '3. Actionable Recommendations & Standards Citations',
       content: 'Expandable cards provide clear engineering recommendations, layout advantages, and verified technical citations grounded in SREDA, BPDB, NREL, and IEEE standards.',
       position: 'left',
@@ -188,7 +188,7 @@ export const TUTORIAL_STEPS_EN: Record<TutorialSectionKey, TutorialStep[]> = {
     {
       id: 'advisor-report',
       targetSelector: '[data-tour="advisor-report"]',
-      badge: 'AI Advisor Guide',
+      badge: 'Solar Buddy Guide',
       title: '4. Risk Disclosures & Engineering Reports',
       content: 'Review critical financial disclosures, structural limitations, and grid export rules. Click "Report" to open and print a comprehensive multi-page solar feasibility document.',
       position: 'left',
@@ -234,7 +234,7 @@ export const TUTORIAL_STEPS_BN: Record<TutorialSectionKey, TutorialStep[]> = {
   planner: [
     {
       id: 'planner-building',
-      targetSelector: '[data-tour="building-selector"]',
+      targetSelector: '[data-tour="building-inspector"]',
       badge: 'প্ল্যানার গাইড',
       title: '১. বিল্ডিং নির্বাচন',
       content: 'আশেপাশের ৮টি ভবনের মধ্য থেকে আপনার লক্ষ্য ছাদটি বেছে নিন। বিভিন্ন স্থাপত্য কাঠামো, দৈর্ঘ্য, প্রস্থ ও ছাদের গঠন বিশ্লেষণ করতে ভবন পরিবর্তন করুন।',
@@ -385,7 +385,7 @@ export const TUTORIAL_STEPS_BN: Record<TutorialSectionKey, TutorialStep[]> = {
     {
       id: 'advisor-chat',
       targetSelector: '[data-tour="advisor-chat"]',
-      badge: 'এআই উপদেষ্টা গাইড',
+      badge: 'সোলার বন্ধু গাইড',
       title: '১. কথোপকথনমূলক এআই সৌর প্রকৌশলী',
       content: 'যেকোনো প্রযুক্তিগত বা আর্থিক প্রশ্ন লিখুন। আপনার ভবনের ভৌগোলিক এলাকার জন্য নির্ধারিত পরামর্শের চিপসে ক্লিক করুন (যেমন স্রেডা নেট-মিটারিং নীতিমালা ২০২৫)।\n\nউদাহরণ প্রশ্ন: "আমার ছাদের সৌর সম্ভাব্যতা, অনুকূল প্যানেল বিন্যাস, বার্ষিক উৎপাদন, আর্থিক মুনাফা ও প্রকৌশলগত সীমাবদ্ধতা বিশ্লেষণ করুন।"',
       position: 'left',
@@ -393,7 +393,7 @@ export const TUTORIAL_STEPS_BN: Record<TutorialSectionKey, TutorialStep[]> = {
     {
       id: 'advisor-context',
       targetSelector: '[data-tour="advisor-context"]',
-      badge: 'এআই উপদেষ্টা গাইড',
+      badge: 'সোলার বন্ধু গাইড',
       title: '২. রিয়েল-টাইম ৩ডি তথ্য সমন্বয়',
       content: 'এআই স্বয়ংক্রিয়ভাবে ভবনের ৩ডি আকার, ভৌগোলিক অবস্থান, ইনস্টল করা সক্ষমতা এবং রে-কাস্ট ছায়া এক্সপোজারের শতাংশ গ্রহণ করে।',
       position: 'left',
@@ -401,7 +401,7 @@ export const TUTORIAL_STEPS_BN: Record<TutorialSectionKey, TutorialStep[]> = {
     {
       id: 'advisor-recommendations',
       targetSelector: '[data-tour="advisor-recommendations"]',
-      badge: 'এআই উপদেষ্টা গাইড',
+      badge: 'সোলার বন্ধু গাইড',
       title: '৩. প্রকৌশলগত সুপারিশ ও সাইটেশন',
       content: 'স্রেডা, বিপিডিবি, এনআরইএল এবং আইইইই মানের উপর ভিত্তি করে প্রযুক্তিগত সুপারিশ এবং যাচাইকৃত তথ্যের উৎস প্রদর্শিত হয়।',
       position: 'left',
@@ -409,7 +409,7 @@ export const TUTORIAL_STEPS_BN: Record<TutorialSectionKey, TutorialStep[]> = {
     {
       id: 'advisor-report',
       targetSelector: '[data-tour="advisor-report"]',
-      badge: 'এআই উপদেষ্টা গাইড',
+      badge: 'সোলার বন্ধু গাইড',
       title: '৪. ঝুঁকি প্রকাশ ও পূর্ণাঙ্গ রিপোর্ট',
       content: 'আর্থিক সতর্কতা, কাঠামোগত সীমাবদ্ধতা ও গ্রিড নিয়মাবলী পর্যালোচনা করুন। "Report" বাটনে ক্লিক করে পূর্ণাঙ্গ পিডিএফ রিপোর্ট ডাউনলোড করুন।',
       position: 'left',

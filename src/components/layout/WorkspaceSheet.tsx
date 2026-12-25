@@ -57,6 +57,12 @@ export function WorkspaceSheet({ layout }: { layout: WorkspaceLayout }) {
     wasDemo.current = demoShowing;
   }, [demoShowing]);
 
+  // The demo ends on the money, so lift the sheet far enough to read it.
+  const demoStep = useSolarStore((s) => s.demoStep);
+  useEffect(() => {
+    if (demoStep === 6) setSnap('half');
+  }, [demoStep]);
+
   // A guide or the reopened start card must be in view: lift the sheet, and open the sun controls
   // for the steps that point at them.
   const guideSection = useGuidanceStore((s) => s.activeTutorial);
@@ -90,6 +96,7 @@ export function WorkspaceSheet({ layout }: { layout: WorkspaceLayout }) {
       headerHeight={HEADER_PX}
       peekHeight={WORKSPACE_SHEET_PEEK_PX}
       scrollBody={false}
+      compactTitle={!demoShowing}
       title={demoShowing ? <DemoTourOverlay placement="sheet" /> : tabLabel[activeTab] ?? t.app.workspaceTabs}
       titleAction={
         demoShowing ? undefined : (

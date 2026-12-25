@@ -44,11 +44,11 @@ export function EnergyDemandCard() {
             onBlur={blurConsumption}
             aria-invalid={showError}
             aria-describedby={showError ? 'planner-consumption-error' : undefined}
-            className={`w-full bg-surface-1 border rounded-xl px-3 py-2.5 pr-20 text-xl font-bold font-mono text-white focus:outline-none focus:border-amber-400 ${
+            className={`w-full bg-surface-1 border rounded-xl px-3 py-2.5 pr-20 text-xl font-bold tabular-nums text-white focus:outline-none focus:border-amber-400 ${
               showError ? 'border-red-500' : 'border-control'
             }`}
           />
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-secondary font-mono pointer-events-none">
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-secondary tabular-nums pointer-events-none">
             kWh/mo
           </span>
         </div>
@@ -59,8 +59,8 @@ export function EnergyDemandCard() {
         )}
         <div className="flex items-center justify-between text-xs text-secondary">
           <span>{t.energyDemand.annualConsumption}</span>
-          <span className="font-bold font-mono text-accent">
-            {(monthlyConsumptionKWh * 12).toLocaleString()} {t.common.kwhPerYear}
+          <span className="font-bold tabular-nums text-accent">
+            {invalid ? '—' : `${(monthlyConsumptionKWh * 12).toLocaleString()} ${t.common.kwhPerYear}`}
           </span>
         </div>
       </div>
@@ -84,7 +84,7 @@ export function EnergyDemandCard() {
                 <Icon className={`w-4 h-4 shrink-0 ${selected ? 'text-accent' : 'text-secondary'}`} />
                 <span className="min-w-0">
                   <span className="block text-xs font-semibold text-primary">{preset.label}</span>
-                  <span className="block text-xs font-mono text-secondary">{preset.kwh} kWh</span>
+                  <span className="block text-xs tabular-nums text-secondary">{preset.kwh} kWh</span>
                 </span>
               </button>
             );
