@@ -200,7 +200,7 @@ export function App() {
         {/* 3D Interactive Viewport: left on wide and landscape screens, full size under the sheet on portrait ones */}
         <div ref={setViewport} className="workspace-viewport relative overflow-hidden bg-bg">
           {/* Three.js R3F 3D Canvas */}
-          <div role="img" aria-label={t.app.sceneLabel} className="absolute inset-0">
+          <div role="group" aria-label={t.app.sceneLabel} className="absolute inset-0">
             <Scene />
           </div>
 

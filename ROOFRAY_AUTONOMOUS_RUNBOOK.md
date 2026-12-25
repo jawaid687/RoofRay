@@ -223,3 +223,15 @@ STOPPED: Phase 2B (trees, background buildings) needs owner approval.
 - 3D view: compass letters hide behind buildings; colour keys behind an info button on the sun card, which minimises. Old floating-key CSS in index.css is now unused.
 - Open: monthly heatmap has no month picker now; chat panel heading still says
   "AI Solar Engineering Assistant"; no real-phone check.
+
+## Planner critique fixes (2026-12-25, branch `dev`, local commits, not pushed)
+App checks, worker tests (57), type check and build pass. Checked in headless Chrome only; no real phone.
+
+Open decisions for the owner:
+- F38: money is still shown to the taka (e.g. ৳1,21,910). Round it, or label it "about"?
+- F21/F33/F40 and the Dhaka default added or changed English and Bangla wording; review it.
+- F33: no "switch without saving" button was added.
+- F39: 11px text and monospace figures are gone; body text is still mostly 12px, not 14px.
+- F27: unit symbols (kW, m²) and building names stay Latin in Bangla.
+- Run Demo now always switches to Dhaka and taka (the earlier project is backed up first).
+- SF is no longer the default; `ROOFRAY_HANDOFF.md` figures for "Default San Francisco" are outdated.
