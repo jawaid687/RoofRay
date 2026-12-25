@@ -133,7 +133,7 @@ export function Header() {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-all ${
               isDemoPlaying
                 ? 'bg-amber-600/50 text-amber-200 cursor-not-allowed'
-                : 'bg-accent hover:bg-amber-300 text-slate-950 font-bold active:scale-95'
+                : 'bg-accent hover:bg-accent/90 text-bg font-bold active:scale-95'
             }`}
             title={t.nav.runDemo}
             aria-label={t.nav.runDemo}

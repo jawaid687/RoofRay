@@ -825,6 +825,9 @@ export interface TranslationSchema {
     explainNet: string;
     explainEnergy: string;
     noEscalation: string;
+    billNow: string;
+    billWithSolar: string;
+    billNote: string;
     resetHint: string;
     costSourceBD: string;
     costSourceGlobal: string;
@@ -1170,7 +1173,9 @@ export interface TranslationSchema {
     title: string;
     on: string;
     off: string;
-    ofBest: string;
+    ofBestPanel: string;
+    switchPanels: string;
+    switchRoof: string;
     bestPanel: string;
     hint: string;
     cardTitle: string;
@@ -2279,6 +2284,9 @@ export const translations: Record<Language, TranslationSchema> = {
       explainNet: 'Total savings over 20 years minus installation, maintenance and one inverter replacement. This is what you keep, not the total savings.',
       explainEnergy: 'Surplus is solar you do not use at the time; shortfall comes from the grid. Money is worked out from yearly totals, so sunny months offset lean ones. Hour-by-hour use is not modelled.',
       noEscalation: 'Electricity price rises and inflation are not included.',
+      billNow: 'Monthly bill now (estimate)',
+      billWithSolar: 'With solar (estimate)',
+      billNote: 'Average month at {rate} per kWh. Fixed charges and VAT are not included.',
       resetHint: 'Restore the default figures for this currency',
       costSourceBD: 'SREDA accredited vendor average',
       costSourceGlobal: 'NREL PV cost benchmark',
@@ -2621,10 +2629,12 @@ export const translations: Record<Language, TranslationSchema> = {
       step: 'Step',
     },
     panelYield: {
-      title: 'Panel yield colours',
+      title: 'Panel output colours',
       on: 'ON',
       off: 'OFF',
-      ofBest: '≤{pct}% of best',
+      ofBestPanel: 'Yearly output compared with the best panel',
+      switchPanels: 'Panel output',
+      switchRoof: 'Roof sun',
       bestPanel: 'best panel',
       hint: 'Hover a panel for kWh, shading loss and savings.',
       cardTitle: 'Panel yield',
@@ -3749,6 +3759,9 @@ export const translations: Record<Language, TranslationSchema> = {
       explainNet: '২০ বছরের মোট সাশ্রয় থেকে স্থাপন ব্যয়, রক্ষণাবেক্ষণ ও একবার ইনভার্টার বদলের খরচ বাদ। এটিই আপনার হাতে থাকে, মোট সাশ্রয় নয়।',
       explainEnergy: 'উদ্বৃত্ত হলো সেই সোলার বিদ্যুৎ যা আপনি তখনই ব্যবহার করেন না; ঘাটতি আসে গ্রিড থেকে। টাকার হিসাব বার্ষিক মোট থেকে করা হয়, তাই বেশি রোদের মাস কম রোদের মাস পুষিয়ে দেয়। ঘণ্টাভিত্তিক ব্যবহার ধরা হয়নি।',
       noEscalation: 'বিদ্যুতের দাম বৃদ্ধি ও মুদ্রাস্ফীতি ধরা হয়নি।',
+      billNow: 'এখন মাসিক বিল (আনুমানিক)',
+      billWithSolar: 'সোলার থাকলে (আনুমানিক)',
+      billNote: 'প্রতি kWh {rate} ধরে গড় মাসের হিসাব। স্থায়ী চার্জ ও ভ্যাট ধরা হয়নি।',
       resetHint: 'এই মুদ্রার ডিফল্ট মানে ফিরে যান',
       costSourceBD: 'SREDA অনুমোদিত বিক্রেতাদের গড়',
       costSourceGlobal: 'NREL সোলার ব্যয় বেঞ্চমার্ক',
@@ -4094,7 +4107,9 @@ export const translations: Record<Language, TranslationSchema> = {
       title: 'প্যানেল উৎপাদনের রঙ',
       on: 'চালু',
       off: 'বন্ধ',
-      ofBest: 'সেরার ≤{pct}%',
+      ofBestPanel: 'সেরা প্যানেলের তুলনায় বার্ষিক উৎপাদন',
+      switchPanels: 'প্যানেল উৎপাদন',
+      switchRoof: 'ছাদের রোদ',
       bestPanel: 'সেরা প্যানেল',
       hint: 'kWh, ছায়াজনিত ক্ষতি ও সাশ্রয় দেখতে প্যানেলের ওপর কার্সর রাখুন।',
       cardTitle: 'প্যানেল উৎপাদন',

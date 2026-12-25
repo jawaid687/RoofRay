@@ -683,7 +683,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
 
       {/* Inquiry Location Discrepancy Banner */}
       {inquiryLocation && inquiryLocation !== `${location.city}, ${location.country}` && (
-        <div className="shrink-0 px-3 py-1.5 bg-amber-950/30 border-b border-amber-800/40 text-xs text-amber-200 flex items-center justify-between">
+        <div className="shrink-0 px-3 py-1.5 bg-warning/10 border-b border-warning/40 text-xs text-primary flex items-center justify-between">
           <div className="flex items-center gap-1.5 truncate">
             <MapPin className="w-3.5 h-3.5 text-accent shrink-0" />
             <span>
@@ -1250,7 +1250,7 @@ export function AiAdvisorPanel({ onOpenReportModal, isWide, onToggleWide }: AiAd
           <button
             onClick={() => handleSendMessage()}
             disabled={!input.trim() || loading}
-            className="p-2 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
+            className="p-2 rounded-lg bg-accent hover:bg-accent/90 text-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-sm shrink-0 mb-0.5 active:scale-95"
             title={t.aiAdvisor.sendTitle}
           >
             {loading ? (

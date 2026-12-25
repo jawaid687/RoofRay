@@ -35,7 +35,7 @@ export function SaveStatusNotice() {
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1rem)] max-w-md pointer-events-auto">
-      <div role="status" aria-live="polite" className="glass-panel border border-amber-500/40 rounded-2xl px-4 py-3 shadow-2xl text-sm text-primary">
+      <div role="status" aria-live="polite" className="glass-panel border border-warning/60 rounded-2xl px-4 py-3 shadow-2xl text-sm text-primary">
         <div className="flex items-start gap-3">
           <AlertTriangle className="w-4 h-4 mt-3 shrink-0 text-accent" aria-hidden="true" />
           <p className="flex-1 py-2">{message}</p>

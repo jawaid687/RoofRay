@@ -24,24 +24,10 @@ export const usePanelYieldView = create<PanelYieldViewState>((set) => ({
   setHoveredPanelId: (hoveredPanelId) => set({ hoveredPanelId }),
 }));
 
-/** Panels below this share of the best panel's kWh get the full "low" colour (20%+ below the best). */
-export const YIELD_SCALE_FLOOR = 0.8;
-
-/** 0 (at or below the floor) .. 1 (the best panel on this roof). */
-export function getRelativeYield(annualKWh: number | undefined, bestKWh: number): number {
+/** A panel's yearly output as a share (0..1) of the best panel on this roof. */
+export function getYieldShare(annualKWh: number | undefined, bestKWh: number): number {
   if (!annualKWh || !(bestKWh > 0)) return 0;
-  const r = annualKWh / bestKWh;
-  return Math.max(0, Math.min(1, (r - YIELD_SCALE_FLOOR) / (1 - YIELD_SCALE_FLOOR)));
-}
-
-/** One hue, pale (low) to deep (best), so it cannot be read as the sun map. Same stops as the legend. */
-export const YIELD_COLOR_STOPS = ['#bae6fd', '#3b82f6', '#1e3a8a'] as const;
-
-export function getYieldColor(t: number): THREE.Color {
-  const stops = YIELD_COLOR_STOPS.map((c) => new THREE.Color(c));
-  const x = Math.max(0, Math.min(1, t)) * (stops.length - 1);
-  const i = Math.min(stops.length - 2, Math.floor(x));
-  return stops[i].clone().lerp(stops[i + 1], x - i);
+  return Math.min(1, annualKWh / bestKWh);
 }
 
 /** Shading loss of one panel from the yield model's own shaded and unshaded kWh. */
@@ -70,21 +56,16 @@ export function getWorstPanelKWh(panels: readonly PlacedPanel[]): number {
   return Number.isFinite(worst) ? worst : 0;
 }
 
-// Ten shared overlay materials (one per colour step) so any number of panels adds no new shaders.
-const YIELD_STEPS = 10;
-const overlayMaterials: THREE.MeshBasicMaterial[] = [];
+// One material per colour, so panels with the same colour share it.
+const overlayMaterials = new Map<string, THREE.MeshBasicMaterial>();
 
-export function getYieldOverlayMaterial(t: number): THREE.MeshBasicMaterial {
-  const step = Math.round(Math.max(0, Math.min(1, t)) * (YIELD_STEPS - 1));
-  if (!overlayMaterials[step]) {
-    overlayMaterials[step] = new THREE.MeshBasicMaterial({
-      color: getYieldColor(step / (YIELD_STEPS - 1)),
-      transparent: true,
-      opacity: 0.7,
-      depthWrite: false,
-    });
+export function getYieldOverlayMaterial(colour: string): THREE.MeshBasicMaterial {
+  let material = overlayMaterials.get(colour);
+  if (!material) {
+    material = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.88, depthWrite: false, toneMapped: false });
+    overlayMaterials.set(colour, material);
   }
-  return overlayMaterials[step];
+  return material;
 }
 
 // ----------------------------------------------------------------------------------------------

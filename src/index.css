@@ -6,68 +6,68 @@
   color-scheme: light;
 
   /* Design tokens. RGB channels so Tailwind opacity modifiers work (bg-surface-1/60). */
-  --color-bg: 244 247 251;
-  --color-surface-1: 255 255 255;
-  --color-surface-2: 238 242 248;
-  --color-border: 219 227 238;
-  --color-border-strong: 190 203 222;
-  --color-border-control: 122 137 164;  /* form controls, 3:1 on surfaces */
-  --color-text-primary: 15 23 42;
-  --color-text-secondary: 51 65 85;
-  --color-text-muted: 85 99 122;
-  --color-accent: 245 184 61;
+  --color-bg: 238 238 231;
+  --color-surface-1: 247 246 241;
+  --color-surface-2: 232 238 234;
+  --color-border: 224 226 218;
+  --color-border-strong: 197 203 193;
+  --color-border-control: 118 133 124;  /* form controls, 3:1 on surfaces */
+  --color-text-primary: 43 52 47;
+  --color-text-secondary: 70 82 75;
+  --color-text-muted: 92 103 95;
+  --color-accent: 86 111 98;
   --color-success: 22 163 74;
   --color-warning: 217 119 6;
   --color-danger: 220 38 38;
   --color-danger-text: 185 28 28;
-  --color-info: 2 132 199;
-  --ink: 11 18 32;
-  --text-slate-100: 15 23 42;
-  --text-slate-200: 30 41 59;
-  --text-slate-300: 51 65 85;
-  --text-slate-400: 71 85 105;
-  --text-slate-500: 88 101 121;
-  --text-slate-700: 203 213 225;     /* unlit pictogram icons */
-  --text-accent: 161 77 8;           /* amber that reads on white; fills keep --color-accent */
+  --color-info: 79 111 104;
+  --ink: 30 37 33;
+  --text-slate-100: 43 52 47;
+  --text-slate-200: 52 63 57;
+  --text-slate-300: 70 82 75;
+  --text-slate-400: 85 97 90;
+  --text-slate-500: 92 103 95;
+  --text-slate-700: 205 210 200;     /* unlit pictogram icons */
+  --text-accent: 74 100 86;           /* amber that reads on white; fills keep --color-accent */
   --text-success: 20 115 55;
   --text-warning: 161 77 8;
-  --text-info: 3 105 161;
-  --text-amber-200: 120 53 15;
-  --text-amber-300: 146 64 14;
-  --text-amber-400: 161 77 8;
-  --text-amber-500: 170 78 9;
+  --text-info: 63 95 88;
+  --text-amber-200: 74 100 86;
+  --text-amber-300: 74 100 86;
+  --text-amber-400: 74 100 86;
+  --text-amber-500: 74 100 86;
   --text-emerald-200: 6 78 59;
   --text-emerald-300: 6 95 70;
   --text-emerald-400: 4 120 87;
-  --text-sky-200: 12 74 110;
-  --text-sky-300: 7 89 133;
-  --text-sky-400: 3 105 161;
-  --text-cyan-300: 21 94 117;
-  --text-cyan-400: 14 116 144;
+  --text-sky-200: 43 52 47;
+  --text-sky-300: 63 95 88;
+  --text-sky-400: 63 95 88;
+  --text-cyan-300: 63 95 88;
+  --text-cyan-400: 63 95 88;
   --text-red-200: 127 29 29;
   --text-red-300: 153 27 27;
   --text-red-400: 185 28 28;
   --text-rose-300: 159 18 57;
   --text-rose-400: 190 18 60;
-  --text-purple-300: 107 33 168;
-  --text-purple-400: 126 34 206;
-  --bg-slate-600: 148 163 184;
-  --bg-slate-700: 203 213 225;
-  --bg-slate-800: 226 232 240;
-  --bg-slate-850: 238 242 247;
-  --bg-slate-900: 241 245 249;
-  --bg-slate-950: 255 255 255;
+  --text-purple-300: 74 100 86;
+  --text-purple-400: 74 100 86;
+  --bg-slate-600: 150 162 153;
+  --bg-slate-700: 205 210 200;
+  --bg-slate-800: 224 226 218;
+  --bg-slate-850: 234 235 228;
+  --bg-slate-900: 238 238 231;
+  --bg-slate-950: 247 246 241;
   --border-slate-500: 148 163 184;
-  --border-slate-600: 168 182 201;
-  --border-slate-700: 203 213 225;
-  --border-slate-800: 219 227 238;
-  --border-slate-850: 226 232 240;
-  --border-slate-900: 226 232 240;
-  --border-slate-950: 241 245 249;
-  --bg-amber-800: 254 243 199;
-  --border-amber-800: 252 211 77;
-  --bg-amber-900: 254 243 199;
-  --border-amber-900: 252 211 77;
+  --border-slate-600: 174 182 171;
+  --border-slate-700: 205 210 200;
+  --border-slate-800: 224 226 218;
+  --border-slate-850: 228 230 222;
+  --border-slate-900: 228 230 222;
+  --border-slate-950: 238 238 231;
+  --bg-amber-800: 232 238 234;
+  --border-amber-800: 197 203 193;
+  --bg-amber-900: 232 238 234;
+  --border-amber-900: 197 203 193;
   --bg-amber-950: 254 243 199;
   --border-amber-950: 252 211 77;
   --bg-emerald-800: 209 250 229;
@@ -76,36 +76,37 @@
   --border-emerald-900: 110 231 183;
   --bg-emerald-950: 209 250 229;
   --border-emerald-950: 110 231 183;
-  --bg-sky-800: 224 242 254;
-  --border-sky-800: 125 211 252;
-  --bg-sky-900: 224 242 254;
-  --border-sky-900: 125 211 252;
-  --bg-sky-950: 224 242 254;
-  --border-sky-950: 125 211 252;
+  --bg-sky-800: 232 238 234;
+  --border-sky-800: 197 203 193;
+  --bg-sky-900: 232 238 234;
+  --border-sky-900: 197 203 193;
+  --bg-sky-950: 232 238 234;
+  --border-sky-950: 197 203 193;
   --bg-red-800: 254 226 226;
   --border-red-800: 252 165 165;
   --bg-red-900: 254 226 226;
   --border-red-900: 252 165 165;
   --bg-red-950: 254 226 226;
   --border-red-950: 252 165 165;
-  --bg-purple-800: 243 232 255;
-  --border-purple-800: 216 180 254;
-  --bg-purple-900: 243 232 255;
-  --border-purple-900: 216 180 254;
-  --bg-purple-950: 243 232 255;
-  --border-purple-950: 216 180 254;
+  --bg-purple-800: 232 238 234;
+  --border-purple-800: 197 203 193;
+  --bg-purple-900: 232 238 234;
+  --border-purple-900: 197 203 193;
+  --bg-purple-950: 232 238 234;
+  --border-purple-950: 197 203 193;
 
-  --chart-sun: #d97706;
+  --on-accent: 255 255 255;
+  --chart-sun: #b7791f;
   --chart-grey: #64748b;
   --chart-heat: #ea580c;
   --chart-good: #178a5b;
-  --chart-other: #cbd5e1;
-  --chart-track: #e2e8f0;
-  --scrollbar-track: #eef2f8;
-  --scrollbar-thumb: #bec9da;
-  --scrollbar-thumb-hover: #94a3b8;
-  --grid-line: rgb(15 23 42 / 0.05);
-  --grid-line-dense: rgb(15 23 42 / 0.06);
+  --chart-other: #c5cbc1;
+  --chart-track: #e0e2da;
+  --scrollbar-track: #eeeee7;
+  --scrollbar-thumb: #c5cbc1;
+  --scrollbar-thumb-hover: #96a299;
+  --grid-line: transparent;
+  --grid-line-dense: transparent;
   --panel-shadow: 0 4px 16px -6px rgb(15 23 42 / 0.14);
   --glow-shadow: 0 2px 12px -4px rgb(15 23 42 / 0.12);
   --glow-shadow-lg: 0 4px 20px -4px rgb(15 23 42 / 0.14);
@@ -136,63 +137,63 @@
   --logo-cell: #090d16;
   --logo-edge: #334155;
   color-scheme: dark;
-  --color-bg: 11 18 32;              /* #0B1220 */
-  --color-surface-1: 17 26 43;       /* #111A2B */
-  --color-surface-2: 24 35 58;       /* #18233A */
-  --color-border: 36 50 74;          /* #24324A  decorative dividers */
-  --color-border-strong: 58 78 116;  /* #3A4E74  emphasised dividers */
-  --color-border-control: 91 110 150;/* #5B6E96  form controls, 3:1 on surfaces */
-  --color-text-primary: 230 237 247;   /* #E6EDF7 */
-  --color-text-secondary: 163 177 198; /* #A3B1C6 */
-  --color-text-muted: 133 147 172;     /* #8593AC  raised from #73819A to pass 4.5:1 */
-  --color-accent: 245 184 61;        /* #F5B83D */
+  --color-bg: 37 44 41;              /* #0B1220 */
+  --color-surface-1: 43 51 47;       /* #111A2B */
+  --color-surface-2: 53 64 58;       /* #18233A */
+  --color-border: 63 75 69;          /* #24324A  decorative dividers */
+  --color-border-strong: 85 100 92;  /* #3A4E74  emphasised dividers */
+  --color-border-control: 127 145 135;/* #5B6E96  form controls, 3:1 on surfaces */
+  --color-text-primary: 230 235 232;   /* #E6EDF7 */
+  --color-text-secondary: 188 200 193; /* #A3B1C6 */
+  --color-text-muted: 163 176 169;     /* #8593AC  raised from #73819A to pass 4.5:1 */
+  --color-accent: 163 188 174;        /* #F5B83D */
   --color-success: 34 197 94;        /* #22C55E */
   --color-warning: 245 158 11;       /* #F59E0B */
   --color-danger: 239 68 68;         /* #EF4444  fills and icons */
-  --color-danger-text: 248 113 113;  /* #F87171  text (passes 4.5:1 on surface-2) */
-  --color-info: 56 189 248;          /* #38BDF8 */
+  --color-danger-text: 252 158 158;  /* #F87171  text (passes 4.5:1 on surface-2) */
+  --color-info: 159 196 187;          /* #38BDF8 */
   --ink: 255 255 255;
-  --text-slate-100: 241 245 249;
-  --text-slate-200: 226 232 240;
-  --text-slate-300: 203 213 225;
-  --text-slate-400: 148 163 184;
-  --text-slate-500: 100 116 139;
-  --text-amber-200: 253 230 138;
-  --text-amber-300: 252 211 77;
-  --text-amber-400: 251 191 36;
-  --text-amber-500: 245 158 11;
+  --text-slate-100: 240 243 241;
+  --text-slate-200: 230 235 232;
+  --text-slate-300: 208 217 211;
+  --text-slate-400: 163 176 169;
+  --text-slate-500: 172 185 177;
+  --text-amber-200: 180 204 191;
+  --text-amber-300: 180 204 191;
+  --text-amber-400: 180 204 191;
+  --text-amber-500: 180 204 191;
   --text-emerald-200: 167 243 208;
   --text-emerald-300: 110 231 183;
   --text-emerald-400: 52 211 153;
-  --text-sky-200: 186 230 253;
-  --text-sky-300: 125 211 252;
-  --text-sky-400: 56 189 248;
-  --text-cyan-300: 103 232 249;
-  --text-cyan-400: 34 211 238;
+  --text-sky-200: 230 235 232;
+  --text-sky-300: 191 216 208;
+  --text-sky-400: 159 196 187;
+  --text-cyan-300: 191 216 208;
+  --text-cyan-400: 159 196 187;
   --text-red-200: 254 202 202;
   --text-red-300: 252 165 165;
-  --text-red-400: 248 113 113;
+  --text-red-400: 252 158 158;
   --text-rose-300: 253 164 175;
   --text-rose-400: 251 113 133;
-  --text-purple-300: 216 180 254;
-  --text-purple-400: 192 132 252;
-  --bg-slate-600: 71 85 105;
-  --bg-slate-700: 51 65 85;
-  --bg-slate-800: 30 41 59;
-  --bg-slate-850: 21 31 50;
-  --bg-slate-900: 15 23 42;
-  --bg-slate-950: 7 11 20;
+  --text-purple-300: 195 214 203;
+  --text-purple-400: 163 188 174;
+  --bg-slate-600: 93 108 100;
+  --bg-slate-700: 70 82 76;
+  --bg-slate-800: 60 71 66;
+  --bg-slate-850: 51 61 56;
+  --bg-slate-900: 43 51 47;
+  --bg-slate-950: 37 44 41;
   --border-slate-500: 100 116 139;
-  --border-slate-600: 71 85 105;
-  --border-slate-700: 51 65 85;
-  --border-slate-800: 30 41 59;
-  --border-slate-850: 21 31 50;
-  --border-slate-900: 15 23 42;
-  --border-slate-950: 7 11 20;
-  --bg-amber-800: 146 64 14;
-  --border-amber-800: 146 64 14;
-  --bg-amber-900: 120 53 15;
-  --border-amber-900: 120 53 15;
+  --border-slate-600: 93 108 100;
+  --border-slate-700: 70 82 76;
+  --border-slate-800: 63 75 69;
+  --border-slate-850: 56 66 61;
+  --border-slate-900: 56 66 61;
+  --border-slate-950: 43 51 47;
+  --bg-amber-800: 53 64 58;
+  --border-amber-800: 85 100 92;
+  --bg-amber-900: 53 64 58;
+  --border-amber-900: 85 100 92;
   --bg-amber-950: 69 26 3;
   --border-amber-950: 69 26 3;
   --bg-emerald-800: 6 95 70;
@@ -201,45 +202,46 @@
   --border-emerald-900: 6 78 59;
   --bg-emerald-950: 2 44 34;
   --border-emerald-950: 2 44 34;
-  --bg-sky-800: 7 89 133;
-  --border-sky-800: 7 89 133;
-  --bg-sky-900: 12 74 110;
-  --border-sky-900: 12 74 110;
-  --bg-sky-950: 8 47 73;
-  --border-sky-950: 8 47 73;
+  --bg-sky-800: 53 64 58;
+  --border-sky-800: 85 100 92;
+  --bg-sky-900: 53 64 58;
+  --border-sky-900: 85 100 92;
+  --bg-sky-950: 53 64 58;
+  --border-sky-950: 85 100 92;
   --bg-red-800: 153 27 27;
   --border-red-800: 153 27 27;
   --bg-red-900: 127 29 29;
   --border-red-900: 127 29 29;
   --bg-red-950: 69 10 10;
   --border-red-950: 69 10 10;
-  --bg-purple-800: 107 33 168;
-  --border-purple-800: 107 33 168;
-  --bg-purple-900: 88 28 135;
-  --border-purple-900: 88 28 135;
-  --bg-purple-950: 59 7 100;
-  --border-purple-950: 59 7 100;
-  --text-slate-700: 51 65 85;
-  --text-accent: 245 184 61;
+  --bg-purple-800: 53 64 58;
+  --border-purple-800: 85 100 92;
+  --bg-purple-900: 53 64 58;
+  --border-purple-900: 85 100 92;
+  --bg-purple-950: 53 64 58;
+  --border-purple-950: 85 100 92;
+  --text-slate-700: 85 100 92;
+  --text-accent: 180 204 191;
   --text-success: 34 197 94;
   --text-warning: 245 158 11;
-  --text-info: 56 189 248;
+  --text-info: 159 196 187;
   --chart-sun: #fbbf24;
   --chart-grey: #94a3b8;
   --chart-heat: #f97316;
   --chart-good: #34b37e;
-  --chart-other: #334155;
-  --chart-track: #1e293b;
-  --scrollbar-track: #0b1120;
-  --scrollbar-thumb: #1e293b;
-  --scrollbar-thumb-hover: #334155;
-  --grid-line: rgb(255 255 255 / 0.03);
-  --grid-line-dense: rgb(255 255 255 / 0.04);
+  --chart-other: #55645c;
+  --chart-track: #3f4b45;
+  --scrollbar-track: #252c29;
+  --scrollbar-thumb: #46524c;
+  --scrollbar-thumb-hover: #55645c;
+  --grid-line: transparent;
+  --grid-line-dense: transparent;
   --panel-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.45);
   --glow-shadow: 0 2px 12px -2px rgb(0 0 0 / 0.25);
   --glow-shadow-lg: 0 4px 20px -2px rgb(0 0 0 / 0.3);
   --card-hover-bg: rgb(22 32 56 / 0.85);
   --spotlight-scrim: rgb(2 6 23 / 0.65);
+  --on-accent: 20 34 28;
 }
 }
 
@@ -248,7 +250,7 @@ html, body {
   padding: 0;
   background-color: rgb(var(--color-bg));
   color: rgb(var(--color-text-primary));
-  font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Public Sans', 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -885,3 +887,38 @@ body.app-mode {
     background-clip: content-box;
   }
 }
+
+/* Motion on the workspace panel only; the 3D view stays still. */
+@keyframes row-in {
+  from { opacity: 0; transform: translateX(22px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-panel [role='tabpanel'] > *,
+  .workspace-panel [data-testid='economics-visual'] > * {
+    animation: row-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .workspace-panel [data-testid='economics-visual'] > :nth-child(2) { animation-delay: 60ms; }
+  .workspace-panel [data-testid='economics-visual'] > :nth-child(3) { animation-delay: 120ms; }
+  .workspace-panel [data-testid='economics-visual'] > :nth-child(4) { animation-delay: 180ms; }
+  .workspace-panel [data-testid='economics-visual'] > :nth-child(n + 5) { animation-delay: 240ms; }
+
+  .workspace-panel [data-testid='solar-planner'] section > * { animation: row-in 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  .workspace-panel [data-testid='solar-planner'] section > :nth-child(3) { animation-delay: 60ms; }
+  .workspace-panel [data-testid='solar-planner'] section > :nth-child(4) { animation-delay: 120ms; }
+  .workspace-panel [data-testid='solar-planner'] section > :nth-child(n + 5) { animation-delay: 180ms; }
+
+  .workspace-panel button.bg-accent { transition: transform 200ms ease-out, box-shadow 200ms; }
+  .workspace-panel button.bg-accent:hover:enabled { transform: translateY(-3px); box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.45); }
+  .workspace-panel :is([data-testid='system-summary'], [data-tour='econ-savings']) > * { transition: transform 200ms ease-out; }
+  .workspace-panel :is([data-testid='system-summary'], [data-tour='econ-savings']) > *:hover { transform: translateY(-3px); }
+
+  .bill-line { transition: transform 200ms ease-out, background-color 200ms; }
+  .bill-line:hover { transform: translateX(-4px); background: rgb(var(--color-surface-2)); }
+}
+
+/* Roof quality bar: the same flat colours as the 3D roof. */
+[data-roof='excellent'] { background-color: #1faa4b; }
+[data-roof='good'] { background-color: #ffd21f; }
+[data-roof='low'] { background-color: #e53935; }

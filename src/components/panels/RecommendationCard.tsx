@@ -65,7 +65,7 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
             onClick={onNavigateToPlanner}
             title={t.recommendation.goToPlanner}
             aria-label={t.recommendation.goToPlanner}
-            className="px-5 py-3 rounded-xl bg-accent hover:bg-amber-300 text-slate-950 inline-flex items-center gap-2"
+            className="px-5 py-3 rounded-xl bg-accent hover:bg-accent/90 text-bg inline-flex items-center gap-2"
           >
             <Building2 className="w-5 h-5" aria-hidden="true" />
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -134,11 +134,11 @@ export function RecommendationCard({ onNavigateToPlanner }: RecommendationCardPr
           <Donut
             center={`${energy.solarCoveragePercent}%`}
             slices={[
-              { value: covered, color: '#C98500', tip: `${visual.coverage}: ${num(covered)} kWh` },
-              { value: energy.deficitKWh, color: '#3987E5', tip: `${visual.fromGrid}: ${num(energy.deficitKWh)} kWh` },
+              { value: covered, color: 'var(--chart-sun)', tip: `${visual.coverage}: ${num(covered)} kWh` },
+              { value: energy.deficitKWh, color: 'var(--chart-grey)', tip: `${visual.fromGrid}: ${num(energy.deficitKWh)} kWh` },
             ]}
           />
-          <Legend items={[{ color: '#C98500', label: t.economics.solarColumn }, { color: '#3987E5', label: visual.fromGrid }]} />
+          <Legend items={[{ color: 'var(--chart-sun)', label: t.economics.solarColumn }, { color: 'var(--chart-grey)', label: visual.fromGrid }]} />
         </ChartCard>
       </div>
 

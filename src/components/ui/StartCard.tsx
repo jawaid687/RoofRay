@@ -17,7 +17,7 @@ const PAGES = [
 const SECONDARY =
   'rounded-lg border border-control bg-surface-2 text-primary hover:border-accent transition-colors';
 const PRIMARY =
-  'px-3.5 py-2 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1 transition-colors';
+  'px-3.5 py-2 rounded-lg bg-accent hover:bg-accent/90 text-bg text-xs font-bold flex items-center gap-1 transition-colors';
 
 /**
  * The one first-run introduction. It is not a dialog: nothing behind it is covered by a backdrop

@@ -52,6 +52,7 @@ import { runPublicClaimsTests } from '../../tests/publicClaims.test';
 import { runCritiqueLayoutTests } from '../../tests/critiqueLayout.test';
 import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
 import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
+import { runThemeMistTests } from '../../tests/themeMist.test';
 import { runCritiqueAdaptTests } from '../../tests/critiqueAdapt.test';
 import { runCritiqueHardenTests } from '../../tests/critiqueHarden.test';
 import { runCritiqueTypeTests, runCritiqueLeftoverTests } from '../../tests/critiqueType.test';
@@ -260,6 +261,11 @@ async function runUnitTests() {
 
   const critiqueColorsResults = runCritiqueColorsTests();
   if (critiqueColorsResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const themeMistResults = runThemeMistTests();
+  if (themeMistResults.failed > 0) {
     process.exit(1);
   }
 

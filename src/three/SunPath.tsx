@@ -217,10 +217,10 @@ export function SunPath() {
       {/* 3. Summer Solstice Arc (Emerald / Teal) */}
       {summerCurve && (
         <mesh>
-          <tubeGeometry args={[summerCurve, 64, 0.14, 8, false]} />
+          <tubeGeometry args={[summerCurve, 64, 0.06, 8, false]} />
           <meshStandardMaterial
-            color={brightSky ? '#047857' : '#10b981'}
-            emissive={brightSky ? '#047857' : '#10b981'}
+            color={brightSky ? '#557a66' : '#7fa891'}
+            emissive={brightSky ? '#557a66' : '#7fa891'}
             emissiveIntensity={0.6 * glow}
             roughness={0.3}
             transparent
@@ -232,10 +232,10 @@ export function SunPath() {
       {/* 4. Winter Solstice Arc (Sky Blue / Cyan) */}
       {winterCurve && (
         <mesh>
-          <tubeGeometry args={[winterCurve, 64, 0.14, 8, false]} />
+          <tubeGeometry args={[winterCurve, 64, 0.06, 8, false]} />
           <meshStandardMaterial
-            color={brightSky ? '#0369a1' : '#38bdf8'}
-            emissive={brightSky ? '#0369a1' : '#38bdf8'}
+            color={brightSky ? '#5c7a86' : '#8fb0bc'}
+            emissive={brightSky ? '#5c7a86' : '#8fb0bc'}
             emissiveIntensity={0.6 * glow}
             roughness={0.3}
             transparent
@@ -247,7 +247,7 @@ export function SunPath() {
       {/* 5. Spring Equinox Arc (Silver Slate) */}
       {equinoxCurve && (
         <mesh>
-          <tubeGeometry args={[equinoxCurve, 64, 0.11, 8, false]} />
+          <tubeGeometry args={[equinoxCurve, 64, 0.05, 8, false]} />
           <meshStandardMaterial
             color={brightSky ? '#475569' : '#94a3b8'}
             emissive={brightSky ? '#475569' : '#94a3b8'}

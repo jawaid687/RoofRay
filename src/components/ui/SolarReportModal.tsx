@@ -189,7 +189,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             </button>
             <button
               onClick={handlePrint}
-              className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-md shadow-amber-500/20"
+              className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-bg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-md shadow-amber-500/20"
               title={t.solarReportModal.printTitle}
               aria-label={t.solarReportModal.printLabel}
             >

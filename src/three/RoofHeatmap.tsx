@@ -1,4 +1,4 @@
-import { ROOF_COLORS } from '../utils/roofColors';
+import { ROOF_COLORS, shareColour, scaleStart } from '../utils/roofColors';
 import { useMemo, useRef, useEffect } from 'react';
 import * as THREE from 'three';
 import { Building, SolarAnalysisResult } from '../types';
@@ -80,7 +80,7 @@ export function RoofHeatmap({ building, analysis }: RoofHeatmapProps) {
         colors[i * 3 + 2] = c.b;
       }
     } else if (heatmapMode === 'monthly' && annualAnalysisResult) {
-      // Monthly Solar Insolation Gradient Mode (kWh/m²)
+      // Monthly Solar Insolation Mode (kWh/m²)
       // Find peak monthly insolation among non-obstacle cells for relative scaling
       let maxMonthly = 0;
       for (const c of annualAnalysisResult.cells) {
@@ -90,39 +90,25 @@ export function RoofHeatmap({ building, analysis }: RoofHeatmapProps) {
       }
       if (maxMonthly <= 0) maxMonthly = 1;
 
-      const tempColor = new THREE.Color();
+      const shares = annualAnalysisResult.cells.map((c) => (c.monthlyKWhPerM2[selectedMonth] || 0) / maxMonthly);
+      const start = scaleStart(shares.filter((_, i) => !annualAnalysisResult.cells[i].isObstacle));
+      const c = new THREE.Color();
       for (let i = 0; i < count; i++) {
         const annualCell = annualAnalysisResult.cells[i];
-        if (!annualCell || annualCell.isObstacle) {
-          colors[i * 3 + 0] = colorObstacle.r;
-          colors[i * 3 + 1] = colorObstacle.g;
-          colors[i * 3 + 2] = colorObstacle.b;
-        } else {
-          const kwh = annualCell.monthlyKWhPerM2[selectedMonth] || 0;
-          const t = Math.max(0, Math.min(1, kwh / maxMonthly));
-
-          if (t < 0.35) {
-            // Low insolation: Deep indigo to sky blue
-            tempColor.set('#1e1b4b').lerp(new THREE.Color('#0284c7'), t / 0.35);
-          } else if (t < 0.7) {
-            // Mid insolation: Sky blue to solar amber
-            tempColor.set('#0284c7').lerp(new THREE.Color('#f59e0b'), (t - 0.35) / 0.35);
-          } else {
-            // High insolation: Solar amber to brilliant gold
-            tempColor.set('#f59e0b').lerp(new THREE.Color('#fef08a'), (t - 0.7) / 0.3);
-          }
-
-          colors[i * 3 + 0] = tempColor.r;
-          colors[i * 3 + 1] = tempColor.g;
-          colors[i * 3 + 2] = tempColor.b;
-        }
+        if (!annualCell || annualCell.isObstacle) c.copy(colorObstacle);
+        else c.set(shareColour(shares[i], start));
+        colors[i * 3 + 0] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
       }
     } else if (annualAnalysisResult) {
-      // Annual Solar Exposure Classification Mode (from 12-month integrated worker analysis)
+      // Annual Solar Exposure: each cell's own share of unshaded sun
+      const start = scaleStart(annualAnalysisResult.cells.filter((c) => !c.isObstacle).map((c) => c.annualExposureScore));
+      const c = new THREE.Color();
       for (let i = 0; i < count; i++) {
         const annualCell = annualAnalysisResult.cells[i];
-        const classification = annualCell ? annualCell.classification : cells[i].classification;
-        const c = colorMap[classification] || colorMap.poor;
+        if (!annualCell || annualCell.isObstacle) c.copy(colorObstacle);
+        else c.set(shareColour(annualCell.annualExposureScore, start));
         colors[i * 3 + 0] = c.r;
         colors[i * 3 + 1] = c.g;
         colors[i * 3 + 2] = c.b;
@@ -174,13 +160,8 @@ export function RoofHeatmap({ building, analysis }: RoofHeatmapProps) {
         receiveShadow
       >
         <boxGeometry args={[cellWidth, 0.04, cellLength]} />
-        <meshStandardMaterial
-          vertexColors
-          transparent
-          opacity={0.82}
-          roughness={0.4}
-          metalness={0.1}
-        />
+        {/* Unlit, so each band reads as one flat colour from any angle */}
+        <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
 
       {/* Recommended Installation Zone Perimeter Boundary (when annual analysis is available) */}

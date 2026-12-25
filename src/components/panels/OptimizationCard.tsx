@@ -189,7 +189,7 @@ export function GenerateButton() {
           ? 'bg-surface-2 text-secondary cursor-wait'
           : isGenerated
           ? 'border border-control bg-surface-2 text-primary hover:border-accent'
-          : 'bg-accent hover:bg-amber-300 text-slate-950'
+          : 'bg-accent hover:bg-accent/90 text-bg'
       }`}
     >
       {isGenerating ? (

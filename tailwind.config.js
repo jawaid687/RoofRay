@@ -1,3 +1,4 @@
+const accentRamp = Object.fromEntries([200, 300, 400, 500, 600, 700].map((n) => [n, 'rgb(var(--color-accent) / <alpha-value>)']));
 const token = (name) => `rgb(var(--color-${name}) / <alpha-value>)`;
 
 /** @type {import('tailwindcss').Config} */
@@ -18,6 +19,9 @@ export default {
         warning: token('warning'),
         danger: token('danger'),
         info: token('info'),
+        sky: accentRamp,
+        // Old amber classes meant "the accent"; warnings use the `warning` token.
+        amber: accentRamp,
         solar: {
           50: '#fffbeb',
           100: '#fef3c7',
@@ -160,7 +164,7 @@ export default {
         warning: 'rgb(var(--text-warning) / <alpha-value>)',
         info: 'rgb(var(--text-info) / <alpha-value>)',
         /* Label on an accent fill: dark ink in both themes. */
-        bg: 'rgb(11 18 32 / <alpha-value>)',
+        bg: 'rgb(var(--on-accent) / <alpha-value>)',
       },
       /* Focus rings need 3:1 against the page. */
       outlineColor: { accent: 'rgb(var(--text-accent) / <alpha-value>)' },
@@ -258,7 +262,7 @@ export default {
         'pulse-subtle': 'pulse-subtle 2.4s ease-in-out infinite',
       },
       fontFamily: {
-        sans: ['Inter', 'Hind Siliguri', 'Noto Sans Bengali', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Public Sans"', 'Hind Siliguri', 'Noto Sans Bengali', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
       }
     },

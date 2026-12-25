@@ -1,4 +1,4 @@
-import { ROOF_COLORS } from '../../utils/roofColors';
+import { ROOF_COLORS, shareColour, scaleStart } from '../../utils/roofColors';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { RotateCcw } from 'lucide-react';
@@ -6,8 +6,7 @@ import {
   usePanelYieldView,
   getBestPanelKWh,
   getWorstPanelKWh,
-  YIELD_COLOR_STOPS,
-  YIELD_SCALE_FLOOR,
+  getYieldShare,
 } from '../../three/panelYieldView';
 
 /** Shows one of the two roof colourings. The store already keeps them from showing together. */
@@ -22,6 +21,27 @@ export function chooseRoofColours(view: 'panels' | 'exposure') {
   }
 }
 
+/** The colour scale: red at the lowest share on this roof, green at the best. */
+function ScaleBar({ start, names }: { start: number; names?: readonly string[] }) {
+  const stops = [0, 0.5, 1].map((t) => shareColour(start + (1 - start) * t, start));
+  return (
+    <div>
+      <div aria-hidden="true" className="h-2.5 w-full rounded" style={{ background: `linear-gradient(to right, ${stops.join(', ')})` }} />
+      <div className="flex justify-between text-xs text-secondary tabular-nums">
+        <span>{Math.round(start * 100)}%</span>
+        <span>100%</span>
+      </div>
+      {names && (
+        <div className="flex justify-between gap-2 text-xs text-secondary">
+          {names.map((name) => (
+            <span key={name}>{name}</span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Legend for the per-panel yield colouring. */
 function PanelYieldLegend({ compact }: { compact: boolean }) {
   const { t } = useLanguage();
@@ -29,18 +49,13 @@ function PanelYieldLegend({ compact }: { compact: boolean }) {
 
   const best = Math.round(getBestPanelKWh(placedPanels));
   const worst = Math.round(getWorstPanelKWh(placedPanels));
+  const start = scaleStart([getYieldShare(worst, best)]);
   const total = Math.round(placedPanels.reduce((sum, p) => sum + (p.annualKWh ?? 0), 0));
 
   return (
     <div id="yield-legend" className="space-y-1.5 text-xs text-primary">
-          <div
-            className="w-full h-2.5 rounded border border-strong/60"
-            style={{ background: `linear-gradient(to right, ${YIELD_COLOR_STOPS.join(', ')})` }}
-          />
-          <div className="flex justify-between text-xs text-secondary">
-            <span>{t.panelYield.ofBest.replace('{pct}', String(Math.round(YIELD_SCALE_FLOOR * 100)))}</span>
-            <span>{t.panelYield.bestPanel}</span>
-          </div>
+          <ScaleBar start={start} />
+          <div className="text-xs text-secondary">{t.panelYield.ofBestPanel}</div>
           {!compact && (
             <>
             <div className="flex justify-between text-xs tabular-nums text-secondary pt-1 border-t border-default">
@@ -115,12 +130,13 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
 
             {/* Continuous Insolation Color Gradient Bar */}
             <div className="space-y-1">
-              <div className="w-full h-2.5 rounded bg-gradient-to-r from-[#1e1b4b] via-[#0284c7] via-50% via-[#f59e0b] to-[#fef08a] border border-strong/60" />
-              <div className="flex justify-between text-xs text-secondary font-sans">
-                <span>{t.heatmapLegend.shadedLow}</span>
-                <span>{t.heatmapLegend.moderate}</span>
-                <span>{t.heatmapLegend.peakSun}</span>
-              </div>
+              <ScaleBar
+                start={scaleStart(
+                  (annualAnalysisResult?.cells ?? [])
+                    .filter((c) => !c.isObstacle)
+                    .map((c, _, cells) => c.monthlyKWhPerM2[selectedMonth] / (Math.max(...cells.map((x) => x.monthlyKWhPerM2[selectedMonth])) || 1)),
+                )}
+              />
             </div>
 
             <div className="flex items-center gap-2 pt-1 border-t border-default">
@@ -140,22 +156,11 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
               </div>
             )}
 
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.excellent }}></span>
-              <span className="text-secondary font-sans">{t.visual.excellent}</span>
-              <span className="text-secondary ml-auto tabular-nums text-xs">≥ 80%</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.good }}></span>
-              <span className="text-secondary font-sans">{t.visual.good}</span>
-              <span className="text-secondary ml-auto tabular-nums text-xs">60–79%</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.low }}></span>
-              <span className="text-secondary font-sans">{t.visual.low}</span>
-              <span className="text-secondary ml-auto tabular-nums text-xs">&lt; 60%</span>
+            <div className={compact ? 'col-span-2' : ''}>
+              <ScaleBar
+                names={[t.visual.low, t.visual.good, t.visual.excellent]}
+                start={scaleStart((annualAnalysisResult?.cells ?? []).filter((c) => !c.isObstacle).map((c) => c.annualExposureScore))}
+              />
             </div>
 
             <div className="flex items-center gap-2">
@@ -197,7 +202,7 @@ export function SunKey({ compact = false }: { compact?: boolean }) {
               view === 'exposure' ? 'translate-x-full' : 'translate-x-0'
             } ${view === 'none' ? 'invisible' : ''}`}
           />
-          {([['panels', t.panelYield.title], ['exposure', t.heatmapLegend.annualExposure]] as const).map(([value, label]) => (
+          {([['panels', t.panelYield.switchPanels], ['exposure', t.panelYield.switchRoof]] as const).map(([value, label]) => (
             <button
               key={value}
               type="button"

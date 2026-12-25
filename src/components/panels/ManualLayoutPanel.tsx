@@ -144,7 +144,7 @@ export function ManualLayoutPanel() {
 
       {/* Best spot (FR-7.6) */}
       <div data-tour="manual-smart" className="flex gap-2">
-        <button type="button" onClick={suggestNextManualPanel} className="flex-1 min-h-11 px-3 rounded-xl font-bold bg-accent hover:bg-amber-300 text-slate-950 flex items-center justify-center gap-1.5">
+        <button type="button" onClick={suggestNextManualPanel} className="flex-1 min-h-11 px-3 rounded-xl font-bold bg-accent hover:bg-accent/90 text-bg flex items-center justify-center gap-1.5">
           <Sparkles className="w-4 h-4" aria-hidden="true" />
           {t.manualLayout.suggestNext}
         </button>

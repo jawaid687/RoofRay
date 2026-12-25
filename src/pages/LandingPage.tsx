@@ -395,7 +395,7 @@ export function LandingPage() {
 
             <button
               onClick={() => handleLaunchApp()}
-              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-colors shadow-sm active:scale-95"
+              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-bg bg-amber-400 hover:bg-accent/90 transition-colors shadow-sm active:scale-95"
             >
               <span>{t.nav.launchApp}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -450,7 +450,7 @@ export function LandingPage() {
             </button>
             <button
               onClick={() => handleLaunchApp()}
-              className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-colors"
+              className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-bg bg-amber-400 hover:bg-accent/90 transition-colors"
             >
               {t.nav.launchApp}
             </button>
@@ -490,7 +490,7 @@ export function LandingPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-3">
             <button
               onClick={() => handleLaunchApp(false)}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-all flex items-center justify-center gap-2 active:scale-95 shadow-sm"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl text-xs font-bold text-bg bg-amber-400 hover:bg-accent/90 transition-all flex items-center justify-center gap-2 active:scale-95 shadow-sm"
             >
               <Sun className="w-4 h-4 fill-slate-950" />
               <span>{t.hero.ctaPrimary}</span>
@@ -552,7 +552,7 @@ export function LandingPage() {
                 onClick={() => setHeroMode('raycast')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all ${
                   heroMode === 'raycast'
-                    ? 'bg-amber-400 text-slate-950 font-semibold shadow-sm'
+                    ? 'bg-amber-400 text-bg font-semibold shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -562,7 +562,7 @@ export function LandingPage() {
                 onClick={() => setHeroMode('annual')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all ${
                   heroMode === 'annual'
-                    ? 'bg-amber-400 text-slate-950 font-semibold shadow-sm'
+                    ? 'bg-amber-400 text-bg font-semibold shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -572,7 +572,7 @@ export function LandingPage() {
                 onClick={() => setHeroMode('pv')}
                 className={`px-2.5 py-1 rounded-md font-medium transition-all ${
                   heroMode === 'pv'
-                    ? 'bg-amber-400 text-slate-950 font-semibold shadow-sm'
+                    ? 'bg-amber-400 text-bg font-semibold shadow-sm'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -935,7 +935,7 @@ export function LandingPage() {
                   }}
                   className={`px-1.5 py-0.5 rounded border transition-colors ${
                     Math.abs(heroHour - 9) < 0.25
-                      ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                      ? 'bg-amber-400 text-bg border-amber-400 font-bold'
                       : 'border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -948,7 +948,7 @@ export function LandingPage() {
                   }}
                   className={`px-1.5 py-0.5 rounded border transition-colors ${
                     Math.abs(heroHour - 12.5) < 0.25
-                      ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                      ? 'bg-amber-400 text-bg border-amber-400 font-bold'
                       : 'border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -961,7 +961,7 @@ export function LandingPage() {
                   }}
                   className={`px-1.5 py-0.5 rounded border transition-colors ${
                     Math.abs(heroHour - 15.5) < 0.25
-                      ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                      ? 'bg-amber-400 text-bg border-amber-400 font-bold'
                       : 'border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -974,7 +974,7 @@ export function LandingPage() {
                   }}
                   className={`px-1.5 py-0.5 rounded border transition-colors ${
                     Math.abs(heroHour - 18) < 0.25
-                      ? 'bg-amber-400 text-slate-950 border-amber-400 font-bold'
+                      ? 'bg-amber-400 text-bg border-amber-400 font-bold'
                       : 'border-slate-800 text-slate-400 hover:text-white'
                   }`}
                 >
@@ -986,7 +986,7 @@ export function LandingPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => handleLaunchApp(false)}
-                className="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                className="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-accent/90 text-bg font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
                 <Play className="w-3 h-3 fill-current" />
                 <span>Launch Studio</span>
@@ -1350,7 +1350,7 @@ export function LandingPage() {
           <div className="pt-2">
             <button
               onClick={() => handleLaunchApp(false)}
-              className="px-6 py-3 rounded-xl text-sm font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 transition-all inline-flex items-center gap-2 active:scale-95 shadow-sm"
+              className="px-6 py-3 rounded-xl text-sm font-bold text-bg bg-amber-400 hover:bg-accent/90 transition-all inline-flex items-center gap-2 active:scale-95 shadow-sm"
             >
               <span>{t.cta.button}</span>
               <ArrowRight className="w-4 h-4" />

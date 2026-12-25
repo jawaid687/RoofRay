@@ -32,7 +32,7 @@ export function TabFlowBar({ tab, items, onGo }: { tab: WorkspaceTab; items: Rea
         ))}
       </span>
       {next && (
-        <button type="button" data-testid="tab-next" onClick={() => onGo(next)} title={`${t.visual.next}: ${item(next).label}`} aria-label={`${t.visual.next}: ${item(next).label}`} className="min-h-11 px-4 rounded-xl bg-accent hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-2 [&>svg]:w-4 [&>svg]:h-4">
+        <button type="button" data-testid="tab-next" onClick={() => onGo(next)} title={`${t.visual.next}: ${item(next).label}`} aria-label={`${t.visual.next}: ${item(next).label}`} className="min-h-11 px-4 rounded-xl bg-accent hover:bg-accent/90 text-bg text-xs font-bold flex items-center gap-2 [&>svg]:w-4 [&>svg]:h-4">
           {item(next).icon}
           <span>{item(next).label}</span>
           <ArrowRight aria-hidden="true" />

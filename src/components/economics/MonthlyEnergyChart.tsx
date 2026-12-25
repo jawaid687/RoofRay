@@ -4,8 +4,8 @@ import { useTip } from '../charts/useTip';
 import { Legend } from '../charts';
 
 // Series colours checked for colour-blind separation and contrast on surface-1.
-const GENERATION = 'bg-[#C98500]';
-const CONSUMPTION = 'bg-[#3987E5]';
+const GENERATION = 'bg-[var(--chart-sun)]';
+const CONSUMPTION = 'bg-[var(--chart-grey)]';
 
 export function MonthlyEnergyChart({ months }: { months: MonthEnergy[] }) {
   const { t } = useLanguage();
@@ -53,7 +53,7 @@ export function MonthlyEnergyChart({ months }: { months: MonthEnergy[] }) {
         ))}
       </div>
 
-      <Legend items={[{ color: '#C98500', label: copy.solarColumn }, ...(hasUse ? [{ color: '#3987E5', label: copy.useColumn }] : [])]} />
+      <Legend items={[{ color: 'var(--chart-sun)', label: copy.solarColumn }, ...(hasUse ? [{ color: 'var(--chart-grey)', label: copy.useColumn }] : [])]} />
       {node}
     </figure>
   );

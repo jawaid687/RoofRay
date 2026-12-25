@@ -113,7 +113,7 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
         id={tabPanelId(TAB_PREFIX)}
         role="tabpanel"
         aria-labelledby={tabId(TAB_PREFIX, activeTab)}
-        className={`flex-1 animate-tab-in ${
+        className={`flex-1 ${
           activeTab === 'advisor' || activeTab === 'planner'
             ? 'min-h-0 overflow-hidden flex flex-col p-0'
             : 'overflow-y-auto p-3.5 space-y-3'

@@ -16,6 +16,7 @@ import {
   fillText,
   formatMoney,
   lifetimeBreakdown,
+  monthlyBill,
   monthlyEnergy,
 } from '../../utils/economicsView';
 
@@ -73,6 +74,10 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const num = (value: number) => Math.round(value).toLocaleString();
   const visual = t.visual;
   const lifetime = lifetimeBreakdown(financial);
+  const tariff = financial.tariffPerKWh ?? activeTariff;
+  const bill = financial.annualSavings != null && tariff > 0
+    ? monthlyBill(energy.annualConsumptionKWh, tariff, financial.annualSavings)
+    : null;
   const months = monthlyEnergy(energy.monthlyGenerationKWh, energy.monthlyConsumptionKWh);
   const years = financial.paybackYears !== null ? fillText(copy.yearsValue, { years: financial.paybackYears }) : '—';
   const covered = Math.min(energy.annualGenerationKWh, energy.annualConsumptionKWh);
@@ -96,7 +101,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             onClick={onNavigateToPlanner}
             title={t.financialSummary.goToPlanner}
             aria-label={t.financialSummary.goToPlanner}
-            className="px-5 py-3 rounded-xl bg-accent hover:bg-amber-300 text-slate-950 inline-flex items-center gap-2"
+            className="px-5 py-3 rounded-xl bg-accent hover:bg-accent/90 text-bg inline-flex items-center gap-2"
           >
             <Building2 className="w-5 h-5" aria-hidden="true" />
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -115,13 +120,13 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   return (
     <div className="space-y-3" data-testid="economics-visual">
       <div className="flex flex-wrap items-center gap-2">
-        {isOutdated && <Badge icon={AlertTriangle} label={visual.titles.outdated} tip={`${t.financialSummary.outdatedTitle}. ${t.financialSummary.outdatedDesc}`} tone="text-accent" />}
+        {isOutdated && <Badge icon={AlertTriangle} label={visual.titles.outdated} tip={`${t.financialSummary.outdatedTitle}. ${t.financialSummary.outdatedDesc}`} tone="text-warning" />}
         {needTargetShortfall && optimizationMode === 'need' && (
           <Badge
             icon={PlugZap}
             label={visual.titles.shortNeed}
             data-testid="need-target-shortfall"
-            tone="text-accent"
+            tone="text-warning"
             tip={fillText(t.optimization.needTargetExceedsRoof, {
               projected: num(energy.annualGenerationKWh),
               target: num(needTargetShortfall.targetAnnualKWh),
@@ -134,7 +139,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             type="button"
             data-testid="regenerate-outdated"
             onClick={() => usePlannerStore.getState().generate()}
-            className="px-3 py-1.5 max-lg:min-h-11 rounded-lg bg-accent hover:bg-amber-300 text-slate-950 text-xs font-bold"
+            className="px-3 py-1.5 max-lg:min-h-11 rounded-lg bg-accent hover:bg-accent/90 text-bg text-xs font-bold"
           >
             {t.optimization.regenerateLayout}
           </button>
@@ -154,6 +159,22 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
 
       {energy.panelCount > 0 && basisNote !== 'weatherAdjusted' && (
         <p data-testid="yield-basis-headline" className="text-xs text-accent">{basisText}</p>
+      )}
+
+      {bill && (
+        <dl data-testid="monthly-bill" className="border-y-2 border-accent text-sm">
+          <div className="bill-line flex justify-between gap-3 px-1 py-2.5 border-b border-dashed border-strong">
+            <dt className="text-secondary">{copy.billNow}</dt>
+            <dd className="font-semibold text-primary tabular-nums">{money(bill.now)}</dd>
+          </div>
+          <div className="bill-line flex justify-between items-center gap-3 px-1 py-2.5">
+            <dt className="text-secondary">{copy.billWithSolar}</dt>
+            <dd className="text-xl font-bold text-accent tabular-nums">{money(bill.withSolar)}</dd>
+          </div>
+        </dl>
+      )}
+      {bill && (
+        <p className="text-xs text-muted">{fillText(copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
       )}
 
       <div data-testid="system-summary" className="grid grid-cols-3 gap-2 [&_svg]:hidden">
@@ -206,11 +227,11 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
           <Donut
             center={coveragePercent}
             slices={[
-              { value: covered, color: '#C98500', tip: `${visual.coverage}: ${num(covered)} kWh` },
-              { value: energy.deficitKWh, color: '#3987E5', tip: `${visual.fromGrid}: ${num(energy.deficitKWh)} kWh` },
+              { value: covered, color: 'var(--chart-sun)', tip: `${visual.coverage}: ${num(covered)} kWh` },
+              { value: energy.deficitKWh, color: 'var(--chart-grey)', tip: `${visual.fromGrid}: ${num(energy.deficitKWh)} kWh` },
             ]}
           />
-          <Legend items={[{ color: '#C98500', label: copy.solarColumn }, { color: '#3987E5', label: visual.fromGrid }]} />
+          <Legend items={[{ color: 'var(--chart-sun)', label: copy.solarColumn }, { color: 'var(--chart-grey)', label: visual.fromGrid }]} />
           <p className="text-xs text-muted text-center">{visual.yearNote}</p>
         </ChartCard>
       </div>

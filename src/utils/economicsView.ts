@@ -15,6 +15,12 @@ export function formatMoney(amount: number | null | undefined, currency: Currenc
   return amount < 0 && Math.round(amount) !== 0 ? `−${text}` : text;
 }
 
+/** An average month's electricity bill before and after solar, from the flat tariff and first-year savings. */
+export function monthlyBill(annualConsumptionKWh: number, tariffPerKWh: number, annualSavings: number) {
+  const now = Math.round((annualConsumptionKWh / 12) * tariffPerKWh);
+  return { now, withSolar: Math.max(0, now - Math.round(annualSavings / 12)) };
+}
+
 /** The installation cost split into the fixed fee and the part that scales with system size. */
 export function investmentBreakdown(financial: FinancialResult) {
   const { totalSystemCost: total, baseInstallationCost: base } = financial;

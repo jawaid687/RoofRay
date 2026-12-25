@@ -175,7 +175,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
               aria-controls="sun-key"
               aria-label={t.app.legendChip}
               title={t.app.legendChip}
-              className={`p-1.5 max-lg:min-h-11 max-lg:min-w-11 flex items-center justify-center rounded-md border ${showKey ? 'bg-accent text-slate-950 border-accent' : 'border-strong/80 text-info'}`}
+              className={`p-1.5 max-lg:min-h-11 max-lg:min-w-11 flex items-center justify-center rounded-md border ${showKey ? 'bg-accent text-bg border-accent' : 'border-strong/80 text-info'}`}
             >
               <Info className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -202,7 +202,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
             onClick={togglePlayDay}
             className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
               isPlayingDay
-                ? 'bg-accent text-slate-950 font-bold shadow-sm'
+                ? 'bg-accent text-bg font-bold shadow-sm'
                 : 'bg-surface-1/80 hover:bg-slate-800 text-secondary border border-strong/80'
             }`}
             title={isPlayingDay ? t.viewportControls.pause : t.viewportControls.playDay}

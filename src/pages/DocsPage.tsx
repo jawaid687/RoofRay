@@ -340,7 +340,7 @@ export function DocsPage() {
             {/* Launch 3D Studio CTA */}
             <button
               onClick={() => navigate('/app')}
-              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 whitespace-nowrap rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-all shadow-sm active:scale-95"
+              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 whitespace-nowrap rounded-lg bg-amber-400 hover:bg-accent/90 text-bg font-bold text-xs transition-all shadow-sm active:scale-95"
               title={t.nav.launchStudioTitle}
               aria-label={t.nav.launchStudioLabel}
             >
@@ -1447,7 +1447,7 @@ export function DocsPage() {
               </button>
               <button
                 onClick={() => navigate('/app')}
-                className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5"
+                className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-accent/90 text-bg text-xs font-bold transition-all flex items-center gap-1.5"
               >
                 <span>{content.bottomCta.studioBtn}</span>
                 <ArrowRight className="w-4 h-4" />

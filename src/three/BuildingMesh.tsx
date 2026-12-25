@@ -253,14 +253,14 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
             emissiveIntensity={facadeEmissiveIntensity}
           />
         ))}
-        <meshStandardMaterial attach="material-2" color="#3f5066" roughness={0.85} />
-        <meshStandardMaterial attach="material-3" color="#1e293b" roughness={0.9} />
+        <meshStandardMaterial attach="material-2" color="#4a544d" roughness={0.85} />
+        <meshStandardMaterial attach="material-3" color="#262d29" roughness={0.9} />
       </mesh>
 
       {/* Ground-floor plinth band (decorative, not a shading occluder) */}
       <mesh position={[0, 0.45, 0]} receiveShadow>
         <boxGeometry args={[width + 0.08, 0.9, length + 0.08]} />
-        <meshStandardMaterial color={light ? '#8a93a1' : '#3a4352'} roughness={0.9} metalness={0.05} />
+        <meshStandardMaterial color={light ? '#a29d91' : '#3c423d'} roughness={0.9} metalness={0.05} />
       </mesh>
 
       {/* Rooftop Base Surface (Flat roof) */}
@@ -282,7 +282,7 @@ export function BuildingMesh({ building }: BuildingMeshProps) {
         <planeGeometry args={[width, length]} />
         <meshStandardMaterial
           map={roofMembrane}
-          color={light ? '#aab3bf' : '#8d99a8'}
+          color={light ? '#d2cec2' : '#949a92'}
           roughness={0.9}
           metalness={0.02}
         />
@@ -490,7 +490,7 @@ function ObstacleShape({
           {/* Concrete Penthouse Room (Architectural concrete masonry) */}
           <mesh castShadow receiveShadow>
             <boxGeometry args={[width, height, length]} />
-            <meshStandardMaterial color={light ? '#9aa6b5' : '#54657a'} roughness={0.75} metalness={0.1} />
+            <meshStandardMaterial color={light ? '#bfbbae' : '#616961'} roughness={0.75} metalness={0.1} />
           </mesh>
           {/* Rooftop access door */}
           <mesh position={[0, -height * 0.15, length / 2 + 0.02]}>
@@ -500,7 +500,7 @@ function ObstacleShape({
           {/* Roof coping slab */}
           <mesh position={[0, height / 2 + 0.05, 0]} castShadow>
             <boxGeometry args={[width + 0.2, 0.1, length + 0.2]} />
-            <meshStandardMaterial color={light ? '#7d8a9a' : '#3b4b5f'} roughness={0.65} />
+            <meshStandardMaterial color={light ? '#a39f92' : '#464e48'} roughness={0.65} />
           </mesh>
         </group>
       );

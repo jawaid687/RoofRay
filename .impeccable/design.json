@@ -24,7 +24,7 @@
       "refersTo": "button-primary",
       "description": "Main action of a step.",
       "html": "<button class=\"ds-primary\">Generate Solar Layout</button>",
-      "css": ".ds-primary{background:#f5b83d;color:#0b1220;border:0;border-radius:8px;padding:8px 12px;font-weight:600}.ds-primary:focus-visible{outline:2px solid #a14d08;outline-offset:2px}"
+      "css": ".ds-primary{background:#566f62;color:#ffffff;border:0;border-radius:8px;padding:8px 12px;font-weight:600}.ds-primary:focus-visible{outline:2px solid #4a6456;outline-offset:2px}"
     },
     {
       "name": "Secondary Button",
@@ -32,28 +32,34 @@
       "refersTo": "button-secondary",
       "description": "Other actions.",
       "html": "<button class=\"ds-secondary\">Report</button>",
-      "css": ".ds-secondary{background:#eef2f8;color:#0f172a;border:1px solid #dbe3ee;border-radius:8px;padding:8px 12px;font-weight:600}.ds-secondary:hover{border-color:#becbde}"
+      "css": ".ds-secondary{background:#e8eeea;color:#2b342f;border:1px solid #e0e2da;border-radius:8px;padding:8px 12px;font-weight:600}.ds-secondary:hover{border-color:#c5cbc1}"
     }
   ],
   "narrative": {
-    "northStar": "The Instrument Panel",
-    "overview": "A 3D roof view beside a dense panel of bordered cards, with an amber accent on a blue-grey neutral ramp.",
+    "northStar": "Morning mist",
+    "overview": "A quiet, bill-like planner around a still 3D roof, with one sage accent and flat roof data.",
     "keyCharacteristics": [
-      "Small, dense text",
-      "Many rounded bordered containers",
-      "Many hue families"
+      "One accent",
+      "Flat roof data",
+      "Motion on the panel only"
     ],
-    "rules": [],
+    "rules": [
+      {
+        "name": "The Flat Data Rule",
+        "body": "Roof colours are solid bands, never blended.",
+        "section": "colors"
+      }
+    ],
     "dos": [
-      "Do keep English and Bangla parity and 44px touch targets."
+      "Do keep English and Bangla parity."
     ],
     "donts": [
-      "Don't put text under 12px."
+      "Don't animate behind the 3D view."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "24df10cc8f9250aba9c2355b9f5dd610ec5a88b5cf882dae6664a5800bdc46e9"
+    "digest": "f4cdf576398754fabb2edbe7610928a56582ce12762b8770d0509e1dc50bcfe0"
   }
 }

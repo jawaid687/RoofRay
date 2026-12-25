@@ -95,7 +95,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
         return (
           <>
             {!real && <p className="text-xs text-accent">{short.noWeather}</p>}
-            {chart(short.energy, (m) => m.energyKWh, (v) => `${whole(v)} kWh`, '#C98500')}
+            {chart(short.energy, (m) => m.energyKWh, (v) => `${whole(v)} kWh`, 'var(--chart-sun)')}
             {chart(short.sunlight, (m) => m.sunKWhPerM2, (v) => `${whole(v)} kWh/m²`, 'var(--chart-sun)')}
             <div className="grid grid-cols-2 gap-3">
               {chart(short.cloud, (m) => m.cloudLossPercent, percent, 'var(--chart-grey)')}
@@ -125,7 +125,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
         const best = (values: (number | null)[]) => Math.max(0, ...values.map((v) => v ?? 0));
         return (
           <>
-            <Mini label={short.energy} peak={`${whole(best(rows.map((p) => p.annualKWh)))} kWh`} columns={columns((p) => p.annualKWh, (v) => `${whole(v)} kWh`, '#C98500')} />
+            <Mini label={short.energy} peak={`${whole(best(rows.map((p) => p.annualKWh)))} kWh`} columns={columns((p) => p.annualKWh, (v) => `${whole(v)} kWh`, 'var(--chart-sun)')} />
             <Mini label={short.shade} peak={percent(best(rows.map((p) => p.shadeLossPercent)))} columns={columns((p) => p.shadeLossPercent, percent, '#E66767')} />
             {note(short.pick)}
           </>
@@ -134,7 +134,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
       {section('roof', () => {
         const parts = [
           { label: t.visual.excellent, value: analysis.excellentArea, color: 'var(--chart-good)' },
-          { label: t.visual.good, value: analysis.goodArea, color: '#C98500' },
+          { label: t.visual.good, value: analysis.goodArea, color: 'var(--chart-sun)' },
           { label: t.visual.low, value: analysis.poorArea, color: '#64748B' },
           { label: t.visual.blocked, value: analysis.obstacleArea, color: '#E66767' },
         ];
