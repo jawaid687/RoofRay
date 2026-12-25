@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { CORNER_RADIUS, CORNERS, GROUNDS } from '../data/colony';
+import { GREEN_RADIUS, GREENS, GROUNDS } from '../data/colony';
 import { useSolarStore } from '../store/useSolarStore';
+import { GroundRect } from './GroundRect';
 import type { Rect } from './streetLayout';
 
 const HEDGE_HEIGHT = 0.8;
@@ -53,11 +54,11 @@ function signTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-/** Everything between the houses: boundary wall and gate, way in, hedges, corner greens and street lamps. */
+/** Everything between the houses: boundary wall and gate, way in, hedges, park and street lamps. */
 export function ColonyGrounds() {
   const night = useSolarStore((s) => s.sunState.elevationDeg < NIGHT_BELOW_DEG);
   const sign = useMemo(signTexture, []);
-  const { gate, entry, walls, hedges, lamps } = GROUNDS;
+  const { gate, entry, parkPath, walls, hedges, lamps } = GROUNDS;
 
   const wallBlocks = useMemo(() => walls.map((r) => onGround(r, WALL_HEIGHT)), [walls]);
   const copings = useMemo(() => walls.map((r) => onGround({ minX: r.minX - 0.08, maxX: r.maxX + 0.08, minZ: r.minZ - 0.08, maxZ: r.maxZ + 0.08 }, 0.12, WALL_HEIGHT)), [walls]);
@@ -71,14 +72,13 @@ export function ColonyGrounds() {
     [lamps],
   );
   const heads = useMemo(() => lamps.map((l): Block => ({ x: l.x + l.toX * LAMP_REACH, y: LAMP_HEIGHT - 0.1, z: l.z + l.toZ * LAMP_REACH, w: 0.5, h: 0.12, d: 0.5 })), [lamps]);
-  const benches = useMemo(() => CORNERS.flatMap((c) => [-1, 1].map((s): Block => ({ x: c.x + s * 4.75, y: 0.24, z: c.z, w: 0.5, h: 0.48, d: 1.8 }))), []);
+  const benches = useMemo(() => GREENS.flatMap((c) => [-1, 1].map((s): Block => ({ x: c.x + s * 4.75, y: 0.24, z: c.z, w: 0.5, h: 0.48, d: 1.8 }))), []);
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(entry.minX + entry.maxX) / 2, 0.01, (entry.minZ + entry.maxZ) / 2]} receiveShadow raycast={() => null}>
-        <planeGeometry args={[entry.maxX - entry.minX, entry.maxZ - entry.minZ]} />
+      <GroundRect rect={entry} y={0.01}>
         <meshStandardMaterial color="#6d716f" roughness={0.7} />
-      </mesh>
+      </GroundRect>
 
       <Blocks blocks={wallBlocks} colour="#d9cfb9" />
       <Blocks blocks={copings} colour="#a5604a" />
@@ -94,11 +94,14 @@ export function ColonyGrounds() {
         </mesh>
       ))}
 
-      {/* Corner greens: a pond or a lawn, with a path around it */}
-      {CORNERS.map((c) => (
+      {/* The park: one path, with a pond and a lawn on it */}
+      <GroundRect rect={parkPath} y={0.012}>
+        <meshStandardMaterial color="#cdc3ab" roughness={0.9} />
+      </GroundRect>
+      {GREENS.map((c) => (
         <group key={`${c.x},${c.z}`} position={[c.x, 0, c.z]} rotation={[-Math.PI / 2, 0, 0]}>
           <mesh position={[0, 0, 0.005]} receiveShadow raycast={() => null}>
-            <circleGeometry args={[CORNER_RADIUS, 48]} />
+            <circleGeometry args={[GREEN_RADIUS, 48]} />
             <meshStandardMaterial color="#7d9a63" roughness={0.95} />
           </mesh>
           <mesh position={[0, 0, 0.02]} receiveShadow raycast={() => null}>

@@ -1,9 +1,11 @@
 /**
- * The model colony: the eight sample buildings in the middle, a ring road, and 22 numbered houses on
- * equal plots around it. Every one is a Building, so all can be chosen, planned and shaded alike.
+ * The model colony, laid out like a developer's gated estate: a row of houses along the north and south
+ * roads, a centre block with the eight sample buildings around a park and houses filling its corners, and
+ * tree-lined avenues to the east and west. 22 numbered houses, all facing a road.
+ * Every one is a Building, so all can be chosen, planned and shaded alike.
  * The houses stay lower than the lowest of the eight, so the eight keep their figures.
  */
-import { buildStreetLayout, type Rect, type Tree } from '../three/streetLayout';
+import { buildStreetLayout, footprint, gardenSpots, type Rect, type Tree } from '../three/streetLayout';
 import { ASSETS, TREE_VARIANTS } from '../three/assets/manifest';
 import type { Building, RoofObstacle, SlopedRoof, TreeCrown } from '../types';
 import { INITIAL_BUILDINGS } from './buildings';
@@ -62,10 +64,13 @@ export const HOUSE_LIMIT = 7.35;
 /** Flat houses: roof slab above the wall tops, and the low wall around it. */
 export const FLAT_ROOF = { slab: 0.18, finish: 0.02, parapet: 0.55, thickness: 0.15 };
 
-/** Every plot has the same width along the road, and its house the same front garden. */
-export const PLOT_WIDTH = 17;
+/** Wall to road edge behind the north and south rows, and the planted verge of the two avenues. */
 const PLOT_DEPTH = 18.5;
+const VERGE = 5.6;
+/** Front garden of the outer rows; the plots of the centre block are shallower. */
 const FRONT_GARDEN = 4.6;
+const INNER_GARDEN = 3;
+const GATE_WIDTH = 5;
 /** Sample monthly use, from the planner's own presets: a townhouse and a family home. */
 const MONTHLY_KWH = { 1: 650, 2: 950 } as const;
 
@@ -74,32 +79,62 @@ const { minX: WEST, maxX: EAST, minZ: NORTH } = roads.north;
 const { maxZ: SOUTH } = roads.south;
 
 type Pair = [number, number];
-interface Plot { edge: Pair; out: Pair; front: SlopedRoof['front'] }
+/** `edge`: middle of the plot's road side. `out`: from the road into the plot. */
+interface Plot { edge: Pair; out: Pair; front: SlopedRoof['front']; width: number; garden: number }
 
-/** Evenly spaced plot centres on a stretch of road, as many as fit. */
-function along(from: number, to: number): number[] {
-  const count = Math.floor((to - from) / PLOT_WIDTH);
-  const first = (from + to) / 2 - ((count - 1) * PLOT_WIDTH) / 2;
-  return Array.from({ length: count }, (_, i) => first + i * PLOT_WIDTH);
-}
+/** A plot's middle and width along its road. */
+interface Stretch { at: number; width: number }
+
+/** Equal plots filling a stretch of road from end to end. */
+const row = (from: number, to: number, count: number): Stretch[] =>
+  Array.from({ length: count }, (_, i) => ({ at: from + ((to - from) * (i + 0.5)) / count, width: Math.abs(to - from) / count }));
+
+/** Plots on one side of a road that runs along `line`, lying `out` from it. Their houses face the road. */
+const plotsOn = (line: number, out: Pair, garden: number) => ({ at, width }: Stretch): Plot => ({
+  edge: out[0] ? [line, at] : [at, line],
+  out,
+  front: out[0] ? (out[0] > 0 ? 270 : 90) : out[1] > 0 ? 0 : 180,
+  width,
+  garden,
+});
+
+/** Middle of the gate to where the wall, the plots and the hedges beside it begin. */
+const GATE_SIDE = GATE_WIDTH / 2 + 0.5;
+/** Inner edges of the sidewalk round the centre block. */
+const BLOCK = { west: sidewalks.west.maxX, east: sidewalks.east.minX, north: sidewalks.north.maxZ, south: sidewalks.south.minZ };
+/** Room a house in the centre block takes back from the sidewalk, and leaves beside a larger building. */
+const INNER_DEPTH = 12;
+const APART = 2;
+const named = (id: string): Rect => footprint(INITIAL_BUILDINGS.find((b) => b.id === id)!);
+const [library, condos, clinic, townhomes] = ['bldg-5', 'bldg-6', 'bldg-7', 'bldg-8'].map(named);
+
+const northRow = row(WEST, EAST, 6);
+/** From the east, parted by the gate. */
+const southRow = [...row(EAST, GATE_SIDE, 3), ...row(-GATE_SIDE, WEST, 3)];
 
 /** Clockwise from the north-west corner, so the house numbers run on round the ring road. */
 const PLOTS: Plot[] = [
-  ...[-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((i): Plot => ({ edge: [i * PLOT_WIDTH, NORTH], out: [0, -1], front: 180 })),
-  ...along(NORTH, SOUTH).map((z): Plot => ({ edge: [EAST, z], out: [1, 0], front: 270 })),
-  ...[2.5, 1.5, 0.5, -0.5, -1.5, -2.5].map((i): Plot => ({ edge: [i * PLOT_WIDTH, SOUTH], out: [0, 1], front: 0 })),
-  ...along(NORTH, SOUTH).reverse().map((z): Plot => ({ edge: [WEST, z], out: [-1, 0], front: 90 })),
+  ...northRow.map(plotsOn(NORTH, [0, -1], FRONT_GARDEN)),
+  // Centre block, east half: north side, east side, south side
+  ...row(library.maxX + APART, BLOCK.east, 2).map(plotsOn(BLOCK.north, [0, 1], INNER_GARDEN)),
+  ...row(townhomes.maxZ + APART, BLOCK.south, 2).map(plotsOn(BLOCK.east, [-1, 0], INNER_GARDEN)),
+  ...row(BLOCK.east - INNER_DEPTH, condos.maxX + APART, 1).map(plotsOn(BLOCK.south, [0, -1], INNER_GARDEN)),
+  ...southRow.map(plotsOn(SOUTH, [0, 1], FRONT_GARDEN)),
+  // Centre block, west half: south side, west side, north side
+  ...row(condos.minX - APART, BLOCK.west + INNER_DEPTH, 1).map(plotsOn(BLOCK.south, [0, -1], INNER_GARDEN)),
+  ...row(BLOCK.south, clinic.maxZ + APART, 2).map(plotsOn(BLOCK.west, [1, 0], INNER_GARDEN)),
+  ...row(BLOCK.west, library.minX - APART, 2).map(plotsOn(BLOCK.north, [0, 1], INNER_GARDEN)),
 ];
 
 const TURN = { 180: 0, 270: -Math.PI / 2, 0: Math.PI, 90: Math.PI / 2 } as const;
 
-function house({ edge, out, front }: Plot, i: number): House {
+function house({ edge, out, front, garden }: Plot, i: number): House {
   const design = DESIGNS[(i * 7) % DESIGNS.length];
   const { width: w, depth: d, wallHeight: h, rise, roof } = design;
   const wing = roof === 'cross' ? WING_REACH : 0;
   const overhang = roof === 'flat' ? 0 : roof === 'gambrel' ? BARN_FOOT : EAVES;
   const side = roof === 'flat' ? 0 : EAVES;
-  const away = FRONT_GARDEN + EAVES + wing + d / 2;
+  const away = garden + EAVES + wing + d / 2;
   const x = edge[0] + out[0] * away;
   const z = edge[1] + out[1] * away;
   // The roof seen from above, wing included; its middle lies half a wing nearer the road
@@ -144,43 +179,94 @@ function house({ edge, out, front }: Plot, i: number): House {
     color: design.wallColour,
     roofObstacles,
   };
-  return { ...design, building, x, z, turn, pathLength: FRONT_GARDEN + EAVES, lot };
+  return { ...design, building, x, z, turn, pathLength: garden + EAVES, lot };
 }
 
 const plain = PLOTS.map(house);
 
-/** Open greens and ponds in the four corners of the colony. */
-export const CORNERS = [
-  { x: WEST - 8, z: NORTH - 8.5, pond: true },
-  { x: EAST + 8, z: NORTH - 8.5, pond: false },
-  { x: EAST + 8, z: SOUTH + 8.5, pond: true },
-  { x: WEST - 8, z: SOUTH + 8.5, pond: false },
+/** The park between the eight buildings: a pond and a round lawn on one path. */
+export const GREENS = [
+  { x: 0, z: -6, pond: true },
+  { x: 0, z: 15, pond: false },
 ];
-export const CORNER_RADIUS = 7.5;
+export const GREEN_RADIUS = 7;
 
-/** Trees outside the ring road: in the gap behind every other pair of houses, and around the corners. */
-const colonyTrees: Tree[] = [
-  ...PLOTS.flatMap(({ edge, out }, i): Tree[] =>
-    // The gap in the middle of the south side is the way in
-    i % 2 || (out[1] > 0 && Math.abs(edge[0] + PLOT_WIDTH / 2) < 1) ? [] : [{
-      x: edge[0] + out[0] * 11 + (out[0] ? 0 : PLOT_WIDTH / 2),
-      z: edge[1] + out[1] * 11 + (out[0] ? PLOT_WIDTH / 2 : 0),
-      variant: (i / 2) % 3,
-      scale: 0.95 + ((i / 2) % 4) * 0.08,
-      turn: i * 1.7,
-      kind: 'garden',
-    }],
-  ),
-  ...CORNERS.flatMap((c, k) =>
-    Array.from({ length: 6 }, (_, i): Tree => {
-      const angle = (i / 6) * Math.PI * 2 + 0.3;
-      return { x: c.x + Math.cos(angle) * 6.3, z: c.z + Math.sin(angle) * 6.3, variant: (i + k) % 3, scale: 0.92 + ((i * 2 + k) % 4) * 0.06, turn: i * 2.1 + k, kind: 'garden' };
-    }),
-  ),
-];
+// ---- Grounds: boundary, gate, hedges and lamps. Low or thin, so they do not shade a roof.
+
+const limits: Rect = { minX: WEST - VERGE, maxX: EAST + VERGE, minZ: NORTH - PLOT_DEPTH, maxZ: SOUTH + PLOT_DEPTH };
+const strip = (minX: number, maxX: number, minZ: number, maxZ: number): Rect => ({ minX, maxX, minZ, maxZ });
+const HEDGE = 0.5;
+const WALL = 0.3;
+
+export const GROUNDS = {
+  limits,
+  roads,
+  sidewalks,
+  gate: { x: 0, z: limits.maxZ, width: GATE_WIDTH },
+  /** Through the park, from the library to the condos. */
+  parkPath: strip(-1.1, 1.1, library.maxZ + 0.5, condos.minZ - 0.5),
+  /** From the ring road out through the gate. */
+  entry: strip(-GATE_WIDTH / 2, GATE_WIDTH / 2, SOUTH, limits.maxZ + 14),
+  walls: [
+    strip(limits.minX, limits.maxX, limits.minZ, limits.minZ + WALL),
+    strip(limits.minX, limits.minX + WALL, limits.minZ, limits.maxZ),
+    strip(limits.maxX - WALL, limits.maxX, limits.minZ, limits.maxZ),
+    strip(limits.minX, -GATE_SIDE, limits.maxZ - WALL, limits.maxZ),
+    strip(GATE_SIDE, limits.maxX, limits.maxZ - WALL, limits.maxZ),
+  ],
+  /** Along both sides of each plot and its front, open at the garden path. */
+  hedges: PLOTS.flatMap(({ edge, out, width }, i): Rect[] => {
+    const h = plain[i];
+    const doorAlong = (h.roof === 'cross' ? h.width / 4 : 0) * (out[0] ? -out[0] : out[1] < 0 ? 1 : -1);
+    const place = (from: number, to: number, near: number, far: number): Rect => {
+      const a = [edge[0] + out[0] * near, edge[0] + out[0] * far].sort((p, q) => p - q);
+      const b = [edge[1] + out[1] * near, edge[1] + out[1] * far].sort((p, q) => p - q);
+      return out[0] ? strip(a[0], a[1], edge[1] + from, edge[1] + to) : strip(edge[0] + from, edge[0] + to, b[0], b[1]);
+    };
+    const half = width / 2 - 0.6;
+    return [
+      place(-half, doorAlong - 1, 0.5, 0.5 + HEDGE),
+      place(doorAlong + 1, half, 0.5, 0.5 + HEDGE),
+      place(-half, -half + HEDGE, 0.5, 9),
+      place(half - HEDGE, half, 0.5, 9),
+    ];
+  }),
+  /** Street lamps on the outer side of the road; toX and toZ point over the road. */
+  lamps: [
+    ...northRow.filter((_, i) => i % 2 === 0).map(({ at, width }) => ({ x: at + width / 2, z: NORTH - 0.25, toX: 0, toZ: 1 })),
+    ...[southRow[0].at - southRow[0].width / 2, GATE_SIDE + 1, -GATE_SIDE - 1, southRow[5].at + southRow[5].width / 2].map((x) => ({ x, z: SOUTH + 0.25, toX: 0, toZ: -1 })),
+    ...row(NORTH, SOUTH, 3).flatMap(({ at }) => [
+      { x: WEST - 0.25, z: at, toX: 1, toZ: 0 },
+      { x: EAST + 0.25, z: at, toX: -1, toZ: 0 },
+    ]),
+  ],
+} as const;
+
+// ---- Trees
+
+const spot = ([x, z]: Pair, i: number): Tree => ({ x, z, variant: i % 3, scale: 0.95 + (i % 4) * 0.05, turn: i * 1.7 });
+
+/** One line of trees along each avenue, between the road and the wall. */
+const avenueTrees = row(NORTH, SOUTH, 13).flatMap(({ at }): Pair[] => [[WEST - VERGE / 2, at], [EAST + VERGE / 2, at]]);
+
+/** The rest go where the ground is barest: between houses, in back gardens and in the park. */
+/** A ceiling only: the room each tree needs ends the planting sooner. */
+const MAX_GARDEN_TREES = 80;
+const gardenTrees = gardenSpots(
+  { ...limits, minX: limits.minX + WALL, maxX: limits.maxX - WALL },
+  [
+    ...Object.values(roads), ...Object.values(sidewalks), GROUNDS.entry, GROUNDS.parkPath,
+    ...INITIAL_BUILDINGS.map(footprint),
+    ...plain.map((h) => h.lot),
+    ...GREENS.map(({ x, z }) => strip(x - GREEN_RADIUS + 1, x + GREEN_RADIUS - 1, z - GREEN_RADIUS + 1, z + GREEN_RADIUS - 1)),
+  ],
+  [...streetTrees.map((t): Pair => [t.x, t.z]), ...avenueTrees],
+  MAX_GARDEN_TREES,
+  GROUNDS.hedges,
+);
 
 /** All trees of the colony, as drawn. */
-export const COLONY_TREES: Tree[] = [...streetTrees, ...colonyTrees];
+export const COLONY_TREES: Tree[] = [...streetTrees, ...[...avenueTrees, ...gardenTrees].map(spot)];
 
 /** Lowest leaf of each tree model, as a share of its height (assets/blender/build_assets.py). */
 const CROWN_BASE = { tree_street: 0.35, tree_tall: 0.24, tree_small: 0.4 } as const;
@@ -214,54 +300,3 @@ export const isColonyHouse = (building: Building): boolean => houseNumber(buildi
 /** The number on the door; undefined for the eight named buildings. */
 export const getHouseNumber = (building: Building): number | undefined => (isColonyHouse(building) ? Number(houseNumber(building.id)) : undefined);
 export const findBuilding = (id: string): Building | undefined => COLONY_BUILDINGS.find((b) => b.id === id);
-
-// ---- Grounds: boundary, gate, hedges and lamps. Low or thin, so they do not shade a roof.
-
-const GATE_WIDTH = 5;
-const limits: Rect = { minX: WEST - PLOT_DEPTH, maxX: EAST + PLOT_DEPTH, minZ: NORTH - PLOT_DEPTH, maxZ: SOUTH + PLOT_DEPTH };
-const strip = (minX: number, maxX: number, minZ: number, maxZ: number): Rect => ({ minX, maxX, minZ, maxZ });
-const HEDGE = 0.5;
-const WALL = 0.3;
-
-export const GROUNDS = {
-  limits,
-  roads,
-  sidewalks,
-  gate: { x: 0, z: limits.maxZ, width: GATE_WIDTH },
-  /** From the ring road out through the gate. */
-  entry: strip(-GATE_WIDTH / 2, GATE_WIDTH / 2, SOUTH, limits.maxZ + 14),
-  walls: [
-    strip(limits.minX, limits.maxX, limits.minZ, limits.minZ + WALL),
-    strip(limits.minX, limits.minX + WALL, limits.minZ, limits.maxZ),
-    strip(limits.maxX - WALL, limits.maxX, limits.minZ, limits.maxZ),
-    strip(limits.minX, -GATE_WIDTH / 2 - 0.5, limits.maxZ - WALL, limits.maxZ),
-    strip(GATE_WIDTH / 2 + 0.5, limits.maxX, limits.maxZ - WALL, limits.maxZ),
-  ],
-  /** Along both sides of each plot and its front, open at the garden path. */
-  hedges: PLOTS.flatMap(({ edge, out }, i): Rect[] => {
-    const h = plain[i];
-    const doorAlong = (h.roof === 'cross' ? h.width / 4 : 0) * (out[0] ? -out[0] : out[1] < 0 ? 1 : -1);
-    const place = (from: number, to: number, near: number, far: number): Rect => {
-      const a = [edge[0] + out[0] * near, edge[0] + out[0] * far].sort((p, q) => p - q);
-      const b = [edge[1] + out[1] * near, edge[1] + out[1] * far].sort((p, q) => p - q);
-      return out[0] ? strip(a[0], a[1], edge[1] + from, edge[1] + to) : strip(edge[0] + from, edge[0] + to, b[0], b[1]);
-    };
-    const half = PLOT_WIDTH / 2 - 0.6;
-    // Beside the way in, the plot is narrower and its front hedge ends at the road
-    const [left, right] = [-half, half].map((side) => (out[1] > 0 && Math.abs(edge[0] + side) < GATE_WIDTH / 2 + 0.4 ? (Math.sign(side) * (PLOT_WIDTH - GATE_WIDTH)) / 2 - Math.sign(side) * 0.3 : side));
-    return [
-      place(left, doorAlong - 1, 0.5, 0.5 + HEDGE),
-      place(doorAlong + 1, right, 0.5, 0.5 + HEDGE),
-      ...(left === -half ? [place(left, left + HEDGE, 0.5, 9)] : []),
-      ...(right === half ? [place(right - HEDGE, right, 0.5, 9)] : []),
-    ];
-  }),
-  /** Street lamps on the plots' side of the road, one between each two plots. */
-  lamps: PLOTS.filter((_, i) => i % 2 === 0).map(({ edge, out }) => ({
-    x: edge[0] + out[0] * 0.25 + (out[0] ? 0 : PLOT_WIDTH / 2 - 3),
-    z: edge[1] + out[1] * 0.25 + (out[0] ? PLOT_WIDTH / 2 : 0),
-    /** Direction the lamp reaches, over the road. */
-    toX: -out[0],
-    toZ: -out[1],
-  })),
-} as const;

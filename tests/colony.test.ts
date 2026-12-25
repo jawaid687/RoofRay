@@ -1,6 +1,6 @@
 /** The model colony: every building can be chosen and is counted, and what is drawn is what is counted. */
 import { INITIAL_BUILDINGS } from '../src/data/buildings';
-import { COLONY_BUILDINGS, COLONY_HOUSES, COLONY_TREES, CORNERS, GROUNDS, HOUSE_LIMIT, ROOF_FORMS } from '../src/data/colony';
+import { COLONY_BUILDINGS, COLONY_HOUSES, COLONY_TREES, crownOf, GREENS, GREEN_RADIUS, GROUNDS, HOUSE_LIMIT, ROOF_FORMS } from '../src/data/colony';
 import { PANEL_TYPES } from '../src/data/panelTypes';
 import { createPanelYieldContext } from '../src/calculations/yieldModel';
 import { runOptimization } from '../src/optimization/optimizationEngine';
@@ -11,7 +11,7 @@ import { buildNeighborhoodOccluders } from '../src/simulation/shadowRaycaster';
 import { useSolarStore } from '../src/store/useSolarStore';
 import { buildingStyle, facadeTrim } from '../src/three/buildingStyles';
 import { buildHouseGeometry } from '../src/three/houseGeometry';
-import { footprint, type Rect } from '../src/three/streetLayout';
+import { buildStreetLayout, distance, footprint, type Rect } from '../src/three/streetLayout';
 
 const overlaps = (a: Rect, b: Rect) => a.minX < b.maxX - 1e-6 && a.maxX > b.minX + 1e-6 && a.minZ < b.maxZ - 1e-6 && a.maxZ > b.minZ + 1e-6;
 const dhaka = { latitude: 23.8103, longitude: 90.4125, timezone: 'Asia/Dhaka', year: 2026, panelTiltDeg: 10, panelAzimuthDeg: 180 };
@@ -51,8 +51,38 @@ export function runColonyTests() {
   assert(GROUNDS.hedges.every((r) => r.maxX > r.minX && r.maxZ > r.minZ && ![...taken, ...houses.map((h) => h.lot)].some((t) => overlaps(r, t))), 'hedges stay off the roads and out of the houses');
   assert(houses.every((h) => h.lot.minX > GROUNDS.limits.minX && h.lot.maxX < GROUNDS.limits.maxX && h.lot.minZ > GROUNDS.limits.minZ && h.lot.maxZ < GROUNDS.limits.maxZ), 'every house is inside the colony wall');
   const solid = [...taken, ...houses.map((h) => h.lot)];
-  assert(COLONY_TREES.slice(17).every((t) => !solid.some((r) => t.x > r.minX && t.x < r.maxX && t.z > r.minZ && t.z < r.maxZ)), 'no tree outside the ring stands in a house or on a road');
-  assert(CORNERS.length === 4, 'the four corners are open greens');
+  const gap = (a: Rect, b: Rect) => Math.hypot(Math.max(0, a.minX - b.maxX, b.minX - a.maxX), Math.max(0, a.minZ - b.maxZ, b.minZ - a.maxZ));
+  const indoors = [...INITIAL_BUILDINGS.map(footprint), ...houses.map((h) => h.lot)];
+  assert(COLONY_TREES.every((t) => indoors.every((r) => distance(t.x, t.z, r) >= crownOf(t).radius)), 'no crown reaches into a house or a building');
+  assert(COLONY_TREES.every((t) => [...Object.values(GROUNDS.roads), GROUNDS.entry].every((r) => distance(t.x, t.z, r) > 0.3)), 'no tree stands on a road');
+  assert(COLONY_TREES.every((a, i) => COLONY_TREES.every((b, j) => j <= i || Math.hypot(a.x - b.x, a.z - b.z) >= crownOf(a).radius + crownOf(b).radius)), 'no two crowns overlap');
+  const tight = indoors.flatMap((a, i) => indoors.slice(i + 1).filter((b, j) => i + 1 + j >= INITIAL_BUILDINGS.length && gap(a, b) < 2));
+  assert(tight.length === 0, `every house stands at least 2 m from its neighbours (${tight.length} do not)`);
+  const streetTrees = buildStreetLayout(INITIAL_BUILDINGS).trees.length;
+  const paved = [...Object.values(GROUNDS.roads), ...Object.values(GROUNDS.sidewalks), GROUNDS.entry];
+  assert(COLONY_TREES.slice(streetTrees).every((t) => paved.every((r) => distance(t.x, t.z, r) >= crownOf(t).radius)), 'trees on open ground keep off the roads and sidewalks');
+  const roads = Object.values(GROUNDS.roads);
+  assert(
+    GROUNDS.lamps.every((l) => [...solid, ...GROUNDS.hedges].every((r) => distance(l.x, l.z, r) > 0.1) && roads.some((r) => distance(l.x + l.toX, l.z + l.toZ, r) === 0)),
+    'every lamp stands beside the road, clear of hedges and houses, and reaches over it',
+  );
+  const pathEnds = indoors.map((r) => gap(GROUNDS.parkPath, r)).sort((a, b) => a - b);
+  assert(pathEnds[0] > 0 && pathEnds[1] <= 1 && !GROUNDS.hedges.some((r) => overlaps(r, GROUNDS.parkPath)), 'the park path runs from door to door without entering a building');
+  assert(GREENS.length > 0 && GREENS.every((g) => indoors.every((r) => distance(g.x, g.z, r) >= GREEN_RADIUS)), 'the park greens lie clear of the walls');
+  // A planned colony leaves no bare lawn: the widest empty circle inside the wall, in metres
+  let bare = { r: 0, x: 0, z: 0 };
+  const { limits } = GROUNDS;
+  for (let x = limits.minX + 1; x < limits.maxX; x++)
+    for (let z = limits.minZ + 1; z < limits.maxZ; z++) {
+      const r = Math.min(
+        x - limits.minX, limits.maxX - x, z - limits.minZ, limits.maxZ - z,
+        ...solid.map((s) => distance(x, z, s)),
+        ...COLONY_TREES.map((t) => Math.hypot(t.x - x, t.z - z) - crownOf(t).radius),
+        ...GREENS.map((g) => Math.hypot(g.x - x, g.z - z) - GREEN_RADIUS),
+      );
+      if (r > bare.r) bare = { r, x, z };
+    }
+  assert(bare.r <= 4, `no eye-catching empty ground (widest bare circle ${bare.r.toFixed(1)} m in radius, at ${bare.x}, ${bare.z})`);
 
   // --- Counted = drawn
   let worst = 0;

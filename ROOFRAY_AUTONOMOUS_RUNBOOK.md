@@ -309,3 +309,17 @@ replaces "no extra buildings outside the ring road" and the "pitched roofs" non-
 
 Decided without asking (reversible; owner to confirm): house default use 650 kWh (one floor) or 950 kWh (two floors),
 from the existing presets; the 0.3 m ridge clearance; the names "House 1" to "House 22"; the gate sign "Model Colony".
+
+### Colony layout rearranged (2026-12-25, `ui-tweaks`)
+The owner asked for no eye-catching empty space and a layout inspired by a developer's housing colony.
+
+- Six houses along the north road and six along the south, over the full width; ten in the corners of the centre
+  block, facing the road; a pond, a lawn and a path as a park between the eight buildings; tree-lined avenues east
+  and west with the wall beside them. The four corner greens are gone.
+- `tests/colony.test.ts` limits the widest bare circle inside the wall to 4 m in radius.
+- The eight buildings did not move and their yearly results are identical. House results changed with their
+  surroundings: house 9, now beside Solaris, gets the least sun.
+- Houses keep their numbers and designs, but all 22 moved: 7-11 and 18-22 to the centre block, each facing
+  a new way; the other twelve along their rows, facing the same way.
+- A saved project now records where its building stands (`layout.site`). When that no longer matches, or a house
+  plan has no record, the panels are kept and the layout opens as outdated. Moving a building later needs no more.

@@ -1,13 +1,14 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import { useSolarStore } from '../store/useSolarStore';
 import * as THREE from 'three';
 import { GROUND_RADIUS } from './SkyDome';
+import { GroundRect } from './GroundRect';
 import { Houses } from './Houses';
 import { ColonyGrounds } from './ColonyGrounds';
 import { INITIAL_BUILDINGS } from '../data/buildings';
 import { COLONY_HOUSES, COLONY_TREES } from '../data/colony';
 import { BuildingMesh } from './BuildingMesh';
-import { buildStreetLayout, TREE_TRUNK_RADIUS, type Rect, type Tree } from './streetLayout';
+import { buildStreetLayout, TREE_TRUNK_RADIUS, type Tree } from './streetLayout';
 import { TreeModels } from './assets/AssetModel';
 import { TREE_VARIANTS } from './assets/manifest';
 
@@ -30,16 +31,6 @@ const GROUND_GEOMETRY = (() => {
   return geometry;
 })();
 
-/** A flat rectangle of ground at height y. */
-function GroundRect({ rect, y, children }: { rect: Rect; y: number; children: ReactNode }) {
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(rect.minX + rect.maxX) / 2, y, (rect.minZ + rect.maxZ) / 2]} receiveShadow>
-      <planeGeometry args={[rect.maxX - rect.minX, rect.maxZ - rect.minZ]} />
-      {children}
-    </mesh>
-  );
-}
-
 /** Built-in tree shapes, drawn while a model loads or if it cannot be loaded. */
 function SimpleTrees({ trees }: { trees: Tree[] }) {
   return (
@@ -57,7 +48,7 @@ function SimpleTrees({ trees }: { trees: Tree[] }) {
 export function Neighborhood() {
   const buildings = useSolarStore((s) => s.buildings);
 
-  // The ring road goes round the eight buildings in the middle; the houses stand outside it
+  // The ring road goes round the eight buildings in the middle; houses stand on both sides of it
   const streets = useMemo(() => buildStreetLayout(INITIAL_BUILDINGS), []);
 
   return (

@@ -10,6 +10,7 @@ import {
   LEGACY_PROJECT_STORAGE_KEY,
   PROJECT_REJECTED_STORAGE_KEY,
   PROJECT_BACKUP_STORAGE_KEY,
+  buildProjectDocument,
   parseProjectDocument,
   startProjectPersistence,
   initProjectPersistence,
@@ -461,6 +462,30 @@ export async function runProjectPersistenceTests() {
       `E3: resume recomputes them with yield model version ${YIELD_MODEL_VERSION}`
     );
     sess.stop();
+  }
+
+  // ------------------------------------------------------------------------------------------
+  // A building that moved or turned since the save: panels are kept, the layout is no longer current.
+  // ------------------------------------------------------------------------------------------
+  {
+    const read = (change: (doc: any) => void) => {
+      const doc = JSON.parse(savedText as string);
+      doc.layout.status = 'generated';
+      doc.placedPanels = [{ ...doc.placedPanels[0], localX: 0, localZ: 0 }];
+      change(doc);
+      const r = parseProjectDocument(JSON.stringify(doc), { buildings: st().buildings, panelTypes: PANEL_TYPES });
+      return r.ok ? r.project : null;
+    };
+    const onHouse = (site?: string) => (doc: any) => { doc.buildingId = 'house-7'; if (site) doc.layout.site = site; else delete doc.layout.site; };
+    const current = buildProjectDocument(st(), new Date(), 'house-7').layout as { site?: string };
+    assert(typeof current.site === 'string' && read(onHouse(current.site))?.layoutStatus === 'generated', 'Moved building: a plan saved where the house stands now stays current');
+    const before = read(onHouse());
+    assert(before?.layoutStatus === 'outdated' && before.placedPanels.length === 1, 'Moved building: a house plan from before the sites were recorded keeps its panels and is outdated');
+    assert(read(onHouse('0,0,0,1,1,0'))?.layoutStatus === 'outdated', 'Moved building: a plan saved on another site is outdated');
+    const byHand = read((doc) => { onHouse()(doc); doc.layout.status = 'not_generated'; });
+    assert(byHand?.layoutStatus === 'outdated', 'Moved building: hand-placed panels are marked too');
+    assert(read((doc) => { onHouse()(doc); doc.layout.status = 'not_generated'; doc.placedPanels = []; })?.layoutStatus === 'not_generated', 'Moved building: an empty roof has nothing to mark');
+    assert(read((doc) => { delete doc.layout.site; })?.layoutStatus === 'generated', 'Moved building: the eight never moved, so their older plans stay current');
   }
 
   // ------------------------------------------------------------------------------------------

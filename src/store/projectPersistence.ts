@@ -25,6 +25,7 @@ import type {
 } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { PANEL_TYPES } from '../data/panelTypes';
+import { isColonyHouse } from '../data/colony';
 import { YIELD_MODEL_VERSION } from '../calculations/yieldModel';
 
 export const PROJECT_SCHEMA_VERSION = 2;
@@ -135,6 +136,9 @@ export function toStoredPanel(p: PlacedPanel): StoredPanel {
   };
 }
 
+/** Where a building stands, its size and the way it faces: a layout made for another site is out of date. */
+const siteOf = (b: Building): string => [...b.position, b.width, b.length, b.roof?.front ?? 0].join(',');
+
 /** The saved document for the store's current project (schema version 2). */
 export function buildProjectDocument(
   state: SolarStoreState,
@@ -168,6 +172,7 @@ export function buildProjectDocument(
       // A layout still being generated is saved as outdated: its panels may predate the request.
       status: state.layoutStatus === 'generating' ? 'outdated' : state.layoutStatus,
       maxPossiblePanels: state.maxPossiblePanels,
+      ...(building && { site: siteOf(building) }),
     },
     demand: { monthlyConsumptionKWh: state.monthlyConsumptionKWh },
     optimizationMode: state.optimizationMode,
@@ -356,6 +361,10 @@ export function parseProjectDocument(text: string, ctx: ProjectValidationContext
   if (layout.status === 'generated' || layout.status === 'outdated') layoutStatus = layout.status;
   // Panels were dropped, so the roof no longer holds the layout that was generated.
   if (layoutStatus === 'generated' && droppedPanelCount > 0) layoutStatus = 'outdated';
+  // The building has moved or turned since: keep the panels, but ask for a new layout. Files without a site
+  // predate the record; the houses have all moved since then, the eight named buildings never have.
+  const moved = layout.site === undefined ? isColonyHouse(building) : layout.site !== siteOf(building);
+  if (moved && placedPanels.length > 0) layoutStatus = 'outdated';
   const maxPossiblePanels =
     isFiniteNumber(layout.maxPossiblePanels) && layout.maxPossiblePanels >= 0 ? Math.floor(layout.maxPossiblePanels) : 0;
 

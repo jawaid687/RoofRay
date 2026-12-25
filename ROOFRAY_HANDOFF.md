@@ -232,7 +232,7 @@ Bangla visibly renders, but the root HTML language stays English.
    London +2.7%. No tuning coefficients to match references; reference data only from recorded fixtures
    (`tests/fixtures/solarReferenceData.ts`), never live calls in tests; never invent values.
 2. Geometry: shading uses boxes from `buildings.ts`; drawn models must fill exactly those boxes. Do not move
-   or resize the 8 buildings or their obstacles without approval. The 22 houses outside
+   or resize the 8 buildings or their obstacles without approval. The 22 houses along
    the ring road (`colony.ts`) were asked for on 2026-12-25; their shapes come from `simulation/roofShape.ts`.
 3. Building moves of 2026-12-14 (`b23db99`): Oakridge (16,−8)→(18,−2), Civic Archive (0,−22)→(1.5,−22),
    Meridian Tower (−16,16)→(−16,13), Foundry (0,32)→(−1,32), Meadowview (36,4)→(36,1); heights unchanged.
