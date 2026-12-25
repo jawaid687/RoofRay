@@ -1283,6 +1283,11 @@ export interface TranslationSchema {
     loadLatest: string;
     dismiss: string;
   };
+  savedPlans: {
+    title: string;
+    panels: string;
+    failed: string;
+  };
   buildingSwitch: {
     title: string;
     description: string;
@@ -2764,9 +2769,14 @@ export const translations: Record<Language, TranslationSchema> = {
       loadLatest: 'Load latest',
       dismiss: 'Dismiss',
     },
+    savedPlans: {
+      title: 'Saved plans',
+      panels: '{n} panels',
+      failed: 'Could not open that plan.',
+    },
     buildingSwitch: {
       title: 'Switch buildings?',
-      description: 'Your current panel layout will be saved before the other building opens.',
+      description: 'Your layout will be saved for when you come back.',
       saveAndSwitch: 'Save & Switch',
       stayHere: 'Stay Here',
       saveFailed: 'Your layout could not be saved for this switch. It is still open here.',
@@ -4243,9 +4253,14 @@ export const translations: Record<Language, TranslationSchema> = {
       loadLatest: 'সর্বশেষ সংস্করণ খুলুন',
       dismiss: 'বন্ধ করুন',
     },
+    savedPlans: {
+      title: 'সংরক্ষিত পরিকল্পনা',
+      panels: '{n}টি প্যানেল',
+      failed: 'পরিকল্পনাটি খোলা যায়নি।',
+    },
     buildingSwitch: {
       title: 'অন্য ভবনে যাবেন?',
-      description: 'অন্য ভবন খোলার আগে আপনার বর্তমান প্যানেল বিন্যাস সংরক্ষণ করা হবে।',
+      description: 'আপনার বিন্যাস সংরক্ষণ করা থাকবে। ফিরে এলে আবার পাবেন।',
       saveAndSwitch: 'সংরক্ষণ করে বদলান',
       stayHere: 'এখানেই থাকুন',
       saveFailed: 'এই পরিবর্তনের জন্য প্যানেল বিন্যাসটি সংরক্ষণ করা যায়নি। বিন্যাসটি এখানেই খোলা আছে।',

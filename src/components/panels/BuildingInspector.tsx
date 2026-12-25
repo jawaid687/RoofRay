@@ -8,6 +8,7 @@ import { describeRoof, localizeBuildingName } from '../../i18n/localize';
 import { getRoofAreaM2 } from '../../simulation/roofShape';
 import type { Building } from '../../types';
 import { Building2, Box, CheckCircle2 } from 'lucide-react';
+import { SavedPlans } from './SavedPlans';
 
 const roofArea = (building: Building) => Math.round(getRoofAreaM2(building) * 10) / 10;
 
@@ -22,12 +23,13 @@ export function BuildingPicker({ error }: { error: string | null }) {
 
   return (
     <div data-tour="building" className="space-y-1.5">
-      <label htmlFor="planner-building" className="text-xs font-semibold text-secondary flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <label htmlFor="planner-building" className="text-xs font-semibold text-secondary flex items-center gap-1.5">
           <Building2 className="w-4 h-4 text-info" />
           {t.planner.building}
-        </span>
-      </label>
+        </label>
+        <SavedPlans />
+      </div>
       <select
         id="planner-building"
         value={building?.id ?? ''}
