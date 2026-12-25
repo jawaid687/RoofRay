@@ -33,10 +33,8 @@ export function Header() {
             onClick={() => navigate('/')}
             title={t.nav.landingTitle}
           >
-            <RoofRayLogo size={28} />
-            <span className="text-base font-bold tracking-tight text-white font-sans max-[339px]:sr-only">
-              RoofRay
-            </span>
+            <RoofRayLogo size={28} className="max-[339px]:sr-only" />
+            <img src="/solar-favicon.svg" alt="" className="hidden max-[339px]:block w-7 h-7" />
           </div>
 
         </div>

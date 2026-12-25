@@ -324,11 +324,6 @@ export function LandingPage() {
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
             <RoofRayLogo size={32} />
-            <div className="flex flex-col">
-              <span className="text-base font-bold tracking-tight text-white font-sans flex items-center gap-1.5">
-                RoofRay
-              </span>
-            </div>
           </div>
 
           {/* Desktop Navigation Links */}
@@ -1367,9 +1362,6 @@ export function LandingPage() {
           <div className="flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="flex items-center gap-2.5">
               <RoofRayLogo size={28} />
-              <span className="text-sm font-bold text-white font-sans">
-                RoofRay
-              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400">

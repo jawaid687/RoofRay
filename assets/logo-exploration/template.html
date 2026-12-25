@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoofRay logo exploration</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#eeeee7;--surface:#f7f6f1;--line:#e0e2da;--ink:#2b342f;--muted:#5c675f;--night:#252c29;--night-ink:#e6ebe8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 "Public Sans",system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:40px 20px 80px}
+h1{font-size:2.5rem;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:1.75rem;line-height:1.25;margin:0}
+h3{font-size:1rem;margin:40px 0 8px}
+p{max-width:70ch;margin:6px 0}
+.muted{color:var(--muted)}
+nav a{color:inherit;margin-right:16px;display:inline-block}
+section{border-top:1px solid var(--ink);margin-top:56px;padding-top:20px}
+.pair,.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.stage{background:var(--surface);border-radius:12px;min-height:250px;display:grid;place-items:center;padding:24px}
+.dark{background:var(--night);color:var(--night-ink)}
+.white{background:#fff;color:#000}.black{background:#000;color:#fff}
+.stage svg{width:180px;height:180px}.stage.wide svg{width:100%;max-width:380px;height:auto}
+.mono .stage{min-height:140px}.mono .stage svg{width:88px;height:88px}.mono .stage.wide svg{width:220px;height:auto}
+.sizes{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;padding:16px;background:var(--surface);border-radius:12px}
+.sizes.dark{background:var(--night)}
+.sizes figure{margin:0;text-align:center;font-size:12px}
+.sizes svg,.sizes canvas{display:block;margin:0 auto 6px}
+canvas{width:96px;height:96px;image-rendering:pixelated}
+.bar{height:56px;display:flex;align-items:center;gap:28px;padding:0 20px;background:var(--surface);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+.bar.dark{background:var(--night);color:var(--night-ink);border-color:#3f4b45}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.brand svg{width:28px;height:28px}.brand .wm{width:96px;height:34px}
+.tab{font-size:13px;opacity:.75}.tab.on{opacity:1;box-shadow:0 2px 0 currentColor}
+.apps{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.apps svg{width:128px;height:128px}.apps svg.s{width:60px;height:60px}
+table{border-collapse:collapse;width:100%;background:var(--surface);font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}
+th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+li{margin-bottom:10px;max-width:75ch}
+@media(max-width:700px){.pair,.row{grid-template-columns:1fr}.tab{display:none}}
+</style>
+<main>
+<h1>RoofRay logo exploration</h1>
+<p>Six directions in the Morning mist palette. Nothing here is wired into the app.</p>
+<p class="muted">Drawn as SVG by hand and by formula; no image model was used. No trademark or similarity search has been done.</p>
+<nav id="nav"></nav>
+<div id="list"></div>
+<section id="evaluation"><h2>Evaluation</h2>
+<p class="muted">A designer's judgement from the renders, 1 to 5. Not user tested.</p>
+<div class="scroll"><table id="scores"></table></div>
+<h3>Strongest three</h3><ol id="top"></ol>
+<p><b>My pick is Tilt</b>, with Between buildings close behind if the demo should lead with shading. Year of noons (25) is the most unusual, but it can be mistaken for an awareness ribbon.</p>
+<p class="muted">Before integration the chosen mark needs its name lockup converted to outlines (it is live Public Sans here), PNG and ICO exports, and a similarity search.</p>
+</section>
+</main>
+<script>
+const data=/*DATA*/[];
+const crit=["Originality","Memorability","Simplicity","Scalability","Product relevance","Visual balance","Brand consistency"];
+const scores={tilt:[3,4,5,5,4,4,5],"ray-r":[2,3,4,5,3,4,4],beam:[4,4,4,4,4,4,5],"shade-line":[3,3,3,3,5,4,5],roofline:[4,3,3,2,3,4,4],analemma:[5,3,3,3,4,4,3]};
+const picks=[
+"<b>Tilt (30).</b> The simplest and the sturdiest: two solid shapes that hold at 16px and can be drawn from memory. The angle gives it a true local story. Weakness: slanted bars are common, so it needs the closest similarity search.",
+"<b>Between buildings (29).</b> The one built on what sets RoofRay apart, shadows from neighbours. It fills an app icon well. Weakness: the buildings need a sentence of explanation, and small it can read as a slash in a square.",
+"<b>Shade line (26).</b> The only mark a first-time viewer is likely to connect to panels and shade. Weakness: it softens at 16px, would need a simplified 2 by 2 favicon, and sits near generic grid icons."];
+const el=(h)=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstChild};
+for(const c of data){
+  document.getElementById("nav").append(el(`<a href="#${c.key}">${c.name}</a>`));
+  const w=c.word?" wide":"", m=c.svg;
+  const lock=(s)=>c.word?`<span class="brand">${s.replace("<svg ",'<svg class="wm" ')}</span>`:`<span class="brand">${s}RoofRay</span>`;
+  const bar=(s,d)=>`<div class="bar ${d}">${lock(s)}<span class="tab">Discover</span><span class="tab on">Analyze</span><span class="tab">Design</span><span class="tab">Understand</span></div>`;
+  const sizes=(d)=>`<div class="sizes ${d}">${[16,32,64].map(n=>`<figure>${m.favicon.replace(/width="64" height="64"/,`width="${n}" height="${n}"`)}${n}px</figure>`).join("")}<figure><canvas width="16" height="16" data-key="${c.key}"></canvas>16px pixels, enlarged</figure></div>`;
+  document.getElementById("list").append(el(`<section id="${c.key}">
+  <h2>${c.name}</h2><p class="muted">${c.kind}</p><p>${c.idea}</p>
+  <div class="pair"><div class="stage${w}">${m.mark}</div><div class="stage dark${w}">${m["mark-on-dark"]}</div></div>
+  <h3>One colour</h3><div class="pair mono"><div class="stage white${w}">${m["mark-black"]}</div><div class="stage black${w}">${m["mark-white"]}</div></div>
+  <h3>Favicon sizes</h3><div class="row">${sizes("")}${sizes("dark")}</div>
+  <h3>Navbar</h3><div class="row">${bar(m.mark,"")}${bar(m["mark-on-dark"],"dark")}</div>
+  <h3>App icon</h3><div class="apps">${m["app-icon"].replace('width="512" height="512"','')}${m["app-icon"].replace('width="512" height="512"','class="s"')}</div>
+  </section>`));
+}
+for(const cv of document.querySelectorAll("canvas")){
+  const c=data.find(d=>d.key===cv.dataset.key), img=new Image();
+  img.onload=()=>cv.getContext("2d").drawImage(img,0,0,16,16);
+  img.src="data:image/svg+xml,"+encodeURIComponent(c.svg.favicon);
+}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+document.getElementById("scores").innerHTML=`<tr><th>Concept</th>${crit.map(x=>`<th>${x}</th>`).join("")}<th>Total</th></tr>`+
+ data.map(c=>`<tr><td>${c.name}</td>${scores[c.key].map(n=>`<td>${n}</td>`).join("")}<td><b>${sum(scores[c.key])}</b></td></tr>`).join("");
+document.getElementById("top").innerHTML=picks.map(t=>`<li>${t}</li>`).join("");
+</script>
+</html>

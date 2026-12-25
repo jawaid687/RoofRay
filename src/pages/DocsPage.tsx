@@ -260,7 +260,6 @@ export function DocsPage() {
             <RoofRayLogo size={32} />
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-white font-sans">RoofRay</span>
                 <span className="hidden sm:inline px-2 py-0.5 rounded-full text-xs font-semibold tracking-wide uppercase bg-amber-400/10 text-amber-400 border border-amber-400/30">
                   Docs
                 </span>
@@ -1465,7 +1464,6 @@ export function DocsPage() {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <RoofRayLogo size={24} />
-              <span className="text-sm font-bold text-white font-sans">RoofRay</span>
               <span className="text-muted">|</span>
               <span className="text-slate-400 text-xs">{content.footer.badge}</span>
             </div>

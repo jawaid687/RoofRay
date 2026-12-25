@@ -114,28 +114,12 @@
   --spotlight-scrim: rgb(15 23 42 / 0.45);
 
   /* One source of truth for the app header and the area under it. */
-  /* Logo */
-  --logo-ridge-1: #475569;
-  --logo-ridge-2: #334155;
-  --logo-ridge-3: #1e293b;
-  --logo-tile-1: #ffffff;
-  --logo-tile-2: #e0f2fe;
-  --logo-cell: #ffffff;
-  --logo-edge: #94a3b8;
   --header-height: 3.5rem;
 }
 
 /* Screen only, so paper always gets the light values. */
 @media screen {
 :root.dark {
-  /* Logo */
-  --logo-ridge-1: #ffffff;
-  --logo-ridge-2: #e2e8f0;
-  --logo-ridge-3: #94a3b8;
-  --logo-tile-1: #0f172a;
-  --logo-tile-2: #020617;
-  --logo-cell: #090d16;
-  --logo-edge: #334155;
   color-scheme: dark;
   --color-bg: 37 44 41;              /* #0B1220 */
   --color-surface-1: 43 51 47;       /* #111A2B */
