@@ -1,87 +1,73 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type AnchorHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
+import { matchRoute } from './routes';
 
 interface RouterContextType {
   currentPath: string;
   navigate: (to: string) => void;
 }
 
-const RouterContext = createContext<RouterContextType>({
-  currentPath: '/',
-  navigate: () => {},
-});
+const RouterContext = createContext<RouterContextType>({ currentPath: '/', navigate: () => {} });
 
 export function useRouter() {
   return useContext(RouterContext);
 }
 
-function getInitialPath(): string {
-  if (typeof window === 'undefined') return '/';
-  const pathname = window.location.pathname;
-  if (pathname.startsWith('/app')) return '/app';
-  if (pathname.startsWith('/docs')) return '/docs';
-  return '/';
+/** Where to look once the new page is on screen: a heading, or a scroll position. */
+type Landing = { hash: string } | { y: number };
+
+function land(target: Landing) {
+  if ('hash' in target) document.getElementById(decodeURIComponent(target.hash))?.scrollIntoView();
+  else window.scrollTo(0, target.y);
 }
 
 export function RouterProvider({ children }: { children: ReactNode }) {
-  const [currentPath, setCurrentPath] = useState<string>(getInitialPath);
+  const [currentPath, setCurrentPath] = useState(() => window.location.pathname);
+  const landing = useRef<Landing | null>(null);
 
   useEffect(() => {
-    const handlePopState = () => {
-      const path = getInitialPath();
-      setCurrentPath(path);
+    const onPopState = (event: PopStateEvent) => {
+      landing.current = { y: event.state?.y ?? 0 };
+      setCurrentPath(window.location.pathname);
     };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    // Pages are drawn after the browser would restore the position, so the site does it itself.
+    window.history.scrollRestoration = 'manual';
+    const keepPosition = () => window.history.replaceState({ ...window.history.state, y: window.scrollY }, '');
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('pagehide', keepPosition);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('pagehide', keepPosition);
+    };
   }, []);
 
-  // Synchronize document.body class with route for proper scrolling behavior
-  useEffect(() => {
-    if (typeof document !== 'undefined') {
-      if (currentPath.startsWith('/app')) {
-        document.body.classList.add('app-mode');
-      } else {
-        document.body.classList.remove('app-mode');
-      }
-    }
+  // The planner fills the window and never scrolls; every other page does.
+  useLayoutEffect(() => {
+    document.body.classList.toggle('app-mode', matchRoute(currentPath).kind === 'app');
+    if (landing.current) land(landing.current);
+    landing.current = null;
   }, [currentPath]);
 
   const navigate = (to: string) => {
     const url = new URL(to, window.location.origin);
-    let targetPath = '/';
-    if (url.pathname.startsWith('/app')) {
-      targetPath = '/app';
-    } else if (url.pathname.startsWith('/docs')) {
-      targetPath = '/docs';
-    }
-
+    const target: Landing = url.hash ? { hash: url.hash.slice(1) } : { y: 0 };
+    window.history.replaceState({ ...window.history.state, y: window.scrollY }, '');
     window.history.pushState({}, '', to);
-    setCurrentPath(targetPath);
-    if (url.hash) {
-      const element = document.getElementById(url.hash.slice(1));
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
-      }
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    if (url.pathname === currentPath) return land(target);
+    landing.current = target;
+    setCurrentPath(url.pathname);
   };
 
-  return (
-    <RouterContext.Provider value={{ currentPath, navigate }}>
-      {children}
-    </RouterContext.Provider>
-  );
+  return <RouterContext.Provider value={{ currentPath, navigate }}>{children}</RouterContext.Provider>;
 }
 
-export function Route({ path, component: Component }: { path: string; component: React.ComponentType }) {
-  const { currentPath } = useRouter();
-  if (
-    path === currentPath ||
-    (path === '/app' && currentPath.startsWith('/app')) ||
-    (path === '/docs' && currentPath.startsWith('/docs'))
-  ) {
-    return <Component />;
-  }
-  return null;
+/** A real link: opens in place on a plain click, and works with new tabs, copying and no script. */
+export function Link({ to, onClick, ...rest }: { to: string } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
+  const { navigate } = useRouter();
+  const follow = (event: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event);
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate(to);
+  };
+  return <a href={to} onClick={follow} {...rest} />;
 }

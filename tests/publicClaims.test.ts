@@ -55,9 +55,9 @@ export async function runPublicClaimsTests() {
   assert(!/VALIDATED DIGITAL TWIN|যাচাইকৃত ডিজিটাল টুইন/i.test(all), 'Claims: no text claims a validated digital twin');
   assert(!/SREDA|স্রেডা|IEEE|conform/i.test(JSON.stringify([en.report, bn.report])), 'Claims: the report does not claim the financial model meets SREDA or IEEE rules');
   assert(!/Applied in accordance with statutory|Net-Metering Compliance|Pre-configured with SREDA|নির্দেশিকা ২০২৫ অনুযায়ী পরিকল্পনা|নির্দেশিকা ২০২৫ অনুযায়ী প/.test(all), 'Claims: no interface text says the app applies SREDA rules');
-  assert(!readFileSync('src/pages/LandingPage.tsx', 'utf8').includes('Net Metering Ready'), 'Claims: the landing page does not claim net-metering readiness');
+  assert(!readFileSync('src/site/content/copy.ts', 'utf8').includes('Net Metering Ready'), 'Claims: the landing page does not claim net-metering readiness');
 
-  const pages = ['src/pages/docsData.ts', 'docs/business-model.md', 'docs/three-minute-pitch.md'].map((f) => readFileSync(f, 'utf8')).join('\n');
+  const pages = ['src/site/docs/text/reference.ts', 'docs/business-model.md', 'docs/three-minute-pitch.md'].map((f) => readFileSync(f, 'utf8')).join('\n');
   assert(!/compliance (checks|verification)|sanctioned load net-metering limit|ট্রান্সফরমার ধারণক্ষমতা যাচাই|লোড সীমা যাচাই/i.test(pages), 'Claims: presentation material does not say the app checks SREDA limits');
 
   for (const file of ['README.md', 'docs/data-flow.md']) {

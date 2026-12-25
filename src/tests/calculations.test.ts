@@ -54,6 +54,7 @@ import { runSidePanelTests } from '../../tests/sidePanel.test';
 import { runSunTrackTests } from '../../tests/sunTrack.test';
 import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
 import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
+import { runSiteTests } from '../../tests/site.test';
 import { runThemeMistTests } from '../../tests/themeMist.test';
 import { runColonyTests } from '../../tests/colony.test';
 import { runSlopedRoofTests } from '../../tests/slopedRoofs.test';
@@ -294,6 +295,10 @@ async function runUnitTests() {
   }
 
   if (runColonyTests().failed > 0) {
+    process.exit(1);
+  }
+
+  if ((await runSiteTests()).failed > 0) {
     process.exit(1);
   }
 

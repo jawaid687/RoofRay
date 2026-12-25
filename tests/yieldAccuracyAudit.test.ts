@@ -129,7 +129,7 @@ export async function runYieldAccuracyAuditTests() {
     const rm = (translations as any)[lang].report;
     assert(/NASA/.test(rm.methodWeather) && !/NASA/.test(rm.methodClear) && rm.clearSky.length > 10, `E5: ${lang} report tells NASA weather from the clear-sky fallback`);
   }
-  const docsDataSrc = readFileSync('src/pages/docsData.ts', 'utf8');
+  const docsDataSrc = readFileSync('src/site/docs/text/reference.ts', 'utf8');
   assert(/Faiman/.test(docsDataSrc) && /Martin–Ruiz/.test(docsDataSrc), 'E5: docs page names the model parts');
   assert(!/82% performance ratio|৮২% পারফরম্যান্স/.test(docsDataSrc) && !/no separate temperature model/.test(docsDataSrc), 'E5: docs page no longer cites the 82% performance ratio');
   const cardSrc = readFileSync('src/components/panels/SolarAnalysisCard.tsx', 'utf8');
@@ -148,10 +148,10 @@ export async function runYieldAccuracyAuditTests() {
   }
 
   // ---------------------------------------------------------------------------------------
-  // D3 / E3: the in-app docs must not claim a temperature derate. (docsData.ts wording for the new
+  // D3 / E3: the in-app docs must not claim a temperature derate. (docs wording for the new
   // model is task E5.) The Dhaka monthly shape against PVGIS is checked in the E3 block below.
   // ---------------------------------------------------------------------------------------
-  const docsSrc = readFileSync('src/pages/docsData.ts', 'utf8');
+  const docsSrc = readFileSync('src/site/docs/text/reference.ts', 'utf8');
   assert(!docsSrc.includes('-0.38%/°C') && !docsSrc.includes('-০.৩৮%/°C'), 'D3: in-app docs do not claim a -0.38%/°C temperature derate (EN and BN)');
 
   // ---------------------------------------------------------------------------------------

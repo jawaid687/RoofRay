@@ -108,7 +108,7 @@ export async function runDemoDefaultsTests() {
   const read = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
   assert(!read('components/layout/Header.tsx').includes('startDemoTour') && read('tour/useHelpEntries.tsx').includes('startDemoTour'), 'Demo: it is in Help, not in the header');
   assert(!read('App.tsx').includes("'Space'"), 'Demo: no key starts it by accident');
-  assert(/ctaSecondary/.test(read('pages/LandingPage.tsx')) && !read('pages/LandingPage.tsx').includes('tour=true') && read('pages/LandingPage.tsx').includes('/app?guide=true'), 'The landing page guided tour opens the guide');
+  assert(!read('site/pages/HomePage.tsx').includes('tour=true') && read('site/pages/HomePage.tsx').includes('/app?guide=true'), 'The landing page guided tour opens the guide');
 
   console.log(`\nDemo Defaults Tests: ${passed} passed, ${failed} failed.`);
   return { passed, failed };
