@@ -1,17 +1,15 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Header } from './components/layout/Header';
 import { Scene } from './three/Scene';
 import { ViewportControls } from './components/layout/ViewportControls';
 import { PanelInspectCard } from './components/ui/PanelInspectCard';
 import { CameraResetChip } from './components/ui/HeatmapLegend';
 import { DemoTourOverlay } from './components/ui/DemoTourOverlay';
-import { StartCard } from './components/ui/StartCard';
-import { SpotlightTutorial } from './components/ui/SpotlightTutorial';
-import { GuideHelpModal } from './components/ui/GuideHelpModal';
+import { TourInvite } from './tour/TourInvite';
+import { useTourStore } from './tour/tourStore';
 import { SolarReportModal } from './components/ui/SolarReportModal';
 import { useReportStore } from './store/useReportStore';
 import { useLanguage } from './i18n/useLanguage';
-import { useGuidanceStore } from './store/useGuidanceStore';
 import { shouldHandleGlobalShortcut } from './hooks/dialogFocus';
 import { useSolarStore } from './store/useSolarStore';
 import { getProjectPersistence, shouldApplyUrlBuilding, shouldApplyUrlCity } from './store/projectPersistence';
@@ -23,9 +21,21 @@ import { useWorkspaceLayout } from './components/layout/useWorkspaceLayout';
 import { getOverlayPlan } from './components/layout/workspaceLayout';
 import { canEditByHand } from './store/uiMode';
 
+// Loaded the first time a tour starts.
+// A failed download ends the tour quietly rather than taking the workspace down with it.
+const TourOverlay = lazy(() =>
+  import('./tour/TourOverlay').catch(() => {
+    useTourStore.getState().interrupt();
+    return { default: () => null };
+  }),
+);
+
 export function App() {
   const { t } = useLanguage();
   const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  const touring = useTourStore((s) => s.tour !== null);
+  // Leaving the workspace ends a tour without counting it as dismissed.
+  useEffect(() => () => useTourStore.getState().interrupt(), []);
   // U4: portrait screens below 1024px get the full-height 3D view and one bottom sheet
   const layout = useWorkspaceLayout();
   const overlays = getOverlayPlan(layout);
@@ -111,7 +121,7 @@ export function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Not while a dialog is open or while typing in a field
       const hasOpenModal = useReportStore.getState().isReportOpen ||
-        useGuidanceStore.getState().isHelpModalOpen || useBuildingSwitch.getState().pending !== null;
+        useTourStore.getState().tour !== null || useBuildingSwitch.getState().pending !== null;
       if (!shouldHandleGlobalShortcut(e.target as HTMLElement | null, hasOpenModal)) {
         return;
       }
@@ -192,13 +202,13 @@ export function App() {
       {/* Top Application Navigation Bar */}
       <Header />
 
-      {/* First-run introduction: non-blocking, floats over the 3D view (in the sheet on phones) */}
-      {overlays.startCard === 'canvas' && <StartCard viewport={viewport} />}
+      {/* First-visit tour offer: non-blocking, floats over the 3D view (in the sheet on phones) */}
+      {overlays.tourInvite === 'canvas' && <TourInvite viewport={viewport} />}
 
       {/* Main Workspace Body. data-layout: "side" (panel beside the view) or "sheet" (view fills, sheet over it) */}
       <main className="workspace flex-1 min-h-0 w-full relative overflow-hidden" data-layout={layout}>
         {/* 3D Interactive Viewport: left on wide and landscape screens, full size under the sheet on portrait ones */}
-        <div ref={setViewport} className="workspace-viewport relative overflow-hidden bg-bg">
+        <div ref={setViewport} data-tour="roof-view" className="workspace-viewport relative overflow-hidden bg-bg">
           {/* Three.js R3F 3D Canvas */}
           <div role="group" aria-label={t.app.sceneLabel} className="absolute inset-0">
             <Scene />
@@ -216,30 +226,17 @@ export function App() {
           {overlays.demoBanner === 'canvas' && <DemoTourOverlay />}
           <SaveStatusNotice />
 
-          {/* Subtle Viewport Watermark & Controls Tooltip */}
-          {overlays.mouseHint && (
-            <div
-              data-tour="camera-controls"
-              className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs tabular-nums text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
-            >
-              <span>{t.viewportControls.mouseRotate}</span>
-              <span>•</span>
-              <span>{t.viewportControls.mousePan}</span>
-              <span>•</span>
-              <span>{t.viewportControls.mouseZoom}</span>
-            </div>
-          )}
         </div>
 
         {/* Analysis, Optimization & Economics Panel: in the bottom sheet, or beside the view (same instance) */}
         <WorkspaceSheet layout={layout} />
       </main>
 
-      {/* Optional section guides, opened from Guide & Help */}
-      <SpotlightTutorial />
-
-      {/* Guide & Help Central Dialog */}
-      <GuideHelpModal />
+      {touring && (
+        <Suspense fallback={null}>
+          <TourOverlay />
+        </Suspense>
+      )}
 
       {/* The one report dialog; the header and the AI Advisor both open it */}
       <ReportDialog />

@@ -180,6 +180,7 @@ export function GenerateButton() {
     <button
       type="button"
       data-testid="generate-layout"
+      data-tour="design"
       onClick={() => generate()}
       disabled={!isAnalysisReady || isGenerating}
       className={`flex-1 min-w-0 py-3 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-colors ${

@@ -5,6 +5,8 @@ export interface TabItem<T extends string> {
   id: T;
   label: React.ReactNode;
   icon?: React.ReactNode;
+  /** data-tour value, when the product tour points at this tab. */
+  tour?: string;
 }
 
 interface TabsProps<T extends string> {
@@ -73,6 +75,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, idPrefix
             }}
             type="button"
             role="tab"
+            data-tour={item.tour}
             id={tabId(idPrefix, item.id)}
             aria-selected={selected}
             aria-controls={tabPanelId(idPrefix)}

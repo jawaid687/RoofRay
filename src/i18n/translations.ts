@@ -1,3 +1,4 @@
+import type { TourStepId } from '../tour/tourSteps';
 export type Language = 'en' | 'bn';
 
 export interface PlannerStepText {
@@ -5,12 +6,13 @@ export interface PlannerStepText {
   description: string;
 }
 
-export interface OnboardingStepText {
-  short: string;
+export interface TourStepText {
   title: string;
-  choose: string;
-  understand: string;
-  result: string;
+  body: string;
+  /** Used instead of body on touch screens. */
+  touchBody?: string;
+  /** Used while the step's own target is not on screen yet. */
+  pendingBody?: string;
 }
 
 export interface TranslationSchema {
@@ -40,7 +42,7 @@ export interface TranslationSchema {
     resetCamera: string;
     runDemo: string;
     activeBuilding: string;
-    guideHelp: string;
+    help: string;
     exportReport: string;
   };
   // Landing Page
@@ -1229,9 +1231,6 @@ export interface TranslationSchema {
     recommendedZone: string;
   };
   viewportControls: {
-    mouseRotate: string;
-    mousePan: string;
-    mouseZoom: string;
     simulationDate: string;
     toggleHeatmapMode: string;
     toggleHeatmap: string;
@@ -1283,56 +1282,20 @@ export interface TranslationSchema {
     sunPath: string;
     compass: string;
   };
-  onboarding: {
-    title: string;
-    welcome: string;
-    showSteps: string;
-    hideSteps: string;
-    close: string;
-    skip: string;
-    start: string;
-    openStep: string;
-    onStep: string;
-    reopenHint: string;
-    steps: {
-      building: OnboardingStepText;
-      energy: OnboardingStepText;
-      solar: OnboardingStepText;
-    };
-  };
-  guideHelp: {
-    title: string;
-    subtitle: string;
-    button: string;
-    close: string;
-    cameraGuide: string;
-    cameraDesc: string;
-    plannerGuide: string;
-    plannerDesc: string;
-    manualGuide: string;
-    manualDesc: string;
-    economicsGuide: string;
-    economicsDesc: string;
-    advisorGuide: string;
-    advisorDesc: string;
-    whyPlanGuide: string;
-    whyPlanDesc: string;
-    startGuide: string;
-    completed: string;
-    gettingStarted: string;
-    gettingStartedDesc: string;
-    fitModel: string;
-    open: string;
-    start: string;
-    restart: string;
-    footnote: string;
-  };
-  tourUI: {
+  tour: {
+    inviteTitle: string;
+    inviteBody: string;
+    inviteStart: string;
+    inviteSkip: string;
+    previous: string;
     next: string;
-    back: string;
     skip: string;
+    close: string;
     finish: string;
-    stepOf: string;
+    progress: string;
+    replay: string;
+    manualReplay: string;
+    steps: Record<TourStepId, TourStepText>;
   };
   saveNotice: {
     blocked: string;
@@ -1396,7 +1359,7 @@ export const translations: Record<Language, TranslationSchema> = {
       resetCamera: 'Reset Camera',
       runDemo: 'Run Demo',
       activeBuilding: 'Active Building:',
-      guideHelp: 'Guide & Help',
+      help: 'Help',
       exportReport: 'Report',
     },
     hero: {
@@ -2688,9 +2651,6 @@ export const translations: Record<Language, TranslationSchema> = {
       recommendedZone: 'Recommended Zone',
     },
     viewportControls: {
-      mouseRotate: 'Left-Click: Rotate / Select',
-      mousePan: 'Right-Click: Pan',
-      mouseZoom: 'Scroll: Zoom',
       simulationDate: 'Active Simulation Date',
       toggleHeatmapMode: 'Toggle Heatmap Mode',
       toggleHeatmap: 'Toggle Heatmap',
@@ -2742,74 +2702,66 @@ export const translations: Record<Language, TranslationSchema> = {
       sunPath: 'Sun Path',
       compass: 'Compass',
     },
-    onboarding: {
-      title: 'Get started with RoofRay',
-      welcome: 'Three short steps from your roof to a solar layout.',
-      showSteps: 'Show the steps',
-      hideSteps: 'Hide the steps',
-      close: 'Close the introduction',
-      skip: 'Skip introduction',
-      start: 'Start planning',
-      openStep: 'Show “{step}” in the planner',
-      onStep: 'The planner is showing this step',
-      reopenHint: 'You can open this again from Guide & Help.',
+    tour: {
+      inviteTitle: 'Take a quick tour',
+      inviteBody: 'Learn the essentials in about 30 seconds.',
+      inviteStart: 'Start tour',
+      inviteSkip: 'Skip',
+      previous: 'Previous',
+      next: 'Next',
+      skip: 'Skip tour',
+      close: 'Close',
+      finish: 'Finish',
+      progress: '{current} of {total}',
+      replay: 'Take the product tour',
+      manualReplay: 'Manual Studio walkthrough',
       steps: {
-        building: {
-          short: 'Building',
-          title: 'Choose your building',
-          choose: 'Pick your city in the Location list, then a building.',
-          understand: 'Select a building from the list, or click one in the 3D view.',
-          result: 'That rooftop, with its size and obstacles, is the one analysed.',
+        roof: {
+          title: 'Choose a roof',
+          body: 'Pick a building from this list. Its size and rooftop obstacles are what get analysed.',
         },
-        energy: {
-          short: 'Energy',
-          title: 'Set your energy needs',
-          choose: 'Enter your monthly electricity use in kWh, or pick a preset.',
-          understand: 'Use a recent bill if you have one.',
-          result: 'The system is sized and your savings are estimated from this figure.',
+        view: {
+          title: 'See where the sun falls',
+          body: 'Drag to rotate, right-drag to move, scroll to zoom. Colours mark a chosen roof’s sunniest spots.',
+          touchBody: 'Drag to rotate, pinch to zoom. Colours mark the sunny spots on a checked roof.',
         },
-        solar: {
-          short: 'Solar',
-          title: 'Explore solar potential',
-          choose: 'Pick a panel and a goal, then press {generate}.',
-          understand: 'Drag to rotate the roof, right-drag to move it, scroll to zoom.',
-          result: '{yieldColours} show how much each panel produces. Hover a panel for details.',
+        usage: {
+          title: 'Add your electricity use',
+          body: 'Your monthly kWh sizes the system and estimates savings. A recent bill helps.',
+          pendingBody: 'After you choose a roof, enter your monthly electricity use here.',
+        },
+        design: {
+          title: 'Design the panels',
+          body: 'This places panels on the best spots for your goal. You can redesign any time.',
+          pendingBody: 'Once a roof is chosen, the button that places your panels appears here.',
+        },
+        payback: {
+          title: 'See what it pays back',
+          body: 'Economics shows cost, savings and payback. Why Plan explains the layout.',
+        },
+        place: {
+          title: 'Place and move panels',
+          body: 'Choose Place, then click the roof. Use Select to drag a panel elsewhere.',
+          touchBody: 'Choose Place, then tap the roof. Use Select to drag a panel elsewhere.',
+          pendingBody: 'Choose a building in the Planner to use these tools.',
+        },
+        turn: {
+          title: 'Turn panels',
+          body: 'Switch tall or wide to fit more. Q, E or T turns selected panels.',
+          touchBody: 'Switch tall or wide to fit more panels around rooftop obstacles.',
+          pendingBody: 'Choose a building in the Planner to use these tools.',
+        },
+        suggest: {
+          title: 'Get a suggestion',
+          body: 'Add a panel in the next good free spot, or show the best spots.',
+          pendingBody: 'Choose a building in the Planner to use these tools.',
+        },
+        undo: {
+          title: 'Change your mind safely',
+          body: 'Undo, redo or clear the roof. Every change can be taken back.',
+          pendingBody: 'Choose a building in the Planner to use these tools.',
         },
       },
-    },
-    guideHelp: {
-      title: 'Guide & Help',
-      subtitle: 'Interactive step-by-step guidance for RoofRay modules',
-      button: 'Guide & Help',
-      close: 'Close',
-      cameraGuide: 'Camera & 3D Navigation Guide',
-      cameraDesc: 'Drag to rotate, right-drag to pan, scroll to zoom. Fit Full Model frames the whole neighbourhood.',
-      plannerGuide: 'Planner Guide',
-      plannerDesc: 'Learn building selection, ephemeris sun paths, and 3D raycasting.',
-      manualGuide: 'Manual Studio Guide',
-      manualDesc: 'Master panel placement, rotation, setbacks, and heuristic layout.',
-      economicsGuide: 'Economics Guide',
-      economicsDesc: 'Understand CapEx, payback, tariffs, net metering, and 20-year ROI.',
-      advisorGuide: 'Solar Buddy Guide',
-      advisorDesc: 'Consult the conversational AI engineer grounded in regional regulations.',
-      whyPlanGuide: 'Why Plan Guide',
-      whyPlanDesc: 'Review engineering rationale, obstacle setbacks, and shade avoidance.',
-      startGuide: 'Start Guide',
-      completed: 'Completed',
-      gettingStarted: 'Getting started',
-      gettingStartedDesc: 'The three steps from choosing a roof to seeing its solar layout.',
-      fitModel: 'Fit Full Model',
-      open: 'Open',
-      start: 'Start',
-      restart: 'Restart',
-      footnote: 'Guides open only when you ask for them. Your plan is not affected.',
-    },
-    tourUI: {
-      next: 'Next',
-      back: 'Back',
-      skip: 'Skip',
-      finish: 'Finish',
-      stepOf: 'Step',
     },
     saveNotice: {
       blocked: 'Your changes are not being saved: browser storage is full or blocked. Your last saved version is unchanged.',
@@ -2871,7 +2823,7 @@ export const translations: Record<Language, TranslationSchema> = {
       resetCamera: 'ক্যামেরা রিসেট',
       runDemo: 'ডেমো দেখুন',
       activeBuilding: 'সক্রিয় ভবন:',
-      guideHelp: 'গাইড ও সহায়তা',
+      help: 'সহায়তা',
       exportReport: 'রিপোর্ট',
     },
     hero: {
@@ -4163,9 +4115,6 @@ export const translations: Record<Language, TranslationSchema> = {
       recommendedZone: 'সুপারিশকৃত এলাকা',
     },
     viewportControls: {
-      mouseRotate: 'বাম ক্লিক: ঘোরান / নির্বাচন',
-      mousePan: 'ডান ক্লিক: সরান',
-      mouseZoom: 'স্ক্রল: জুম',
       simulationDate: 'সক্রিয় সিমুলেশনের তারিখ',
       toggleHeatmapMode: 'হিটম্যাপ মোড পাল্টান',
       toggleHeatmap: 'হিটম্যাপ চালু বা বন্ধ করুন',
@@ -4217,74 +4166,66 @@ export const translations: Record<Language, TranslationSchema> = {
       sunPath: 'সূর্যের গতিপথ',
       compass: 'কম্পাস',
     },
-    onboarding: {
-      title: 'রূফরে দিয়ে শুরু করুন',
-      welcome: 'ছাদ থেকে সোলার বিন্যাস পর্যন্ত তিনটি ছোট ধাপ।',
-      showSteps: 'ধাপগুলো দেখুন',
-      hideSteps: 'ধাপগুলো লুকান',
-      close: 'পরিচিতি বন্ধ করুন',
-      skip: 'পরিচিতি বাদ দিন',
-      start: 'পরিকল্পনা শুরু করুন',
-      openStep: 'প্ল্যানারে “{step}” দেখান',
-      onStep: 'প্ল্যানারে এখন এই ধাপটি খোলা আছে',
-      reopenHint: 'গাইড ও সহায়তা থেকে এটি আবার খুলতে পারবেন।',
+    tour: {
+      inviteTitle: 'এক নজরে দেখে নিন',
+      inviteBody: 'প্রায় ৩০ সেকেন্ডে মূল বিষয়গুলো জেনে নিন।',
+      inviteStart: 'ট্যুর শুরু করুন',
+      inviteSkip: 'বাদ দিন',
+      previous: 'আগের',
+      next: 'পরের',
+      skip: 'ট্যুর বাদ দিন',
+      close: 'বন্ধ করুন',
+      finish: 'শেষ করুন',
+      progress: 'ধাপ {current} / {total}',
+      replay: 'পণ্য ট্যুর দেখুন',
+      manualReplay: 'ম্যানুয়াল স্টুডিও পরিচিতি',
       steps: {
-        building: {
-          short: 'ভবন',
-          title: 'আপনার ভবন বেছে নিন',
-          choose: '“অবস্থান” তালিকা থেকে আপনার শহর, তারপর একটি ভবন বেছে নিন।',
-          understand: 'তালিকা থেকে একটি ভবন বাছুন, অথবা ৩ডি দৃশ্যে ভবনে ক্লিক করুন।',
-          result: 'সেই ছাদটিই, তার আকার ও প্রতিবন্ধকতাসহ, বিশ্লেষণ করা হয়।',
+        roof: {
+          title: 'একটি ছাদ বেছে নিন',
+          body: 'এই তালিকা থেকে একটি ভবন বাছুন। এর আকার ও ছাদের প্রতিবন্ধকতাই বিশ্লেষণ করা হয়।',
         },
-        energy: {
-          short: 'বিদ্যুৎ',
-          title: 'আপনার বিদ্যুৎ চাহিদা জানান',
-          choose: 'মাসিক বিদ্যুৎ ব্যবহার কিলোওয়াট-ঘণ্টায় লিখুন, অথবা একটি প্রিসেট বেছে নিন।',
-          understand: 'সম্ভব হলে সাম্প্রতিক বিদ্যুৎ বিল দেখে লিখুন।',
-          result: 'এই মান থেকেই সিস্টেমের আকার ও আপনার সাশ্রয় হিসাব করা হয়।',
+        view: {
+          title: 'রোদ কোথায় পড়ে দেখুন',
+          body: 'ঘোরাতে টানুন, সরাতে ডান-বোতামে টানুন, জুম করতে স্ক্রল করুন। রং রোদেলা জায়গা দেখায়।',
+          touchBody: 'ঘোরাতে টানুন, জুম করতে দুই আঙুল ব্যবহার করুন। রং রোদেলা জায়গা দেখায়।',
         },
-        solar: {
-          short: 'সোলার',
-          title: 'সৌর সম্ভাবনা দেখুন',
-          choose: 'প্যানেল ও লক্ষ্য বেছে নিয়ে “{generate}” চাপুন।',
-          understand: 'ঘোরাতে টানুন, সরাতে ডান-বোতাম ধরে টানুন, জুম করতে স্ক্রল করুন।',
-          result: '{yieldColours} দেখায় প্রতিটি প্যানেল কতটা উৎপাদন করে। বিস্তারিত দেখতে প্যানেলের ওপর কার্সর রাখুন।',
+        usage: {
+          title: 'বিদ্যুৎ ব্যবহার জানান',
+          body: 'মাসিক ইউনিট থেকে সিস্টেমের আকার ও সাশ্রয় হিসাব হয়। সাম্প্রতিক বিল সহায়ক।',
+          pendingBody: 'ছাদ বেছে নেওয়ার পর মাসিক বিদ্যুৎ ব্যবহার এখানে লিখুন।',
+        },
+        design: {
+          title: 'প্যানেল সাজান',
+          body: 'আপনার লক্ষ্য অনুযায়ী সেরা জায়গায় প্যানেল বসানো হয়। যেকোনো সময় আবার সাজানো যায়।',
+          pendingBody: 'ছাদ বেছে নিলে প্যানেল বসানোর বোতামটি এখানে আসবে।',
+        },
+        payback: {
+          title: 'কত ফেরত আসে দেখুন',
+          body: 'অর্থনীতি ট্যাবে খরচ, সাশ্রয় ও খরচ ওঠার সময় দেখুন। বিন্যাসের কারণও জানুন।',
+        },
+        place: {
+          title: 'প্যানেল বসান ও সরান',
+          body: 'বসানোর টুল বেছে ছাদে ক্লিক করুন। সরাতে নির্বাচন টুলে প্যানেল টানুন।',
+          touchBody: 'বসানোর টুল বেছে ছাদে ট্যাপ করুন। সরাতে নির্বাচন টুলে প্যানেল টানুন।',
+          pendingBody: 'এই টুলগুলো ব্যবহার করতে প্ল্যানারে একটি ভবন বেছে নিন।',
+        },
+        turn: {
+          title: 'প্যানেল ঘোরান',
+          body: 'বেশি প্যানেল বসাতে খাড়া বা আড়াআড়ি করুন। Q, E বা T নির্বাচিত প্যানেল ঘোরায়।',
+          touchBody: 'প্রতিবন্ধকতার পাশে বেশি বসাতে খাড়া বা আড়াআড়ি করুন।',
+          pendingBody: 'এই টুলগুলো ব্যবহার করতে প্ল্যানারে একটি ভবন বেছে নিন।',
+        },
+        suggest: {
+          title: 'পরামর্শ নিন',
+          body: 'পরের ভালো খালি জায়গায় একটি প্যানেল যোগ করুন, বা সেরা জায়গাগুলো দেখুন।',
+          pendingBody: 'এই টুলগুলো ব্যবহার করতে প্ল্যানারে একটি ভবন বেছে নিন।',
+        },
+        undo: {
+          title: 'নিশ্চিন্তে বদলান',
+          body: 'আগের অবস্থায় ফিরুন, আবার করুন বা ছাদ খালি করুন। প্রতিটি পরিবর্তন ফেরানো যায়।',
+          pendingBody: 'এই টুলগুলো ব্যবহার করতে প্ল্যানারে একটি ভবন বেছে নিন।',
         },
       },
-    },
-    guideHelp: {
-      title: 'গাইড ও সহায়তা',
-      subtitle: 'রূফরে মডিউলসমূহের ইন্টারঅ্যাক্টিভ ধাপে ধাপে নির্দেশিকা',
-      button: 'গাইড ও সহায়তা',
-      close: 'বন্ধ করুন',
-      cameraGuide: 'ক্যামেরা ও ৩ডি নেভিগেশন গাইড',
-      cameraDesc: 'ঘোরাতে টানুন, সরাতে ডান-বোতাম ধরে টানুন, জুম করতে স্ক্রল করুন। “সম্পূর্ণ মডেল দেখুন” পুরো এলাকা দেখায়।',
-      plannerGuide: 'প্ল্যানার গাইড',
-      plannerDesc: 'বিল্ডিং নির্বাচন, সৌর গতিপথ ও ৩ডি রে-কাস্টিং বিশ্লেষণ শিখুন।',
-      manualGuide: 'ম্যানুয়াল স্টুডিও গাইড',
-      manualDesc: 'প্যানেল বসানো, ঘোরানো, নিরাপত্তা দূরত্ব ও অপ্টিমাইজেশন কৌশল জানুন।',
-      economicsGuide: 'ইকোনমিক্স গাইড',
-      economicsDesc: 'ক্যাপেক্স, পে-ব্যাক, ট্যারিফ, নেট-মিটারিং ও ২০ বছরের লাভ-ক্ষতি বুঝুন।',
-      advisorGuide: 'সোলার বন্ধু গাইড',
-      advisorDesc: 'স্থানীয় বিধিমালায় প্রশিক্ষিত এআই ইঞ্জিনিয়ারের সাথে পরামর্শ করুন।',
-      whyPlanGuide: 'হোয়াই প্ল্যান গাইড',
-      whyPlanDesc: 'প্রকৌশলগত যৌক্তিকতা, বাধা দূরীকরণ ও ছায়া পরিহারের কারণ বুঝুন।',
-      startGuide: 'টিউটোরিয়াল শুরু করুন',
-      completed: 'সম্পন্ন',
-      gettingStarted: 'শুরু করার নির্দেশিকা',
-      gettingStartedDesc: 'ছাদ বেছে নেওয়া থেকে সোলার বিন্যাস দেখা পর্যন্ত তিনটি ধাপ।',
-      fitModel: 'সম্পূর্ণ মডেল দেখুন',
-      open: 'খুলুন',
-      start: 'শুরু করুন',
-      restart: 'আবার দেখুন',
-      footnote: 'আপনি চাইলেই কেবল গাইড খোলে। আপনার পরিকল্পনায় কোনো পরিবর্তন হয় না।',
-    },
-    tourUI: {
-      next: 'পরবর্তী',
-      back: 'পূর্ববর্তী',
-      skip: 'টিউটোরিয়াল বাদ দিন',
-      finish: 'সম্পন্ন',
-      stepOf: 'ধাপ',
     },
     saveNotice: {
       blocked: 'আপনার পরিবর্তনগুলো সংরক্ষণ হচ্ছে না: ব্রাউজারের স্টোরেজ ভরে গেছে বা বন্ধ আছে। সর্বশেষ সংরক্ষিত সংস্করণটি অপরিবর্তিত আছে।',

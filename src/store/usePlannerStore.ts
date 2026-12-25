@@ -6,7 +6,8 @@
 
 import { create } from 'zustand';
 import { useSolarStore } from './useSolarStore';
-import { useGuidanceStore } from './useGuidanceStore';
+import { useTourStore } from '../tour/tourStore';
+import { useTabStore } from './useTabStore';
 import { PANEL_TYPES } from '../data/panelTypes';
 
 export const PLANNER_STEP_COUNT = 2;
@@ -160,14 +161,13 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
     if (solar.selectedPanelTypeId !== PANEL_TYPES[0].id) solar.setSelectedPanelType(PANEL_TYPES[0].id);
     await solar.generateSolarLayout();
 
-    // A first layout the user asked for is where the introduction leads, so it closes and leaves the
-    // roof in view. Only this button does that: the demo and manual placement do not come through here.
+    // A first layout the user asked for is what the tour leads to, so the invitation is withdrawn.
+    // Only this button does that: the demo and manual placement do not come through here.
     const { layoutStatus, placedPanels } = useSolarStore.getState();
-    const guidance = useGuidanceStore.getState();
     if (layoutStatus !== 'generated' || placedPanels === previousPanels || placedPanels.length === 0) return;
-    if (guidance.isStartCardOpen) guidance.closeStartCard('completed');
+    useTourStore.getState().completeInvite();
     // The plan is ready, so move on to what it earns.
-    useGuidanceStore.getState().notifyTabChange('analytics');
+    useTabStore.getState().setTab('analytics');
   },
 
   reset: () => set(initialState),
@@ -175,7 +175,7 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
 
 /** Opens the Planner tab at a step, stopping at an earlier step that still needs an answer. */
 export function showPlannerStep(step: number) {
-  useGuidanceStore.getState().notifyTabChange('planner');
+  useTabStore.getState().setTab('planner');
   usePlannerStore.getState().visit(step);
 }
 
@@ -185,10 +185,4 @@ useSolarStore.subscribe((state, previous) => {
   if (state.demoStep === previous.demoStep || state.demoStep === 0) return;
   const step = DEMO_STEP_TO_PLANNER_STEP[state.demoStep] ?? 0;
   usePlannerStore.setState((s) => ({ step, furthestStep: Math.max(s.furthestStep, step), attemptedStep: null }));
-});
-
-// The spotlight tutorial points at controls on the first step, which must therefore be visible.
-useGuidanceStore.subscribe((state, previous) => {
-  const changed = state.activeTutorial !== previous.activeTutorial || state.tutorialStepIndex !== previous.tutorialStepIndex;
-  if (changed && state.activeTutorial === 'planner') usePlannerStore.setState((s) => ({ step: 0, visitCount: s.visitCount + 1, attemptedStep: null }));
 });

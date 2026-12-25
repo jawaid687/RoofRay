@@ -58,9 +58,8 @@ export function runWorkspaceLayoutTests() {
   const phone = getOverlayPlan('sheet');
   const side = getOverlayPlan('side');
   assert(countRoofChips(phone) <= 2 && phone.legend === 'chip' && phone.cameraReset === 'chip', 'Phones: at most two roof chips (key and camera reset)');
-  assert(phone.sunControls === 'sheet' && phone.startCard === 'sheet' && phone.panelInspect === 'sheet' && phone.demoBanner === 'sheet', 'Phones: sun controls, start card, panel card and demo banner live in the sheet');
-  assert(!phone.mouseHint, 'Phones: no mouse hint');
-  assert(side.legend === 'floating' && side.sunControls === 'canvas' && side.startCard === 'canvas' && side.panelInspect === 'canvas' && side.demoBanner === 'canvas' && side.cameraReset === 'header', 'Side layouts keep today\'s overlays');
+  assert(phone.sunControls === 'sheet' && phone.tourInvite === 'sheet' && phone.panelInspect === 'sheet' && phone.demoBanner === 'sheet', 'Phones: sun controls, tour invitation, panel card and demo banner live in the sheet');
+  assert(side.legend === 'floating' && side.sunControls === 'canvas' && side.tourInvite === 'canvas' && side.panelInspect === 'canvas' && side.demoBanner === 'canvas' && side.cameraReset === 'header', 'Side layouts keep today\'s overlays');
 
   // The canvas is never resized by the sheet; the picture is shifted so the roof stays in the visible part
   const h = getSheetHeights(844, 56);
@@ -101,7 +100,7 @@ export function runWorkspaceLayoutTests() {
   const headerZ = zOf(header.split('<header className="')[1]?.split('"')[0] ?? '');
   const sheetZ = zOf(sheetSrc.split('fixed inset-x-0 bottom-0 ')[1]?.split(' ')[0] ?? '');
   assert(headerZ > sheetZ && headerZ > 20 && headerZ < 50, `The header (and its menu) stacks above the sheet and roof chips, below dialogs (${headerZ} vs ${sheetZ})`);
-  assert(header.includes('aria-haspopup="menu"') && header.includes('role="menu"') && header.includes('role="menuitem"') && header.includes('headerMenuKeyAction'), 'The phone header menu is an accessible menu');
+  assert(header.includes('id="header-menu"') && ['aria-haspopup="menu"', 'role="menu"', 'role="menuitem"', 'headerMenuKeyAction'].every((part) => read('src/components/ui/primitives/Menu.tsx').includes(part)), 'The phone header menu is an accessible menu');
 
   console.log(`\n📲 Workspace layout tests: ${passed} passed, ${failed} failed\n`);
   return { passed, failed };

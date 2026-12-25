@@ -76,7 +76,7 @@ export function runTouchInteractionTests() {
   const read = (file: string) => fs.readFileSync(path.resolve(file), 'utf-8').replace(/\r\n/g, '\n');
   const roof = read('src/three/BuildingMesh.tsx');
   const panel = read('src/three/SolarPanelMesh.tsx');
-  assert(roof.includes("activeSectionTab === 'manual'") && roof.includes("placementMode === 'place' && canPlaceHere()"), 'Touch placement needs Manual Studio and place mode');
+  assert(roof.includes("tab === 'manual'") && roof.includes("placementMode === 'place' && canPlaceHere()"), 'Touch placement needs Manual Studio and place mode');
   assert(roof.includes('controls.enableRotate = false') && roof.includes('controls.enableRotate = true'), 'Drawing a fill zone with a finger does not orbit');
   assert(panel.includes("placementMode !== 'select' || viewGesture.isTouch()) return;"), 'A finger never drag-moves a panel');
   const card = read('src/components/ui/PanelInspectCard.tsx');

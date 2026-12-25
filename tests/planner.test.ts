@@ -12,7 +12,6 @@ import {
   PLANNER_STEPS,
   usePlannerStore,
 } from '../src/store/usePlannerStore';
-import { useGuidanceStore } from '../src/store/useGuidanceStore';
 import { useSolarStore, __setAnalysisWorkerForTests } from '../src/store/useSolarStore';
 
 function leafKeys(value: unknown, path = ''): [string, string][] {
@@ -181,14 +180,11 @@ export async function runPlannerTests() {
   assert(solar().selectedPanelTypeId === 'panel-450w', 'A saved layout of another size keeps it while it is edited by hand');
   solar().clearAllPanels();
 
-  // Demo and tutorial move the planner to what they are showing
+  // The demo moves the planner to what they are showing
   planner().reset();
   useSolarStore.setState({ demoStep: 5 });
   assert(planner().step === 1, 'The guided demo opens step 2 when it generates');
   useSolarStore.setState({ demoStep: 0 });
-  useGuidanceStore.setState({ activeTutorial: 'planner', tutorialStepIndex: 0 });
-  assert(planner().step === 0, 'The planner tutorial opens step 1');
-  useGuidanceStore.setState({ activeTutorial: null });
 
   // English and Bangla
   const en = leafKeys(translations.en.planner);

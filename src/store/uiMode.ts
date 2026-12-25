@@ -1,6 +1,6 @@
 import { usePreferencesStore, UiMode } from './usePreferencesStore';
 import { useSolarStore } from './useSolarStore';
-import { useGuidanceStore } from './useGuidanceStore';
+import { useTabStore } from './useTabStore';
 
 export const WORKSPACE_TABS = ['planner', 'manual', 'analytics', 'rationale', 'advisor'] as const;
 export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
@@ -17,8 +17,8 @@ export const resolveTab = (tab: WorkspaceTab, mode: UiMode): WorkspaceTab => (is
 export function switchUiMode(mode: UiMode): void {
   if (mode === 'simple') {
     if (useSolarStore.getState().placementMode !== 'select') useSolarStore.getState().setPlacementMode('select');
-    const { activeSectionTab, notifyTabChange } = useGuidanceStore.getState();
-    if (!isTabVisible(activeSectionTab, mode)) notifyTabChange(resolveTab(activeSectionTab, mode));
+    const { tab, setTab } = useTabStore.getState();
+    if (!isTabVisible(tab, mode)) setTab(resolveTab(tab, mode));
   }
   usePreferencesStore.getState().setUiMode(mode);
 }
@@ -28,10 +28,10 @@ export const manualEditingEnabled = (mode: UiMode): boolean => mode === 'advance
 
 /** Moving, rotating and deleting panels belong to Manual Studio; other tabs only look at the roof. */
 export const canEditByHand = (): boolean =>
-  manualEditingEnabled(usePreferencesStore.getState().uiMode) && useGuidanceStore.getState().activeSectionTab === 'manual';
+  manualEditingEnabled(usePreferencesStore.getState().uiMode) && useTabStore.getState().tab === 'manual';
 
 // A placing tool left on would keep adding panels from another tab's clicks.
-useGuidanceStore.subscribe((state, previous) => {
-  if (previous.activeSectionTab !== 'manual' || state.activeSectionTab === 'manual') return;
+useTabStore.subscribe((state, previous) => {
+  if (previous.tab !== 'manual' || state.tab === 'manual') return;
   if (useSolarStore.getState().placementMode !== 'select') useSolarStore.getState().setPlacementMode('select');
 });

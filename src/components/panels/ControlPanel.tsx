@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLanguage } from '../../i18n/useLanguage';
-import { useGuidanceStore } from '../../store/useGuidanceStore';
+import { useTabStore } from '../../store/useTabStore';
 import { SolarPlanner } from '../planner/SolarPlanner';
 import { SimpleFlow } from '../planner/SimpleFlow';
 import { DetailViews } from '../analytics/DetailViews';
@@ -31,12 +31,12 @@ const TAB_PREFIX = 'workspace';
 /**
  * The workspace tabs and their content. "side": the panel beside the 3D view (desktop, landscape).
  * "sheet": the same content inside the U4 bottom sheet, tabs row first. A rotation keeps this panel mounted
- * (see WorkspaceSheet); the open tab is also kept in the guidance store.
+ * (see WorkspaceSheet); the open tab is also kept in the tab store.
  */
 export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' }) {
   const { t } = useLanguage();
   const uiMode = usePreferencesStore((s) => s.uiMode);
-  const [selectedTab, setActiveTab] = useState<WorkspaceTab>(() => useGuidanceStore.getState().activeSectionTab ?? 'planner');
+  const [selectedTab, setActiveTab] = useState<WorkspaceTab>(() => useTabStore.getState().tab ?? 'planner');
   const activeTab = resolveTab(selectedTab, uiMode);
   const hasLayout = useSolarStore((s) => s.placedPanels.length > 0);
   const { ready } = useChosen();
@@ -46,20 +46,20 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
   const [isWide, setIsWide] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-  const notifyTabChange = useGuidanceStore((s) => s.notifyTabChange);
-  const activeSectionTab = useGuidanceStore((s) => s.activeSectionTab);
+  const setTab = useTabStore((s) => s.setTab);
+  const tab = useTabStore((s) => s.tab);
 
-  // Sync activeTab when guidance store switches tab
+  // Sync activeTab when the tab store switches tab
   useEffect(() => {
-    if (activeSectionTab && activeSectionTab !== selectedTab) {
-      setActiveTab(activeSectionTab);
+    if (tab && tab !== selectedTab) {
+      setActiveTab(tab);
     }
-  }, [activeSectionTab, selectedTab]);
+  }, [tab, selectedTab]);
 
   // Initial tab notification on mount (the Planner on first load; the open tab after a layout switch)
   useEffect(() => {
-    notifyTabChange(useGuidanceStore.getState().activeSectionTab ?? 'planner');
-  }, [notifyTabChange]);
+    setTab(useTabStore.getState().tab ?? 'planner');
+  }, [setTab]);
 
   // Reset scroll container to top whenever active tab changes
   useEffect(() => {
@@ -71,14 +71,14 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
   const tabItems: ReadonlyArray<TabItem<WorkspaceTab>> = [
     { id: 'planner', label: t.app.plannerTab, icon: <Building2 className="w-3.5 h-3.5" /> },
     { id: 'manual', label: t.app.manualTab, icon: <MousePointer className="w-3.5 h-3.5" /> },
-    { id: 'analytics', label: t.app.analyticsTab, icon: <BarChart3 className="w-3.5 h-3.5" /> },
+    { id: 'analytics', tour: 'payback', label: t.app.analyticsTab, icon: <BarChart3 className="w-3.5 h-3.5" /> },
     { id: 'rationale', label: t.app.rationaleTab, icon: <HelpCircle className="w-3.5 h-3.5" /> },
     { id: 'advisor', label: t.app.aiAdvisorTab, icon: <MessageCircle className="w-3.5 h-3.5" /> },
   ].filter((item) => isTabVisible(item.id as WorkspaceTab, uiMode)) as TabItem<WorkspaceTab>[];
 
   const handleTabChange = (tab: WorkspaceTab) => {
     setActiveTab(tab);
-    notifyTabChange(tab);
+    setTab(tab);
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
