@@ -52,6 +52,7 @@ import { runPublicClaimsTests } from '../../tests/publicClaims.test';
 import { runCritiqueLayoutTests } from '../../tests/critiqueLayout.test';
 import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
 import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
+import { runCritiqueAdaptTests } from '../../tests/critiqueAdapt.test';
 import { runDemoDefaultsTests } from '../../tests/demoDefaults.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
@@ -257,6 +258,11 @@ async function runUnitTests() {
 
   const critiqueColorsResults = runCritiqueColorsTests();
   if (critiqueColorsResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const critiqueAdaptResults = runCritiqueAdaptTests();
+  if (critiqueAdaptResults.failed > 0) {
     process.exit(1);
   }
 

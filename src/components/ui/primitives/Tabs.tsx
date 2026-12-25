@@ -55,7 +55,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, idPrefix
             aria-controls={tabPanelId(idPrefix)}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
-            className={`flex-1 py-1.5 px-2 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+            className={`flex-1 py-1.5 px-2 max-lg:min-h-11 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-all whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
               selected
                 ? 'bg-surface-2 text-accent font-semibold border border-strong/80 shadow-sm'
                 : 'text-secondary hover:text-primary hover:bg-surface-1/60 border border-transparent font-medium'

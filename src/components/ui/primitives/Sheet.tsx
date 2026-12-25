@@ -20,6 +20,8 @@ interface SheetProps {
   children: React.ReactNode;
   /** Optional control beside the title, inside the drag row (a tap still reaches it as a click). */
   titleAction?: React.ReactNode;
+  /** Title read but not shown; the action shares the handle's row, leaving the body more room. */
+  compactTitle?: boolean;
   /** Optional row pinned under the body, above the safe area (e.g. the step's primary button). */
   footer?: React.ReactNode;
   /** false: the body does not scroll itself; its children (a flex column) manage their own scrolling. */
@@ -63,6 +65,7 @@ export function Sheet({
   title,
   titleId,
   titleAction,
+  compactTitle = false,
   handleLabel,
   children,
   footer,
@@ -183,7 +186,7 @@ export function Sheet({
       {!inline && (
       <div
         ref={areaRef}
-        className="shrink-0 touch-none select-none px-4 pb-2"
+        className="relative shrink-0 touch-none select-none px-4 pb-2"
         onPointerDown={onPointerDown}
       >
         <button
@@ -197,8 +200,8 @@ export function Sheet({
         >
           <span aria-hidden="true" className="block h-1.5 w-10 rounded-full bg-surface-2 border border-strong" />
         </button>
-        <div className="flex items-center justify-between gap-2">
-          <div id={titleId} className="min-w-0 flex-1 text-sm font-semibold text-primary">
+        <div className={compactTitle ? 'absolute right-3 top-0' : 'flex items-center justify-between gap-2'}>
+          <div id={titleId} className={compactTitle ? 'sr-only' : 'min-w-0 flex-1 text-sm font-semibold text-primary'}>
             {title}
           </div>
           {titleAction}

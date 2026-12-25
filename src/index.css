@@ -876,3 +876,12 @@ body.app-mode {
     min-width: 2.75rem;
   }
 }
+
+/* Fingers need more than the 6px track: a taller box, with the track still drawn thin. */
+@media (pointer: coarse) {
+  input[type='range'] {
+    height: 1.75rem;
+    padding-block: 0.6875rem;
+    background-clip: content-box;
+  }
+}
