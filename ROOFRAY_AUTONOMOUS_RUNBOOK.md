@@ -257,3 +257,38 @@ Open, for the owner:
 - Run Demo is in Help only, has no key, and waits for the roof check and weather (`docs/run-demo-review.md`).
 - Prices typed in one currency are set aside while the other is used (`pricesSetAside`, saved as the optional
   `financialParams.setAside`). A project saved earlier with a dollar price in taka cannot be recognised.
+
+## Solar report redesign (2026-12-25, `ui-tweaks`)
+Decided by the owner: one formal A4 page without colour, the statement layout, very little text, for owners
+and installers; "about" figures rounded to three digits in the report only (the app shows ৳11,58,999, the
+report ৳11,60,000). Logic is in `src/utils/reportView.ts`, the page in `src/components/ui/report/ReportSheet.tsx`.
+- A gain is claimed only when the 20-year total is positive. Simple payback and the year the owner stays
+  ahead, upkeep included, are shown together.
+- A short installer block prints in both modes; Advanced adds gaps, yield, losses, ageing and method, and
+  the Copy data button.
+- Removed: inverter size (it was kW / 1.2), ROI, capacity factor, coordinates, document id, CO₂, trees, miles.
+- Fixed: the old report printed only its first page.
+
+Open, for the owner: the default tariff of ৳10.50 matches no residential slab. BERC review order 2026/01
+(4 June 2026) sets 0-50 units at ৳4.63 and 0-75 at ৳5.26 and leaves order 2026/22 otherwise unchanged. The
+higher slabs come from news reports only, order 2026/22 itself was not seen: 76-200 ৳8.50, 201-300 ৳9.10,
+301-400 ৳9.62, 401-600 ৳15.01, above 600 ৳17.35. The calculation was not changed.
+
+### Checkpoint: stepped electricity rates (2026-12-25, research stopped by the owner)
+Status: DECIDED, NOT BUILT. The app still uses the flat ৳10.50. The owner approved replacing it.
+
+Decision:
+- Use the residential rates listed above, each block of units at its own rate. Assumption: the block rule and
+  the rates above 75 units are not confirmed from order 2026/22, so the app must call them "reported rates, June 2026".
+- Apply them only when the price is untouched (`customElectricityTariff` null), the currency is BDT, the city is in
+  Bangladesh and the building is `residential`. Everything else keeps the flat default; a typed price stays flat.
+- Savings = bill before minus bill after, so solar removes the dearest units first. Do not use units x average rate.
+- Treat the building as one meter and say so: flats with their own meters pay lower rates and save less.
+- Tell the user when a saved project's untouched default price has changed.
+
+Build order, tests first: rate table with source and date in `assumptions.ts`; a pure function from monthly units
+to charge; `financial.ts` (first year AND the 20-year loop; return the average as `tariffPerKWh`); pass building
+type and location from `computeDerivedSnapshots` in `useSolarStore.ts`; the price input in `FinancialSummary.tsx`;
+then text in both languages, advisor wording, `corpus.ts:69` (2024 rates) and the pitch, whose figures are tested
+in `publicClaims.test.ts`.
+Rough effect on the demo, not from the app: average about ৳13 a unit, payback about 6 years instead of 7.5.

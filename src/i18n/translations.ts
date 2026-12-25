@@ -186,6 +186,8 @@ export interface TranslationSchema {
     switchToAdvanced: string;
     /** U4 phone layout: the sheet's handle, the header menu button and the map-key chip. */
     sheetHandle: string;
+    hidePanel: string;
+    showPanel: string;
     moreActions: string;
     legendChip: string;
     illustrativeNotice: string;
@@ -1027,130 +1029,76 @@ export interface TranslationSchema {
     twentyYearNetBenefit: string;
     projectRoi: string;
   };
-  solarReportModal: {
-    studyTag: string;
-    assessmentTitle: string;
-    siteLabel: string;
-    timezoneLabel: string;
-    documentId: string;
-    statusLabel: string;
-    statusValue: string;
-    moduleCount: string;
-    inverterSize: string;
-    demandOffsetLine: string;
-    paybackShort: string;
-    yearsShort: string;
-    yearsLong: string;
-    includesBos: string;
-    netValue20: string;
-    savingsPerYearLine: string;
-    obstaclesLabel: string;
-    moduleFormLabel: string;
-    categoryLabel: string;
-    demandLabel: string;
-    surplusLabel: string;
-    capacityLabel: string;
-    capexLabel: string;
-    year1Label: string;
-    tariffLabel: string;
-    exportLabel: string;
-    exportValue: string;
-    paybackLabel: string;
-    benefit20Label: string;
-    co2TwentyLabel: string;
-    tonnes: string;
-    trees: string;
-    carLabel: string;
-    miles: string;
-    methodologyTitle: string;
-    methodologyText: string;
-    regulatoryTitle: string;
-    regulatoryText: string;
-    generatedWith: string;
-    auditRef: string;
-    methodologyLabel: string;
-    methodologyWeather: string;
-    methodologyClearSky: string;
-    obstacleUnits: string;
-    setbackNote: string;
-    serviceRadius: string;
-    gridCells: string;
-    refLabel: string;
-    copyJsonTitle: string;
-    copyJsonLabel: string;
-    printTitle: string;
-    printLabel: string;
-    closeLabel: string;
-    fullOffset: string;
+  report: {
     title: string;
-    downloadPdf: string;
-    copyJson: string;
-    close: string;
-    executiveSummary: string;
-    technicalHighlights: string;
-    financialProjection: string;
-    environmentalImpact: string;
-    disclaimer: string;
-    simulationEstimateBadge: string;
-    dateLabel: string;
-    copiedLabel: string;
-    systemSizeLabel: string;
-    annualYieldLabel: string;
-    turnkeyCapexLabel: string;
-    simplePaybackLabel: string;
-    includesInstallSubtext: string;
-    demandOffsetSubtext: string;
-    annualSavingsSubtext: string;
-    rooftopLocationProfileTitle: string;
-    targetBuildingLabel: string;
-    totalRoofDimensionsLabel: string;
-    gridResolutionLabel: string;
-    astronomicalSiteLabel: string;
-    solarPVTechLayoutTitle: string;
-    selectedPanelTypeLabel: string;
-    totalInstalledPanelsLabel: string;
-    perimeterSetbackLabel: string;
-    obstacleBufferLabel: string;
-    azimuthOrientationLabel: string;
-    environmentalDecarbImpactTitle: string;
-    co2AbatementLabel: string;
-    treeEquivalenceLabel: string;
-    verifiedEmissionFactorLabel: string;
-    officialSourceLabel: string;
-    executiveRecommendationTitle: string;
-    engineeringNoteLabel: string;
-    statutoryDisclaimersTitle: string;
-    disclaimerFullText: string;
-    yieldBasisLabel: string;
-    energyModelDisclosure: string;
-    simulationEstimate: string;
+    print: string;
+    copy: string;
     copied: string;
-    systemSize: string;
-    solarModules: string;
-    annualYield: string;
-    demandOffset: string;
-    turnkeyCapex: string;
-    includesInstallation: string;
-    simplePayback: string;
-    years: string;
-    rooftopProfile: string;
-    targetBuilding: string;
-    totalRoofDimensions: string;
-    raycastResolution: string;
-    astronomicalSite: string;
-    utilityTimezone: string;
-    decarbonizationBenefit: string;
-    annualCO2Offset: string;
-    tonnesPerYear: string;
-    seedlingTrees: string;
-    treesEquivalent: string;
-    vehicleMiles: string;
-    gridEmissionFactor: string;
-    legalNoticeTitle: string;
-    dataSources: string;
-    ephemerisRadiation: string;
-    regulatoryTariffs: string;
-    disclaimerText: string;
+    close: string;
+    heading: string;
+    gain: string;
+    gainNote: string;
+    loss: string;
+    lossNote: string;
+    noPlan: string;
+    noYield: string;
+    noPrice: string;
+    outdated: string;
+    weatherLoading: string;
+    clearSky: string;
+    bill: string;
+    billNow: string;
+    billSolar: string;
+    billSave: string;
+    nearZero: string;
+    billNote: string;
+    cost: string;
+    install: string;
+    upkeep: string;
+    inverter: string;
+    back: string;
+    today: string;
+    years20: string;
+    paidBack: string;
+    ahead: string;
+    notBack: string;
+    roof: string;
+    keyPanels: string;
+    keyEquipment: string;
+    north: string;
+    power: string;
+    panels: string;
+    made: string;
+    share: string;
+    monthly: string;
+    next: string;
+    step1: string;
+    step2: string;
+    step3: string;
+    installer: string;
+    system: string;
+    panelSize: string;
+    position: string;
+    facing: string;
+    south: string;
+    northward: string;
+    shade: string;
+    roofSize: string;
+    surplus: string;
+    ofPrice: string;
+    gaps: string;
+    gapsValue: string;
+    perKw: string;
+    losses: string;
+    ageing: string;
+    aYear: string;
+    method: string;
+    methodWeather: string;
+    methodClear: string;
+    foot: string;
+    checkedBy: string;
+    signature: string;
+    date: string;
   };
   demoTour: {
     closeBanner: string;
@@ -1186,6 +1134,7 @@ export interface TranslationSchema {
     savingsShare: string;
     dayOfYear: string;
     timeOfDay: string;
+    total: string;
     dateSweepHint: string;
     ghostInvalid: string;
     ghostLowExposure: string;
@@ -1270,6 +1219,7 @@ export interface TranslationSchema {
     pause: string;
     playDay: string;
     playYear: string;
+    settings: string;
     elev: string;
     az: string;
     rise: string;
@@ -1507,6 +1457,8 @@ export const translations: Record<Language, TranslationSchema> = {
       switchToSimple: 'Switch to Simple view',
       switchToAdvanced: 'Switch to Advanced Studio',
       sheetHandle: 'Resize panel',
+      hidePanel: 'Hide side panel',
+      showPanel: 'Show side panel',
       moreActions: 'More actions',
       legendChip: 'Colour key',
       illustrativeNotice: 'Illustrative Archetypes: 3D buildings provide demonstration geometry for raycast testing. Choosing a city updates true sun coordinates.',
@@ -2358,7 +2310,7 @@ export const translations: Record<Language, TranslationSchema> = {
       technicalCompliance: 'Technical Compliance & Performance Highlights',
     },
     aiAdvisor: {
-      openReportTitle: 'Open full printable engineering report',
+      openReportTitle: 'Open the printable report',
       copyResponse: 'Copy Response',
       retryInquiry: 'Retry Inquiry',
       copySourceLink: 'Copy source link',
@@ -2452,130 +2404,76 @@ export const translations: Record<Language, TranslationSchema> = {
       twentyYearNetBenefit: '20-Year Net Benefit',
       projectRoi: 'Project ROI',
     },
-    solarReportModal: {
-      studyTag: 'RoofRay Feasibility & Technical Study',
-      assessmentTitle: '{name} — Solar Rooftop Engineering Assessment',
-      siteLabel: 'Site:',
-      timezoneLabel: 'Timezone:',
-      documentId: 'Document ID:',
-      statusLabel: 'Status:',
-      statusValue: '3D Roof Model',
-      moduleCount: '{n} modules',
-      inverterSize: '~{kw} kWac Inverter',
-      demandOffsetLine: '{pct}% demand offset',
-      paybackShort: 'Payback: {years}',
-      yearsShort: '{n} yrs',
-      yearsLong: '{n} years',
-      includesBos: 'Includes full BOS & permit',
-      netValue20: '20-Year Net Value',
-      savingsPerYearLine: '{amount}/yr savings',
-      obstaclesLabel: 'Identified Roof Obstacles:',
-      moduleFormLabel: 'Module Rating & Form Factor:',
-      categoryLabel: 'Category & Efficiency:',
-      demandLabel: 'Estimated Annual Facility Demand:',
-      surplusLabel: 'Grid Net Surplus Export:',
-      capacityLabel: 'Capacity Factor:',
-      capexLabel: 'Initial Capital Investment (CapEx):',
-      year1Label: 'Year-1 Electricity Bill Savings:',
-      tariffLabel: 'Applied Electricity Tariff:',
-      exportLabel: 'Net Metering Export Settlement:',
-      exportValue: '{pct}% wholesale export credit',
-      paybackLabel: 'Simple Payback Period:',
-      benefit20Label: '20-Year Lifetime Net Benefit:',
-      co2TwentyLabel: '20-Year Cumulative CO₂ Avoided:',
-      tonnes: '{n} Metric Tonnes',
-      trees: '~{n} tree seedlings (10-yr growth)',
-      carLabel: 'Avoided Passenger Car Travel:',
-      miles: '~{n} vehicle miles/yr',
-      methodologyTitle: 'Methodology Standards:',
-      methodologyText: 'Astronomical ephemeris computed using NOAA Solar Position algorithms (Jean Meeus). Shading geometry resolved via 3D AABB raycasting across 0.8m discretized rooftop cells.',
-      regulatoryTitle: 'Regulatory Context:',
-      regulatoryText: 'Actual utility interconnection capacity is subject to distribution transformer ratings and local substation permits.',
-      generatedWith: 'Generated with RoofRay Solar Intelligence Engine',
-      auditRef: 'Audit Ref: {id} • All Values Deterministic SI',
-      methodologyLabel: 'Methodology:',
-      methodologyWeather: 'NOAA sun position + NASA POWER weather + 3D raycast shading and sky view',
-      methodologyClearSky: 'NOAA sun position + clear-sky model + 3D raycast shading',
-      obstacleUnits: '{count} units (HVAC/Vents)',
-      setbackNote: '{m}m (Fire & Wind Buffer)',
-      serviceRadius: '{m}m Service Radius',
-      gridCells: '{m}m discrete analysis cells',
-      refLabel: 'Ref:',
-      copyJsonTitle: 'Copy structured JSON audit data',
-      copyJsonLabel: 'Copy Audit JSON',
-      printTitle: 'Print or save as PDF',
-      printLabel: 'Print or Save PDF',
-      closeLabel: 'Close report',
-      fullOffset: '0 kWh (100% On-Site Offset)',
-      title: 'RoofRay Solar Feasibility & Engineering Report',
-      downloadPdf: 'Print / Save PDF',
-      copyJson: 'Copy Audit JSON',
-      close: 'Close',
-      executiveSummary: 'Executive Summary',
-      technicalHighlights: 'Technical Specifications',
-      financialProjection: 'Financial Projections',
-      environmentalImpact: 'Environmental Sustainability',
-      disclaimer: 'Notice: This report is generated by the RoofRay 3D simulation engine. On-site structural engineering verification and utility interconnection approval are required prior to installation.',
-      simulationEstimateBadge: '',
-      dateLabel: 'Date:',
-      copiedLabel: 'Copied',
-      systemSizeLabel: 'System Capacity',
-      annualYieldLabel: 'Annual Yield',
-      turnkeyCapexLabel: 'Turnkey CapEx',
-      simplePaybackLabel: 'Simple Payback',
-      includesInstallSubtext: 'Includes installation & hardware',
-      demandOffsetSubtext: 'demand offset',
-      annualSavingsSubtext: 'Annual savings:',
-      rooftopLocationProfileTitle: 'Rooftop & Geographic Profile',
-      targetBuildingLabel: 'Target Building:',
-      totalRoofDimensionsLabel: 'Total Roof Dimensions:',
-      gridResolutionLabel: 'Raycast Grid Resolution:',
-      astronomicalSiteLabel: 'Astronomical Site:',
-      solarPVTechLayoutTitle: 'Solar PV Technology & Layout',
-      selectedPanelTypeLabel: 'Selected Panel Model:',
-      totalInstalledPanelsLabel: 'Total Installed Panels:',
-      perimeterSetbackLabel: 'Perimeter Fire Setback:',
-      obstacleBufferLabel: 'Obstacle Safety Buffer:',
-      azimuthOrientationLabel: 'Array Orientation:',
-      environmentalDecarbImpactTitle: 'Environmental & Decarbonization Impact',
-      co2AbatementLabel: 'Annual CO2 Abatement:',
-      treeEquivalenceLabel: 'Tree Planting Equivalence:',
-      verifiedEmissionFactorLabel: 'Grid Emission Factor:',
-      officialSourceLabel: 'Official Source:',
-      executiveRecommendationTitle: 'Executive Recommendation & Regulatory RAG',
-      engineeringNoteLabel: 'Engineering Note:',
-      statutoryDisclaimersTitle: 'Statutory & Technical Disclaimers',
-      disclaimerFullText: 'Calculations represent deterministic 3D raycast modeling and annualized flat-tariff projections. They do not constitute guaranteed commercial power delivery or binding EPC proposals.',
-      yieldBasisLabel: 'Energy basis:',
-      energyModelDisclosure: "Energy model: the sunlight on each panel comes from NASA POWER monthly all-sky data, split into direct and diffuse light, reduced by each roof cell's shading and sky view, plus a small ground-reflected part. Glass-angle loss uses the Martin–Ruiz model. Module temperature uses the Faiman model with NASA POWER air temperature, daily temperature range and wind, and the panel's temperature coefficient. A 14% system loss covers inverter, cables, mismatch, soiling and ageing. If NASA POWER data is missing, a clear-sky estimate is used and labelled as such, without the ground-reflected part, and temperature is not modelled. A month without valid NASA diffuse data uses the clear-sky model's diffuse share. Not modelled: spectral effects, low-light losses, reflections off walls, bifacial gain.",
-      simulationEstimate: '',
+    report: {
+      title: 'Solar report',
+      print: 'Print / Save PDF',
+      copy: 'Copy data',
       copied: 'Copied',
-      systemSize: 'System Capacity',
-      solarModules: 'solar panels',
-      annualYield: 'Annual Yield',
-      demandOffset: 'demand offset',
-      turnkeyCapex: 'Turnkey CapEx',
-      includesInstallation: 'Includes installation',
-      simplePayback: 'Simple Payback',
-      years: 'years',
-      rooftopProfile: 'Rooftop & Geographic Profile',
-      targetBuilding: 'Target Building',
-      totalRoofDimensions: 'Total Roof Dimensions',
-      raycastResolution: 'Raycast Grid Resolution',
-      astronomicalSite: 'Astronomical Site',
-      utilityTimezone: 'Utility Timezone',
-      decarbonizationBenefit: 'Environmental & Decarbonization Impact',
-      annualCO2Offset: 'Annual CO2 Abatement',
-      tonnesPerYear: 'Tonnes/yr',
-      seedlingTrees: 'Tree Planting Equivalence',
-      treesEquivalent: 'trees',
-      vehicleMiles: 'Avoided Vehicle Miles',
-      gridEmissionFactor: 'Verified Grid Emission Factor',
-      legalNoticeTitle: 'Statutory & Technical Disclaimers',
-      dataSources: 'Data Sources',
-      ephemerisRadiation: 'NOAA Solar Ephemeris & 3D Deterministic Raycasting Engine',
-      regulatoryTariffs: 'Regulatory Tariffs',
-      disclaimerText: 'Calculations represent deterministic 3D raycast modeling and annualized flat-tariff projections. They do not constitute guaranteed commercial power delivery or binding EPC proposals.',
+      close: 'Close report',
+      heading: 'Rooftop solar estimate',
+      gain: 'Solar could save you about {net} in 20 years',
+      gainNote: 'After installation, upkeep and a new inverter.',
+      loss: 'At these prices, solar costs about {net} more than it saves in 20 years',
+      lossNote: 'A lower quotation or a different number of panels could change this.',
+      noPlan: 'No panels yet. Make a plan first, then open this report.',
+      noYield: 'Some panels have no electricity estimate. Check the roof again, then open this report.',
+      noPrice: 'Enter an electricity price and an installation cost, then open this report.',
+      outdated: 'Your settings changed after this plan was made. Update the plan before you print.',
+      weatherLoading: 'Weather data is still loading. Wait a moment before you print.',
+      clearSky: 'Weather data was missing, so real savings will probably be lower.',
+      bill: 'Your monthly bill',
+      billNow: 'Now',
+      billSolar: 'With solar',
+      billSave: 'You save',
+      nearZero: 'almost {zero}',
+      billNote: 'Yearly average with net metering. Fixed charges and VAT are extra.',
+      cost: 'What you pay',
+      install: 'Installation, once',
+      upkeep: 'Upkeep, each year',
+      inverter: 'New inverter, year 10',
+      back: 'When you get it back',
+      today: 'Today',
+      years20: '20 years',
+      paidBack: '{n} years: installation paid back',
+      ahead: 'Year {n}: ahead, upkeep included',
+      notBack: 'Not within 20 years at these prices.',
+      roof: 'Your roof',
+      keyPanels: 'Panels',
+      keyEquipment: 'Already on the roof',
+      north: 'N',
+      power: 'Your electricity',
+      panels: 'Panels',
+      made: 'Units (kWh) a year',
+      share: 'Share of your yearly use',
+      monthly: 'Units each month. You use {use}.',
+      next: 'What to do next',
+      step1: 'Compare with your bill: {use} units a month at {tariff} each.',
+      step2: 'Get written prices from two installers.',
+      step3: 'Ask about roof strength, warranty and net metering.',
+      installer: 'For your installer',
+      system: 'System',
+      panelSize: 'Panel size',
+      position: 'Position',
+      facing: '{direction}, {tilt}° tilt',
+      south: 'South',
+      northward: 'North',
+      shade: 'Shade loss',
+      roofSize: 'Roof',
+      surplus: 'Surplus credit',
+      ofPrice: '{pct}% of price',
+      gaps: 'Gaps',
+      gapsValue: 'Edges {edge} m, equipment {gap} m',
+      perKw: 'Yield',
+      losses: 'System losses',
+      ageing: 'Panel ageing',
+      aYear: '{n}% a year',
+      method: 'Method',
+      methodWeather: 'NASA weather, 3D shade',
+      methodClear: 'Clear sky, 3D shade',
+      foot: 'An estimate from a sample 3D building, not a quotation. Weather, shade and prices can change it.',
+      checkedBy: 'Checked on site by',
+      signature: 'Signature',
+      date: 'Date',
     },
     demoTour: {
       closeBanner: 'Close Tour Banner',
@@ -2611,6 +2509,7 @@ export const translations: Record<Language, TranslationSchema> = {
       savingsShare: 'Savings share',
       dayOfYear: 'Day of year',
       timeOfDay: 'Time of day',
+      total: 'Total',
       dateSweepHint: 'Drag to sweep the date and watch the sun path and roof shadows change',
       ghostInvalid: 'Invalid Placement',
       ghostLowExposure: 'Low Exposure Warning',
@@ -2695,6 +2594,7 @@ export const translations: Record<Language, TranslationSchema> = {
       pause: 'Pause',
       playDay: 'Play Day',
       playYear: 'Play Year',
+      settings: 'View settings',
       elev: 'Elev',
       az: 'Az',
       rise: 'Rise',
@@ -3018,6 +2918,8 @@ export const translations: Record<Language, TranslationSchema> = {
       switchToSimple: 'সহজ ভিউতে যান',
       switchToAdvanced: 'অ্যাডভান্সড স্টুডিওতে যান',
       sheetHandle: 'প্যানেলের উচ্চতা বদলান',
+      hidePanel: 'পাশের প্যানেল লুকান',
+      showPanel: 'পাশের প্যানেল দেখান',
       moreActions: 'আরও কাজ',
       legendChip: 'রঙের অর্থ',
       illustrativeNotice: 'দৃষ্টান্তমূলক মডেল: থ্রি-ডি ভবনগুলো রে-কাস্টিং পরীক্ষার জন্য সিমুলেটেড আর্কিটাইপ। শহর নির্বাচনে সূর্যের পথ ও রোদ আপডেট হয়।',
@@ -3869,7 +3771,7 @@ export const translations: Record<Language, TranslationSchema> = {
       technicalCompliance: 'কারিগরি মান ও পারফরম্যান্স হাইলাইটস',
     },
     aiAdvisor: {
-      openReportTitle: 'সম্পূর্ণ প্রিন্টযোগ্য ইঞ্জিনিয়ারিং রিপোর্ট খুলুন',
+      openReportTitle: 'প্রিন্ট করার রিপোর্ট খুলুন',
       copyResponse: 'উত্তর কপি করুন',
       retryInquiry: 'প্রশ্নটি আবার পাঠান',
       copySourceLink: 'সূত্রের লিংক কপি করুন',
@@ -3963,130 +3865,76 @@ export const translations: Record<Language, TranslationSchema> = {
       twentyYearNetBenefit: '২০ বছরের মোট নিট সুবিধা',
       projectRoi: 'প্রকল্পের আরওআই (ROI)',
     },
-    solarReportModal: {
-      studyTag: 'RoofRay সম্ভাব্যতা ও কারিগরি সমীক্ষা',
-      assessmentTitle: '{name} — ছাদে সোলারের প্রকৌশল মূল্যায়ন',
-      siteLabel: 'স্থান:',
-      timezoneLabel: 'সময় অঞ্চল:',
-      documentId: 'নথি আইডি:',
-      statusLabel: 'অবস্থা:',
-      statusValue: '৩ডি ছাদ মডেল',
-      moduleCount: '{n}টি মডিউল',
-      inverterSize: '~{kw} kWac ইনভার্টার',
-      demandOffsetLine: 'চাহিদার {pct}% পূরণ',
-      paybackShort: 'খরচ উঠে আসবে: {years}',
-      yearsShort: '{n} বছর',
-      yearsLong: '{n} বছর',
-      includesBos: 'সব সরঞ্জাম ও অনুমতি খরচসহ',
-      netValue20: '২০ বছরের নিট মূল্য',
-      savingsPerYearLine: 'বছরে {amount} সাশ্রয়',
-      obstaclesLabel: 'ছাদের শনাক্ত বাধা:',
-      moduleFormLabel: 'মডিউলের ক্ষমতা ও মাপ:',
-      categoryLabel: 'ধরন ও কার্যক্ষমতা:',
-      demandLabel: 'আনুমানিক বার্ষিক বিদ্যুৎ চাহিদা:',
-      surplusLabel: 'গ্রিডে পাঠানো উদ্বৃত্ত:',
-      capacityLabel: 'ক্যাপাসিটি ফ্যাক্টর:',
-      capexLabel: 'প্রাথমিক বিনিয়োগ (CapEx):',
-      year1Label: 'প্রথম বছরে বিদ্যুৎ বিল সাশ্রয়:',
-      tariffLabel: 'ধরা বিদ্যুতের দাম:',
-      exportLabel: 'নেট মিটারিং রপ্তানি মূল্য:',
-      exportValue: 'রপ্তানিতে {pct}% পাইকারি মূল্য',
-      paybackLabel: 'সাধারণ পেব্যাক সময়:',
-      benefit20Label: '২০ বছরের মোট নিট লাভ:',
-      co2TwentyLabel: '২০ বছরে মোট কম CO₂:',
-      tonnes: '{n} মেট্রিক টন',
-      trees: '~{n}টি গাছের চারা (১০ বছরের বৃদ্ধি)',
-      carLabel: 'গাড়ি চালানো এড়ানোর সমতুল্য:',
-      miles: 'বছরে ~{n} মাইল',
-      methodologyTitle: 'পদ্ধতি:',
-      methodologyText: 'সূর্যের অবস্থান NOAA সোলার পজিশন অ্যালগরিদম (Jean Meeus) দিয়ে হিসাব করা হয়। ০.৮ মিটার ছাদ-কোষে ৩ডি AABB রেকাস্টিং দিয়ে ছায়া নির্ণয় করা হয়।',
-      regulatoryTitle: 'নিয়ন্ত্রক প্রেক্ষাপট:',
-      regulatoryText: 'প্রকৃত গ্রিড সংযোগ ক্ষমতা বিতরণ ট্রান্সফরমার ও স্থানীয় সাবস্টেশনের অনুমতির ওপর নির্ভরশীল।',
-      generatedWith: 'RoofRay সোলার ইন্টেলিজেন্স ইঞ্জিন দিয়ে তৈরি',
-      auditRef: 'অডিট রেফ: {id} • সব মান নির্ধারক SI এককে',
-      methodologyLabel: 'পদ্ধতি:',
-      methodologyWeather: 'নোয়া সূর্যের অবস্থান + নাসা পাওয়ার আবহাওয়া + থ্রি-ডি রে-কাস্ট ছায়া ও আকাশ দৃশ্যমানতা',
-      methodologyClearSky: 'নোয়া সূর্যের অবস্থান + মেঘমুক্ত আকাশের মডেল + থ্রি-ডি রে-কাস্ট ছায়া',
-      obstacleUnits: '{count}টি (এইচভিএসি/ভেন্ট)',
-      setbackNote: '{m} মিটার (অগ্নিনিরাপত্তা ও বাতাসের বাফার)',
-      serviceRadius: '{m} মিটার সার্ভিস ব্যাসার্ধ',
-      gridCells: '{m} মিটারের বিশ্লেষণ সেল',
-      refLabel: 'রেফ:',
-      copyJsonTitle: 'কাঠামোবদ্ধ জেসন অডিট ডেটা কপি করুন',
-      copyJsonLabel: 'অডিট জেসন কপি করুন',
-      printTitle: 'প্রিন্ট করুন বা পিডিএফ হিসেবে সংরক্ষণ করুন',
-      printLabel: 'প্রিন্ট বা পিডিএফ সংরক্ষণ',
-      closeLabel: 'রিপোর্ট বন্ধ করুন',
-      fullOffset: '০ কিলোওয়াট-ঘণ্টা (১০০% সাইটেই ব্যবহৃত)',
-      title: 'রূফরে সৌর সম্ভাব্যতা ও প্রকৌশল রিপোর্ট',
-      downloadPdf: 'প্রিন্ট / পিডিএফ সংরক্ষণ',
-      copyJson: 'অডিট JSON কপি',
-      close: 'বন্ধ করুন',
-      executiveSummary: 'নির্বাহী সারাংশ',
-      technicalHighlights: 'প্রযুক্তিগত বৈশিষ্ট্যসমূহ',
-      financialProjection: 'আর্থিক প্রাক্কলন',
-      environmentalImpact: 'পরিবেশগত স্থায়িত্ব',
-      disclaimer: 'বিজ্ঞপ্তি: এই প্রতিবেদনটি রূফরে ৩ডি মডেলিং ইঞ্জিন দ্বারা তৈরিকৃত। ক্রয়ের পূর্বে অন-সাইট কাঠামোগত জরিপ প্রয়োজন।',
-      simulationEstimateBadge: '',
-      dateLabel: 'তারিখ:',
-      copiedLabel: 'কপি হয়েছে!',
-      systemSizeLabel: 'সিস্টেমের বিদ্যুৎ উৎপাদন ক্ষমতা',
-      annualYieldLabel: 'বার্ষিক বিদ্যুৎ উৎপাদন',
-      turnkeyCapexLabel: 'প্রাথমিক স্থাপন ব্যয়',
-      simplePaybackLabel: 'বিনিয়োগ ফেরতের সময়',
-      includesInstallSubtext: 'যন্ত্রাংশ ও স্থাপন ব্যয় সহ',
-      demandOffsetSubtext: 'চাহিদা পূরণ',
-      annualSavingsSubtext: 'বার্ষিক বিল সাশ্রয়:',
-      rooftopLocationProfileTitle: 'ছাদ ও ভৌগোলিক পরিচিতি',
-      targetBuildingLabel: 'নির্বাচিত ভবন:',
-      totalRoofDimensionsLabel: 'ছাদের মোট পরিমাপ:',
-      gridResolutionLabel: 'রে-কাস্ট গ্রিড রেজোলিউশন:',
-      astronomicalSiteLabel: 'জ্যোতির্বৈজ্ঞানিক অবস্থান:',
-      solarPVTechLayoutTitle: 'সোলার পিভি প্রযুক্তি ও বিন্যাস',
-      selectedPanelTypeLabel: 'নির্বাচিত প্যানেল মডেল:',
-      totalInstalledPanelsLabel: 'মোট স্থাপিত প্যানেল:',
-      perimeterSetbackLabel: 'সীমানা ফায়ার সেটব্যাক:',
-      obstacleBufferLabel: 'প্রতিবন্ধকতা থেকে নিরাপদ দূরত্ব:',
-      azimuthOrientationLabel: 'অ্যারে ওরিয়েন্টেশন:',
-      environmentalDecarbImpactTitle: 'পরিবেশ ও কার্বন নিঃসরণ হ্রাস',
-      co2AbatementLabel: 'বার্ষিক কার্বন নিঃসরণ হ্রাস:',
-      treeEquivalenceLabel: 'গাছ লাগানোর সমতুল্য প্রভাব:',
-      verifiedEmissionFactorLabel: 'গ্রিড নির্গমন গুণক:',
-      officialSourceLabel: 'সরকারি উৎস:',
-      executiveRecommendationTitle: 'প্রকৌশলগত সুপারিশ ও নীতিগত রেফারেন্স',
-      engineeringNoteLabel: 'প্রকৌশলীয় নোট:',
-      statutoryDisclaimersTitle: 'আইনগত ও কারিগরি শর্তাবলী',
-      disclaimerFullText: 'এই হিসাবগুলো গাণিতিক ৩ডি রে-কাস্ট মডেলিং ও ফ্ল্যাট ট্যারিফের ভিত্তিতে তৈরি। এগুলো বাণিজ্যিক গ্যারান্টি বা বাধ্যতামূলক ঠিকাদারি চুক্তি নয়।',
-      yieldBasisLabel: 'উৎপাদন হিসাবের ভিত্তি:',
-      energyModelDisclosure: 'বিদ্যুৎ উৎপাদন মডেল: প্রতিটি প্যানেলে পড়া সূর্যালোক নেওয়া হয় নাসা পাওয়ার-এর মাসিক সর্ব-আকাশ (all-sky) উপাত্ত থেকে, যা সরাসরি ও বিক্ষিপ্ত আলোয় ভাগ করা। প্রতিটি ছাদ-কোষের ছায়া ও আকাশ-দৃশ্যমানতা অনুযায়ী তা কমানো হয় এবং মাটি থেকে প্রতিফলিত সামান্য আলো যোগ হয়। কাচের কোণজনিত ক্ষতির জন্য Martin–Ruiz মডেল ব্যবহৃত হয়। মডিউলের তাপমাত্রার জন্য Faiman মডেল ব্যবহৃত হয়, যেখানে নাসা পাওয়ার-এর বাতাসের তাপমাত্রা, দৈনিক তাপমাত্রার ব্যবধান ও বাতাসের গতি এবং প্যানেলের তাপমাত্রা সহগ কাজে লাগে। ইনভার্টার, তার, মিসম্যাচ, ধুলা ও বয়সজনিত ক্ষতি মিলিয়ে ১৪% সিস্টেম ক্ষতি ধরা হয়। নাসা পাওয়ার উপাত্ত না পাওয়া গেলে পরিষ্কার আকাশের অনুমান ব্যবহৃত হয় এবং সেভাবেই চিহ্নিত থাকে; তখন মাটি থেকে প্রতিফলিত আলো ও তাপমাত্রার প্রভাব হিসাব করা হয় না। কোনো মাসে নাসার বিক্ষিপ্ত আলোর বৈধ উপাত্ত না থাকলে সেই মাসে পরিষ্কার-আকাশ মডেলের বিক্ষিপ্ত অংশ ব্যবহৃত হয়। হিসাবে ধরা হয়নি: বর্ণালীজনিত প্রভাব, কম আলোয় দক্ষতা হ্রাস, দেয়াল থেকে প্রতিফলন, বাইফেসিয়াল লাভ।',
-      simulationEstimate: '',
-      copied: 'কপি হয়েছে!',
-      systemSize: 'সিস্টেমের ক্ষমতা',
-      solarModules: 'সোলার প্যানেল',
-      annualYield: 'বার্ষিক বিদ্যুৎ উৎপাদন',
-      demandOffset: 'চাহিদা পূরণ',
-      turnkeyCapex: 'প্রাথমিক স্থাপন ব্যয়',
-      includesInstallation: 'স্থাপন ব্যয় সহ',
-      simplePayback: 'বিনিয়োগ ফেরতের সময়',
-      years: 'বছর',
-      rooftopProfile: 'ছাদ ও ভৌগোলিক পরিচিতি',
-      targetBuilding: 'নির্বাচিত ভবন',
-      totalRoofDimensions: 'ছাদের মোট পরিমাপ',
-      raycastResolution: 'রে-কাস্ট গ্রিড রেজোলিউশন',
-      astronomicalSite: 'জ্যোতির্বৈজ্ঞানিক অবস্থান',
-      utilityTimezone: 'টাইমজোন',
-      decarbonizationBenefit: 'পরিবেশ ও কার্বন নিঃসরণ হ্রাস',
-      annualCO2Offset: 'বার্ষিক কার্বন নিঃসরণ হ্রাস',
-      tonnesPerYear: 'টন/বছর',
-      seedlingTrees: 'গাছ লাগানোর সমতুল্য প্রভাব',
-      treesEquivalent: 'টি গাছ',
-      vehicleMiles: 'গাড়ির মাইল সমতুল্য',
-      gridEmissionFactor: 'গ্রিড নির্গমন গুণক',
-      legalNoticeTitle: 'আইনগত ও কারিগরি শর্তাবলী',
-      dataSources: 'তথ্যের উৎস',
-      ephemerisRadiation: 'নোয়া (NOAA) সৌর অবস্থান এবং ৩ডি গাণিতিক রে-কাস্টিং ইঞ্জিন',
-      regulatoryTariffs: 'নিয়ন্ত্রক ট্যারিফ',
-      disclaimerText: 'এই হিসাবগুলো গাণিতিক ৩ডি রে-কাস্ট মডেলিং ও ফ্ল্যাট ট্যারিফের ভিত্তিতে তৈরি। এগুলো বাণিজ্যিক গ্যারান্টি বা বাধ্যতামূলক ঠিকাদারি চুক্তি নয়।',
+    report: {
+      title: 'সোলার রিপোর্ট',
+      print: 'প্রিন্ট / PDF সংরক্ষণ',
+      copy: 'তথ্য কপি',
+      copied: 'কপি হয়েছে',
+      close: 'রিপোর্ট বন্ধ করুন',
+      heading: 'ছাদে সোলারের প্রাথমিক হিসাব',
+      gain: 'সোলারে ২০ বছরে প্রায় {net} বাঁচতে পারে',
+      gainNote: 'বসানো, রক্ষণাবেক্ষণ ও নতুন ইনভার্টারের খরচ বাদ দিয়ে।',
+      loss: 'এই দামে ২০ বছরে সাশ্রয়ের চেয়ে খরচ প্রায় {net} বেশি',
+      lossNote: 'কম দর বা প্যানেলের ভিন্ন সংখ্যায় হিসাব বদলাতে পারে।',
+      noPlan: 'এখনো প্যানেল বসানো হয়নি। আগে পরিকল্পনা করুন, তারপর রিপোর্ট খুলুন।',
+      noYield: 'কিছু প্যানেলের উৎপাদনের হিসাব নেই। ছাদ আবার যাচাই করে রিপোর্ট খুলুন।',
+      noPrice: 'বিদ্যুতের দাম ও বসানোর খরচ লিখুন, তারপর রিপোর্ট খুলুন।',
+      outdated: 'পরিকল্পনার পরে সেটিংস বদলেছে। প্রিন্টের আগে পরিকল্পনা হালনাগাদ করুন।',
+      weatherLoading: 'আবহাওয়ার তথ্য এখনো আসছে। প্রিন্টের আগে একটু অপেক্ষা করুন।',
+      clearSky: 'আবহাওয়ার তথ্য পাওয়া যায়নি, তাই আসল সাশ্রয় কম হতে পারে।',
+      bill: 'আপনার মাসিক বিল',
+      billNow: 'এখন',
+      billSolar: 'সোলার থাকলে',
+      billSave: 'বাঁচবে',
+      nearZero: 'প্রায় {zero}',
+      billNote: 'নেট মিটারিং ধরে সারা বছরের গড়। স্থায়ী চার্জ ও ভ্যাট আলাদা।',
+      cost: 'আপনার খরচ',
+      install: 'বসানো, একবার',
+      upkeep: 'রক্ষণাবেক্ষণ, প্রতি বছর',
+      inverter: 'নতুন ইনভার্টার, ১০ম বছর',
+      back: 'টাকা কবে উঠবে',
+      today: 'আজ',
+      years20: '২০ বছর',
+      paidBack: '{n} বছর: বসানোর খরচ উঠবে',
+      ahead: '{n} নম্বর বছর: সব খরচ বাদে লাভ',
+      notBack: 'এই দামে ২০ বছরের মধ্যে উঠবে না।',
+      roof: 'আপনার ছাদ',
+      keyPanels: 'প্যানেল',
+      keyEquipment: 'ছাদে আগে থেকে আছে',
+      north: 'উ',
+      power: 'আপনার বিদ্যুৎ',
+      panels: 'প্যানেল',
+      made: 'বছরে ইউনিট (kWh)',
+      share: 'সারা বছরের ব্যবহারের অংশ',
+      monthly: 'প্রতি মাসের ইউনিট। আপনার ব্যবহার {use}।',
+      next: 'এরপর কী করবেন',
+      step1: 'বিলের সঙ্গে মেলান: মাসে {use} ইউনিট, প্রতি ইউনিট {tariff}।',
+      step2: 'দুজন ইনস্টলারের কাছ থেকে লিখিত দাম নিন।',
+      step3: 'ছাদের ভার বহন, ওয়ারেন্টি ও নেট মিটারিং নিয়ে জিজ্ঞাসা করুন।',
+      installer: 'ইনস্টলারের জন্য',
+      system: 'সিস্টেম',
+      panelSize: 'প্যানেলের মাপ',
+      position: 'অবস্থান',
+      facing: '{direction}মুখী, {tilt}° হেলানো',
+      south: 'দক্ষিণ',
+      northward: 'উত্তর',
+      shade: 'ছায়ায় ক্ষতি',
+      roofSize: 'ছাদ',
+      surplus: 'বাড়তি বিদ্যুৎ',
+      ofPrice: 'দামের {pct}%',
+      gaps: 'ফাঁকা জায়গা',
+      gapsValue: 'কিনারা {edge} m, অন্য জিনিস {gap} m',
+      perKw: 'ফলন',
+      losses: 'সিস্টেম লস',
+      ageing: 'প্যানেলের ক্ষয়',
+      aYear: 'বছরে {n}%',
+      method: 'পদ্ধতি',
+      methodWeather: 'NASA আবহাওয়া, ৩ডি ছায়া',
+      methodClear: 'পরিষ্কার আকাশ, ৩ডি ছায়া',
+      foot: 'নমুনা ৩ডি ভবনের আনুমানিক হিসাব, দরপত্র নয়। আবহাওয়া, ছায়া ও দামে হিসাব বদলাতে পারে।',
+      checkedBy: 'ছাদ দেখেছেন',
+      signature: 'স্বাক্ষর',
+      date: 'তারিখ',
     },
     demoTour: {
       closeBanner: 'ট্যুর ব্যানার বন্ধ করুন',
@@ -4122,6 +3970,7 @@ export const translations: Record<Language, TranslationSchema> = {
       savingsShare: 'সাশ্রয়ের অংশ',
       dayOfYear: 'বছরের দিন',
       timeOfDay: 'দিনের সময়',
+      total: 'মোট',
       dateSweepHint: 'তারিখ পরিবর্তন করে সূর্যের পথ ও ছাদের ছায়া দেখতে টানুন',
       ghostInvalid: 'এখানে বসানো যাবে না',
       ghostLowExposure: 'সতর্কতা: কম রোদ',
@@ -4206,6 +4055,7 @@ export const translations: Record<Language, TranslationSchema> = {
       pause: 'থামান',
       playDay: 'দিন সিমুলেশন',
       playYear: 'বছর সিমুলেশন',
+      settings: 'ভিউ সেটিংস',
       elev: 'উন্নতি',
       az: 'দিগংশ',
       rise: 'সূর্যোদয়',

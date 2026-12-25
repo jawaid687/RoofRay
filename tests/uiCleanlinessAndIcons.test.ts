@@ -175,9 +175,10 @@ export function runUiCleanlinessAndIconsTests() {
     reportModalContent.includes('report-modal-backdrop') && reportModalContent.includes('report-modal-container'),
     'SolarReportModal incorporates dedicated print-ready container classes'
   );
+  const reportViewContent = fs.readFileSync(path.resolve(srcDir, 'utils/reportView.ts'), 'utf-8');
   assert(
-    reportModalContent.includes('financial.annualSavings ?? financial.annualSavingsUSD'),
-    'SolarReportModal uses currency-aware annual savings rather than forcing USD alias'
+    reportViewContent.includes('financial.annualSavings') && !reportViewContent.includes('annualSavingsUSD'),
+    'The report uses currency-aware annual savings rather than forcing USD alias'
   );
 
   const indexCssPath = path.resolve(srcDir, 'index.css');

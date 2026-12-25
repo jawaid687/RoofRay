@@ -1,6 +1,7 @@
 /**
  * Panel yield hover card stays inside the 3D viewport and off the hovered panel (Phase 1 UX fix).
  */
+import { readFileSync } from 'node:fs';
 import { placeHoverCard } from '../src/three/panelYieldView';
 
 export function runHoverCardPlacementTests() {
@@ -16,6 +17,9 @@ export function runHoverCardPlacementTests() {
       failed++;
     }
   }
+
+  const mesh = readFileSync(new URL('../src/three/SolarPanelMesh.tsx', import.meta.url), 'utf8');
+  assert(!/isHovered \?/.test(mesh) && mesh.includes('yieldViewEnabled && isHovered && !feedback'), 'A hovered panel stays where it is and only shows its data');
 
   const vp = { width: 1000, height: 600 };
   const card = { width: 190, height: 86 };

@@ -50,11 +50,14 @@ import { runAssetPipelineTests } from '../../tests/assetPipeline.test';
 import { runBuildingLayoutTests } from '../../tests/buildingLayout.test';
 import { runPublicClaimsTests } from '../../tests/publicClaims.test';
 import { runCritiqueLayoutTests } from '../../tests/critiqueLayout.test';
+import { runSidePanelTests } from '../../tests/sidePanel.test';
+import { runSunTrackTests } from '../../tests/sunTrack.test';
 import { runCritiqueCopyTests } from '../../tests/critiqueCopy.test';
 import { runCritiqueColorsTests } from '../../tests/critiqueColors.test';
 import { runThemeMistTests } from '../../tests/themeMist.test';
 import { runCritiqueAdaptTests } from '../../tests/critiqueAdapt.test';
 import { runCritiqueHardenTests } from '../../tests/critiqueHarden.test';
+import { runReportViewTests } from '../../tests/reportView.test';
 import { runCritiqueTypeTests, runCritiqueLeftoverTests } from '../../tests/critiqueType.test';
 import { runDemoDefaultsTests } from '../../tests/demoDefaults.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
@@ -249,6 +252,16 @@ async function runUnitTests() {
     process.exit(1);
   }
 
+  const sidePanelResults = runSidePanelTests();
+  if (sidePanelResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const sunTrackResults = runSunTrackTests();
+  if (sunTrackResults.failed > 0) {
+    process.exit(1);
+  }
+
   const critiqueLayoutResults = runCritiqueLayoutTests();
   if (critiqueLayoutResults.failed > 0) {
     process.exit(1);
@@ -276,6 +289,11 @@ async function runUnitTests() {
 
   const critiqueHardenResults = runCritiqueHardenTests();
   if (critiqueHardenResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const reportViewResults = runReportViewTests();
+  if (reportViewResults.failed > 0) {
     process.exit(1);
   }
 

@@ -48,12 +48,12 @@ export async function runPublicClaimsTests() {
   };
 
   const { en, bn } = translations;
-  assert(en.solarReportModal.statusValue === '3D Roof Model', 'Claims: the English report calls the model a 3D Roof Model');
-  assert(bn.solarReportModal.statusValue === '৩ডি ছাদ মডেল', 'Claims: the Bangla report calls the model a 3D Roof Model');
+  assert(/sample 3D building/.test(en.report.foot), 'Claims: the English report says it uses a sample 3D building');
+  assert(/নমুনা ৩ডি ভবন/.test(bn.report.foot), 'Claims: the Bangla report says it uses a sample 3D building');
 
   const all = JSON.stringify(translations);
   assert(!/VALIDATED DIGITAL TWIN|যাচাইকৃত ডিজিটাল টুইন/i.test(all), 'Claims: no text claims a validated digital twin');
-  assert(!/SREDA|স্রেডা|IEEE|conform/i.test(en.solarReportModal.regulatoryText + bn.solarReportModal.regulatoryText), 'Claims: the report does not claim the financial model meets SREDA or IEEE rules');
+  assert(!/SREDA|স্রেডা|IEEE|conform/i.test(JSON.stringify([en.report, bn.report])), 'Claims: the report does not claim the financial model meets SREDA or IEEE rules');
   assert(!/Applied in accordance with statutory|Net-Metering Compliance|Pre-configured with SREDA|নির্দেশিকা ২০২৫ অনুযায়ী পরিকল্পনা|নির্দেশিকা ২০২৫ অনুযায়ী প/.test(all), 'Claims: no interface text says the app applies SREDA rules');
   assert(!readFileSync('src/pages/LandingPage.tsx', 'utf8').includes('Net Metering Ready'), 'Claims: the landing page does not claim net-metering readiness');
 

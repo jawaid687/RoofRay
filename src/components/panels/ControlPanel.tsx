@@ -48,6 +48,9 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
 
   const setTab = useTabStore((s) => s.setTab);
   const tab = useTabStore((s) => s.tab);
+  // Hidden, not unmounted: chat, drafts and the open tab are there when it comes back.
+  const panelOpen = useTabStore((s) => s.panelOpen);
+  const isHidden = variant === 'side' && !panelOpen;
 
   // Sync activeTab when the tab store switches tab
   useEffect(() => {
@@ -92,7 +95,7 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
         variant === 'sheet'
           ? 'flex-1 min-h-0'
           : `${isWide && activeTab === 'advisor' ? 'lg:w-[680px] xl:w-[780px] 2xl:w-[860px]' : 'lg:w-[440px] xl:w-[480px]'} glass-panel bg-bg/98 border-l border-default z-10 transition-all duration-300 ease-in-out`
-      } flex flex-col overflow-hidden`}
+      } ${isHidden ? 'hidden' : 'flex'} flex-col overflow-hidden`}
     >
       {/* Top Segmented Tab Switcher */}
       <Tabs

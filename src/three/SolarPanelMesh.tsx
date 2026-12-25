@@ -128,7 +128,7 @@ export function SolarPanelMesh({ panel, roofHeight, buildingPosition = [0, 0, 0]
 
   const renderedPanel = (
     <group
-      position={[panel.localX, roofHeight + (isHovered ? 0.34 : 0.14), panel.localZ]}
+      position={[panel.localX, roofHeight + 0.14, panel.localZ]}
       quaternion={panelQuaternion}
       onPointerDown={handlePointerDown}
       onClick={handleTap}

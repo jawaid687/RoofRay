@@ -3,7 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { translations } from '../src/i18n/translations';
 import { nextTrapIndex, isBackdropClick, onDialogKey, shouldHandleGlobalShortcut, FOCUSABLE_SELECTOR } from '../src/hooks/dialogFocus';
-import { nextQuickHeatmapMode, rememberStaticMode } from '../src/components/layout/heatmapToggle';
+import { rememberStaticMode } from '../src/components/layout/heatmapToggle';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -58,10 +58,7 @@ export function runDialogA11yTests() {
   assert(shouldHandleGlobalShortcut({ tagName: 'BODY' }, false) && shouldHandleGlobalShortcut(null, false), 'Shortcuts: handled on the page when no dialog is open');
   assert(['INPUT', 'SELECT', 'TEXTAREA'].every((tagName) => !shouldHandleGlobalShortcut({ tagName }, false)) && !shouldHandleGlobalShortcut({ tagName: 'DIV', isContentEditable: true }, false), 'Shortcuts: ignored in form fields and editable content');
 
-  // Heatmap quick toggle keeps Monthly
-  assert(nextQuickHeatmapMode('live', 'annual') === 'annual', 'Quick toggle: Live goes to Annual by default');
-  assert(nextQuickHeatmapMode('live', 'monthly') === 'monthly', 'Quick toggle: Live returns to Monthly when that was the last static view');
-  assert(nextQuickHeatmapMode('monthly', 'monthly') === 'live' && nextQuickHeatmapMode('annual', 'annual') === 'live', 'Quick toggle: a static view goes back to Live');
+  // Leaving Live returns to the last static view
   assert(rememberStaticMode('monthly', 'annual') === 'monthly' && rememberStaticMode('live', 'monthly') === 'monthly', 'Quick toggle: remembers the last static view');
   const vc = read('src/components/layout/ViewportControls.tsx');
   assert(vc.includes('t.locationTime.monthlyMode') && !/'Live' : 'Annual'/.test(vc), 'Quick toggle label covers all three modes from translations');
