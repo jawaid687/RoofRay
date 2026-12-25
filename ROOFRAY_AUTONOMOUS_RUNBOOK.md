@@ -271,15 +271,17 @@ report ৳11,60,000). Logic is in `src/utils/reportView.ts`, the page in `src/co
 
 Open, for the owner: the default tariff of ৳10.50 matches no residential slab. BERC review order 2026/01
 (4 June 2026) sets 0-50 units at ৳4.63 and 0-75 at ৳5.26 and leaves order 2026/22 otherwise unchanged. The
-higher slabs come from news reports only, order 2026/22 itself was not seen: 76-200 ৳8.50, 201-300 ৳9.10,
+higher slabs, confirmed on BERC notice 2521 of 3 June 2026: 76-200 ৳8.50, 201-300 ৳9.10,
 301-400 ৳9.62, 401-600 ৳15.01, above 600 ৳17.35. The calculation was not changed.
 
 ### Checkpoint: stepped electricity rates (2026-12-25, research stopped by the owner)
 Status: DECIDED, NOT BUILT. The app still uses the flat ৳10.50. The owner approved replacing it.
 
 Decision:
-- Use the residential rates listed above, each block of units at its own rate. Assumption: the block rule and
-  the rates above 75 units are not confirmed from order 2026/22, so the app must call them "reported rates, June 2026".
+- Use the official residential rates, in force from June 2026: up to 50 units a month, all at ৳4.63; above that,
+  the first 75 at ৳5.26, then 76-200 ৳8.50, 201-300 ৳9.10, 301-400 ৳9.62, 401-600 ৳15.01, above 600 ৳17.35.
+  Read on the BERC notices; sources are in `docs/research/bd-residential-tariff-2026.md`. Charging each block at
+  its own rate is our reading, backed by one news example, not by an official sentence. Net metering was not finished.
 - Apply them only when the price is untouched (`customElectricityTariff` null), the currency is BDT, the city is in
   Bangladesh and the building is `residential`. Everything else keeps the flat default; a typed price stays flat.
 - Savings = bill before minus bill after, so solar removes the dearest units first. Do not use units x average rate.
