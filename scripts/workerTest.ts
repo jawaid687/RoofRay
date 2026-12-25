@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 /**
  * RoofRay - Cloudflare Worker Unit & Runtime Validation Test
  * 
@@ -408,6 +409,14 @@ async function runWorkerTests() {
     assert(meanMs < 1.0, `Mean RAG CPU time (${meanMs.toFixed(3)}ms) is well under 1.0ms`);
     assert(p95Ms < 2.0, `p95 RAG CPU time (${p95Ms.toFixed(3)}ms) is well under 2.0ms (<20% of 10ms limit)`);
   }
+
+  // Branch builds run `wrangler preview`, which fails unless `previews` declares the vars.
+  const jsonc = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf-8');
+  const config = JSON.parse(jsonc.replace(/^\s*\/\/.*$/gm, ''));
+  assert(
+    Object.keys(config.vars).every((name) => !!config.previews?.vars?.[name]),
+    'wrangler.jsonc declares every var for preview deployments',
+  );
 
   console.log(`\n========================================`);
   console.log(`Production Hardening Tests: ${passedCount} Passed, ${failedCount} Failed`);
