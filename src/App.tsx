@@ -220,7 +220,7 @@ export function App() {
           {overlays.mouseHint && (
             <div
               data-tour="camera-controls"
-              className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs font-mono text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
+              className="absolute top-4 right-4 z-10 pointer-events-none hidden lg:flex items-center gap-2 text-xs tabular-nums text-muted bg-bg/70 px-2.5 py-1 rounded-md border border-default/60"
             >
               <span>{t.viewportControls.mouseRotate}</span>
               <span>•</span>

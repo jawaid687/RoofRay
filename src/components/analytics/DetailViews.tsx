@@ -30,7 +30,7 @@ function Tile({ icon: Icon, value, label }: { icon: LucideIcon; value: string; l
     <li className="min-w-0 rounded-lg bg-surface-2 p-2 flex flex-col items-center text-center gap-0.5">
       <Icon className="w-4 h-4 text-accent" aria-hidden="true" />
       <span className="text-sm font-bold text-primary tabular-nums break-words">{value}</span>
-      <span className="text-[11px] text-muted leading-snug">{label}</span>
+      <span className="text-xs text-muted leading-snug">{label}</span>
     </li>
   );
 }
@@ -68,7 +68,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
   const real = weather.basis === 'nasa_power_weather_adjusted';
   const short = copy.short;
   const monthTicks: [string, string] = [t.economics.monthsShort[0], t.economics.monthsShort[11]];
-  const note = (text: string) => <p className="text-[11px] text-muted">{text}</p>;
+  const note = (text: string) => <p className="text-xs text-muted">{text}</p>;
 
   return (
     <div className="space-y-2" data-testid="detail-views">
@@ -187,7 +187,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             {short.quote}
           </p>
-          <div className="text-[11px] text-muted break-words">
+          <div className="text-xs text-muted break-words">
             <p>{fillText(copy.source, { source: weather.sourceLabel })}</p>
             {environmental.gridEmissionFactorSource && <p>{fillText(copy.co2Source, { source: localizeStoreMessage(environmental.gridEmissionFactorSource, t) })}</p>}
           </div>

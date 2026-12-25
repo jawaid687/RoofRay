@@ -43,7 +43,7 @@ function PanelYieldLegend({ compact }: { compact: boolean }) {
           </div>
           {!compact && (
             <>
-            <div className="flex justify-between text-xs font-mono text-secondary pt-1 border-t border-default">
+            <div className="flex justify-between text-xs tabular-nums text-secondary pt-1 border-t border-default">
               <span>{worst}–{best} {t.common.kwhPerYear}</span>
               <span className="text-accent">Σ {total.toLocaleString()}</span>
             </div>
@@ -73,17 +73,17 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
               ? `${monthName} ${t.heatmapLegend.insolation}`
               : t.heatmapLegend.annualExposure}
           </span>
-          <span className="text-xs text-accent font-mono">
+          <span className="text-xs text-accent tabular-nums">
             {heatmapMode === 'live' ? t.heatmapLegend.instantRaycast : t.heatmapLegend.clearSkyEstimate}
           </span>
         </div>}
 
         {heatmapMode === 'live' ? (
-          <div className="space-y-1.5 font-mono text-xs">
+          <div className="space-y-1.5 tabular-nums text-xs">
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.excellent }}></span>
               <span className="text-secondary font-sans">{t.heatmapLegend.litBySun}</span>
-              <span className="text-success ml-auto font-mono text-xs">
+              <span className="text-success ml-auto tabular-nums text-xs">
                 {liveShading ? `${liveShading.litCellsCount} ${t.planner.expert.cells}` : t.heatmapLegend.unobstructed}
               </span>
             </div>
@@ -91,7 +91,7 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.low }}></span>
               <span className="text-secondary font-sans">{t.heatmapLegend.inShadow}</span>
-              <span className="text-danger ml-auto font-mono text-xs">
+              <span className="text-danger ml-auto tabular-nums text-xs">
                 {liveShading ? `${liveShading.shadedCellsCount} ${t.planner.expert.cells}` : t.heatmapLegend.occluded}
               </span>
             </div>
@@ -99,14 +99,14 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.blocked }}></span>
               <span className="text-secondary font-sans">{t.heatmapLegend.rooftopObstacle}</span>
-              <span className="text-secondary ml-auto font-mono text-xs">{t.heatmapLegend.blocked}</span>
+              <span className="text-secondary ml-auto tabular-nums text-xs">{t.heatmapLegend.blocked}</span>
             </div>
           </div>
         ) : heatmapMode === 'monthly' ? (
-          <div className="space-y-2 font-mono text-xs">
+          <div className="space-y-2 tabular-nums text-xs">
             <div className="text-xs text-secondary flex items-center justify-between font-sans">
               <span>{t.heatmapLegend.monthlyAvg}</span>
-              <span className="font-bold text-accent font-mono">
+              <span className="font-bold text-accent tabular-nums">
                 {annualAnalysisResult
                   ? `${annualAnalysisResult.monthlyAveragesKWhPerM2[selectedMonth]} kWh/m²`
                   : t.heatmapLegend.runAnalysis}
@@ -126,15 +126,15 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             <div className="flex items-center gap-2 pt-1 border-t border-default">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.blocked }}></span>
               <span className="text-secondary font-sans">{t.heatmapLegend.rooftopObstacle}</span>
-              <span className="text-secondary ml-auto font-mono text-xs">{t.heatmapLegend.blocked}</span>
+              <span className="text-secondary ml-auto tabular-nums text-xs">{t.heatmapLegend.blocked}</span>
             </div>
           </div>
         ) : (
-          <div className={compact ? 'grid grid-cols-2 gap-x-3 gap-y-1 text-xs [&_.ml-auto]:hidden' : 'space-y-1.5 font-mono text-xs'}>
+          <div className={compact ? 'grid grid-cols-2 gap-x-3 gap-y-1 text-xs [&_.ml-auto]:hidden' : 'space-y-1.5 tabular-nums text-xs'}>
             {!compact && annualAnalysisResult && (
               <div className="text-xs text-secondary flex items-center justify-between pb-1 mb-1 border-b border-default font-sans">
                 <span>{t.heatmapLegend.annualAverage}:</span>
-                <span className="font-bold text-info font-mono">
+                <span className="font-bold text-info tabular-nums">
                   {annualAnalysisResult.averageAnnualKWhPerM2} kWh/m²/yr
                 </span>
               </div>
@@ -143,25 +143,25 @@ function HeatmapKeyBody({ compact, titled }: { compact: boolean; titled: boolean
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.excellent }}></span>
               <span className="text-secondary font-sans">{t.visual.excellent}</span>
-              <span className="text-secondary ml-auto font-mono text-xs">≥ 80%</span>
+              <span className="text-secondary ml-auto tabular-nums text-xs">≥ 80%</span>
             </div>
 
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.good }}></span>
               <span className="text-secondary font-sans">{t.visual.good}</span>
-              <span className="text-secondary ml-auto font-mono text-xs">60–79%</span>
+              <span className="text-secondary ml-auto tabular-nums text-xs">60–79%</span>
             </div>
 
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.low }}></span>
               <span className="text-secondary font-sans">{t.visual.low}</span>
-              <span className="text-secondary ml-auto font-mono text-xs">&lt; 60%</span>
+              <span className="text-secondary ml-auto tabular-nums text-xs">&lt; 60%</span>
             </div>
 
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-sm" style={{ background: ROOF_COLORS.blocked }}></span>
               <span className="text-secondary font-sans">{t.visual.blocked}</span>
-              <span className="text-secondary ml-auto font-mono text-xs">{t.heatmapLegend.blocked}</span>
+              <span className="text-secondary ml-auto tabular-nums text-xs">{t.heatmapLegend.blocked}</span>
             </div>
 
             {!compact && (

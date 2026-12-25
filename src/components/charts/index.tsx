@@ -28,7 +28,7 @@ export function Stat({ icon: Icon, title, value, note, tone = 'text-primary', te
         <Icon className={`w-5 h-5 shrink-0 ${tone}`} aria-hidden="true" />
         <span data-testid={testId} className={`min-w-0 text-lg font-bold tabular-nums break-words ${tone}`}>{value}</span>
       </div>
-      {note && <span className="text-[11px] text-muted leading-snug break-words">{note}</span>}
+      {note && <span className="text-xs text-muted leading-snug break-words">{note}</span>}
     </div>
   );
 }
@@ -41,7 +41,7 @@ export function ChartCard({ icon: Icon, title, note, tour, aside, children }: { 
           <Icon className="w-4 h-4 shrink-0 text-accent" aria-hidden="true" />
           <span className="break-words">{title}</span>
         </h3>
-        {note && <p className="text-[11px] text-muted leading-snug">{note}</p>}
+        {note && <p className="text-xs text-muted leading-snug">{note}</p>}
       </div>
       {aside && <div className="text-right">{aside}</div>}
       {children}
@@ -52,7 +52,7 @@ export function ChartCard({ icon: Icon, title, note, tour, aside, children }: { 
 /** What each colour in a chart stands for. */
 export function Legend({ items }: { items: { color: string; label: string }[] }) {
   return (
-    <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[11px] text-secondary">
+    <ul className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-xs text-secondary">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: item.color }} aria-hidden="true" />
@@ -131,7 +131,7 @@ export function Columns({ columns, ticks, height = 'h-28' }: { columns: Column[]
         <span className="absolute inset-x-0 h-px bg-slate-500 pointer-events-none" style={{ bottom: `${scale.zero}%` }} aria-hidden="true" />
       </div>
       {ticks && (
-        <div className="flex justify-between text-[11px] text-muted pt-1" aria-hidden="true">
+        <div className="flex justify-between text-xs text-muted pt-1" aria-hidden="true">
           <span>{ticks[0]}</span>
           <span>{ticks[1]}</span>
         </div>

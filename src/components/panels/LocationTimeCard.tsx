@@ -54,7 +54,7 @@ export function LocationPicker() {
         )}
       </select>
       {chosen && advanced && (
-        <div className="flex items-center justify-between gap-2 text-xs font-mono text-secondary">
+        <div className="flex items-center justify-between gap-2 text-xs tabular-nums text-secondary">
           <span className="flex items-center gap-1">
             <MapPin className="w-3 h-3 text-info" />
             {location.latitude.toFixed(4)}°, {location.longitude.toFixed(4)}°
@@ -118,33 +118,33 @@ export function CustomCoordinates() {
           <form onSubmit={handleApplyCoordinates} className="space-y-2">
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div>
-                <label className="text-xs text-secondary font-mono">{t.locationTime.latLabel}</label>
+                <label className="text-xs text-secondary tabular-nums">{t.locationTime.latLabel}</label>
                 <input
                   type="text"
                   value={manualLat}
                   onChange={(e) => setManualLat(e.target.value)}
-                  className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-sky-500"
+                  className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-sky-500"
                 />
               </div>
               <div>
-                <label className="text-xs text-secondary font-mono">{t.locationTime.lonLabel}</label>
+                <label className="text-xs text-secondary tabular-nums">{t.locationTime.lonLabel}</label>
                 <input
                   type="text"
                   value={manualLon}
                   onChange={(e) => setManualLon(e.target.value)}
-                  className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-sky-500"
+                  className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-sky-500"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs text-secondary font-mono">{t.locationTime.tzLabel}</label>
+              <label className="text-xs text-secondary tabular-nums">{t.locationTime.tzLabel}</label>
               <input
                 type="text"
                 value={manualTz}
                 onChange={(e) => setManualTz(e.target.value)}
                 placeholder={t.planner.expert.timezonePlaceholder}
-                className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-sky-500"
+                className="w-full mt-0.5 px-2.5 py-1.5 bg-bg border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-sky-500"
               />
             </div>
 

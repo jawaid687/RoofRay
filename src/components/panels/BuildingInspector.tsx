@@ -51,7 +51,7 @@ export function BuildingPicker({ error }: { error: string | null }) {
           {t.visual.obstacles} <strong className="text-primary">{building.roofObstacles.length}</strong>
         </p>
       )}
-      <p className="text-[11px] text-muted">{t.visual.samples}</p>
+      <p className="text-xs text-muted">{t.visual.samples}</p>
     </div>
   );
 }
@@ -79,7 +79,7 @@ export function BuildingDetails() {
             style={{ backgroundColor: building.color || '#55667b' }}
           />
           <h3 className="text-sm font-bold text-white tracking-tight">{building.name}</h3>
-          <span className="text-xs font-mono px-2 py-0.5 rounded bg-sky-500/10 text-info border border-sky-500/20">
+          <span className="text-xs tabular-nums px-2 py-0.5 rounded bg-sky-500/10 text-info border border-sky-500/20">
             {t.planner.buildingTypes[building.type] ?? building.type}
           </span>
         </div>
@@ -93,23 +93,23 @@ export function BuildingDetails() {
             <Building2 className="w-3.5 h-3.5 text-info" />
             {t.buildingInspector.dimensions}
           </span>
-          <span className="text-xs font-mono text-success/90 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+          <span className="text-xs tabular-nums text-success/90 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
             {t.buildingInspector.fixedGeometry}
           </span>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="p-2 rounded-lg bg-bg border border-default/80">
-            <div className="text-xs text-secondary uppercase font-mono">{t.buildingInspector.widthX}</div>
-            <div className="text-sm font-bold text-primary font-mono mt-0.5">{building.width} m</div>
+            <div className="text-xs text-secondary uppercase tabular-nums">{t.buildingInspector.widthX}</div>
+            <div className="text-sm font-bold text-primary tabular-nums mt-0.5">{building.width} m</div>
           </div>
           <div className="p-2 rounded-lg bg-bg border border-default/80">
-            <div className="text-xs text-secondary uppercase font-mono">{t.buildingInspector.lengthZ}</div>
-            <div className="text-sm font-bold text-primary font-mono mt-0.5">{building.length} m</div>
+            <div className="text-xs text-secondary uppercase tabular-nums">{t.buildingInspector.lengthZ}</div>
+            <div className="text-sm font-bold text-primary tabular-nums mt-0.5">{building.length} m</div>
           </div>
           <div className="p-2 rounded-lg bg-bg border border-default/80">
-            <div className="text-xs text-secondary uppercase font-mono">{t.buildingInspector.heightY}</div>
-            <div className="text-sm font-bold text-primary font-mono mt-0.5">{building.height} m</div>
+            <div className="text-xs text-secondary uppercase tabular-nums">{t.buildingInspector.heightY}</div>
+            <div className="text-sm font-bold text-primary tabular-nums mt-0.5">{building.height} m</div>
           </div>
         </div>
 
@@ -117,14 +117,14 @@ export function BuildingDetails() {
         <div className="pt-2 border-t border-default/80 flex items-center justify-between">
           <div>
             <div className="text-xs text-secondary">{t.buildingInspector.roofArea}</div>
-            <div className="text-sm font-bold text-primary font-mono">
+            <div className="text-sm font-bold text-primary tabular-nums">
               {roofAreaM2} m²
               <span className="text-xs text-secondary font-normal ml-1">
                 ({roofAreaSqFt.toLocaleString()} {t.planner.expert.sqFt})
               </span>
             </div>
           </div>
-          <div className="text-xs text-secondary font-mono text-right">
+          <div className="text-xs text-secondary tabular-nums text-right">
             {t.planner.expert.world}: [{building.position[0]}, {building.position[1]}, {building.position[2]}]
           </div>
         </div>
@@ -137,7 +137,7 @@ export function BuildingDetails() {
             <Box className="w-3.5 h-3.5 text-accent" />
             {t.buildingInspector.obstacles} ({building.roofObstacles.length})
           </span>
-          <span className="text-xs font-mono text-secondary">{t.buildingInspector.buffer05m}</span>
+          <span className="text-xs tabular-nums text-secondary">{t.buildingInspector.buffer05m}</span>
         </div>
 
         {/* Obstacle List */}
@@ -157,11 +157,11 @@ export function BuildingDetails() {
                     <CheckCircle2 className="w-3 h-3 text-success shrink-0" />
                     <span>{t.planner.obstacleNames[obs.id] ?? obs.name}</span>
                   </div>
-                  <div className="text-xs text-secondary font-mono mt-0.5 ml-4.5">
+                  <div className="text-xs text-secondary tabular-nums mt-0.5 ml-4.5">
                     {obs.width}m × {obs.length}m • {t.planner.expert.heightShort}: {obs.height}m
                   </div>
                 </div>
-                <span className="text-xs uppercase font-mono px-1.5 py-0.5 rounded bg-surface-2 text-secondary">
+                <span className="text-xs uppercase tabular-nums px-1.5 py-0.5 rounded bg-surface-2 text-secondary">
                   {t.buildingInspector.obstacleTypes[obs.type] || obs.type.replace('_', ' ')}
                 </span>
               </div>

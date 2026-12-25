@@ -235,7 +235,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
           <div className="p-3 border-t border-default/60 space-y-3 text-xs">
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="text-xs text-secondary font-mono block mb-1">
+                <label className="text-xs text-secondary tabular-nums block mb-1">
                   {t.financialSummary.electricityTariff} ({currency}/kWh)
                 </label>
                 <input
@@ -243,7 +243,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   step={currency === 'BDT' ? '0.1' : '0.005'}
                   value={activeTariff}
                   onChange={(e) => setCustomFinancials({ tariff: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-amber-400"
+                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
                   {t.financialSummary.flatTariffDesc}
@@ -251,7 +251,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
               </div>
 
               <div>
-                <label className="text-xs text-secondary font-mono block mb-1">
+                <label className="text-xs text-secondary tabular-nums block mb-1">
                   {t.financialSummary.costPerKW} ({currency})
                 </label>
                 <input
@@ -259,7 +259,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   step={currency === 'BDT' ? '1000' : '50'}
                   value={activeCostPerKW}
                   onChange={(e) => setCustomFinancials({ costPerKW: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-amber-400"
+                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
                   {currency === 'BDT' ? copy.costSourceBD : copy.costSourceGlobal}
@@ -267,7 +267,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
               </div>
 
               <div>
-                <label className="text-xs text-secondary font-mono block mb-1">
+                <label className="text-xs text-secondary tabular-nums block mb-1">
                   {t.financialSummary.basePermitFee} ({currency})
                 </label>
                 <input
@@ -275,7 +275,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   step={currency === 'BDT' ? '1000' : '100'}
                   value={activeBaseCost}
                   onChange={(e) => setCustomFinancials({ baseCost: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-amber-400"
+                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
                   {t.financialSummary.interconnectionFeeDesc}
@@ -283,7 +283,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
               </div>
 
               <div>
-                <label className="text-xs text-secondary font-mono block mb-1">
+                <label className="text-xs text-secondary tabular-nums block mb-1">
                   {t.financialSummary.exportCreditRate}
                 </label>
                 <input
@@ -293,7 +293,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   step="5"
                   value={Math.round(activeExportCreditRatio * 100)}
                   onChange={(e) => setCustomFinancials({ exportCreditRatio: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)) / 100 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-amber-400"
+                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
                   {isBangladeshGrid ? copy.exportSourceBD : copy.exportSourceGlobal}
@@ -301,7 +301,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
               </div>
 
               <div className="col-span-2 sm:col-span-1">
-                <label className="text-xs text-secondary font-mono block mb-1">
+                <label className="text-xs text-secondary tabular-nums block mb-1">
                   {t.financialSummary.gridEmissionFactor}
                 </label>
                 <input
@@ -309,7 +309,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   step="0.01"
                   value={activeEmissionFactor}
                   onChange={(e) => setCustomFinancials({ emissionFactor: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary font-mono text-xs focus:outline-none focus:border-emerald-400"
+                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-emerald-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
                   {environmental.gridEmissionFactorSource === CUSTOM_EMISSION_SOURCE

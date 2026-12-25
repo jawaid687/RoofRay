@@ -72,7 +72,7 @@ export function SunControlsToggle({ expanded, onToggle, className = '' }: { expa
       aria-controls="sun-controls"
       aria-label={t.viewportControls.noaaSunModel}
       title={t.viewportControls.noaaSunModel}
-      className={`shrink-0 h-11 px-3 rounded-xl glass-panel bg-surface-1/95 border border-default flex items-center gap-2 text-xs font-mono font-bold text-accent ${className}`}
+      className={`shrink-0 h-11 px-3 rounded-xl glass-panel bg-surface-1/95 border border-default flex items-center gap-2 text-xs tabular-nums font-bold text-accent ${className}`}
     >
       <Sun className="w-4 h-4" />
       <span>{formattedTime}</span>
@@ -152,7 +152,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
           <Sun className="w-3.5 h-3.5 text-accent" />
           <span className="font-semibold text-primary">{t.viewportControls.noaaSunModel}</span>
           <span
-            className={`font-mono px-2 py-0.5 rounded text-xs font-medium border transition-colors ${
+            className={`tabular-nums px-2 py-0.5 rounded text-xs font-medium border transition-colors ${
               isPlayingYear
                 ? 'bg-sky-500/20 text-info border-sky-400/40 shadow-sm'
                 : 'bg-surface-1/80 text-secondary border-strong/80'
@@ -161,7 +161,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
           >
             {formattedDate}
           </span>
-          <span className="font-mono text-accent font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-xs">
+          <span className="tabular-nums text-accent font-bold bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded text-xs">
             {sunState.formattedTime}
           </span>
           {hasBuilding && (
@@ -234,7 +234,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
         </div>
 
         {advanced && (
-          <div className="flex items-center gap-2.5 text-xs text-secondary font-mono">
+          <div className="flex items-center gap-2.5 text-xs text-secondary tabular-nums">
             <span title={vc.elevationTitle}>{t.viewportControls.elev}: {sunState.elevationDeg}°</span>
             <span title={vc.azimuthTitle}>{t.viewportControls.az}: {sunState.azimuthDeg}°</span>
           </div>
@@ -245,7 +245,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
 
       {/* Time Slider (00:00 to 24:00) */}
       <div className="flex items-center gap-2.5">
-        <span className="text-xs font-mono text-secondary w-8">00:00</span>
+        <span className="text-xs tabular-nums text-secondary w-8">00:00</span>
         <input
           type="range"
           min={0}
@@ -256,7 +256,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
           onChange={(e) => setTimeOfDay(parseFloat(e.target.value))}
           className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-amber-400 hover:accent-amber-300"
         />
-        <span className="text-xs font-mono text-secondary w-8 text-right">24:00</span>
+        <span className="text-xs tabular-nums text-secondary w-8 text-right">24:00</span>
       </div>
 
       {/* Date sweep: scrub the day of the year to watch the sun and roof shadows move */}
@@ -265,7 +265,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
       {/* Quick Sun Anchors & Scene Toggles */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-default/60">
         {/* Quick Astronomical Solar Anchors */}
-        <div className="flex items-center gap-1.5 text-xs font-mono">
+        <div className="flex items-center gap-1.5 text-xs tabular-nums">
           {sunState.sunrise && (
             <button
               onClick={handleJumpSunrise}
@@ -321,7 +321,7 @@ export function SunControlsBody({ onMinimize }: { onMinimize?: () => void }) {
             aria-label={vc.toggleHeatmapMode}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${heatmapMode === 'live' ? 'bg-emerald-400' : 'bg-accent'}`} />
-            <span className="text-xs font-mono">{heatmapModeLabel}</span>
+            <span className="text-xs tabular-nums">{heatmapModeLabel}</span>
           </button>
 
           {/* Dynamic Shadows Toggle */}
@@ -389,7 +389,7 @@ function DateSweepRow() {
 
   return (
     <div className="flex items-center gap-2.5">
-      <span className="text-xs font-mono text-secondary w-8 whitespace-nowrap">{monthLabel(0)}</span>
+      <span className="text-xs tabular-nums text-secondary w-8 whitespace-nowrap">{monthLabel(0)}</span>
       <input
         type="range"
         min={1}
@@ -404,7 +404,7 @@ function DateSweepRow() {
         title={t.panelYield.dateSweepHint}
         className="w-full h-1.5 bg-surface-2 rounded-lg appearance-none cursor-pointer accent-sky-400 hover:accent-sky-300"
       />
-      <span className="text-xs font-mono text-secondary w-8 text-right whitespace-nowrap">{monthLabel(11)}</span>
+      <span className="text-xs tabular-nums text-secondary w-8 text-right whitespace-nowrap">{monthLabel(11)}</span>
     </div>
   );
 }
