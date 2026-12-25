@@ -1,43 +1,27 @@
-import { useEffect, useRef } from 'react';
 import { useLanguage } from '../../i18n/useLanguage';
 import { clockLabel } from '../content/clockLabel';
 import { useSiteCopy } from '../content/useSiteCopy';
-import { prefersStill } from '../motion';
 import { useSunClock, type Season } from '../sunClock';
 
 /** The day as a marble band. Dragging the sun moves the time everywhere on the page. */
-export function SunTrack({ intro = false }: { intro?: boolean }) {
-  const { moment, setMinutes, setSeason } = useSunClock();
+export function SunTrack({ plays = false }: { /** The day runs by itself on this page, so it can be paused. */ plays?: boolean }) {
+  const { moment, playing, setPlaying, setMinutes, setSeason } = useSunClock();
   const language = useLanguage((s) => s.language);
   const t = useSiteCopy().sun;
-  const touched = useRef(false);
-
-  // The page's one entrance: the morning passes and stops in mid-afternoon.
-  useEffect(() => {
-    if (!intro || prefersStill()) return;
-    const [from, to, length] = [useSunClock.getState().moment.sunrise + 40, 14 * 60 + 30, 2800];
-    let frame = 0;
-    let began = 0;
-    const step = (now: number) => {
-      began ||= now;
-      if (touched.current) return;
-      const p = Math.min(1, (now - began) / length);
-      setMinutes(Math.round(from + (to - from) * (1 - (1 - p) ** 4)));
-      if (p < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [intro, setMinutes]);
-
   const time = clockLabel(moment.minutes, language);
   // Whole five-minute steps, so that every stop on the band is a time people would say.
   const [first, last] = [Math.ceil(moment.sunrise / 5) * 5, Math.floor(moment.sunset / 5) * 5];
   const share = (m: number) => ((m - first) / (last - first)) * 100;
   const hours = [6, 8, 10, 12, 14, 16, 18].map((h) => h * 60).filter((m) => m > moment.sunrise + 20 && m < moment.sunset - 20);
-  const stop = () => (touched.current = true);
+  const stop = () => plays && setPlaying(false);
 
   return (
-    <div className="suntrack">
+    <div className={plays ? 'suntrack suntrack-plays' : 'suntrack'}>
+      {plays && (
+        <button type="button" className="suntrack-play" aria-label={playing ? t.pause : t.play} onClick={() => setPlaying(!playing)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d={playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 3.5v17L20.5 12z'} /></svg>
+        </button>
+      )}
       <p className="suntrack-now" aria-hidden="true">
         <b>{time}</b>
         <span>{t.lit.replace('{percent}', String(moment.litPercent))}</span>
@@ -50,7 +34,6 @@ export function SunTrack({ intro = false }: { intro?: boolean }) {
           step={5}
           value={moment.minutes}
           onPointerDown={stop}
-          onKeyDown={stop}
           onChange={(e) => { stop(); setMinutes(Number(e.target.value)); }}
           aria-label={t.label}
           aria-valuetext={`${time}. ${t.lit.replace('{percent}', String(moment.litPercent))}`}

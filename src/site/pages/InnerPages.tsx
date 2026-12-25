@@ -18,12 +18,12 @@ interface PageHeadProps { title: string; description: string; lead: string; shap
 function PageHead({ title, description, lead, shape, still }: PageHeadProps) {
   usePageTitle(`${title} · RoofRay`, description);
   return (
-    <header className={`pagehead pagehead-${shape}`}>
+    <header className={`pagehead pagehead-${still ? shape : 'live'}`}>
       <div>
         <h1 tabIndex={-1}>{title}</h1>
         <p><Rich text={lead} /></p>
       </div>
-      <Opening shape={shape} still={still}>{!still && <ModelView view="above" />}</Opening>
+      {still ? <Opening shape={shape} still={still} /> : <div className="pagehead-scene"><ModelView view="above" /></div>}
     </header>
   );
 }

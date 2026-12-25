@@ -344,3 +344,13 @@ The owner asked for no eye-catching empty space and a layout inspired by a devel
   a new way; the other twelve along their rows, facing the same way.
 - A saved project now records where its building stands (`layout.site`). When that no longer matches, or a house
   plan has no record, the panels are kept and the layout opens as outdated. Moving a building later needs no more.
+
+## Front page plays by default (2026-12-26, `ui-tweaks`)
+The owner asked for the animation to play as soon as someone arrives, no circles or triangles around it, and less
+empty space at the sides.
+
+- The scene fills the first screen and shows the whole colony. The day loops, December then June, while it is in view.
+- Decided without asking: it also plays when the system asks for reduced motion, because only light and shade move.
+  The camera stays still for those visitors, and there is a pause button.
+- The two doors are full-width pictures, the spots section has a ranking of every open spot, the limits stand in three
+  columns, and the closing sun has the colony's skyline. How it works lost its triangle; other inner pages keep theirs.

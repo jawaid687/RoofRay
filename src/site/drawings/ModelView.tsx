@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useState, type ReactNode } from 'react';
 import { useSiteCopy } from '../content/useSiteCopy';
 import { prefersStill } from '../motion';
-import type { View } from './RoofModel';
+import type { Note, View } from './RoofModel';
 import { SitePlan } from './SitePlan';
 
 const RoofModel = lazy(() => import('./RoofModel'));
@@ -27,7 +27,7 @@ class PlanOnError extends Component<{ plan: ReactNode; children: ReactNode }, { 
 }
 
 /** The neighbourhood in 3D, or its plan with the same shadows where 3D cannot run. */
-export function ModelView({ view }: { view?: View }) {
+export function ModelView({ view, aside, notes }: { view?: View; aside?: boolean; notes?: Note[] }) {
   const [webgl] = useState(hasWebGL);
   const label = useSiteCopy().home.modelLabel;
   const plan = <div className="model-plan"><SitePlan label={label} /></div>;
@@ -35,7 +35,7 @@ export function ModelView({ view }: { view?: View }) {
   return (
     <PlanOnError plan={plan}>
       <Suspense fallback={plan}>
-        <RoofModel still={prefersStill()} label={label} view={view} />
+        <RoofModel still={prefersStill()} label={label} view={view} aside={aside} notes={notes} />
       </Suspense>
     </PlanOnError>
   );

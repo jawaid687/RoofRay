@@ -9,13 +9,13 @@ interface PageText { title: string; description: string; lead: string }
 
 export interface SiteCopy {
   nav: { label: string; skip: string; home: string; how: string; installers: string; accuracy: string; docs: string; about: string; privacy: string; open: string; menu: string; close: string; language: string; languageLabel: string };
-  sun: { label: string; season: string; december: string; june: string; lit: string };
+  sun: { play: string; pause: string; label: string; season: string; december: string; june: string; lit: string };
   plan: { hint: string; blocked: string; spot: string };
   arches: { months: string[]; caption: string };
   home: {
-    title: string; description: string; heading: string; lead: string; open: string; tour: string; sample: string; modelLabel: string;
+    title: string; description: string; heading: string; lead: string; open: string; tour: string; sample: string; modelLabel: string; notes: { roof: string; tower: string };
     shade: { heading: string; text: string; december: string; june: string; planLabel: string; roofLabel: string; planCaption: string; roofCaption: string };
-    spots: { heading: string; text: string; show: string; hide: string; label: string; low: string; high: string; blocked: string };
+    spots: { heading: string; text: string; show: string; hide: string; label: string; low: string; high: string; blocked: string; rank: string; rankLabel: string };
     answer: { statement: string; terms: string };
     doors: { heading: string; owner: Section & { link: string }; installer: Section & { link: string } };
     limits: { heading: string; items: Section[]; link: string };
@@ -33,7 +33,7 @@ export interface SiteCopy {
 
 const en: SiteCopy = {
   nav: { label: 'Main', skip: 'Skip to the content', home: 'RoofRay home', how: 'How it works', installers: 'For installers', accuracy: 'Accuracy', docs: 'Docs', about: 'About', privacy: 'Privacy', open: 'Open the planner', menu: 'Menu', close: 'Close', language: 'বাংলা', languageLabel: 'Read this site in Bangla' },
-  sun: { label: 'Time of day in Dhaka', season: 'Day of the year', december: '21 December', june: '21 June', lit: '{percent}% of the roof in sun' },
+  sun: { play: 'Play the day', pause: 'Pause the day', label: 'Time of day in Dhaka', season: 'Day of the year', december: '21 December', june: '21 June', lit: '{percent}% of the roof in sun' },
   plan: { hint: 'Point at a spot to see what it earns.', blocked: 'Equipment, or the space kept clear around it.', spot: 'This spot gets {share}% of the sun of the best spot.' },
   arches: { months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], caption: 'Estimated kWh each month. The white line is the {use} kWh this building is assumed to use.' },
   home: {
@@ -44,7 +44,8 @@ const en: SiteCopy = {
     open: 'Open the planner',
     tour: 'Take the guided tour',
     sample: 'Drag the sun to change the time of day.',
-    modelLabel: 'A 3D model of the eight larger sample buildings, in Dhaka. The middle roof carries solar panels and shows which parts are in sun at the chosen time.',
+    notes: { roof: '{panels} panels here make about {annual} kWh a year.', tower: 'This tower stands 16 metres higher. Its shadow crosses the roof.' },
+    modelLabel: 'A 3D model of the sample neighbourhood, in Dhaka. The middle roof carries solar panels and shows which parts are in sun at the chosen time.',
     shade: {
       heading: 'At noon in December, {decemberNoon}% of this roof is in the sun.',
       text: 'The tower to the south stands 16 metres higher, and the winter sun is low. In June the shadow falls short and {juneNoon}% of the roof is lit. Roof area alone would never tell you that.',
@@ -64,6 +65,8 @@ const en: SiteCopy = {
       low: 'Least sun',
       high: 'Most sun',
       blocked: 'Blocked',
+      rank: 'Every open spot on the roof, from least to most sun. The dark ones are under panels.',
+      rankLabel: 'Bars for every open spot on the sample roof, from least to most yearly sun. The spots under panels are mostly the sunny ones.',
     },
     answer: {
       statement: 'On the example roof, **{panels} panels** make about **{annual} kWh** a year. They cost about **{cost}** and pay for themselves in about **{payback} years**.',
@@ -204,7 +207,7 @@ const en: SiteCopy = {
 
 const bn: SiteCopy = {
   nav: { label: 'প্রধান', skip: 'মূল লেখায় যান', home: 'RoofRay-এর প্রথম পাতা', how: 'যেভাবে কাজ করে', installers: 'ইনস্টলারদের জন্য', accuracy: 'নির্ভুলতা', docs: 'সহায়িকা', about: 'পরিচিতি', privacy: 'গোপনীয়তা', open: 'প্ল্যানার খুলুন', menu: 'মেনু', close: 'বন্ধ করুন', language: 'English', languageLabel: 'এই সাইট ইংরেজিতে পড়ুন' },
-  sun: { label: 'ঢাকায় দিনের সময়', season: 'বছরের দিন', december: '২১ ডিসেম্বর', june: '২১ জুন', lit: 'ছাদের {percent}% অংশে রোদ' },
+  sun: { play: 'দিন চালু করুন', pause: 'দিন থামান', label: 'ঢাকায় দিনের সময়', season: 'বছরের দিন', december: '২১ ডিসেম্বর', june: '২১ জুন', lit: 'ছাদের {percent}% অংশে রোদ' },
   plan: { hint: 'কোন জায়গায় কত রোদ, দেখতে সেখানে নির্দেশ করুন।', blocked: 'যন্ত্রপাতি, অথবা তার চারপাশে খালি রাখা জায়গা।', spot: 'সেরা জায়গার তুলনায় এখানে {share}% রোদ পড়ে।' },
   arches: { months: ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'], caption: 'প্রতি মাসে আনুমানিক কত kWh। সাদা দাগটি এই ভবনের ধরে নেওয়া মাসিক ব্যবহার, {use} kWh।' },
   home: {
@@ -215,7 +218,8 @@ const bn: SiteCopy = {
     open: 'প্ল্যানার খুলুন',
     tour: 'গাইড দেখে শুরু করুন',
     sample: 'সূর্য টেনে দিনের সময় বদলান।',
-    modelLabel: 'ঢাকায় আটটি বড় নমুনা ভবনের ৩ডি মডেল। মাঝের ছাদে সোলার প্যানেল আছে, আর বাছাই করা সময়ে কোন অংশে রোদ তা দেখা যায়।',
+    notes: { roof: 'এখানে {panels}টি প্যানেল থেকে বছরে প্রায় {annual} kWh বিদ্যুৎ।', tower: 'এই ভবনটি ১৬ মিটার বেশি উঁচু। এর ছায়া ছাদের উপর দিয়ে যায়।' },
+    modelLabel: 'ঢাকায় নমুনা পাড়ার ৩ডি মডেল। মাঝের ছাদে সোলার প্যানেল আছে, আর বাছাই করা সময়ে কোন অংশে রোদ তা দেখা যায়।',
     shade: {
       heading: 'ডিসেম্বরের দুপুর ১২টায় এই ছাদের {decemberNoon}% অংশে রোদ থাকে।',
       text: 'দক্ষিণের উঁচু ভবনটি ১৬ মিটার বেশি উঁচু, আর শীতের সূর্য থাকে নিচুতে। জুনে সেই ছায়া ছাদ পর্যন্ত পৌঁছায় না, তখন ছাদের {juneNoon}% অংশে রোদ। শুধু ছাদের মাপ দেখে এটা বোঝা যায় না।',
@@ -235,6 +239,8 @@ const bn: SiteCopy = {
       low: 'সবচেয়ে কম রোদ',
       high: 'সবচেয়ে বেশি রোদ',
       blocked: 'বসানো যাবে না',
+      rank: 'ছাদের প্রতিটি খোলা জায়গা, সবচেয়ে কম থেকে সবচেয়ে বেশি রোদ। গাঢ় দাগগুলোর উপর প্যানেল আছে।',
+      rankLabel: 'নমুনা ছাদের প্রতিটি খোলা জায়গার দাগ, বছরে সবচেয়ে কম থেকে সবচেয়ে বেশি রোদ। প্যানেলের নিচের জায়গাগুলোর বেশির ভাগেই রোদ বেশি।',
     },
     answer: {
       statement: 'নমুনা ছাদে **{panels}টি প্যানেল** থেকে বছরে প্রায় **{annual} kWh** বিদ্যুৎ। খরচ প্রায় **{cost}**, আর তা উঠে আসে প্রায় **{payback} বছরে**।',
