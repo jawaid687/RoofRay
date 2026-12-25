@@ -105,7 +105,7 @@ A 3.5rem header, the 3D view beside a side panel; a bottom sheet on portrait scr
 
 ## Elevation & Depth
 
-Borders first; one soft shadow on floating panels and on the sliding tab highlight.
+Borders first; one soft shadow on floating panels.
 
 ## Shapes
 
@@ -113,7 +113,7 @@ Borders first; one soft shadow on floating panels and on the sliding tab highlig
 
 ## Components
 
-- **Tabs**: a highlight slides to the selected tab (500ms, ease-out); tabs lift 2px on hover.
+- **Tabs**: plain labels; a 2px sage underline slides to the selected tab (500ms, ease-out).
 - **Panel content**: rows slide in on tab change; off for reduced motion.
 - **Monthly bill**: two ruled lines, both marked estimate, with the rate and exclusions stated.
 - **Buttons**: primary filled sage, secondary bordered, ghost; 44px on touch.

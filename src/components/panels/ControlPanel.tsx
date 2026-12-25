@@ -101,7 +101,7 @@ export function ControlPanel({ variant = 'side' }: { variant?: 'side' | 'sheet' 
         onChange={handleTabChange}
         label={t.app.workspaceTabs}
         idPrefix={TAB_PREFIX}
-        className={`flex border-b border-default bg-bg p-1.5 gap-1 shrink-0 overflow-x-auto max-sm:[&>button]:px-1 max-sm:[&_svg]:hidden ${
+        className={`flex border-b border-default px-1.5 gap-1 shrink-0 overflow-x-auto max-sm:[&>button]:px-1 max-sm:[&_svg]:hidden ${
           tabItems.length > 4 ? '[&_svg]:hidden [&>button]:px-1' : ''
         }`}
       />

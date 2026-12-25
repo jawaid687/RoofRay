@@ -59,7 +59,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, idPrefix
       {thumb && (
         <span
           aria-hidden="true"
-          className="absolute left-0 top-1.5 bottom-1.5 rounded-lg bg-surface-1 shadow-sm ring-1 ring-inset ring-accent/40 transition-[transform,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          className="absolute left-0 bottom-0 h-0.5 rounded-full bg-accent transition-[transform,width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
           style={{ width: thumb.width, transform: `translateX(${thumb.left}px)` }}
         />
       )}
@@ -78,7 +78,7 @@ export function Tabs<T extends string>({ items, value, onChange, label, idPrefix
             aria-controls={tabPanelId(idPrefix)}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
-            className={`relative flex-1 py-1.5 px-2 max-lg:min-h-11 rounded-lg text-xs flex items-center justify-center gap-1.5 transition-[color,transform] hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+            className={`flex-1 py-3 px-2 max-lg:min-h-11 text-xs flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
               selected ? 'text-accent font-semibold' : 'text-secondary hover:text-primary font-medium'
             }`}
           >
