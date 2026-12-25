@@ -26,7 +26,7 @@ export function LocationPicker() {
   // The list shows the place name alone: "San Francisco, CA" reads as "San Francisco".
   const option = (c: (typeof CITY_PRESETS)[number]) => (
     <option key={c.id} value={c.id}>
-      {c.name.split(',')[0]}
+      {t.locationTime.cityNames[c.id] ?? c.name.split(',')[0]}
     </option>
   );
 

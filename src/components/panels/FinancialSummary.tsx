@@ -223,7 +223,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
 
       <p className="text-xs text-muted text-center">
         {visual.notBill}
-        {` · ${environmental.annualCO2ReductionTonnes.toFixed(1)} t ${visual.titles.co2}`}
+        {` · ${environmental.annualCO2ReductionKg.toLocaleString('en-US')} kg ${visual.titles.co2}`}
       </p>
 
       {advanced && (

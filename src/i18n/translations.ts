@@ -174,6 +174,7 @@ export interface TranslationSchema {
     rationaleTab: string;
     aiAdvisorTab: string;
     skipToPlanner: string;
+    documentTitle: string;
     sceneLabel: string;
     workspaceTabs: string;
     uiModeLabel: string;
@@ -214,6 +215,7 @@ export interface TranslationSchema {
     assumptionsDesc: string;
   };
   locationTime: {
+    cityNames: Record<string, string>;
     title: string;
     cityPreset: string;
     dateTime: string;
@@ -1522,6 +1524,7 @@ export const translations: Record<Language, TranslationSchema> = {
       analyticsTab: 'Economics',
       rationaleTab: 'Why Plan',
       aiAdvisorTab: 'Solar Buddy',
+      documentTitle: 'RoofRay — AI-Powered 3D Solar Rooftop Planning & Recommendation Platform',
       skipToPlanner: 'Skip to planner',
       sceneLabel: '3D view of the sample buildings and their roofs',
       workspaceTabs: 'Workspace sections',
@@ -1562,6 +1565,7 @@ export const translations: Record<Language, TranslationSchema> = {
       assumptionsDesc: 'Calculations utilize deterministic 3D raycasting, NOAA solar position ephemeris, and regional tariff models. All projections represent clear-sky or weather-informed estimates.',
     },
     locationTime: {
+      cityNames: { sf: 'San Francisco', dhaka: 'Dhaka', chattogram: 'Chattogram', sylhet: 'Sylhet', rajshahi: 'Rajshahi', khulna: 'Khulna', barishal: 'Barishal', rangpur: 'Rangpur', mymensingh: 'Mymensingh', phx: 'Phoenix', nyc: 'New York', lon: 'London', syd: 'Sydney', equator: 'Quito (Equator)', cancer: 'Tropic of Cancer Marker', tromso: 'Tromsø' },
       title: 'Astronomical Location & Time',
       cityPreset: 'City Selection',
       dateTime: 'Date & Time',
@@ -2990,6 +2994,7 @@ export const translations: Record<Language, TranslationSchema> = {
       analyticsTab: 'অর্থনীতি',
       rationaleTab: 'কেন এই পরিকল্পনা',
       aiAdvisorTab: 'সোলার বন্ধু',
+      documentTitle: 'RoofRay — ছাদের সৌর বিদ্যুৎ পরিকল্পনা (৩ডি)',
       skipToPlanner: 'প্ল্যানারে যান',
       sceneLabel: 'নমুনা ভবন ও ছাদের ৩ডি দৃশ্য',
       workspaceTabs: 'কাজের বিভাগ',
@@ -3030,6 +3035,7 @@ export const translations: Record<Language, TranslationSchema> = {
       assumptionsDesc: 'গণনাগুলো গাণিতিক ৩ডি রে-কাস্টিং, নোয়া (NOAA) সৌর অবস্থান এবং আঞ্চলিক ট্যারিফ মডেল ব্যবহার করে। সমস্ত প্রাক্কলন বাস্তবসম্মত পরিষ্কার আকাশ বা আবহাওয়া-ভিত্তিক অনুমান।',
     },
     locationTime: {
+      cityNames: { sf: 'সান ফ্রান্সিসকো', dhaka: 'ঢাকা', chattogram: 'চট্টগ্রাম', sylhet: 'সিলেট', rajshahi: 'রাজশাহী', khulna: 'খুলনা', barishal: 'বরিশাল', rangpur: 'রংপুর', mymensingh: 'ময়মনসিংহ', phx: 'ফিনিক্স', nyc: 'নিউ ইয়র্ক', lon: 'লন্ডন', syd: 'সিডনি', equator: 'কিটো (বিষুবরেখা)', cancer: 'কর্কটক্রান্তি চিহ্ন', tromso: 'ট্রমসো' },
       title: 'জ্যোতির্বিজ্ঞান অবস্থান ও সময়',
       cityPreset: 'শহর নির্বাচন',
       dateTime: 'তারিখ ও সময়',

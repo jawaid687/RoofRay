@@ -90,7 +90,7 @@ export function Header() {
             aria-label={t.nav.exportReport}
           >
             <FileText className="w-4 h-4 text-info" />
-            <span className="hidden 2xl:inline">{t.nav.exportReport}</span>
+            <span className="hidden xl:inline">{t.nav.exportReport}</span>
           </button>
 
           {/* Documentation Button */}
