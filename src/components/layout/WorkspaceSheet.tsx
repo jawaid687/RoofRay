@@ -77,6 +77,20 @@ export function WorkspaceSheet({ layout }: { layout: WorkspaceLayout }) {
     setSnap(tourSheet);
   }, [tourSheet]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // A chat needs the height: Solar Buddy opens the sheet fully, and leaving it puts the sheet back.
+  // The guide and the demo set their own heights, so they are left alone.
+  const beforeChat = useRef<SheetSnap | null>(null);
+  useEffect(() => {
+    if (!isSheet || demoShowing || tourSheet) return;
+    if (activeTab === 'advisor') {
+      beforeChat.current ??= snap;
+      setSnap('full');
+    } else if (beforeChat.current) {
+      setSnap(beforeChat.current);
+      beforeChat.current = null;
+    }
+  }, [activeTab, isSheet]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const tabLabel: Record<string, string> = {
     planner: t.app.plannerTab,
     manual: t.app.manualTab,
