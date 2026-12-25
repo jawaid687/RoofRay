@@ -45,7 +45,7 @@ export function StartCard({ viewport = null, placement = 'canvas' }: { viewport?
 
   if (!isOpen || isDemoShowing) return null;
 
-  const showPage = isWide || isExpanded;
+  const showPage = isExpanded;
 
   const copy = t.onboarding;
   const { key, plannerStep: plannerKey, Icon } = PAGES[index];
@@ -210,7 +210,7 @@ export function StartCard({ viewport = null, placement = 'canvas' }: { viewport?
 
       <div className="shrink-0 border-t border-default px-4 py-2.5 max-lg:px-3 max-lg:py-1.5 lg:px-5 space-y-2">
         {isWide && showPage && pager}
-        {!isWide && (
+        {(!isWide || !showPage) && (
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"

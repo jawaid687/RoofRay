@@ -177,6 +177,9 @@ export const CITY_PRESETS: readonly CityPreset[] = [
   },
 ] as const;
 
+/** Where the app and the guided demo open: the product is for owners in Bangladesh. */
+export const DEFAULT_CITY: CityPreset = CITY_PRESETS.find((c) => c.id === 'dhaka')!;
+
 export const SIMULATION_ASSUMPTIONS = {
   // Scene Orientation (FR-1.4, FR-4.1)
   // Scene convention: North = -Z, East = +X, Up = +Y

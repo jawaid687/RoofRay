@@ -49,6 +49,7 @@ import { runStreetLayoutTests } from '../../tests/streetLayout.test';
 import { runAssetPipelineTests } from '../../tests/assetPipeline.test';
 import { runBuildingLayoutTests } from '../../tests/buildingLayout.test';
 import { runPublicClaimsTests } from '../../tests/publicClaims.test';
+import { runDemoDefaultsTests } from '../../tests/demoDefaults.test';
 import { runTouchInteractionTests } from '../../tests/touchInteraction.test';
 import { runYieldAccuracyAuditTests } from '../../tests/yieldAccuracyAudit.test';
 import { runProjectPersistenceTests } from '../../tests/projectPersistence.test';
@@ -233,6 +234,11 @@ async function runUnitTests() {
 
   const claimResults = await runPublicClaimsTests();
   if (claimResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const demoDefaultResults = await runDemoDefaultsTests();
+  if (demoDefaultResults.failed > 0) {
     process.exit(1);
   }
 

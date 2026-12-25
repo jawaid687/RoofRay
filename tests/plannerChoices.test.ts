@@ -42,7 +42,7 @@ export function runPlannerChoiceTests() {
   assert(!/°/.test(blankPlace) && !/\d+m ×/.test(blankBuilding), 'Lists show names only');
   assert(/>Dhaka</.test(blankPlace) && />San Francisco</.test(blankPlace), 'Locations are plain place names');
   const blankFlow = render(SimpleFlow);
-  assert(blankFlow.includes('Choose a location and a building') && !blankFlow.includes('planner-consumption'), 'Before choosing, the page says what to choose');
+  assert(blankFlow.includes('Choose a building to start') && !blankFlow.includes('planner-consumption'), 'Before choosing, the page says what to choose');
 
   usePlanChoices.getState().choose('location');
   usePlanChoices.getState().choose('building');

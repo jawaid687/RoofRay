@@ -21,7 +21,8 @@ import {
 } from '../types';
 import { INITIAL_BUILDINGS } from '../data/buildings';
 import { PANEL_TYPES } from '../data/panelTypes';
-import { CITY_PRESETS, SIMULATION_ASSUMPTIONS } from '../config/assumptions';
+import { CITY_PRESETS, DEFAULT_CITY, SIMULATION_ASSUMPTIONS } from '../config/assumptions';
+import { useGuidanceStore } from './useGuidanceStore';
 import { generateRoofGrid } from '../simulation/roofGrid';
 import { calculateLiveShading } from '../simulation/shadowRaycaster';
 import { runOptimization } from '../optimization/optimizationEngine';
@@ -350,16 +351,16 @@ let globalFinancialConfig: {
   customExportCreditRatio: number | null;
   location: { latitude: number; longitude: number; timezone: string };
 } = {
-  currency: 'USD',
+  currency: 'BDT',
   customTariff: null,
   customCostPerKW: null,
   customBaseCost: null,
   customEmissionFactor: null,
   customExportCreditRatio: null,
   location: {
-    latitude: 37.7749,
-    longitude: -122.4194,
-    timezone: 'America/Los_Angeles',
+    latitude: DEFAULT_CITY.latitude,
+    longitude: DEFAULT_CITY.longitude,
+    timezone: DEFAULT_CITY.timezone,
   },
 };
 
@@ -526,13 +527,13 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     }
   }
 
-  // Default geographical location: San Francisco, CA
+  // Default geographical location
   const initialLocation: LocationState = {
-    city: CITY_PRESETS[0].name,
-    country: CITY_PRESETS[0].country,
-    latitude: CITY_PRESETS[0].latitude,
-    longitude: CITY_PRESETS[0].longitude,
-    timezone: CITY_PRESETS[0].timezone,
+    city: DEFAULT_CITY.name,
+    country: DEFAULT_CITY.country,
+    latitude: DEFAULT_CITY.latitude,
+    longitude: DEFAULT_CITY.longitude,
+    timezone: DEFAULT_CITY.timezone,
     northOffsetDeg: SIMULATION_ASSUMPTIONS.sceneNorthOffsetDeg,
   };
 
@@ -649,7 +650,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     demoStep: 0,
 
     // Financial & Currency state
-    currency: 'USD',
+    currency: 'BDT',
     customElectricityTariff: null,
     customCostPerKW: null,
     customBaseCost: null,
@@ -2259,6 +2260,9 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       clearDemoSchedule();
       // Save the user's latest edit before the demo changes the project (it is backed up next).
       getProjectPersistence()?.flush();
+      // The demo tells one story wherever the person was: a Dhaka roof, in taka.
+      if (get().location.city !== DEFAULT_CITY.name) get().setCityPreset(DEFAULT_CITY.id);
+      get().setCurrency('BDT');
       const state = get();
       const targetBldg = state.getSelectedBuilding() || state.buildings[0];
       if (state.selectedBuildingId !== targetBldg.id) {
@@ -2308,6 +2312,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
       later(() => {
         demoTimeouts = [];
+        // End on the answer an owner came for: savings and payback.
+        useGuidanceStore.getState().setActiveSectionTab('analytics');
         set({
           demoStep: 6,
           isDemoPlaying: false,

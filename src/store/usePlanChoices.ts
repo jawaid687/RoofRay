@@ -1,6 +1,6 @@
 /**
- * Whether the person has picked a location and a building themselves. The engine always holds a
- * default of each so it can draw the scene; the Planner stays blank until they are chosen.
+ * Whether a location and a building are settled. The app opens on Dhaka, so the location counts as
+ * chosen from the start; the building stays blank until the person picks one.
  * A UI preference, kept apart from project data.
  */
 import { create } from 'zustand';
@@ -12,9 +12,9 @@ type Kind = 'location' | 'building';
 function read(): Record<Kind, boolean> {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    return { location: saved.location === true, building: saved.building === true };
+    return { location: true, building: saved.building === true };
   } catch {
-    return { location: false, building: false };
+    return { location: true, building: false };
   }
 }
 
@@ -33,6 +33,11 @@ export const usePlanChoices = create<Record<Kind, boolean> & { choose: (kind: Ki
 
 // Links, the demo and the 3D view choose too.
 useSolarStore.subscribe((state, previous) => {
+  // The demo plans for the person, so both pickers fill as it starts.
+  if (state.isDemoPlaying && !previous.isDemoPlaying) {
+    usePlanChoices.getState().choose('location');
+    usePlanChoices.getState().choose('building');
+  }
   if (state.selectedBuildingId && state.selectedBuildingId !== previous.selectedBuildingId) usePlanChoices.getState().choose('building');
   if (state.location.city !== previous.location.city) usePlanChoices.getState().choose('location');
 });
