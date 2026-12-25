@@ -25,7 +25,7 @@ export function runUiCleanlinessAndIconsTests() {
   const rootDir = path.resolve(__dirname, '..');
   const srcDir = path.resolve(rootDir, 'src');
   const componentsDir = path.resolve(srcDir, 'components');
-  const pagesDir = path.resolve(srcDir, 'pages');
+  const siteDir = path.resolve(srcDir, 'site');
 
   // Regex matching non-ASCII emoji ranges
   const emojiPattern = /[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E6}-\u{1F1FF}]/u;
@@ -69,7 +69,7 @@ export function runUiCleanlinessAndIconsTests() {
     return fileList;
   }
 
-  const componentFiles = [...scanFiles(componentsDir), ...scanFiles(pagesDir)];
+  const componentFiles = [...scanFiles(componentsDir), ...scanFiles(siteDir)];
   const filesWithEmojis: string[] = [];
 
   for (const filePath of componentFiles) {
