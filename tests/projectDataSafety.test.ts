@@ -644,6 +644,117 @@ export async function runProjectDataSafetyTests() {
       'Saved plans: another tab\'s newer project is never written over');
     session.stop();
   }
+  // Coming back to a building brings back its plan; it never opens on an empty roof while one is kept.
+  {
+    const open = (s: MemoryStorage) => {
+      reload();
+      useBuildingSwitch.getState().cancel();
+      return initProjectPersistence(useSolarStore, { storage: s, timers, debounceMs: 500, page: null, tabSync: null });
+    };
+    const settled = async () => {
+      while (st().analysisStatus === 'analyzing') await new Promise((done) => setTimeout(done, 5));
+    };
+    const go = async (id: string) => {
+      useBuildingSwitch.getState().request(id);
+      if (useBuildingSwitch.getState().pending) useBuildingSwitch.getState().confirm();
+      await settled();
+      timers.runAll();
+    };
+    const source = INITIAL_BUILDINGS[2].id;
+    const other = INITIAL_BUILDINGS[0].id;
+    const doc = JSON.parse(savedText);
+    const kwhOf = (raw: string) => JSON.parse(raw).demand.monthlyConsumptionKWh;
+
+    const s = new MemoryStorage();
+    s.setItem(PROJECT_STORAGE_KEY, savedText);
+    const session = open(s);
+    await go(other);
+    assert(st().selectedBuildingId === other && st().placedPanels.length === 0, 'Return: a building without a plan opens empty');
+    await go(source);
+    assert(st().selectedBuildingId === source && st().placedPanels.length === savedCount && st().monthlyConsumptionKWh === 1234,
+      'Return: choosing the first building again brings back its plan', `${st().placedPanels.length} panels`);
+    assert(st().placedPanels.every((p) => p.annualKWh !== undefined), 'Return: its panels have their yearly figures');
+    assert(session.savedPlans().length === 0 && readProjectBackups(s).length === 0, 'Return: an open plan is not listed again as an old copy');
+    st().setMonthlyConsumption(1500);
+    await go(other);
+    await go(source);
+    assert(st().monthlyConsumptionKWh === 1500 && session.savedPlans().length === 0, 'Return: the latest version comes back, with no pile of older copies');
+
+    await go(other);
+    st().setCityPreset('lon');
+    timers.runAll();
+    await go(source);
+    assert(st().location.city === 'London' && st().placedPanels.length === 0 && session.savedPlans().some((p) => p.buildingId === source && p.city === 'Dhaka'),
+      'Return: a plan for another city never changes the chosen city; it stays in the list');
+    stopProjectPersistence();
+
+    // Six buildings in turn: going back to the oldest must not drop it to make room.
+    const full = new MemoryStorage();
+    const oldest = JSON.stringify({ ...doc, demand: { monthlyConsumptionKWh: 7000 } });
+    const filler = [7001, 7002, 7003, 7004].map((kwh) => JSON.stringify({ ...doc, location: { ...doc.location, city: 'Elsewhere' }, demand: { monthlyConsumptionKWh: kwh } }));
+    const keep = (raw: string) => ({ reason: 'building_changed', keptAt: '2026-01-01T00:00:00.000Z', raw });
+    full.setItem(PROJECT_BACKUP_STORAGE_KEY, JSON.stringify([...filler, oldest].map(keep)));
+    open(full);
+    st().selectBuilding(other);
+    st().setCityPreset('dhaka');
+    await st().runAnalysisForSelectedBuilding();
+    await st().generateSolarLayout();
+    timers.runAll();
+    const leftPanels = st().placedPanels.length;
+    await go(source);
+    const held = readProjectBackups(full);
+    assert(st().monthlyConsumptionKWh === 7000 && leftPanels > 0 && held.length === 5 && filler.every((raw) => held.some((e) => e.raw === raw)),
+      'Return: with a full list the oldest plan still comes back and no other is lost', held.map((e) => kwhOf(e.raw)).join(','));
+    assert(JSON.parse(held[0].raw).buildingId === other && held[0].reason === 'building_changed',
+      'Return: the plan just left is the newest in the list, not the first to be dropped', held[0].reason);
+    stopProjectPersistence();
+
+    // Older copies of a building's plan give way before another building's only plan.
+    const crowded = new MemoryStorage();
+    const at = (buildingId: string, kwh: number) => JSON.stringify({ ...doc, buildingId, demand: { monthlyConsumptionKWh: kwh } });
+    const only = at('house-8', 7100);
+    crowded.setItem(PROJECT_STORAGE_KEY, savedText);
+    crowded.setItem(PROJECT_BACKUP_STORAGE_KEY, JSON.stringify([at(other, 7101), at(other, 7102), at('bldg-4', 7103), at('bldg-4', 7104), only].map(keep)));
+    open(crowded);
+    await go('house-12');
+    const crowdedList = readProjectBackups(crowded);
+    assert(crowdedList.length === 5 && crowdedList.some((e) => e.raw === only) && !crowdedList.some((e) => kwhOf(e.raw) === 7104),
+      'Return: an old copy is dropped before another building\'s only plan', crowdedList.map((e) => kwhOf(e.raw)).join(','));
+    stopProjectPersistence();
+
+    // Reset view clears the selection, not the project: picking the same building only selects it.
+    const view = new MemoryStorage();
+    view.setItem(PROJECT_STORAGE_KEY, savedText);
+    view.setItem(PROJECT_BACKUP_STORAGE_KEY, JSON.stringify([at(source, 7200)].map(keep)));
+    open(view);
+    st().setMonthlyConsumption(1600);
+    st().resetToDefaultView();
+    useBuildingSwitch.getState().request(source);
+    assert(useBuildingSwitch.getState().pending === null && st().selectedBuildingId === source && st().placedPanels.length === savedCount &&
+      st().monthlyConsumptionKWh === 1600 && st().liveShading !== null,
+      'Return: after Reset view the same building is picked without a question, its layout untouched');
+    useBuildingSwitch.getState().cancel();
+    stopProjectPersistence();
+
+    // The dialog promises to save what is on screen, so that includes the demo's plan.
+    const demo = new MemoryStorage();
+    demo.setItem(PROJECT_STORAGE_KEY, savedText);
+    const demoSession = open(demo);
+    const clock = captureGlobalTimers();
+    try {
+      st().startDemoTour();
+      await clock.run(6200);
+      st().stopDemoTour();
+    } finally {
+      clock.restore();
+    }
+    const demoKwh = st().monthlyConsumptionKWh;
+    await go(other);
+    assert(demoSession.savedPlans().some((p) => kwhOf(p.id) === demoKwh) && demoSession.savedPlans().some((p) => p.id === savedText),
+      'Return: switching after the demo keeps both the demo plan and the own plan');
+    useBuildingSwitch.getState().cancel();
+    stopProjectPersistence();
+  }
   {
     const en = translations.en.savedPlans;
     const bn = translations.bn.savedPlans;

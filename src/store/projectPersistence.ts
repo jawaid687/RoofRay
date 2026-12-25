@@ -535,10 +535,11 @@ export interface ProjectPersistenceSession {
   /** Kept plans with panels, newest first. The same array until the list changes. */
   savedPlans(): readonly SavedPlan[];
   /**
-   * Opens one of savedPlans(). Pending edits are saved and the project it replaces is kept first;
-   * if that is not possible nothing changes ('failed').
+   * Opens one of savedPlans(), which takes its place back as the open project. Pending edits are
+   * saved and the project it replaces is kept first; if that is not possible nothing changes
+   * ('failed'). After the demo, `keepDemoPlan` keeps the demo's plan too.
    */
-  openSavedPlan(id: string): RestoreBackupResult;
+  openSavedPlan(id: string, keepDemoPlan?: boolean): RestoreBackupResult;
   /** The building the project's panels are on, also while Reset view has cleared the selection. */
   projectBuildingId(): string | null;
   /** Recalculates estimates for restored panels; call once the workspace is shown. */
@@ -638,16 +639,30 @@ const TAB_SYNC_REASON: BackupReason = 'changed_in_another_tab';
 const PAUSED_TAB_REASON: BackupReason = 'edited_while_paused';
 const EVICT_FIRST: readonly BackupReason[] = [TAB_SYNC_REASON, PAUSED_TAB_REASON, 'before_restore'];
 
+/** The building and city a stored project is for, or null when it cannot be read. */
+function planKey(raw: string): string | null {
+  try {
+    const doc: unknown = JSON.parse(raw);
+    return isObj(doc) && isObj(doc.location) ? JSON.stringify([doc.buildingId, doc.location.city]) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The entry to give up first when a list must shrink: another tab's copy, then edits from a paused
  * tab, then the oldest copy kept by a restore (so repeated restores cannot push out other kinds),
- * then the oldest. `keepRaw` (the copy being protected) is never chosen. -1 when nothing can go.
+ * then an old copy of a building's plan that has a newer one for the same city, then the oldest. `keepRaw` (the copy being protected) is never chosen. -1 when nothing can go.
  */
 function evictionIndex(entries: readonly RecoveryEntry[], keepRaw: string | null): number {
   for (const reason of EVICT_FIRST) {
     for (let i = entries.length - 1; i >= 0; i--) {
       if (entries[i].reason === reason && entries[i].raw !== keepRaw) return i;
     }
+  }
+  const plans = entries.map((e) => planKey(e.raw));
+  for (let i = entries.length - 1; i > 0; i--) {
+    if (entries[i].reason === 'building_changed' && entries[i].raw !== keepRaw && plans[i] !== null && plans.indexOf(plans[i]) < i) return i;
   }
   for (let i = entries.length - 1; i >= 0; i--) {
     if (entries[i].raw !== keepRaw) return i;
@@ -1211,10 +1226,12 @@ export function startProjectPersistence(
   };
 
   /**
-   * Adds a copy before `target` replaces the project. In a full list the target gives up its own
-   * place (it becomes the saved project), and an empty roof is not worth a plan's place.
+   * Adds a copy before `target` replaces the project. When the person moves between plans
+   * ('building_changed') the target gives up its own place, because it becomes the saved project,
+   * and the plan just left becomes the newest. A recovery ('before_restore') only does that in a
+   * full list. An empty roof is not worth a plan's place.
    */
-  const keepBeforeRestore = (raw: string, target: string): boolean => {
+  const keepBeforeRestore = (raw: string, target: string, reason: BackupReason): boolean => {
     if (!storage) return false;
     let entries: RecoveryEntry[];
     try {
@@ -1222,16 +1239,20 @@ export function startProjectPersistence(
     } catch {
       return false;
     }
-    if (entries.length >= PROJECT_BACKUP_LIMIT) {
+    const moving = reason === 'building_changed';
+    if (moving || entries.length >= PROJECT_BACKUP_LIMIT) {
       const parsed = parseProjectDocument(raw, parseContext());
-      if (parsed.ok && parsed.droppedPanelCount === 0 && parsed.project.placedPanels.length === 0) return true;
-      entries = entries.filter((e) => e.raw !== target);
+      if (parsed.ok && parsed.droppedPanelCount === 0 && parsed.project.placedPanels.length === 0) {
+        return !moving || !entries.some((e) => e.raw === target) ||
+          trySet(storage, PROJECT_BACKUP_STORAGE_KEY, JSON.stringify(entries.filter((e) => e.raw !== target)));
+      }
+      entries = entries.filter((e) => e.raw !== target && !(moving && e.raw === raw));
     }
-    return keepEntry(storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, 'before_restore', raw, entries) !== 'failed';
+    return keepEntry(storage, PROJECT_BACKUP_STORAGE_KEY, PROJECT_BACKUP_LIMIT, reason, raw, entries) !== 'failed';
   };
 
   /** Makes `target` the saved project and applies it, keeping what it replaces. */
-  const replaceWith = (target: string, mainText: string | null): RestoreBackupResult => {
+  const replaceWith = (target: string, mainText: string | null, reason: BackupReason): RestoreBackupResult => {
     if (!storage) return 'failed';
     const state = store.getState();
     const backupsBefore = safeGet(storage, PROJECT_BACKUP_STORAGE_KEY);
@@ -1240,10 +1261,10 @@ export function startProjectPersistence(
       return 'failed';
     };
     // Keep what would be replaced first: the saved project, then any unsaved edits on screen.
-    if (mainText !== null && !keepBeforeRestore(mainText, target)) return undo();
+    if (mainText !== null && !keepBeforeRestore(mainText, target, reason)) return undo();
     const buildingId = state.selectedBuildingId ?? projectBuildingId;
     if (buildingId !== null && projectFingerprint(state) !== lastSaved) {
-      if (!keepBeforeRestore(JSON.stringify(buildProjectDocument(state, new Date(), buildingId)), target)) return undo();
+      if (!keepBeforeRestore(JSON.stringify(buildProjectDocument(state, new Date(), buildingId)), target, reason)) return undo();
     }
     if (!trySet(storage, PROJECT_STORAGE_KEY, target)) return undo();
     if (!restoreNow()) return 'failed';
@@ -1252,7 +1273,7 @@ export function startProjectPersistence(
     return 'restored';
   };
 
-  const openSavedPlan = (id: string): RestoreBackupResult => {
+  const openSavedPlan = (id: string, keepDemoPlan = false): RestoreBackupResult => {
     const { isDemoPlaying, layoutStatus } = store.getState();
     // A layout still being generated would land on the opened plan.
     if (!storage || isDemoPlaying || layoutStatus === 'generating') return 'failed';
@@ -1260,11 +1281,12 @@ export function startProjectPersistence(
     if (!canSaveBeforeSwitch()) return 'failed';
     // Saves a waiting edit as the project it belongs to, so it is kept like any other.
     flush();
+    if (keepDemoPlan && demoPlanShown && save(true) === undefined) return 'failed';
     if (!canSaveBeforeSwitch()) return 'failed';
     const mainText = safeGet(storage, PROJECT_STORAGE_KEY);
     // After the demo the person's own plan is still the saved project: it only needs reading again.
     if (mainText === id) return restoreNow() ? 'restored' : 'failed';
-    return replaceWith(id, mainText);
+    return replaceWith(id, mainText, 'building_changed');
   };
 
   const restoreLatestBackup = (): RestoreBackupResult => {
@@ -1278,7 +1300,7 @@ export function startProjectPersistence(
     }
     const target = readProjectBackups(storage).find((e) => e.raw !== mainText && parseProjectDocument(e.raw, parseContext()).ok);
     if (!target) return 'nothing';
-    return replaceWith(target.raw, mainText);
+    return replaceWith(target.raw, mainText, 'before_restore');
   };
 
   return {

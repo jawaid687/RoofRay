@@ -1284,13 +1284,8 @@ export interface TranslationSchema {
     dismiss: string;
   };
   savedPlans: {
-    button: string;
     title: string;
-    description: string;
-    details: string;
-    open: string;
-    openLabel: string;
-    close: string;
+    panels: string;
     failed: string;
   };
   buildingSwitch: {
@@ -2775,18 +2770,13 @@ export const translations: Record<Language, TranslationSchema> = {
       dismiss: 'Dismiss',
     },
     savedPlans: {
-      button: 'Saved plans ({n})',
       title: 'Saved plans',
-      description: 'Your recent plans are kept in this browser. Opening one keeps your current plan too.',
-      details: '{city} · {panels} panels · {kw} kW',
-      open: 'Open',
-      openLabel: 'Open the plan for {building} from {date}',
-      close: 'Close',
-      failed: 'This plan could not be opened. Your current plan is unchanged.',
+      panels: '{n} panels',
+      failed: 'Could not open that plan.',
     },
     buildingSwitch: {
       title: 'Switch buildings?',
-      description: 'Your current panel layout will be saved before the other building opens. You can open it again from Saved plans.',
+      description: 'Your layout will be saved for when you come back.',
       saveAndSwitch: 'Save & Switch',
       stayHere: 'Stay Here',
       saveFailed: 'Your layout could not be saved for this switch. It is still open here.',
@@ -4264,18 +4254,13 @@ export const translations: Record<Language, TranslationSchema> = {
       dismiss: 'বন্ধ করুন',
     },
     savedPlans: {
-      button: 'সংরক্ষিত পরিকল্পনা ({n})',
       title: 'সংরক্ষিত পরিকল্পনা',
-      description: 'আপনার সাম্প্রতিক পরিকল্পনাগুলো এই ব্রাউজারে রাখা আছে। একটি খুললে এখনকার পরিকল্পনাটিও রাখা হবে।',
-      details: '{city} · {panels}টি প্যানেল · {kw} kW',
-      open: 'খুলুন',
-      openLabel: '{building}-এর {date}-এর পরিকল্পনা খুলুন',
-      close: 'বন্ধ করুন',
-      failed: 'পরিকল্পনাটি খোলা যায়নি। এখনকার পরিকল্পনা অপরিবর্তিত আছে।',
+      panels: '{n}টি প্যানেল',
+      failed: 'পরিকল্পনাটি খোলা যায়নি।',
     },
     buildingSwitch: {
       title: 'অন্য ভবনে যাবেন?',
-      description: 'অন্য ভবন খোলার আগে আপনার বর্তমান প্যানেল বিন্যাস সংরক্ষণ করা হবে। পরে সংরক্ষিত পরিকল্পনা থেকে এটি আবার খুলতে পারবেন।',
+      description: 'আপনার বিন্যাস সংরক্ষণ করা থাকবে। ফিরে এলে আবার পাবেন।',
       saveAndSwitch: 'সংরক্ষণ করে বদলান',
       stayHere: 'এখানেই থাকুন',
       saveFailed: 'এই পরিবর্তনের জন্য প্যানেল বিন্যাসটি সংরক্ষণ করা যায়নি। বিন্যাসটি এখানেই খোলা আছে।',

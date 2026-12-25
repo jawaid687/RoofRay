@@ -4,6 +4,8 @@ import { headerMenuKeyAction } from '../../layout/workspaceLayout';
 export interface MenuEntry {
   id: string;
   label: string;
+  /** A short quiet note at the end of the row. */
+  detail?: string;
   icon: ReactNode;
   onSelect: () => void;
   disabled?: boolean;
@@ -27,6 +29,8 @@ export function Menu({ id, label, icon, entries, className, tour }: { id: string
   useEffect(() => {
     if (!isOpen) return;
     itemRefs.current[0]?.focus();
+    // Inside a scrolling panel the list can open below the visible part.
+    menuRef.current?.scrollIntoView({ block: 'nearest' });
     const onDown = (e: PointerEvent) => {
       const target = e.target as Node;
       if (!menuRef.current?.contains(target) && !buttonRef.current?.contains(target)) setIsOpen(false);
@@ -102,6 +106,7 @@ export function Menu({ id, label, icon, entries, className, tour }: { id: string
             >
               {entry.icon}
               <span>{entry.label}</span>
+              {entry.detail && <span className="ml-auto text-xs text-secondary tabular-nums text-right">{entry.detail}</span>}
             </button>
           ))}
         </div>

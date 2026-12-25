@@ -324,6 +324,8 @@ export interface SolarStoreState {
   movePanel: (id: string, newLocalX: number, newLocalZ: number) => boolean;
 
   resetToDefaultView: () => void;
+  /** Selects the building the panels on screen belong to, after Reset view cleared the selection. Keeps the layout. */
+  reselectBuilding: (id: string) => void;
   startDemoTour: () => void;
   stopDemoTour: () => void;
 
@@ -502,6 +504,20 @@ function getAnalysisWorker(): Worker | null {
 let annualDayAccumulator: number | null = null;
 // True while a saved project is being applied (see applyRestoredProject).
 let applyingSavedProject = false;
+
+/** Where the camera looks when a building is selected. */
+function getBuildingView(bldg: Building, buildings: readonly Building[]) {
+  const target: [number, number, number] = [bldg.position[0], bldg.height, bldg.position[2]];
+  const position: [number, number, number] = [
+    bldg.position[0] - Math.max(18, bldg.width * 1.3),
+    bldg.height + Math.max(16, bldg.height * 0.9),
+    bldg.position[2] + Math.max(20, bldg.length * 1.3),
+  ];
+  return {
+    cameraFocusTarget: target,
+    cameraPositionTarget: getApexCameraPosition(bldg, buildings, { position, target }),
+  };
+}
 // The demo tour's scheduled steps and sun-path animation, so stopping the demo cancels them all.
 let demoTimeouts: ReturnType<typeof setTimeout>[] = [];
 let demoInterval: ReturnType<typeof setInterval> | null = null;
@@ -707,13 +723,6 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const restoreHeatmap = heatmapHiddenForYield;
       heatmapHiddenForYield = false;
 
-      const targetPos: [number, number, number] = [bldg.position[0], bldg.height, bldg.position[2]];
-      const camPos: [number, number, number] = [
-        bldg.position[0] - Math.max(18, bldg.width * 1.3),
-        bldg.height + Math.max(16, bldg.height * 0.9),
-        bldg.position[2] + Math.max(20, bldg.length * 1.3),
-      ];
-
       const tiltDeg = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
       const azimuthDeg = getEquatorFacingAzimuthDeg(state.location.latitude);
       const cacheKey = getAnnualAnalysisCacheKey(
@@ -747,8 +756,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         monthlyConsumptionKWh: bldg.defaultMonthlyKWh,
         roofFocusRequest: null,
         ...(restoreHeatmap ? { showHeatmap: true } : {}),
-        cameraFocusTarget: targetPos,
-        cameraPositionTarget: getApexCameraPosition(bldg, state.buildings, { position: camPos, target: targetPos }),
+        ...getBuildingView(bldg, state.buildings),
         liveShading,
         annualAnalysisResult: existingAnnual,
         analysisExecutionTimeMs: existingAnnual?.executionTimeMs ?? null,
@@ -2237,6 +2245,27 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         isDemoPlaying: false,
         liveShading: null,
       }));
+    },
+
+    reselectBuilding: (id: string) => {
+      const state = get();
+      const bldg = state.buildings.find((b) => b.id === id);
+      if (!bldg) return;
+      set({
+        selectedBuildingId: id,
+        ...getBuildingView(bldg, state.buildings),
+        liveShading: computeLiveShadingForBuilding(bldg, state.buildings, state.sunState.vectorToSun),
+        ...computeDerivedSnapshots(
+          state.buildings,
+          id,
+          state.analysisResults,
+          state.placedPanels,
+          state.selectedPanelTypeId,
+          state.monthlyConsumptionKWh,
+          state.optimizationMode,
+          state.maxPossiblePanels
+        ),
+      });
     },
 
     startDemoTour: () => {
