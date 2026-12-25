@@ -297,3 +297,9 @@ Bangla visibly renders, but the root HTML language stays English.
 ## Checkpoint rule
 Update this file (A, B, E, F, H, I and the date) after each milestone and verified push, before a risky
 change or branch switch, and when a session ends. Usage quota cannot be read; never state a percentage.
+
+
+## Gemini production configuration repair (2026-12-26)
+- Live Worker health reported a configured API key and `gemini-2.5-flash`; a sample Solar Buddy question returned MODEL_UNAVAILABLE (provider HTTP 404).
+- Google recommends newer models; align both Wrangler production and preview vars with the existing application default `gemini-3.5-flash-lite`. Keep the secret unchanged. Added deterministic model parity assertions to the existing advisor suite.
+- Offline configuration regression: both checks failed before and passed after. Full app/build tests were unavailable in the remote connector workspace. Production deployment and generation verification require owner approval.
