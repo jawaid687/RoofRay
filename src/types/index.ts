@@ -1,6 +1,6 @@
-export type RoofType = 'flat';
+export type RoofType = 'flat' | 'gable' | 'hip' | 'cross' | 'gambrel' | 'shed';
 
-export type ObstacleType = 'hvac' | 'water_tank' | 'utility_room' | 'skylight';
+export type ObstacleType = 'hvac' | 'water_tank' | 'utility_room' | 'skylight' | 'chimney';
 
 export interface RoofObstacle {
   readonly id: string;
@@ -14,6 +14,30 @@ export interface RoofObstacle {
   readonly height: number;
 }
 
+/** A sloped roof over a rectangular house. The shape itself is worked out in simulation/roofShape.ts. */
+export interface SlopedRoof {
+  /** Compass direction the front of the house faces. */
+  readonly front: 0 | 90 | 180 | 270;
+  /** Walls: along the front, and front to back (meters). */
+  readonly wallWidth: number;
+  readonly wallDepth: number;
+  /** Ridge height above the wall tops (meters). */
+  readonly rise: number;
+  /** How far the roof reaches past the walls (meters). */
+  readonly eaves: number;
+  /** 'cross' only: how far the front wing stands out from the main wall (meters). */
+  readonly wing?: number;
+}
+
+/** A tree's crown, as the shade calculation sees it: an ellipsoid at a world position. */
+export interface TreeCrown {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly radius: number;
+  readonly halfHeight: number;
+}
+
 export interface Building {
   readonly id: string;
   readonly name: string;
@@ -23,6 +47,10 @@ export interface Building {
   readonly length: number;                              // Z dimension (meters)
   readonly height: number;                              // Y dimension (meters)
   readonly roofType: RoofType;
+  /** Sloped roofs only. width and length then measure the roof from above, and height is to the wall tops. */
+  readonly roof?: SlopedRoof;
+  /** Trees near this building that can shade a roof. */
+  readonly trees?: readonly TreeCrown[];
   readonly roofObstacles: readonly RoofObstacle[];
   /** Roof-edge parapet height in meters (default SIMULATION_ASSUMPTIONS.parapetHeightM; 0 = none). */
   readonly parapetHeight?: number;

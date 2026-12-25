@@ -20,7 +20,8 @@ import { Building, RoofCell, CellExposureClassification, SolarAnalysisResult } f
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { calculateNOAASunPosition } from './sunPosition';
 import { calculateClearSkyIrradiance, getDayOfYear } from './clearSky';
-import { buildNeighborhoodOccluders, intersectRayBox, OccluderBox } from './shadowRaycaster';
+import { buildNeighborhoodOccluders, intersectRayBox, occludersAbove, OccluderBox } from './shadowRaycaster';
+import { getRoofAreaM2, getRoofPlanes, roofPlaneAt } from './roofShape';
 import { getEquatorFacingAzimuthDeg } from './panelOrientation';
 import { martinRuizBeamIam } from '../calculations/moduleLosses';
 import { buildSkyViewRaySet, computeSkyViewFactors } from './skyViewFactor';
@@ -106,6 +107,12 @@ export interface AnnualAnalysisOutput {
   iamAngularLossCoefficient: number;
   /** Daylight samples of each month's representative day (12 entries), for the temperature model. */
   monthlySamples: AnnualMonthSamples[];
+  /**
+   * Sloped roofs only: the analysis of each slope at its own tilt and azimuth, with its own cells.
+   * The fields above then describe the slope that gets the most sun, except the cells, areas and
+   * averages, which cover the whole roof; exposure scores compare every cell with that best slope.
+   */
+  planes?: AnnualAnalysisOutput[];
 }
 
 export interface AnnualAnalysisParams {
@@ -144,10 +151,105 @@ export function clearAnnualAnalysisCache(): void {
 }
 
 /**
- * Executes annual solar irradiance and shading integration across 12 representative days.
- * Pure, high-performance algorithm using typed arrays and zero inner-loop heap allocations.
+ * The yearly analysis of a roof. Flat roofs: at the given panel tilt and azimuth. Sloped roofs: one
+ * analysis per slope, at the slope's own tilt and azimuth (panels lie flush), joined into one result.
  */
 export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnalysisOutput {
+  const { targetBuilding, cells, latitude, longitude, timezone, year = 2026, onProgress } = params;
+  const slopes = getRoofPlanes(targetBuilding);
+  const {
+    panelTiltDeg = Math.min(45, Math.max(10, Math.abs(latitude))),
+    panelAzimuthDeg = getEquatorFacingAzimuthDeg(latitude), // Face equator (canonical policy)
+  } = params;
+  const cacheKey = getAnnualAnalysisCacheKey(targetBuilding.id, latitude, longitude, panelTiltDeg, panelAzimuthDeg, year, timezone);
+  const cached = annualAnalysisCache.get(cacheKey);
+  if (cached) {
+    onProgress?.(100);
+    return cached;
+  }
+
+  let output: AnnualAnalysisOutput;
+  if (slopes.length === 0) {
+    output = analyzePlane({ ...params, panelTiltDeg, panelAzimuthDeg });
+  } else {
+    const slopeOf = cells.map((c) => roofPlaneAt(targetBuilding, c.localX, c.localZ));
+    const used = slopes.map((slope, i) => ({ slope, cells: cells.filter((_, k) => slopeOf[k] === i) })).filter((s) => s.cells.length > 0);
+    const planes = used.map(({ slope, cells: own }, i) =>
+      analyzePlane({
+        ...params,
+        cells: own,
+        panelTiltDeg: slope.tiltDeg,
+        panelAzimuthDeg: slope.azimuthDeg,
+        onProgress: (p) => onProgress?.(Math.round((i * 100 + p) / used.length)),
+      })
+    );
+    output = joinPlanes(planes, targetBuilding, cells);
+  }
+  output = { ...output, cacheKey };
+  annualAnalysisCache.set(cacheKey, output);
+  return output;
+}
+
+const sumOf = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
+const slopeStretch = (tiltDeg: number) => 1 / Math.cos((tiltDeg * Math.PI) / 180);
+
+/** One result for a roof with several slopes (see AnnualAnalysisOutput.planes). */
+function joinPlanes(planes: AnnualAnalysisOutput[], building: Building, cells: readonly RoofCell[]): AnnualAnalysisOutput {
+  const best = planes.reduce((a, b) => (sumOf(b.monthlyUnshadedPoaKWhPerM2) > sumOf(a.monthlyUnshadedPoaKWhPerM2) ? b : a));
+  const potential = sumOf(best.monthlyUnshadedPoaKWhPerM2);
+  const totalRoofArea = getRoofAreaM2(building);
+  const totalStretch = sumOf(planes.map((p) => p.cells.length * slopeStretch(p.panelTiltDeg)));
+
+  const areas = { excellent: 0, good: 0, poor: 0, obstacle: 0 };
+  const placed = new Map<string, AnnualCellResult>();
+  let openArea = 0;
+  let received = 0;
+  const monthly = new Array(12).fill(0);
+  for (const plane of planes) {
+    // Every cell stands for its share of the sloped surface
+    const cellArea = (totalRoofArea * slopeStretch(plane.panelTiltDeg)) / totalStretch;
+    for (const cell of plane.cells) {
+      const score = cell.isObstacle || potential <= 0 ? 0 : clamp(cell.annualKWhPerM2 / potential, 0, 1);
+      const annualExposureScore = score > 0.9995 ? 1 : Math.round(score * 1000) / 1000;
+      const classification: CellExposureClassification = cell.isObstacle
+        ? 'obstacle'
+        : score >= SIMULATION_ASSUMPTIONS.excellentExposureThreshold ? 'excellent'
+        : score >= SIMULATION_ASSUMPTIONS.goodExposureThreshold ? 'good'
+        : 'poor';
+      areas[classification] += cellArea;
+      if (!cell.isObstacle) {
+        openArea += cellArea;
+        received += cell.annualKWhPerM2 * cellArea;
+        cell.monthlyKWhPerM2.forEach((v, m) => (monthly[m] += v * cellArea));
+      }
+      placed.set(`${cell.gridX},${cell.gridZ}`, { ...cell, annualExposureScore, classification });
+    }
+  }
+  const tenth = (v: number) => Math.round(v * 10) / 10;
+  const average = openArea > 0 ? received / openArea : 0;
+  return {
+    ...best,
+    executionTimeMs: sumOf(planes.map((p) => p.executionTimeMs)),
+    totalCells: cells.length,
+    cells: cells.map((c) => placed.get(`${c.gridX},${c.gridZ}`)!),
+    averageAnnualExposure: potential > 0 ? Math.round(clamp(average / potential, 0, 1) * 1000) / 1000 : 0,
+    averageAnnualKWhPerM2: tenth(average),
+    monthlyAveragesKWhPerM2: monthly.map((v) => (openArea > 0 ? tenth(v / openArea) : 0)),
+    excellentArea: tenth(areas.excellent),
+    goodArea: tenth(areas.good),
+    poorArea: tenth(areas.poor),
+    obstacleArea: tenth(areas.obstacle),
+    recommendedArea: tenth(areas.excellent + areas.good),
+    totalRoofArea: tenth(totalRoofArea),
+    planes,
+  };
+}
+
+/**
+ * Executes annual solar irradiance and shading integration across 12 representative days for one
+ * plane. Pure, high-performance algorithm using typed arrays and zero inner-loop heap allocations.
+ */
+function analyzePlane(params: AnnualAnalysisParams & { panelTiltDeg: number; panelAzimuthDeg: number }): AnnualAnalysisOutput {
   const startTime = performance.now();
 
   const {
@@ -157,43 +259,25 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     latitude,
     longitude,
     timezone,
-    panelTiltDeg = Math.min(45, Math.max(10, Math.abs(latitude))),
-    panelAzimuthDeg = getEquatorFacingAzimuthDeg(latitude), // Face equator (canonical policy)
+    panelTiltDeg,
+    panelAzimuthDeg,
     year = 2026,
     onProgress,
     shouldCancel,
   } = params;
 
-  const cacheKey = getAnnualAnalysisCacheKey(
-    targetBuilding.id,
-    latitude,
-    longitude,
-    panelTiltDeg,
-    panelAzimuthDeg,
-    year,
-    timezone
-  );
-
-  const cached = annualAnalysisCache.get(cacheKey);
-  if (cached) {
-    onProgress?.(100);
-    return cached;
-  }
-
-  // Pre-build occluder bounding boxes
-  const occluders = buildNeighborhoodOccluders(allBuildings, targetBuilding.id);
+  // Occluder bounds in single precision, like the cell origins they are compared with
+  const lowest = cells.reduce((low, c) => Math.min(low, c.worldY), Infinity);
+  const occluders: OccluderBox[] = occludersAbove(buildNeighborhoodOccluders(allBuildings, targetBuilding.id), lowest).map((o) => ({
+    ...o,
+    minX: Math.fround(o.minX),
+    minY: Math.fround(o.minY),
+    minZ: Math.fround(o.minZ),
+    maxX: Math.fround(o.maxX),
+    maxY: Math.fround(o.maxY),
+    maxZ: Math.fround(o.maxZ),
+  }));
   const numOccluders = occluders.length;
-
-  // Flatten occluder boxes into Float32Array for cache-friendly memory access
-  const boxBuffer = new Float32Array(numOccluders * 6);
-  for (let o = 0; o < numOccluders; o++) {
-    boxBuffer[o * 6 + 0] = occluders[o].minX;
-    boxBuffer[o * 6 + 1] = occluders[o].minY;
-    boxBuffer[o * 6 + 2] = occluders[o].minZ;
-    boxBuffer[o * 6 + 3] = occluders[o].maxX;
-    boxBuffer[o * 6 + 4] = occluders[o].maxY;
-    boxBuffer[o * 6 + 5] = occluders[o].maxZ;
-  }
 
   const numCells = cells.length;
   // Flatten cell origins elevated 0.08m above roof plane
@@ -315,21 +399,8 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
 
         let isBlocked = false;
 
-        // Inner loop: test against flat box buffer
         for (let o = 0; o < numOccluders; o++) {
-          const bIdx = o * 6;
-          const box: OccluderBox = {
-            id: '',
-            name: '',
-            minX: boxBuffer[bIdx + 0],
-            minY: boxBuffer[bIdx + 1],
-            minZ: boxBuffer[bIdx + 2],
-            maxX: boxBuffer[bIdx + 3],
-            maxY: boxBuffer[bIdx + 4],
-            maxZ: boxBuffer[bIdx + 5],
-          };
-
-          if (intersectRayBox(ox, oy, oz, invDx, invDy, invDz, box, 0.05, 500)) {
+          if (intersectRayBox(ox, oy, oz, invDx, invDy, invDz, occluders[o], 0.05, 500)) {
             isBlocked = true;
             break;
           }
@@ -348,7 +419,7 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
 
   // Sky-view factor per cell: one time-independent hemisphere raycast (E4, skyViewFactor.ts).
   const skyRays = buildSkyViewRaySet(panelTiltDeg, panelAzimuthDeg);
-  const skyView = computeSkyViewFactors(cellCoords, isObstacleCell, boxBuffer, skyRays);
+  const skyView = computeSkyViewFactors(cellCoords, isObstacleCell, occluders, skyRays);
 
   // Construct structured per-cell results and totals
   const outputCells: AnnualCellResult[] = new Array(numCells);
@@ -445,7 +516,7 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
 
   const output: AnnualAnalysisOutput = {
     buildingId: targetBuilding.id,
-    cacheKey,
+    cacheKey: '', // set by runAnnualAnalysisSync
     executionTimeMs,
     totalSamples: totalSamplesEvaluated,
     totalCells: numCells,
@@ -476,7 +547,6 @@ export function runAnnualAnalysisSync(params: AnnualAnalysisParams): AnnualAnaly
     monthlySamples,
   };
 
-  annualAnalysisCache.set(cacheKey, output);
   return output;
 }
 

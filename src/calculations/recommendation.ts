@@ -1,3 +1,5 @@
+import { localizeBuildingName } from '../i18n/localize';
+import { translations } from '../i18n/translations';
 import {
   Building,
   SolarAnalysisResult,
@@ -57,9 +59,10 @@ export function generateSolarRecommendation(
     : `${energy.installedCapacityKW} kW System Recommended (${energy.panelCount} × ${panelType.wattage}W Modules)`;
 
   // Narrative summary
+  const buildingName = localizeBuildingName(building, translations[isBn ? 'bn' : 'en']);
   const narrative = isBn
-    ? `${analysis.cells.length}টি ছাদ গ্রিড পয়েন্টে ৩ডি রেইট্রেসড সূর্যালোক সিমুলেশনের ভিত্তিতে, ${building.name}-এর ছাদের ${suitabilityPercent}% (${analysis.recommendedInstallationArea} m²) এলাকা আদর্শ সৌরবিদ্যুৎ সম্ভাবনাময়। "${modeTitles[mode]}" স্ট্র্যাটেজির অধীনে মাসিক আনুমানিক ${energy.monthlyConsumptionKWh.toLocaleString()} kWh বিদ্যুৎ চাহিদার বিপরীতে প্রস্তাবিত ${energy.installedCapacityKW} kW সোলার অ্যারে বছরে আনুমানিক ${energy.annualGenerationKWh.toLocaleString()} kWh বিদ্যুৎ উৎপাদন করবে, যা জাতীয় গ্রিড বিদ্যুতের ${energy.solarCoveragePercent}% পূরণ করবে।`
-    : `Based on raytraced 3D solar exposure simulation across ${analysis.cells.length} rooftop grid points, ${suitabilityPercent}% (${analysis.recommendedInstallationArea} m²) of ${building.name}'s rooftop demonstrates prime solar viability. Configured under "${modeTitles[mode]}" mode for an estimated monthly demand of ${energy.monthlyConsumptionKWh.toLocaleString()} kWh, the recommended ${energy.installedCapacityKW} kW array is projected to generate ${energy.annualGenerationKWh.toLocaleString()} kWh annually, providing ${energy.solarCoveragePercent}% grid electricity coverage.`;
+    ? `${analysis.cells.length}টি ছাদ গ্রিড পয়েন্টে ৩ডি রেইট্রেসড সূর্যালোক সিমুলেশনের ভিত্তিতে, ${buildingName}-এর ছাদের ${suitabilityPercent}% (${analysis.recommendedInstallationArea} m²) এলাকা আদর্শ সৌরবিদ্যুৎ সম্ভাবনাময়। "${modeTitles[mode]}" স্ট্র্যাটেজির অধীনে মাসিক আনুমানিক ${energy.monthlyConsumptionKWh.toLocaleString()} kWh বিদ্যুৎ চাহিদার বিপরীতে প্রস্তাবিত ${energy.installedCapacityKW} kW সোলার অ্যারে বছরে আনুমানিক ${energy.annualGenerationKWh.toLocaleString()} kWh বিদ্যুৎ উৎপাদন করবে, যা জাতীয় গ্রিড বিদ্যুতের ${energy.solarCoveragePercent}% পূরণ করবে।`
+    : `Based on raytraced 3D solar exposure simulation across ${analysis.cells.length} rooftop grid points, ${suitabilityPercent}% (${analysis.recommendedInstallationArea} m²) of ${buildingName}'s rooftop demonstrates prime solar viability. Configured under "${modeTitles[mode]}" mode for an estimated monthly demand of ${energy.monthlyConsumptionKWh.toLocaleString()} kWh, the recommended ${energy.installedCapacityKW} kW array is projected to generate ${energy.annualGenerationKWh.toLocaleString()} kWh annually, providing ${energy.solarCoveragePercent}% grid electricity coverage.`;
 
   const say = (enName: string, enNote: string, bnName: string, bnNote: string) =>
     isBn ? { name: bnName, note: bnNote } : { name: enName, note: enNote };

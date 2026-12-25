@@ -1,6 +1,6 @@
 /**
  * Where the decorative streets go: a ring around the buildings, worked out from their footprints.
- * Visual only. Shading and yield use the building data alone.
+ * The roads are only drawn, but the trees placed here also shade roofs (data/colony.ts): moving one changes yields.
  */
 import type { Building } from '../types';
 
@@ -35,8 +35,6 @@ export interface Tree {
   scale: number;
   /** Rotation about the trunk, radians. */
   turn: number;
-  /** On the sidewalk, or on open ground between the buildings. */
-  kind: 'street' | 'garden';
 }
 
 export const ROAD_WIDTH = 12;
@@ -48,9 +46,9 @@ const DASH_LENGTH = 4.5;
 const DASH_WIDTH = 0.3;
 const DASH_PITCH = 9.5;
 const TREES_PER_SIDE = 3;
-const GARDEN_TREES = 5;
 /** Room a tree on open ground needs from walls and sidewalks: more than any canopy at full size. */
 const GARDEN_CLEARANCE = 2.6;
+const LOW_CLEARANCE = 0.5;
 const TREE_SCALES = [1, 0.9, 1.08];
 const GOLDEN_ANGLE = 2.4;
 
@@ -86,18 +84,19 @@ function dashCentres(from: number, to: number): number[] {
   return Array.from({ length: count }, (_, i) => first + i * DASH_PITCH);
 }
 
-const distance = (x: number, z: number, r: Rect) => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
+export const distance = (x: number, z: number, r: Rect) => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
 
 /**
  * Spreads trees over the open ground: each one goes where it is furthest from the trees already
- * placed, on a one-metre grid that keeps clear of every building and the sidewalks.
+ * placed, on a one-metre grid that keeps clear of every building and the sidewalks. A crown may hang
+ * over anything `low`, such as a hedge, but the trunk stands beside it.
  */
-function gardenSpots(inside: Rect, feet: Rect[], taken: [number, number][], count: number): [number, number][] {
+export function gardenSpots(inside: Rect, feet: Rect[], taken: [number, number][], count: number, low: Rect[] = []): [number, number][] {
   const free: [number, number][] = [];
   const area = grow(inside, -GARDEN_CLEARANCE);
   for (let x = Math.ceil(area.minX); x <= area.maxX; x++)
     for (let z = Math.ceil(area.minZ); z <= area.maxZ; z++)
-      if (feet.every((f) => distance(x, z, f) >= GARDEN_CLEARANCE)) free.push([x, z]);
+      if (feet.every((f) => distance(x, z, f) >= GARDEN_CLEARANCE) && low.every((f) => distance(x, z, f) >= LOW_CLEARANCE)) free.push([x, z]);
 
   const all = [...taken];
   const chosen: [number, number][] = [];
@@ -143,14 +142,12 @@ export function buildStreetLayout(buildings: readonly Building[]): StreetLayout 
     ...spread(mid.minZ, mid.maxZ, TREES_PER_SIDE).flatMap((z): [number, number][] => [[mid.minX, z], [mid.maxX, z]]),
   ];
 
-  const garden = gardenSpots(grow(sidewalkOuter, -SIDEWALK_WIDTH), feet, street, GARDEN_TREES);
-  const trees: Tree[] = [...street, ...garden].map(([x, z], i) => ({
+  const trees: Tree[] = street.map(([x, z], i) => ({
     x,
     z,
     variant: i % TREE_SCALES.length,
     scale: TREE_SCALES[(i + Math.floor(i / 3)) % TREE_SCALES.length],
     turn: (i * GOLDEN_ANGLE) % (Math.PI * 2),
-    kind: i < street.length ? 'street' : 'garden',
   }));
 
   return { roads, sidewalks: ring(sidewalkOuter, SIDEWALK_WIDTH), dashes: [...alongX, ...alongZ], trees };

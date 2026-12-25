@@ -9,6 +9,7 @@
 import { Building, PanelType, PlacedPanel, RoofCell, PanelOrientation } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { estimatePanelYield, PanelYieldContext } from '../calculations/yieldModel';
+import { fitsOneSlope, getRoofPlanes, installedTiltAt, planSize, slopeGrid } from '../simulation/roofShape';
 
 export const MANUAL_PLACEMENT_CONSTANTS = {
   roofSetbackMargin: 0.8,      // 0.8m perimeter safety setback (PRD FR-7.6)
@@ -29,6 +30,7 @@ export interface PanelBounds {
 
 export type RejectionReason =
   | 'outside_setback'
+  | 'slope_edge'
   | 'obstacle_collision'
   | 'panel_collision';
 
@@ -66,14 +68,17 @@ export function snapToGrid(
 }
 
 /**
- * Computes axis-aligned bounding box for a panel.
+ * Computes the axis-aligned box a panel covers seen from above. Give the building whenever its roof
+ * may be sloped: a panel on a slope covers less than its own size.
  */
 export function getPanelBounds(
   localX: number,
   localZ: number,
-  width: number,
-  length: number
+  panelWidth: number,
+  panelLength: number,
+  building?: Building
 ): PanelBounds {
+  const { width, length } = planSize(building, localX, localZ, panelWidth, panelLength);
   return {
     minX: localX - width / 2,
     maxX: localX + width / 2,
@@ -108,7 +113,8 @@ export function evaluatePanelSolarPotential(
   cells: readonly RoofCell[],
   yieldContext?: PanelYieldContext | null,
   liveShadingCells?: readonly boolean[],
-  ratedPowerW?: number
+  ratedPowerW?: number,
+  tiltDeg: number = MANUAL_PLACEMENT_CONSTANTS.panelTiltDeg
 ): { exposureScore: number; annualKWh?: number; isLitNow: boolean } {
   const annualAnalysis = yieldContext?.annualAnalysis;
   let sumScore = 0;
@@ -143,7 +149,7 @@ export function evaluatePanelSolarPotential(
   const yieldResult =
     yieldContext && ratedPowerW !== undefined
       ? estimatePanelYield(
-          { footprint: bounds, ratedPowerW, tiltDeg: MANUAL_PLACEMENT_CONSTANTS.panelTiltDeg },
+          { footprint: bounds, ratedPowerW, tiltDeg },
           yieldContext
         )
       : null;
@@ -184,7 +190,8 @@ export function validatePanelPlacement(
     candidate.localX,
     candidate.localZ,
     candidate.width,
-    candidate.length
+    candidate.length,
+    building
   );
 
   const setback = MANUAL_PLACEMENT_CONSTANTS.roofSetbackMargin;
@@ -202,6 +209,17 @@ export function validatePanelPlacement(
       isValid: false,
       rejectionReason: 'outside_setback',
       rejectionDetail: `Inside ${setback}m roof perimeter setback or outside roof boundary.`,
+      exposureScore: 0,
+      isLitNow: false,
+    };
+  }
+
+  // A panel lies on one slope, clear of ridges and valleys
+  if (!fitsOneSlope(building, bounds, setback)) {
+    return {
+      isValid: false,
+      rejectionReason: 'slope_edge',
+      rejectionDetail: 'Must lie on one slope, clear of ridges and roof edges.',
       exposureScore: 0,
       isLitNow: false,
     };
@@ -238,7 +256,8 @@ export function validatePanelPlacement(
       panel.localX,
       panel.localZ,
       panel.width,
-      panel.length
+      panel.length,
+      building
     );
 
     if (doBoxesOverlap(bounds, panelBounds, -0.01)) {
@@ -253,7 +272,7 @@ export function validatePanelPlacement(
   }
 
   // 4. Solar exposure evaluation
-  const solar = evaluatePanelSolarPotential(bounds, cells, yieldContext, liveShadingCells, candidate.ratedPowerW);
+  const solar = evaluatePanelSolarPotential(bounds, cells, yieldContext, liveShadingCells, candidate.ratedPowerW, installedTiltAt(building, candidate.localX, candidate.localZ));
 
   const hasWarning = solar.exposureScore < MANUAL_PLACEMENT_CONSTANTS.lowExposureThreshold;
   const warningDetail = hasWarning
@@ -298,34 +317,41 @@ export function getAvailablePlacementSlots(
 
   const slots: CandidateSlot[] = [];
 
-  for (let z = minZ + panelL / 2; z + panelL / 2 <= maxZ + 0.01; z += panelL + gapZ) {
-    for (let x = minX + panelW / 2; x + panelW / 2 <= maxX + 0.01; x += panelW + gapX) {
-      const snapX = Math.round(x * 100) / 100;
-      const snapZ = Math.round(z * 100) / 100;
-
-      const validation = validatePanelPlacement(
-        { localX: snapX, localZ: snapZ, width: panelW, length: panelL, ratedPowerW: panelType.wattage },
-        building,
-        existingPanels,
-        cells,
-        yieldContext,
-        liveShadingCells
-      );
-
-      if (validation.isValid) {
-        slots.push({
-          localX: snapX,
-          localZ: snapZ,
-          width: panelW,
-          length: panelL,
-          orientation,
-          exposureScore: validation.exposureScore,
-          annualKWh: validation.annualKWh,
-          isValid: true,
-        });
-      }
+  const spots: { x: number; z: number }[] = [];
+  if (getRoofPlanes(building).length > 0) {
+    spots.push(...slopeGrid(building, panelW, panelL, gapX, gapZ, setback, boundsBox));
+  } else {
+    for (let z = minZ + panelL / 2; z + panelL / 2 <= maxZ + 0.01; z += panelL + gapZ) {
+      for (let x = minX + panelW / 2; x + panelW / 2 <= maxX + 0.01; x += panelW + gapX) spots.push({ x, z });
     }
   }
+
+  for (const { x, z } of spots) {
+    const snapX = Math.round(x * 100) / 100;
+    const snapZ = Math.round(z * 100) / 100;
+
+    const validation = validatePanelPlacement(
+      { localX: snapX, localZ: snapZ, width: panelW, length: panelL, ratedPowerW: panelType.wattage },
+      building,
+      existingPanels,
+      cells,
+      yieldContext,
+      liveShadingCells
+    );
+
+    if (validation.isValid) {
+      slots.push({
+        localX: snapX,
+        localZ: snapZ,
+        width: panelW,
+        length: panelL,
+        orientation,
+        exposureScore: validation.exposureScore,
+        annualKWh: validation.annualKWh,
+        isValid: true,
+      });
+    }
+    }
 
   return slots;
 }
@@ -396,7 +422,7 @@ export function suggestNextPanel(
     width: best.width,
     length: best.length,
     orientation: best.orientation,
-    tiltDegrees: MANUAL_PLACEMENT_CONSTANTS.panelTiltDeg,
+    tiltDegrees: installedTiltAt(building, best.localX, best.localZ),
     wattage: panelType.wattage,
     exposureScore: best.exposureScore,
   };
@@ -450,7 +476,7 @@ export function fillAreaWithPanels(
         width: slot.width,
         length: slot.length,
         orientation: slot.orientation,
-        tiltDegrees: MANUAL_PLACEMENT_CONSTANTS.panelTiltDeg,
+        tiltDegrees: installedTiltAt(building, slot.localX, slot.localZ),
         wattage: panelType.wattage,
         exposureScore: slot.exposureScore,
       };

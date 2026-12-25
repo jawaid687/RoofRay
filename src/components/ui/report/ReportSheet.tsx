@@ -1,7 +1,9 @@
 import { useSolarStore } from '../../../store/useSolarStore';
 import { usePreferencesStore } from '../../../store/usePreferencesStore';
 import { useLanguage } from '../../../i18n/useLanguage';
-import { localizeCity } from '../../../i18n/localize';
+import { describeDirection, describeRoof, localizeBuildingName, localizeCity } from '../../../i18n/localize';
+import { getPanelBounds } from '../../../optimization/manualPlacement';
+import { getRoofPlanes, roofPlaneAt } from '../../../simulation/roofShape';
 import { SIMULATION_ASSUMPTIONS } from '../../../config/assumptions';
 import { getEquatorFacingAzimuthDeg } from '../../../simulation/panelOrientation';
 import { formatCurrency, getCurrencySymbol } from '../../../utils/currency';
@@ -15,15 +17,20 @@ const BAR_MM = 13;
 /** The roof from above, to scale, north up. */
 function RoofPlan({ building: b, panels, label }: { building: Building; panels: PlacedPanel[]; label: string }) {
   const pad = 0.3;
+  const slopes = getRoofPlanes(b);
   return (
     <svg className="report-plan" viewBox={`${-b.width / 2 - pad} ${-b.length / 2 - pad} ${b.width + pad * 2} ${b.length + pad * 2}`} role="img" aria-label={label}>
-      <rect x={-b.width / 2} y={-b.length / 2} width={b.width} height={b.length} fill="#e4e4e4" stroke="#000" strokeWidth="0.16" />
+      {slopes.length === 0 && <rect x={-b.width / 2} y={-b.length / 2} width={b.width} height={b.length} fill="#e4e4e4" stroke="#000" strokeWidth="0.16" />}
+      {slopes.map((slope, i) => (
+        <polygon key={i} points={slope.corners.map(([x, , z]) => `${x},${z}`).join(' ')} fill="#e4e4e4" stroke="#000" strokeWidth="0.12" strokeLinejoin="round" />
+      ))}
       {b.roofObstacles.map((o) => (
         <rect key={o.id} x={o.relX - o.width / 2} y={o.relZ - o.length / 2} width={o.width} height={o.length} fill="#444" />
       ))}
-      {panels.map((p) => (
-        <rect key={p.id} x={p.localX - p.width / 2} y={p.localZ - p.length / 2} width={p.width} height={p.length} fill="#fff" stroke="#000" strokeWidth="0.07" />
-      ))}
+      {panels.map((p) => {
+        const r = getPanelBounds(p.localX, p.localZ, p.width, p.length, b);
+        return <rect key={p.id} x={r.minX} y={r.minZ} width={r.maxX - r.minX} height={r.maxZ - r.minZ} fill="#fff" stroke="#000" strokeWidth="0.07" />;
+      })}
     </svg>
   );
 }
@@ -52,7 +59,7 @@ export function ReportSheet({ building }: { building: Building }) {
   const head = (
     <div className="report-head">
       <RoofRayLogo size={30} />
-      <p><b>{copy.heading}</b><br />{building.name}, {localizeCity(location.city, t)}<br />{date}</p>
+      <p><b>{copy.heading}</b><br />{localizeBuildingName(building, t)}, {localizeCity(location.city, t)}<br />{date}</p>
     </div>
   );
 
@@ -72,12 +79,19 @@ export function ReportSheet({ building }: { building: Building }) {
   const aheadText = view.ahead === null ? '' : fillText(copy.ahead, { n: view.ahead });
   const A = SIMULATION_ASSUMPTIONS;
 
+  // Panels on slopes face where the roof faces; on a flat roof all face the equator
+  const slopes = getRoofPlanes(building);
+  const usedSlopes = [...new Set(panels.map((p) => roofPlaneAt(building, p.localX, p.localZ)))].filter((i) => i >= 0);
+  const facing = slopes.length > 0
+    ? usedSlopes.map((i) => fillText(copy.facing, { direction: describeDirection(slopes[i].azimuthDeg, t), tilt: Math.round(slopes[i].tiltDeg) })).join('; ')
+    : view.tilt === null ? null : fillText(copy.facing, { direction: getEquatorFacingAzimuthDeg(location.latitude) === 180 ? copy.south : copy.northward, tilt: view.tilt });
+
   const specs: [string, string | null][] = [
     [copy.system, `${energy.installedCapacityKW} kW${view.wattage ? ` (${energy.panelCount} × ${view.wattage} W)` : ''}`],
     [copy.panelSize, view.panelSize && `${view.panelSize[0]} × ${view.panelSize[1]} m`],
-    [copy.position, view.tilt === null ? null : fillText(copy.facing, { direction: getEquatorFacingAzimuthDeg(location.latitude) === 180 ? copy.south : copy.northward, tilt: view.tilt })],
+    [copy.position, facing],
     [copy.shade, view.shadeLossPercent === null ? null : `${view.shadeLossPercent}%`],
-    [copy.roofSize, `${building.width} × ${building.length} m`],
+    [copy.roofSize, slopes.length > 0 ? describeRoof(building, t) : `${building.width} × ${building.length} m`],
     [copy.surplus, fillText(copy.ofPrice, { pct: Math.round((financial.exportCreditRatio ?? 0) * 100) })],
   ];
   if (advanced) {

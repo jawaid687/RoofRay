@@ -2,9 +2,9 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import { useSolarStore } from '../store/useSolarStore';
 import { usePreferencesStore } from '../store/usePreferencesStore';
+import { sunPathVisible } from '../store/uiMode';
 import { calculateNOAASunPosition } from '../simulation/sunPosition';
-
-const DOME_RADIUS = 85; // Celestial sphere radius in meters
+import { SUN_PATH_RADIUS as DOME_RADIUS } from './skyEnvironment';
 
 interface ArcPointData {
   timeDecimal: number;
@@ -75,15 +75,20 @@ function computeDayArcPoints(
   return { points, hourMarkers, noonPoint: peakPoint };
 }
 
+/** Drawn, and its year of sun positions worked out, only while it is on show. */
 export function SunPath() {
-  const showSunPath = useSolarStore((s) => s.showSunPath);
+  const switchedOn = useSolarStore((s) => s.showSunPath);
+  const mode = usePreferencesStore((s) => s.uiMode);
+  return sunPathVisible(mode, switchedOn) ? <SunPathArcs /> : null;
+}
+
+function SunPathArcs() {
   const location = useSolarStore((s) => s.location);
   const dateTime = useSolarStore((s) => s.dateTime);
   const sunState = useSolarStore((s) => s.sunState);
 
-  // Deeper line colours only against the white theme's daytime sky; dusk and night keep the glowing set
-  const light = usePreferencesStore((s) => s.theme) === 'light';
-  const brightSky = light && sunState.elevationDeg > 0;
+  // Deeper line colours against the daytime sky; dusk and night use the glowing set
+  const brightSky = sunState.elevationDeg > 0;
   const glow = brightSky ? 0.25 : 1; // strong glow washes colours out on a pale sky
 
   // 1. Today's Solar Arc
@@ -193,8 +198,6 @@ export function SunPath() {
     ]);
   }, [currentSunDomePos]);
 
-  if (!showSunPath) return null;
-
   return (
     <group>
       {/* 1. Local Horizon Ring (Radius = DOME_RADIUS) */}
@@ -203,8 +206,9 @@ export function SunPath() {
       {/* 2. Today's Sun Path Arc (Brilliant Amber/Gold) */}
       {todayCurve && (
         <mesh>
-          <tubeGeometry args={[todayCurve, 64, 0.22, 8, false]} />
+          <tubeGeometry args={[todayCurve, 96, 0.3, 8, false]} />
           <meshStandardMaterial
+            fog={false}
             color={brightSky ? '#d97706' : '#f59e0b'}
             emissive={brightSky ? '#b45309' : '#fbbf24'}
             emissiveIntensity={0.8 * glow}
@@ -217,8 +221,9 @@ export function SunPath() {
       {/* 3. Summer Solstice Arc (Emerald / Teal) */}
       {summerCurve && (
         <mesh>
-          <tubeGeometry args={[summerCurve, 64, 0.06, 8, false]} />
+          <tubeGeometry args={[summerCurve, 96, 0.09, 8, false]} />
           <meshStandardMaterial
+            fog={false}
             color={brightSky ? '#557a66' : '#7fa891'}
             emissive={brightSky ? '#557a66' : '#7fa891'}
             emissiveIntensity={0.6 * glow}
@@ -232,8 +237,9 @@ export function SunPath() {
       {/* 4. Winter Solstice Arc (Sky Blue / Cyan) */}
       {winterCurve && (
         <mesh>
-          <tubeGeometry args={[winterCurve, 64, 0.06, 8, false]} />
+          <tubeGeometry args={[winterCurve, 96, 0.09, 8, false]} />
           <meshStandardMaterial
+            fog={false}
             color={brightSky ? '#5c7a86' : '#8fb0bc'}
             emissive={brightSky ? '#5c7a86' : '#8fb0bc'}
             emissiveIntensity={0.6 * glow}
@@ -247,8 +253,9 @@ export function SunPath() {
       {/* 5. Spring Equinox Arc (Silver Slate) */}
       {equinoxCurve && (
         <mesh>
-          <tubeGeometry args={[equinoxCurve, 64, 0.05, 8, false]} />
+          <tubeGeometry args={[equinoxCurve, 96, 0.08, 8, false]} />
           <meshStandardMaterial
+            fog={false}
             color={brightSky ? '#475569' : '#94a3b8'}
             emissive={brightSky ? '#475569' : '#94a3b8'}
             emissiveIntensity={0.4 * glow}
@@ -263,8 +270,9 @@ export function SunPath() {
       {todayData.hourMarkers.map((marker) => (
         <group key={`hour-${marker.timeDecimal}`} position={[marker.position.x, marker.position.y, marker.position.z]}>
           <mesh>
-            <sphereGeometry args={[0.55, 12, 12]} />
+            <sphereGeometry args={[0.8, 16, 16]} />
             <meshStandardMaterial
+            fog={false}
               color={brightSky ? '#d97706' : '#fbbf24'}
               emissive={brightSky ? '#b45309' : '#f59e0b'}
               emissiveIntensity={0.7 * glow}
@@ -274,34 +282,7 @@ export function SunPath() {
         </group>
       ))}
 
-      {/* 7. Current Sun Orb & Halo Indicator on the Arc */}
-      {sunState.elevationDeg >= -1.0 && (
-        <group position={currentSunDomePos}>
-          {/* Main glowing sun bead on arc */}
-          <mesh>
-            <sphereGeometry args={[1.3, 16, 16]} />
-            <meshStandardMaterial
-              color={brightSky ? '#f59e0b' : '#ffffff'}
-              emissive={brightSky ? '#d97706' : '#fbbf24'}
-              emissiveIntensity={brightSky ? 0.6 : 1.4}
-              roughness={0.1}
-            />
-          </mesh>
-
-          {/* Corona halo ring */}
-          <mesh rotation={[Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[1.5, 2.4, 24]} />
-            <meshBasicMaterial
-              color={brightSky ? '#d97706' : '#f59e0b'}
-              side={THREE.DoubleSide}
-              transparent
-              opacity={0.65}
-            />
-          </mesh>
-        </group>
-      )}
-
-      {/* 8. Altitude Drop-Line and Ground Azimuth Projection */}
+      {/* 7. Altitude Drop-Line and Ground Azimuth Projection */}
       {sunState.elevationDeg > 0 && (
         <primitive
           object={
@@ -320,7 +301,7 @@ export function SunPath() {
         />
       )}
 
-      {/* 9. Subdued Horizon Reference Tick Marks */}
+      {/* 8. Subdued Horizon Reference Tick Marks */}
       <group position={[0, 0.05, 0]}>
         {/* North Tick mark at [0, 0, -DOME_RADIUS] */}
         <mesh position={[0, 0, -DOME_RADIUS]}>

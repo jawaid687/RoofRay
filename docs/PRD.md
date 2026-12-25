@@ -28,7 +28,7 @@ RoofRay v2 turns it into a physically grounded planner:
 **Non-goals (v2)**
 
 - Real-world address lookup, 3D map tiles or drone import.
-- Pitched roofs, battery storage, time-of-use tariffs, CAD or PDF export.
+- Battery storage, time-of-use tariffs, CAD or PDF export.
 - Weather-exact yield forecasts. Shading is computed with a clear-sky model; energy uses NASA POWER monthly climatology when available (weather-adjusted) and otherwise the clear-sky estimate. Each figure is labelled with its basis.
 
 ## 3. Users
@@ -41,6 +41,7 @@ RoofRay v2 turns it into a physically grounded planner:
 
 ### 4.1 Fixed buildings (FR-1)
 
+- FR-1.0 The scene is a model colony: eight larger buildings and 22 houses (`data/colony.ts`). Every one can be chosen and planned, and shades the others. Sloped roofs (`simulation/roofShape.ts`) are analysed slope by slope, with panels lying flush.
 - FR-1.1 Building width, depth, height and position are constants in `data/buildings.ts`, declared `as const`, deep-frozen, with `readonly` types.
 - FR-1.2 Remove all dimension sliders and any code path that mutates a building. `BuildingInspector` becomes a read-only info card plus a building selector.
 - FR-1.3 Rooftop obstacles (HVAC, tanks, penthouses) are also fixed. (Open question: confirm with the team.)

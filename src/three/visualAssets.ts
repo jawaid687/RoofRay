@@ -8,6 +8,7 @@
  */
 
 import * as THREE from 'three';
+import type { Facade } from './buildingStyles';
 
 const textureCache = new Map<string, THREE.CanvasTexture>();
 
@@ -43,10 +44,10 @@ function seeded(seed: number) {
  * One facade bay: 3 m wide x 3.2 m storey. Light-neutral so the building's own colour tints it.
  * Glazed ribbon window, spandrel band and a subtle mullion.
  */
-export function getFacadeBayTexture(light = false): THREE.CanvasTexture | null {
-  // White theme: pale sky-blue glazing, so the ribbon windows do not read as dark strips
-  const [top, middle, bottom] = light ? ['#dce9e4', '#c2d6cf', '#abc3bb'] : ['#66756e', '#35433d', '#232d29'];
-  return canvasTexture(light ? 'facade-bay-light' : 'facade-bay', [256, 256], (ctx, w, h) => {
+export function getFacadeBayTexture(): THREE.CanvasTexture | null {
+  // Pale sky-blue glazing, so the ribbon windows do not read as dark strips
+  const [top, middle, bottom] = ['#dce9e4', '#c2d6cf', '#abc3bb'];
+  return canvasTexture('facade-bay', [256, 256], (ctx, w, h) => {
     const rnd = seeded(7);
     ctx.fillStyle = '#e2ddd2';
     ctx.fillRect(0, 0, w, h);
@@ -84,6 +85,210 @@ export function getFacadeBayTexture(light = false): THREE.CanvasTexture | null {
     ctx.fill();
   });
 }
+
+interface PunchedWall {
+  wall: string;
+  /** Speckle strength, 0 to 1. */
+  grain: number;
+  frame: string;
+  glass: [string, string];
+  /** Window as shares of the tile: left, top, width, height. */
+  opening: [number, number, number, number];
+  before?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+  after?: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+}
+
+function drawWindow(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, frame: string, [top, bottom]: [string, string]) {
+  ctx.fillStyle = frame;
+  ctx.fillRect(x - 6, y - 6, w + 12, h + 12);
+  const glass = ctx.createLinearGradient(0, y, 0, y + h);
+  glass.addColorStop(0, top);
+  glass.addColorStop(1, bottom);
+  ctx.fillStyle = glass;
+  ctx.fillRect(x, y, w, h);
+}
+
+const WALLS: Record<Exclude<Facade, 'concrete' | 'glass' | 'terrace'>, PunchedWall> = {
+  plaster: {
+    wall: '#ead9b9', grain: 0.5, frame: '#fbf8f0', glass: ['#b9d0d6', '#7f9ba3'], opening: [0.27, 0.2, 0.46, 0.56],
+    after: (ctx, w, h) => {
+      ctx.fillStyle = '#fbf8f0';
+      ctx.fillRect(w / 2 - 3, h * 0.2, 6, h * 0.56);
+      ctx.fillStyle = '#c9b48d';
+      ctx.fillRect(w * 0.23, h * 0.79, w * 0.54, 8);
+    },
+  },
+  brick: {
+    wall: '#a4553f', grain: 0, frame: '#ece7dc', glass: ['#a9c0c8', '#6b848d'], opening: [0.25, 0.2, 0.5, 0.52],
+    before: (ctx, w, h) => {
+      const rnd = seeded(23);
+      ctx.fillStyle = '#c8b5a4';
+      ctx.fillRect(0, 0, w, h);
+      for (let row = 0; row < 32; row++) {
+        for (let i = -1; i < 12; i++) {
+          const v = rnd() * 34;
+          ctx.fillStyle = `rgb(${150 + v},${72 + v * 0.7},${54 + v * 0.6})`;
+          ctx.fillRect(i * (w / 11) + (row % 2 ? w / 22 : 0), row * (h / 32), w / 11 - 1.5, h / 32 - 1.5);
+        }
+      }
+    },
+    after: (ctx, w, h) => {
+      ctx.fillStyle = '#ece7dc';
+      ctx.fillRect(w / 2 - 3, h * 0.2, 6, h * 0.52);
+      ctx.fillStyle = '#d9d0c0';
+      ctx.fillRect(w * 0.2, h * 0.75, w * 0.6, 9);
+    },
+  },
+  panel: {
+    wall: '#5c676d', grain: 0.15, frame: '#333b40', glass: ['#b4d3dc', '#6f97a5'], opening: [0.06, 0.24, 0.88, 0.5],
+    after: (ctx, w, h) => {
+      ctx.fillStyle = 'rgba(20,28,32,0.5)';
+      for (const x of [0, w / 2]) ctx.fillRect(x, 0, 2, h);
+      ctx.fillRect(0, 0, w, 2);
+      ctx.fillStyle = '#333b40';
+      for (const x of [0.35, 0.65]) ctx.fillRect(w * x - 2, h * 0.24, 4, h * 0.5);
+    },
+  },
+  stone: {
+    wall: '#dccfb2', grain: 0.6, frame: '#f3ecda', glass: ['#93abb1', '#55707a'], opening: [0.3, 0.3, 0.4, 0.5],
+    before: (ctx, w, h) => {
+      ctx.fillStyle = 'rgba(120,100,70,0.22)';
+      for (let row = 0; row < 12; row++) {
+        ctx.fillRect(0, (row * h) / 12, w, 1.5);
+        for (let i = 0; i < 3; i++) ctx.fillRect(((i + (row % 2 ? 0.5 : 0)) * w) / 3, (row * h) / 12, 1.5, h / 12);
+      }
+    },
+    after: (ctx, w, h) => {
+      // Round head over a tall window. The tile is taller than wide, so the arc is flattened to match
+      ctx.save();
+      ctx.translate(w / 2, h * 0.3);
+      ctx.scale(1, 0.36);
+      ctx.fillStyle = '#f3ecda';
+      ctx.beginPath();
+      ctx.arc(0, 0, w * 0.2 + 6, Math.PI, 0);
+      ctx.fill();
+      ctx.fillStyle = '#93abb1';
+      ctx.beginPath();
+      ctx.arc(0, 0, w * 0.2, Math.PI, 0);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#93abb1';
+      ctx.fillRect(w * 0.3, h * 0.3 - 7, w * 0.4, 9);
+      ctx.fillStyle = '#f3ecda';
+      ctx.fillRect(w / 2 - 3, h * 0.24, 6, h * 0.56);
+      for (const y of [0.42, 0.54, 0.67]) ctx.fillRect(w * 0.3, h * y, w * 0.4, 3);
+    },
+  },
+  clinic: {
+    wall: '#f3f4f0', grain: 0.12, frame: '#dfe4e2', glass: ['#b5d6d6', '#7eaaad'], opening: [0, 0.28, 1, 0.42],
+    after: (ctx, w, h) => {
+      ctx.fillStyle = '#3f8f88';
+      ctx.fillRect(0, h * 0.86, w, h * 0.09);
+      ctx.fillStyle = '#e6ebe9';
+      for (const x of [0, 0.5]) ctx.fillRect(w * x - 3, h * 0.28, 6, h * 0.42);
+    },
+  },
+};
+
+/** One tile of a solar building's wall, in its own finished colours. */
+export function getFacadeTexture(facade: Facade): THREE.CanvasTexture | null {
+  if (facade === 'concrete') return getFacadeBayTexture();
+  if (facade === 'glass') {
+    // Curtain wall: glass from floor to floor, each pane catching the sky a little differently
+    return canvasTexture('facade-glass', [256, 256], (ctx, w, h) => {
+      const rnd = seeded(31);
+      for (let col = 0; col < 2; col++) {
+        for (let row = 0; row < 2; row++) {
+          const v = rnd() * 22;
+          const g = ctx.createLinearGradient(0, (row * h) / 2, w / 2, ((row + 1) * h) / 2);
+          g.addColorStop(0, `rgb(${172 + v},${198 + v},${204 + v})`);
+          g.addColorStop(1, `rgb(${122 + v},${152 + v},${162 + v})`);
+          ctx.fillStyle = g;
+          ctx.fillRect((col * w) / 2, (row * h) / 2, w / 2, h / 2);
+        }
+      }
+      ctx.fillStyle = '#6d8088';
+      ctx.fillRect(0, h * 0.84, w, h * 0.16);
+      ctx.fillStyle = '#c4ced1';
+      for (const x of [0, w / 2]) ctx.fillRect(x, 0, 4, h);
+      ctx.fillRect(0, h * 0.84, w, 4);
+      ctx.fillRect(0, h - 3, w, 3);
+    });
+  }
+  if (facade === 'terrace') {
+    // Three homes side by side, each painted its own colour, two floors in one tile
+    return canvasTexture('facade-terrace', [768, 384], (ctx, w, h) => {
+      const home = w / 3;
+      ['#c98f6b', '#e8dcc0', '#8fa9a0'].forEach((colour, i) => {
+        const x = i * home;
+        ctx.fillStyle = colour;
+        ctx.fillRect(x, 0, home, h);
+        ctx.fillStyle = 'rgba(0,0,0,0.07)';
+        for (let y = 0; y < h; y += 12) ctx.fillRect(x, y, home, 2);
+        const glass: [string, string] = ['#b9d0d6', '#7f9ba3'];
+        for (const at of [0.18, 0.6]) drawWindow(ctx, x + home * at, h * 0.14, home * 0.22, h * 0.22, '#fbf8f0', glass);
+        drawWindow(ctx, x + home * 0.52, h * 0.6, home * 0.36, h * 0.2, '#fbf8f0', glass);
+        ctx.fillStyle = '#fbf8f0';
+        ctx.fillRect(x + home * 0.12, h * 0.66, home * 0.22, h * 0.34);
+        ctx.fillStyle = ['#2f5a55', '#7d3b2c', '#4a3a2c'][i];
+        ctx.fillRect(x + home * 0.145, h * 0.68, home * 0.17, h * 0.32);
+      });
+    });
+  }
+  const { wall, grain, frame, glass, opening, before, after } = WALLS[facade];
+  return canvasTexture(`facade-${facade}`, [256, 256], (ctx, w, h) => {
+    const rnd = seeded(7);
+    ctx.fillStyle = wall;
+    ctx.fillRect(0, 0, w, h);
+    before?.(ctx, w, h);
+    for (let i = 0; i < 900 * grain; i++) {
+      ctx.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.10)' : 'rgba(70,50,20,0.08)';
+      ctx.fillRect(rnd() * w, rnd() * h, 3, 3);
+    }
+    drawWindow(ctx, w * opening[0], h * opening[1], w * opening[2], h * opening[3], frame, glass);
+    after?.(ctx, w, h);
+  });
+}
+
+/** Roof textures repeat every 2 m and are near white, so each house's own colour tints them. */
+function roofTexture(key: string, draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void) {
+  const tex = canvasTexture(key, [256, 256], draw);
+  tex?.repeat.set(0.5, 0.5);
+  return tex;
+}
+
+/** Overlapping courses of roof tiles. */
+export const getRoofTileTexture = () =>
+  roofTexture('roof-tile', (ctx, w, h) => {
+    const rnd = seeded(17);
+    const rows = 6;
+    const cols = 8;
+    for (let row = 0; row < rows; row++) {
+      for (let i = -1; i <= cols; i++) {
+        const v = 205 + Math.floor(rnd() * 45);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect((i + (row % 2 ? 0.5 : 0)) * (w / cols), row * (h / rows), w / cols - 2, h / rows);
+      }
+      const shade = ctx.createLinearGradient(0, row * (h / rows), 0, (row + 1) * (h / rows));
+      shade.addColorStop(0, 'rgba(0,0,0,0.42)');
+      shade.addColorStop(0.25, 'rgba(0,0,0,0)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, row * (h / rows), w, h / rows);
+    }
+  });
+
+/** Corrugated sheet: ridges running down the slope. */
+export const getTinTexture = () =>
+  roofTexture('roof-tin', (ctx, w, h) => {
+    const waves = 12;
+    for (let x = 0; x < w; x++) {
+      const v = Math.round(212 + 40 * Math.sin((x / w) * waves * Math.PI * 2));
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(x, 0, 1, h);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(0, 0, w, 2);
+  });
 
 /** Rooftop waterproofing membrane: 1 m tiles with welded seams. */
 export function getRoofMembraneTexture(): THREE.CanvasTexture | null {

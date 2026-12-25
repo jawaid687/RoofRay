@@ -1,8 +1,7 @@
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { useSolarStore } from '../store/useSolarStore';
-import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
-import { getEquatorFacingAzimuthDeg, getPanelSceneQuaternion } from '../simulation/panelOrientation';
+import { panelPose } from './panelPose';
 import { Building, PanelType } from '../types';
 import { viewGesture } from './touchGesture';
 import { useLanguage } from '../i18n/useLanguage';
@@ -37,11 +36,7 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
 
   const width = orientation === 'portrait' ? panelType.width : panelType.length;
   const length = orientation === 'portrait' ? panelType.length : panelType.width;
-  const panelQuaternion = getPanelSceneQuaternion(
-    SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
-    getEquatorFacingAzimuthDeg(latitude),
-    northOffsetDeg
-  );
+  const pose = panelPose(building, localX, localZ, latitude, northOffsetDeg);
 
   // Color selection (PRD FR-7.2)
   let statusColor = '#ef4444'; // Red if invalid
@@ -66,8 +61,8 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
 
   return (
     <group
-      position={[localX, building.height + 0.16, localZ]}
-      quaternion={panelQuaternion}
+      position={[localX, pose.height + 0.16, localZ]}
+      quaternion={pose.quaternion}
       raycast={() => null}
     >
       {/* Ghost Panel Translucent Surface - raycast disabled to let clicks pass through to roof hit plane */}
@@ -150,6 +145,8 @@ export function PanelGhost({ building, panelType }: PanelGhostProps) {
               <div className="text-xs text-slate-400 font-mono">
                 {rejectionReason === 'outside_setback'
                   ? t.panelYield.ghostSetbackRule
+                  : rejectionReason === 'slope_edge'
+                  ? t.panelYield.ghostSlopeRule
                   : rejectionReason === 'obstacle_collision'
                   ? t.panelYield.ghostObstacleRule
                   : t.panelYield.ghostOverlapRule}

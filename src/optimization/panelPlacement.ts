@@ -1,6 +1,7 @@
 import { Building, PanelType, PlacedPanel, RoofCell, PanelOrientation } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
-import { estimatePanelYield, PanelYieldContext } from '../calculations/yieldModel';
+import { estimatePanelYield, PanelYieldContext, type PanelFootprint } from '../calculations/yieldModel';
+import { fitsOneSlope, getRoofPlanes, installedTiltAt, slopeGrid } from '../simulation/roofShape';
 
 export interface PlacementCandidate {
   localX: number;
@@ -10,6 +11,9 @@ export interface PlacementCandidate {
   orientation: PanelOrientation;
   exposureScore: number;
   coveredCellsCount: number;
+  /** The panel seen from above. */
+  footprint: PanelFootprint;
+  tiltDegrees: number;
 }
 
 export interface PlacementResult {
@@ -108,38 +112,47 @@ function generateCandidatesForOrientation(
 
   const candidates: PlacementCandidate[] = [];
 
-  // Iterate across grid from South to North, West to East
-  for (let z = usableMinZ; z + panelL <= usableMaxZ + 0.01; z += panelL + gapZ) {
-    for (let x = usableMinX; x + panelW <= usableMaxX + 0.01; x += panelW + gapX) {
-      const minX = x;
-      const maxX = x + panelW;
-      const minZ = z;
-      const maxZ = z + panelL;
-
-      const centerX = (minX + maxX) / 2;
-      const centerZ = (minZ + maxZ) / 2;
-
-      // 1. Check obstacle bounding boxes
-      if (isPanelBlockedByObstacles(minX, maxX, minZ, maxZ, building)) {
-        continue;
+  // Flat roofs: one grid from the corner. Sloped roofs: a grid on each slope.
+  const spots: { x: number; z: number; width: number; length: number }[] = [];
+  if (getRoofPlanes(building).length > 0) {
+    spots.push(...slopeGrid(building, panelW, panelL, gapX, gapZ, margin));
+  } else {
+    for (let z = usableMinZ; z + panelL <= usableMaxZ + 0.01; z += panelL + gapZ) {
+      for (let x = usableMinX; x + panelW <= usableMaxX + 0.01; x += panelW + gapX) {
+        spots.push({ x: (x + (x + panelW)) / 2, z: (z + (z + panelL)) / 2, width: panelW, length: panelL });
       }
-
-      // 2. Check solar exposure over covered cells
-      const { isValid, avgExposure, count } = evaluatePanelExposure(minX, maxX, minZ, maxZ, cells);
-      if (!isValid) {
-        continue;
-      }
-
-      candidates.push({
-        localX: centerX,
-        localZ: centerZ,
-        width: panelW,
-        length: panelL,
-        orientation,
-        exposureScore: Math.round(avgExposure * 100) / 100,
-        coveredCellsCount: count,
-      });
     }
+  }
+
+  for (const { x: centerX, z: centerZ, width, length } of spots) {
+    const minX = centerX - width / 2;
+    const maxX = centerX + width / 2;
+    const minZ = centerZ - length / 2;
+    const maxZ = centerZ + length / 2;
+    if (!fitsOneSlope(building, { minX, maxX, minZ, maxZ }, margin)) continue;
+
+    // 1. Check obstacle bounding boxes
+    if (isPanelBlockedByObstacles(minX, maxX, minZ, maxZ, building)) {
+      continue;
+    }
+
+    // 2. Check solar exposure over covered cells
+    const { isValid, avgExposure, count } = evaluatePanelExposure(minX, maxX, minZ, maxZ, cells);
+    if (!isValid) {
+      continue;
+    }
+
+    candidates.push({
+      localX: centerX,
+      localZ: centerZ,
+      width: panelW,
+      length: panelL,
+      orientation,
+      exposureScore: Math.round(avgExposure * 100) / 100,
+      coveredCellsCount: count,
+      footprint: { minX, maxX, minZ, maxZ },
+      tiltDegrees: installedTiltAt(building, centerX, centerZ),
+    });
   }
 
   // Sort candidates by highest solar exposure first (greedy optimal ranking)
@@ -219,14 +232,9 @@ export function estimateCandidateYield(
   return yieldContext
     ? estimatePanelYield(
         {
-          footprint: {
-            minX: cand.localX - cand.width / 2,
-            maxX: cand.localX + cand.width / 2,
-            minZ: cand.localZ - cand.length / 2,
-            maxZ: cand.localZ + cand.length / 2,
-          },
+          footprint: cand.footprint,
           ratedPowerW: panelType.wattage,
-          tiltDeg: SIMULATION_ASSUMPTIONS.installedPanelTiltDeg,
+          tiltDeg: cand.tiltDegrees,
         },
         yieldContext
       )
@@ -257,7 +265,6 @@ export function placeSolarPanels(
     : maxPossiblePanels;
 
   const selectedCandidates = candidates.slice(0, countToPlace);
-  const tiltDegrees = SIMULATION_ASSUMPTIONS.installedPanelTiltDeg;
 
   const placedPanels: PlacedPanel[] = selectedCandidates.map((cand, index) => {
     // Canonical yield model (same function as manual placement). Without an annual irradiance
@@ -272,7 +279,7 @@ export function placeSolarPanels(
       width: cand.width,
       length: cand.length,
       orientation: cand.orientation,
-      tiltDegrees,
+      tiltDegrees: cand.tiltDegrees,
       wattage: panelType.wattage,
       exposureScore: cand.exposureScore,
       ...(yieldResult

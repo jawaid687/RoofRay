@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { Building, SolarAnalysisResult } from '../types';
 import { useSolarStore } from '../store/useSolarStore';
 import { generateRoofGrid } from '../simulation/roofGrid';
+import { getRoofPlanes, roofPlaneAt } from '../simulation/roofShape';
+import { getPanelSceneQuaternion } from '../simulation/panelOrientation';
 
 interface RoofHeatmapProps {
   building: Building;
@@ -133,8 +135,17 @@ export function RoofHeatmap({ building, analysis }: RoofHeatmapProps) {
 
     for (let i = 0; i < count; i++) {
       const cell = cells[i];
-      dummy.position.set(cell.localX, 0.05, cell.localZ);
+      dummy.position.set(cell.localX, cell.worldY - building.position[1] - building.height + 0.05, cell.localZ);
       dummy.scale.set(1, 1, 1);
+      dummy.quaternion.identity();
+      const slope = getRoofPlanes(building)[roofPlaneAt(building, cell.localX, cell.localZ)];
+      if (slope) {
+        // Lay the cell on its slope; it is longer there than it looks from above
+        const stretch = 1 / Math.cos((slope.tiltDeg * Math.PI) / 180);
+        dummy.quaternion.fromArray(getPanelSceneQuaternion(slope.tiltDeg, slope.azimuthDeg));
+        if (Math.round(slope.azimuthDeg) % 180 === 0) dummy.scale.z = stretch;
+        else dummy.scale.x = stretch;
+      }
       dummy.updateMatrix();
       meshRef.current.setMatrixAt(i, dummy.matrix);
     }
@@ -147,7 +158,7 @@ export function RoofHeatmap({ building, analysis }: RoofHeatmapProps) {
     meshRef.current.instanceColor = colorAttr;
     // showHeatmap: the instanced mesh is remounted when the heatmap is toggled back on and
     // needs its cell matrices again (otherwise every cell collapses onto the roof centre).
-  }, [cells, colorArray, dummy, count, showHeatmap]);
+  }, [building, cells, colorArray, dummy, count, showHeatmap]);
 
   if (!showHeatmap) return null;
 

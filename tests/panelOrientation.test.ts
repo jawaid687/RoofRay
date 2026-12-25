@@ -205,8 +205,9 @@ export async function runPanelOrientationTests() {
     const files = ['src/three/SolarPanelMesh.tsx', 'src/three/PanelGhost.tsx', 'src/three/BestSpotsOverlay.tsx'];
     const offenders = files.filter((f) => {
       const src = fs.readFileSync(path.resolve(process.cwd(), f), 'utf-8');
-      return !src.includes('getPanelSceneQuaternion') || /rotation=\{\[-tiltRad/.test(src) || /\(10 \* Math\.PI\) \/ 180/.test(src);
+      return !src.includes('panelPose(') || /rotation=\{\[-tiltRad/.test(src) || /\(10 \* Math\.PI\) \/ 180/.test(src);
     });
+    if (!fs.readFileSync(path.resolve(process.cwd(), 'src/three/panelPose.ts'), 'utf-8').includes('getPanelSceneQuaternion(')) offenders.push('src/three/panelPose.ts');
     assert(offenders.length === 0, '3D components (placed panels, ghost preview, best spots) render with the shared canonical orientation', offenders.join(', '));
   }
 

@@ -4,6 +4,7 @@
  */
 
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
+import { getRoofTop, roofHeightAt } from '../simulation/roofShape';
 import { Building, PlacedPanel } from '../types';
 
 export type Vec3 = [number, number, number];
@@ -50,7 +51,7 @@ const parapetThicknessOf = (b: Building) => b.parapetThickness ?? SIMULATION_ASS
 export function getRoofBounds(building: Building): Box {
   const [x, y, z] = building.position;
   const roofY = y + building.height;
-  const top = Math.max(1, parapetHeightOf(building), ...building.roofObstacles.map((o) => o.height));
+  const top = Math.max(1, getRoofTop(building) - building.height, parapetHeightOf(building), ...building.roofObstacles.map((o) => o.height));
   return {
     min: [x - building.width / 2, roofY, z - building.length / 2],
     max: [x + building.width / 2, roofY + top, z + building.length / 2],
@@ -59,10 +60,10 @@ export function getRoofBounds(building: Building): Box {
 
 function getPanelSamples(building: Building, panels: readonly PlacedPanel[]): Vec3[] {
   const [x, y, z] = building.position;
-  const sy = y + building.height + PANEL_HEIGHT_ABOVE_ROOF;
   return panels.flatMap((p) => {
     const cx = x + p.localX;
     const cz = z + p.localZ;
+    const sy = y + roofHeightAt(building, p.localX, p.localZ) + PANEL_HEIGHT_ABOVE_ROOF;
     const hw = p.width * 0.45;
     const hl = p.length * 0.45;
     return [
@@ -78,7 +79,6 @@ function getPanelSamples(building: Building, panels: readonly PlacedPanel[]): Ve
 /** A grid of points over the open roof surface, so the roof itself stays in view, not only the panels. */
 function getRoofSamples(building: Building): Vec3[] {
   const [x, y, z] = building.position;
-  const sy = y + building.height + PANEL_HEIGHT_ABOVE_ROOF;
   const inset = parapetThicknessOf(building) + 0.2;
   const points: Vec3[] = [];
   for (let i = 0; i <= 4; i++) {
@@ -88,7 +88,7 @@ function getRoofSamples(building: Building): Vec3[] {
       const underPlant = building.roofObstacles.some(
         (o) => Math.abs(relX - o.relX) <= o.width / 2 && Math.abs(relZ - o.relZ) <= o.length / 2
       );
-      if (!underPlant) points.push([x + relX, sy, z + relZ]);
+      if (!underPlant) points.push([x + relX, y + roofHeightAt(building, relX, relZ) + PANEL_HEIGHT_ABOVE_ROOF, z + relZ]);
     }
   }
   return points;
@@ -103,7 +103,7 @@ function getOccluders(target: Building, buildings: readonly Building[]): Box[] {
   for (const b of buildings) {
     const [x, y, z] = b.position;
     const roofY = y + b.height;
-    if (b.id !== target.id) add(x, y, z, b.width, b.height, b.length);
+    if (b.id !== target.id) add(x, y, z, b.width, getRoofTop(b), b.length);
     for (const o of b.roofObstacles) add(x + o.relX, roofY, z + o.relZ, o.width, o.height, o.length);
     const ph = parapetHeightOf(b);
     const pt = parapetThicknessOf(b);

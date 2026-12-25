@@ -294,3 +294,32 @@ type and location from `computeDerivedSnapshots` in `useSolarStore.ts`; the pric
 then text in both languages, advisor wording, `corpus.ts:69` (2024 rates) and the pitch, whose figures are tested
 in `publicClaims.test.ts`.
 Rough effect on the demo, not from the app: average about ৳13 a unit, payback about 6 years instead of 7.5.
+
+## Model colony (2026-12-25, `ui-tweaks`)
+The owner asked for a model colony where every building can be chosen and is part of the solar calculations. This
+replaces "no extra buildings outside the ring road" and the "pitched roofs" non-goal.
+
+- `src/data/colony.ts`: the eight buildings (`INITIAL_BUILDINGS`, unchanged) and 22 houses = `COLONY_BUILDINGS`.
+- `src/simulation/roofShape.ts`: slopes, heights and solids, used by shading, placement and drawing alike.
+- Each slope is analysed at its own tilt and azimuth (`AnnualAnalysisOutput.planes`). Exposure scores compare with
+  the best slope of the roof. Panels lie flush, 0.3 m clear of ridges.
+- Tree crowns count as solid ellipsoids. All houses and trees stay below the lowest of the eight roofs, so the
+  yearly results of the eight are byte-identical to before.
+- Snapshots: tags `snapshot/before-3d-redesign` and `snapshot/3d-neighbourhood-v1`.
+
+Decided without asking (reversible; owner to confirm): house default use 650 kWh (one floor) or 950 kWh (two floors),
+from the existing presets; the 0.3 m ridge clearance; the names "House 1" to "House 22"; the gate sign "Model Colony".
+
+### Colony layout rearranged (2026-12-25, `ui-tweaks`)
+The owner asked for no eye-catching empty space and a layout inspired by a developer's housing colony.
+
+- Six houses along the north road and six along the south, over the full width; ten in the corners of the centre
+  block, facing the road; a pond, a lawn and a path as a park between the eight buildings; tree-lined avenues east
+  and west with the wall beside them. The four corner greens are gone.
+- `tests/colony.test.ts` limits the widest bare circle inside the wall to 4 m in radius.
+- The eight buildings did not move and their yearly results are identical. House results changed with their
+  surroundings: house 9, now beside Solaris, gets the least sun.
+- Houses keep their numbers and designs, but all 22 moved: 7-11 and 18-22 to the centre block, each facing
+  a new way; the other twelve along their rows, facing the same way.
+- A saved project now records where its building stands (`layout.site`). When that no longer matches, or a house
+  plan has no record, the panels are kept and the layout opens as outdated. Moving a building later needs no more.

@@ -3,9 +3,13 @@ import { useBuildingSwitch } from '../../store/useBuildingSwitch';
 import { useChosen } from '../../store/usePlanChoices';
 import { useLanguage } from '../../i18n/useLanguage';
 import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
+import { isColonyHouse } from '../../data/colony';
+import { describeRoof, localizeBuildingName } from '../../i18n/localize';
+import { getRoofAreaM2 } from '../../simulation/roofShape';
+import type { Building } from '../../types';
 import { Building2, Box, CheckCircle2 } from 'lucide-react';
 
-const roofArea = (width: number, length: number) => Math.round(width * length * 10) / 10;
+const roofArea = (building: Building) => Math.round(getRoofAreaM2(building) * 10) / 10;
 
 /** Building choice with a one-line roof summary. Works when nothing is selected yet. */
 export function BuildingPicker({ error }: { error: string | null }) {
@@ -35,10 +39,14 @@ export function BuildingPicker({ error }: { error: string | null }) {
         }`}
       >
         {!building && <option value="">{t.planner.chooseBuilding}</option>}
-        {buildings.map((b) => (
-          <option key={b.id} value={b.id}>
-            {b.name}
-          </option>
+        {[false, true].map((houses) => (
+          <optgroup key={String(houses)} label={houses ? t.colony.houses : t.colony.buildings}>
+            {buildings.filter((b) => isColonyHouse(b) === houses).map((b) => (
+              <option key={b.id} value={b.id}>
+                {houses ? `${localizeBuildingName(b, t)} · ${t.colony.roofs[b.roofType]}` : b.name}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
       {error && (
@@ -46,7 +54,9 @@ export function BuildingPicker({ error }: { error: string | null }) {
       )}
       {building && (
         <p data-testid="building-facts" className="text-xs text-secondary tabular-nums">
-          {t.visual.roofArea} <strong className="text-primary">{roofArea(building.width, building.length)} m²</strong>
+          {t.colony.roof} <strong className="text-primary">{describeRoof(building, t)}</strong>
+          {' · '}
+          {t.visual.roofArea} <strong className="text-primary">{roofArea(building)} m²</strong>
           {' · '}
           {t.visual.obstacles} <strong className="text-primary">{building.roofObstacles.length}</strong>
         </p>
@@ -66,7 +76,7 @@ export function BuildingDetails() {
 
   if (!building || !chosen) return null;
 
-  const roofAreaM2 = roofArea(building.width, building.length);
+  const roofAreaM2 = roofArea(building);
   const roofAreaSqFt = Math.round(roofAreaM2 * SIMULATION_ASSUMPTIONS.sqMetersToSqFeet);
 
   return (
@@ -78,12 +88,12 @@ export function BuildingDetails() {
             className="w-3 h-3 rounded-full shrink-0 border border-white/20"
             style={{ backgroundColor: building.color || '#55667b' }}
           />
-          <h3 className="text-sm font-bold text-white tracking-tight">{building.name}</h3>
+          <h3 className="text-sm font-bold text-white tracking-tight">{localizeBuildingName(building, t)}</h3>
           <span className="text-xs tabular-nums px-2 py-0.5 rounded bg-sky-500/10 text-info border border-sky-500/20">
             {t.planner.buildingTypes[building.type] ?? building.type}
           </span>
         </div>
-        <p className="text-xs text-secondary leading-relaxed">{t.planner.buildingDescriptions[building.id] ?? building.description}</p>
+        <p className="text-xs text-secondary leading-relaxed">{t.planner.buildingDescriptions[building.id] ?? building.description ?? describeRoof(building, t)}</p>
       </div>
 
       {/* Read-Only Geometry Constants */}
@@ -155,7 +165,7 @@ export function BuildingDetails() {
                 <div>
                   <div className="font-medium text-primary flex items-center gap-1.5">
                     <CheckCircle2 className="w-3 h-3 text-success shrink-0" />
-                    <span>{t.planner.obstacleNames[obs.id] ?? obs.name}</span>
+                    <span>{t.planner.obstacleNames[obs.id] ?? (isColonyHouse(building) ? t.buildingInspector.obstacleTypes[obs.type] : obs.name)}</span>
                   </div>
                   <div className="text-xs text-secondary tabular-nums mt-0.5 ml-4.5">
                     {obs.width}m × {obs.length}m • {t.planner.expert.heightShort}: {obs.height}m

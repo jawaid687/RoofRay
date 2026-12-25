@@ -172,6 +172,8 @@ export interface PanelYieldContext {
   /** Module-temperature inputs. When absent, temperature is not modelled (f_T = 1). */
   temperature?: ModuleTemperatureCorrection;
   options?: YieldModelOptions;
+  /** Sloped roofs: one context per slope. A panel uses that of the slope it lies on. */
+  planes?: PanelYieldContext[];
 }
 
 export interface PanelYieldResult {
@@ -382,7 +384,8 @@ export function createPanelYieldContext(
     options?.faimanU0 ?? SIMULATION_ASSUMPTIONS.faimanU0WPerM2K,
     options?.faimanU1 ?? SIMULATION_ASSUMPTIONS.faimanU1WsPerM3K
   );
-  return { annualAnalysis, weather, temperature, ...(options && { options }) };
+  const planes = annualAnalysis.planes?.map((plane) => createPanelYieldContext(plane, resource, options)!);
+  return { annualAnalysis, weather, temperature, ...(options && { options }), ...(planes && { planes }) };
 }
 
 /**
@@ -573,6 +576,18 @@ export function getRoofMeanPoaKWhPerM2(
   analysis: AnnualAnalysisOutput,
   weather: MonthlyWeatherCorrection
 ): { monthly: number[]; annual: number } | null {
+  if (analysis.planes) {
+    // Slopes weighted by their open surface
+    const parts = analysis.planes.map((plane) => ({
+      mean: getRoofMeanPoaKWhPerM2(plane, weather),
+      area: plane.cells.filter((c) => !c.isObstacle).length / Math.cos((plane.panelTiltDeg * Math.PI) / 180),
+    }));
+    const open = parts.filter((p) => p.area > 0);
+    const area = open.reduce((a, p) => a + p.area, 0);
+    if (!(area > 0) || open.some((p) => !p.mean)) return null;
+    const monthly = Array.from({ length: 12 }, (_, m) => open.reduce((a, p) => a + p.mean!.monthly[m] * p.area, 0) / area);
+    return { monthly, annual: monthly.reduce((a, b) => a + b, 0) };
+  }
   if (!hasYieldModelInputs(analysis)) return null;
   const s = new Array(12).fill(0);
   let svf = 0;
@@ -667,6 +682,11 @@ export function estimatePanelYield(
   panel: { footprint: PanelFootprint; ratedPowerW: number; tiltDeg: number; tempCoeffPmaxPerK?: number },
   context: PanelYieldContext
 ): PanelYieldResult | null {
+  if (context.planes) {
+    const covered = context.planes.map((plane) => getFootprintShading(panel.footprint, plane.annualAnalysis)?.cellCount ?? 0);
+    const most = Math.max(0, ...covered);
+    return most > 0 ? estimatePanelYield(panel, context.planes[covered.indexOf(most)]) : null;
+  }
   const { annualAnalysis, weather, temperature, options } = context;
   // A panel without a usable rating has no estimate (counted as such), not an estimate of 0 kWh.
   if (!isPositiveFinite(panel.ratedPowerW)) return null;

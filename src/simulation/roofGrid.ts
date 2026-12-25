@@ -1,5 +1,6 @@
 import { Building, RoofCell } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
+import { getRoofPlanes, roofHeightAt, roofPlaneAt } from './roofShape';
 
 export interface GridDefinition {
   cols: number;
@@ -11,7 +12,8 @@ export interface GridDefinition {
 
 /**
  * Discretizes a building roof into regular planar grid cells.
- * Local origin (0,0) is at the center of the rooftop.
+ * Local origin (0,0) is at the center of the rooftop. On a sloped roof the cells follow the surface,
+ * and places without roof (beside an L-shaped house's wing) have no cell.
  */
 export function generateRoofGrid(
   building: Building,
@@ -31,6 +33,7 @@ export function generateRoofGrid(
   const halfLength = length / 2;
 
   const cells: RoofCell[] = [];
+  const sloped = getRoofPlanes(building).length > 0;
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -38,9 +41,11 @@ export function generateRoofGrid(
       const localX = -halfWidth + (c + 0.5) * actualCellWidth;
       const localZ = -halfLength + (r + 0.5) * actualCellLength;
 
+      if (sloped && roofPlaneAt(building, localX, localZ) < 0) continue;
+
       // World coordinates
       const worldX = bldgX + localX;
-      const worldY = roofTopY;
+      const worldY = sloped ? bldgY + roofHeightAt(building, localX, localZ) : roofTopY;
       const worldZ = bldgZ + localZ;
 
       // Check whether this cell is obstructed by any rooftop equipment/obstacle
