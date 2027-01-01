@@ -196,17 +196,17 @@ in the tested paths.
 
 ## F. Unresolved issues (do not mark fixed without a test and a browser check)
 **Low**
-- **L3** Building names, PanelGhost hover card, some advisor and generated recommendation text stay English
-  in Bangla.
-- **L4** At 1024 px wide the last tab ("Why Plan") is partly cut off.
+- **L3** Building names are now Bangla in Bangla (2027-01-01). The PanelGhost rejection detail and some advisor
+  text still stay English in Bangla.
+- **L4** Fixed: at 1024 px all five tabs fit (browser check 2027-01-01, EN and BN).
 - Other known low items: annual-analysis cache key ignores building geometry; bundle 1933 kB plus a 73 kB
   loader chunk; an auto layout before NASA data arrives gives a different panel count (17 vs 21/22 on Apex);
   two tabs saving at the same instant can both pause ("Load latest" recovers); `window.__three` is also set
   in production; a critical `cross-spawn` advisory in a dev helper was reported earlier and was outside
   this QA run. The in-app sources table lists SREDA limits for reference. The planner implements layout
   constraints and estimates; utility eligibility and interconnection require separate review.
-- Unverified financial assumptions (owner must confirm): Bangladesh ৳10.50/kWh, ৳85,000/kW, ৳25,000 fixed,
-  120 BDT/USD; elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh.
+- Bangladesh prices and tariff were sourced and approved on 2027-01-01 (see the runbook's last section).
+  Still unverified: 120 BDT/USD (display only); elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh.
   The pitch's unsourced opening claims were cut on 2027-01-01 (owner to confirm the new wording).
 
 **Persistence limit:** Retention is bounded to five backups. Local storage has no atomic cross-tab

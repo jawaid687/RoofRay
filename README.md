@@ -63,7 +63,9 @@ Prices, costs and the credit for surplus power can all be changed in the app.
   left out. Installation prices are Dhaka supplier prices from September 2026, not dollar prices converted.
 - **Accuracy so far:** a model-to-model annual comparison with PVGIS 5.3 agrees within 3% for Dhaka, Phoenix and
   London. It is not real-world validation against a metered system.
-- **Not modelled:** loan costs, price rises, time-of-use rates, reflections from walls, and shade from trees or
+- **Loan and backup are examples:** 5.5% over 5 years (Bangladesh Bank green refinance rate) and a 5 kWh battery
+  for 500 W of essentials. Battery and hybrid inverter prices are not included.
+- **Not modelled:** price rises, time-of-use rates, reflections from walls, and shade from trees or
   from one panel onto another.
 
 ## Run it on your computer

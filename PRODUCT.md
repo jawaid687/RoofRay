@@ -46,8 +46,10 @@ buildings) produces every figure. The AI advisor explains those results and neve
 - The 8 buildings are samples, not real addresses.
 - Automatic and manual panel layout, annual and live shade analysis, economics in BDT and USD,
   CO₂ estimates, printable report, autosave, product tour and guided demo.
-- Links can open a chosen city, building, date and time. There is no share button, and a link does not
-  carry a panel layout.
+- Links can open a chosen city, building, date and time. The report's "Copy plan link" makes a link that
+  carries the whole plan, panels included, in its #fragment.
+- Economics also shows an example loan (monthly payment against bill savings) and a load-shedding backup
+  estimate; Advanced mode adds an installer quote sheet to the report.
 - Dhaka and BDT are the defaults. Light theme is the default, with a dark toggle.
 - Weather comes from NASA POWER, with a disclosed clear-sky fallback.
 - The optional advisor uses Gemini and costs real credits per request.
