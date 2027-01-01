@@ -107,6 +107,14 @@ export function runBangladeshLocalizationTests() {
     assert(!/\b(b|building\??)\.name\b/.test(src), `L3: ${file} shows building names through localizeBuildingName`);
   }
 
+  // Bangla digits use Noto Sans Bengali (clear ১), loaded for the digits and ৳ only; other Bangla text stays Hind Siliguri.
+  const html = readFileSync('index.html', 'utf8');
+  const css = readFileSync('src/index.css', 'utf8');
+  const tw = readFileSync('tailwind.config.js', 'utf8');
+  assert(/family=Noto\+Sans\+Bengali[^"]*&text=/.test(html), 'Digits: Noto Sans Bengali is loaded as a digits-only subset');
+  assert(/'Public Sans', 'Noto Sans Bengali', 'Hind Siliguri'/.test(css) && /'"Public Sans"', 'Noto Sans Bengali', 'Hind Siliguri'/.test(tw),
+    'Digits: the planner font stack puts the digit font before Hind Siliguri');
+
   console.log(`\n========================================`);
   console.log(`Bangladesh Localization Tests: ${passed} passed, ${failed} failed.`);
   console.log(`========================================\n`);
