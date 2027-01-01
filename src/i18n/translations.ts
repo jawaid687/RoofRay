@@ -844,6 +844,14 @@ export interface TranslationSchema {
     loanRate: string;
     loanYears: string;
     loanDown: string;
+    backupTitle: string;
+    backupHours: string;
+    backupDetail: string;
+    backupRefill: string;
+    backupNote: string;
+    backupSettings: string;
+    backupBattery: string;
+    backupLoad: string;
     resetHint: string;
     costSourceBD: string;
     costSourceGlobal: string;
@@ -2260,6 +2268,14 @@ export const translations: Record<Language, TranslationSchema> = {
       loanRate: 'Interest, % a year',
       loanYears: 'Years',
       loanDown: 'Paid up front, %',
+      backupTitle: 'During a power cut',
+      backupHours: 'About {hours} hours of backup',
+      backupDetail: 'A {battery} kWh battery running {load} W of essentials: fans, lights, a fridge and a router.',
+      backupRefill: 'An average day of sun on this roof makes {solar} kWh, enough to refill the battery about {refills} times.',
+      backupNote: 'Needs a hybrid inverter and a battery, which are not in the setup cost. Assumes {usable}% of the battery is usable and a {eff}% efficient inverter.',
+      backupSettings: 'Change backup settings',
+      backupBattery: 'Battery, kWh',
+      backupLoad: 'Essentials, W',
       exportSourceSlab: 'Export earns ৳10.50 per kWh to Feb 2030 (Net Metering Guidelines 2025); after that, this share of ৳10.50',
       resetHint: 'Restore the default figures for this currency',
       costSourceBD: 'Dhaka supplier prices, Sept 2026',
@@ -3769,6 +3785,14 @@ export const translations: Record<Language, TranslationSchema> = {
       loanRate: 'সুদ, বছরে %',
       loanYears: 'বছর',
       loanDown: 'শুরুতে নিজে দেওয়া, %',
+      backupTitle: 'লোডশেডিংয়ের সময়',
+      backupHours: 'প্রায় {hours} ঘণ্টা ব্যাকআপ',
+      backupDetail: '{battery} kWh ব্যাটারিতে {load} ওয়াটের জরুরি জিনিস চলবে: ফ্যান, বাতি, ফ্রিজ ও রাউটার।',
+      backupRefill: 'এই ছাদে গড় একটি রোদের দিনে {solar} kWh বিদ্যুৎ হয়, যা দিয়ে ব্যাটারি প্রায় {refills} বার ভরা যায়।',
+      backupNote: 'এর জন্য হাইব্রিড ইনভার্টার ও ব্যাটারি লাগবে, যা স্থাপন খরচে ধরা নেই। ধরা হয়েছে ব্যাটারির {usable}% ব্যবহারযোগ্য আর ইনভার্টারের দক্ষতা {eff}%।',
+      backupSettings: 'ব্যাকআপের মান বদলান',
+      backupBattery: 'ব্যাটারি, kWh',
+      backupLoad: 'জরুরি লোড, ওয়াট',
       exportSourceSlab: 'ফেব্রুয়ারি ২০৩০ পর্যন্ত রপ্তানি প্রতি kWh ৳১০.৫০ (নেট মিটারিং নির্দেশিকা ২০২৫); এরপর ৳১০.৫০-এর এই অংশ',
       resetHint: 'এই মুদ্রার ডিফল্ট মানে ফিরে যান',
       costSourceBD: 'ঢাকার সরবরাহকারীদের দাম, সেপ্টেম্বর ২০২৬',

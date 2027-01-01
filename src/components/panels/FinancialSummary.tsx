@@ -13,6 +13,7 @@ import { Button } from '../ui/primitives/Button';
 import { DetailViews } from '../analytics/DetailViews';
 import { Badge, ChartCard, Columns, Donut, Legend, Stat } from '../charts';
 import { getDefaultFinancialParams } from '../../utils/currency';
+import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { CurrencyCode } from '../../types';
 import { getYieldBasisNote } from '../../calculations/yieldModel';
 import {
@@ -56,6 +57,8 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const resetFinancialDefaults = useSolarStore((s) => s.resetFinancialDefaults);
   const loanTerms = useSolarStore((s) => s.loanTerms);
   const setLoanTerms = useSolarStore((s) => s.setLoanTerms);
+  const backupSettings = useSolarStore((s) => s.backupSettings);
+  const setBackupSettings = useSolarStore((s) => s.setBackupSettings);
 
   const defaults = getDefaultFinancialParams(currency);
   const activeTariff = customElectricityTariff ?? defaults.tariffPerKWh;
@@ -84,6 +87,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const tariff = financial.tariffPerKWh ?? activeTariff;
   const slabs = financial.tariffModel === 'slab';
   const loan = financial.loan;
+  const backup = energy.backup;
   const bill = financial.annualSavings != null && tariff > 0
     ? monthlyBill(energy.annualConsumptionKWh, tariff, financial.annualSavings, financial.monthlyBillBefore)
     : null;
@@ -227,6 +231,39 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                     step={step}
                     value={loanTerms[key]}
                     onChange={(e) => setLoanTerms({ [key]: parseFloat(e.target.value) || 0 })}
+                    className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
+                  />
+                </label>
+              ))}
+            </div>
+          </details>}
+        </section>
+      )}
+
+      {backup && (
+        <section data-testid="backup-card" aria-label={copy.backupTitle} className="rounded-xl border border-default bg-surface-1/60 p-3 space-y-2 text-sm">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">{copy.backupTitle}</h3>
+          <p data-testid="backup-hours" className="text-lg font-bold text-accent">{fillText(copy.backupHours, { hours: backup.hours.toFixed(1) })}</p>
+          <p className="text-xs text-secondary">{fillText(copy.backupDetail, { battery: backup.batteryKWh, load: backup.essentialLoadW })}</p>
+          <p className="text-xs text-secondary">{fillText(copy.backupRefill, { solar: backup.dailySolarKWh, refills: backup.refillsPerDay })}</p>
+          <p className="text-xs text-muted">
+            {fillText(copy.backupNote, { usable: Math.round(SIMULATION_ASSUMPTIONS.backupUsableShare * 100), eff: Math.round(SIMULATION_ASSUMPTIONS.backupInverterEfficiency * 100) })}
+          </p>
+          {advanced && <details className="text-xs">
+            <summary className="cursor-pointer text-info">{copy.backupSettings}</summary>
+            <div className="grid grid-cols-2 gap-2 pt-2">
+              {([
+                ['batteryKWh', copy.backupBattery, '1'],
+                ['essentialLoadW', copy.backupLoad, '50'],
+              ] as const).map(([key, label, step]) => (
+                <label key={key} className="block">
+                  <span className="text-secondary block mb-1">{label}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step={step}
+                    value={backupSettings[key]}
+                    onChange={(e) => setBackupSettings({ [key]: parseFloat(e.target.value) || 0 })}
                     className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
                   />
                 </label>

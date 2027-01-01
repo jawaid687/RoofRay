@@ -211,6 +211,8 @@ export interface EnergyResult {
   yieldBasis?: IrradianceBasis | 'mixed' | 'unavailable';
   /** Panels whose yield could not be estimated (no irradiance analysis); they contribute 0 kWh. */
   panelsWithoutYieldEstimate?: number;
+  /** Example backup in a power cut; computed in the store from the backup settings. */
+  backup?: BackupResult | null;
 }
 
 export type CurrencyCode = 'USD' | 'BDT';
@@ -256,6 +258,20 @@ export interface FinancialResult {
   cashFlow?: CashFlowYear[];
   /** Example loan for the installation; computed in the store from the loan terms. */
   loan?: LoanResult | null;
+}
+
+export interface BackupSettings {
+  batteryKWh: number;
+  essentialLoadW: number;
+}
+
+export interface BackupResult extends BackupSettings {
+  usableKWh: number;
+  /** Hours the essentials run on a full battery. */
+  hours: number;
+  /** An average day of the roof's solar. */
+  dailySolarKWh: number;
+  refillsPerDay: number;
 }
 
 export interface LoanTerms {

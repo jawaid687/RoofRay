@@ -31,7 +31,8 @@ import { getEquatorFacingAzimuthDeg } from '../simulation/panelOrientation';
 import { calculateEnergyProfile } from '../calculations/energy';
 import { calculateFinancials } from '../calculations/financial';
 import { calculateLoan } from '../calculations/loan';
-import type { LoanTerms } from '../types';
+import { calculateBackup } from '../calculations/backup';
+import type { BackupSettings, LoanTerms } from '../types';
 import { calculateEmissions, CUSTOM_EMISSION_SOURCE } from '../calculations/emissions';
 import { generateSolarRecommendation } from '../calculations/recommendation';
 import { calculateNOAASunPosition, SunState } from '../simulation/sunPosition';
@@ -260,6 +261,9 @@ export interface SolarStoreState {
   /** Example loan terms for the installation; not saved with the project. */
   loanTerms: LoanTerms;
   setLoanTerms: (terms: Partial<LoanTerms>) => void;
+  /** Example battery for a power cut; not saved with the project. */
+  backupSettings: BackupSettings;
+  setBackupSettings: (settings: Partial<BackupSettings>) => void;
 
   // Stable Derived State (Cached snapshots for React useSyncExternalStore)
   energyProfile: EnergyResult;
@@ -363,6 +367,7 @@ let globalFinancialConfig: {
   customExportCreditRatio: number | null;
   location: { latitude: number; longitude: number; timezone: string };
   loanTerms: LoanTerms;
+  backupSettings: BackupSettings;
 } = {
   currency: 'BDT',
   customTariff: null,
@@ -374,6 +379,10 @@ let globalFinancialConfig: {
     ratePercent: SIMULATION_ASSUMPTIONS.loanInterestRatePercent,
     years: SIMULATION_ASSUMPTIONS.loanTermYears,
     downPaymentPercent: SIMULATION_ASSUMPTIONS.loanDownPaymentPercent,
+  },
+  backupSettings: {
+    batteryKWh: SIMULATION_ASSUMPTIONS.backupBatteryKWh,
+    essentialLoadW: SIMULATION_ASSUMPTIONS.backupEssentialLoadW,
   },
   location: {
     latitude: DEFAULT_CITY.latitude,
@@ -427,6 +436,11 @@ function computeDerivedSnapshots(
       monthlyGenerationKWh: energyProfile.monthlyGenerationKWh,
     }
   );
+
+  // Example battery backup from the same yearly energy
+  energyProfile.backup = energyProfile.panelCount > 0
+    ? calculateBackup(energyProfile.annualGenerationKWh, globalFinancialConfig.backupSettings)
+    : null;
 
   // Example loan against the same cost and first-year savings every screen reads
   financialResult.loan = energyProfile.panelCount > 0
@@ -700,6 +714,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     customExportCreditRatio: null,
     pricesSetAside: null,
     loanTerms: { ...globalFinancialConfig.loanTerms },
+    backupSettings: { ...globalFinancialConfig.backupSettings },
 
     // Cached snapshots for React
     ...initialDerived,
@@ -1110,6 +1125,30 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const state = get();
       set({
         loanTerms: { ...next },
+        ...computeDerivedSnapshots(
+          state.buildings,
+          state.selectedBuildingId,
+          state.analysisResults,
+          state.placedPanels,
+          state.selectedPanelTypeId,
+          state.monthlyConsumptionKWh,
+          state.optimizationMode,
+          state.maxPossiblePanels,
+          state.currency
+        ),
+      });
+    },
+
+    setBackupSettings: (settings) => {
+      const clean = (v: number | undefined, max: number) => (v === undefined || !Number.isFinite(v) ? undefined : Math.min(max, Math.max(0, v)));
+      const next: BackupSettings = {
+        batteryKWh: clean(settings.batteryKWh, 100) ?? globalFinancialConfig.backupSettings.batteryKWh,
+        essentialLoadW: clean(settings.essentialLoadW, 20000) ?? globalFinancialConfig.backupSettings.essentialLoadW,
+      };
+      globalFinancialConfig.backupSettings = next;
+      const state = get();
+      set({
+        backupSettings: { ...next },
         ...computeDerivedSnapshots(
           state.buildings,
           state.selectedBuildingId,

@@ -273,6 +273,13 @@ export const SIMULATION_ASSUMPTIONS = {
   loanTermYears: 5,
   loanDownPaymentPercent: 0,
 
+  // Example backup during a power cut (owner-approved 2027-01-01): a 5 kWh battery, 90% usable, a 95%
+  // efficient inverter and 500 W of essentials (4 fans, 6 LED lights, a fridge and a router). No price.
+  backupBatteryKWh: 5,
+  backupUsableShare: 0.9,
+  backupInverterEfficiency: 0.95,
+  backupEssentialLoadW: 500,
+
   // BERC residential (LT-A) energy rates from the June 2026 bill: retail notice 2521 (3 Jun 2026) as amended by
   // notice 2569 (4 Jun 2026). Details and the billing rule: docs/research/bd-residential-tariff-2026.md. Up to 50 units a month, every unit is at the
   // lifeline rate; above that the slabs apply from the first unit. 5% VAT on the energy charge. Demand
