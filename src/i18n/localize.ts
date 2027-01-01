@@ -1,3 +1,4 @@
+import { CITY_PRESETS } from '../config/assumptions';
 import { getHouseNumber } from '../data/colony';
 import { getRoofPlanes } from '../simulation/roofShape';
 import type { Building } from '../types';
@@ -29,6 +30,12 @@ export function localizeStoreMessage(message: string, t: TranslationSchema): str
 /** A custom location is stored as "Custom (lat°, lon°)". */
 export function localizeCity(city: string, t: TranslationSchema): string {
   return city.replace(/^Custom(?= \()/, t.planner.expert.customCity);
+}
+
+/** A preset city's display name in the active language ("Dhaka" is "ঢাকা"), as the city list shows it. */
+export function cityDisplayName(city: string, t: TranslationSchema): string {
+  const preset = CITY_PRESETS.find((c) => c.name === city);
+  return (preset && t.locationTime.cityNames[preset.id]) || localizeCity(city, t);
 }
 
 /** The colony's houses are numbered in the active language; the eight buildings have names in each language. */

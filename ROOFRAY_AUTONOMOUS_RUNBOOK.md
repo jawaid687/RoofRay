@@ -384,3 +384,11 @@ Open decisions (decided without asking; owner to confirm):
 - Bangla building names are transliterations; the pitch opening is new wording.
 - The 6-slide pitch deck artifact still says 7.5 years.
 
+
+## User-friendly features (owner-approved 2027-01-01; appliance picker skipped)
+- Bill in taka: Bangladesh usage step starts in "Bill ৳" mode; `unitsForMonthlyBill` inverts the BERC slab charge (energy charge + VAT only; demand charge and meter rent are not modelled, so a full bill reads slightly high).
+- WhatsApp: Economics header and report; `wa.me` link with a five-line summary plus the plan link.
+- Three sizes: Small = `lowest_cost`, My use = `need`, Full roof = `max_generation`, priced by `buildSizeOptions` in the store. Full-roof monthly saving includes export income, so it can exceed the bill.
+- Listen: browser speech (`bn-BD`/`en-US`), no server call. Sound quality depends on the device having a Bangla voice.
+- Simple first screen: already on main (place, building, use on one page); no further change, to keep text short.
+- Open: preset buttons still show kWh in bill mode.

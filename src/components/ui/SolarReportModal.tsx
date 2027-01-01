@@ -7,6 +7,7 @@ import { PANEL_TYPES } from '../../data/panelTypes';
 import { Dialog } from './primitives/Dialog';
 import { ReportSheet } from './report/ReportSheet';
 import { QuoteSheet } from './report/QuoteSheet';
+import { WhatsAppShare } from './WhatsAppShare';
 
 interface SolarReportModalProps {
   isOpen: boolean;
@@ -96,6 +97,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
             {linkCopied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
             <span className="hidden sm:inline" aria-live="polite">{linkCopied ? quote.shareCopied : quote.shareLink}</span>
           </button>
+          <WhatsAppShare compact />
           <button type="button" onClick={() => window.print()} aria-label={copy.print} className={`${button} bg-action hover:bg-action-hover text-onaction`}>
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">{copy.print}</span>

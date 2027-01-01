@@ -33,7 +33,7 @@ import { calculateFinancials } from '../calculations/financial';
 import { calculateLoan } from '../calculations/loan';
 import { calculateBackup } from '../calculations/backup';
 import { decodePlan, encodePlan, SHARE_HASH_KEY } from './shareLink';
-import type { BackupSettings, LoanTerms } from '../types';
+import type { BackupSettings, LoanTerms, SizeOption } from '../types';
 import { calculateEmissions, CUSTOM_EMISSION_SOURCE } from '../calculations/emissions';
 import { generateSolarRecommendation } from '../calculations/recommendation';
 import { calculateNOAASunPosition, SunState } from '../simulation/sunPosition';
@@ -348,6 +348,8 @@ export interface SolarStoreState {
   buildShareLink: (appUrl: string) => Promise<string>;
   /** Opens a plan from a share link; keeps the current saved project as a backup first. False if unusable. */
   openSharedPlan: (code: string) => Promise<boolean>;
+  /** Small, Medium and Full-roof systems for the analysed roof, priced like a real layout. Null before analysis. */
+  buildSizeOptions: () => SizeOption[] | null;
   saveActiveProjectToStorage: () => void;
   restoreActiveProjectFromStorage: () => boolean;
   /** Applies an already validated project in one pass; panel estimates are recalculated, never read. */
@@ -2462,6 +2464,43 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     buildShareLink: async (appUrl: string) => {
       const compact = JSON.stringify(JSON.parse(get().exportProjectState()));
       return `${appUrl.split('#')[0]}#${SHARE_HASH_KEY}=${await encodePlan(compact)}`;
+    },
+
+    buildSizeOptions: () => {
+      const state = get();
+      const building = state.getSelectedBuilding();
+      const analysis = state.getCurrentAnalysis();
+      const yieldContext = getYieldContextFromState(state);
+      if (!building || !analysis || state.analysisStatus !== 'analyzed' || !yieldContext) return null;
+      const panelType = state.getCurrentPanelType();
+      const sizes: { id: SizeOption['id']; mode: OptimizationMode }[] = [
+        { id: 'small', mode: 'lowest_cost' },
+        { id: 'medium', mode: 'need' },
+        { id: 'full', mode: 'max_generation' },
+      ];
+      try {
+        return sizes.map(({ id, mode }) => {
+          const opt = runOptimization(building, analysis, panelType, state.monthlyConsumptionKWh, mode, yieldContext);
+          const derived = computeDerivedSnapshots(
+            state.buildings, state.selectedBuildingId, state.analysisResults, opt.placedPanels,
+            state.selectedPanelTypeId, state.monthlyConsumptionKWh, mode, opt.maxPossiblePanels
+          );
+          return {
+            id,
+            mode,
+            panels: derived.energyProfile.panelCount,
+            kw: derived.energyProfile.installedCapacityKW,
+            cost: derived.financialResult.totalSystemCost,
+            monthlySaving: Math.round(derived.financialResult.annualSavings / 12),
+            paybackYears: derived.financialResult.paybackYears,
+            coveragePercent: derived.energyProfile.solarCoveragePercent,
+            current: state.layoutStatus === 'generated' && state.optimizationMode === mode
+              && state.placedPanels.length === derived.energyProfile.panelCount,
+          };
+        });
+      } catch {
+        return null;
+      }
     },
 
     openSharedPlan: async (code: string) => {

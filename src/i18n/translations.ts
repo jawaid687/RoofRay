@@ -445,6 +445,10 @@ export interface TranslationSchema {
     presetsLabel: string;
     kwhPerMonth: string;
     kwhPerYear: string;
+    billMode: string;
+    unitsMode: string;
+    billHelp: string;
+    billError: string;
     presets: {
       apartment: string;
       townhouse: string;
@@ -1071,6 +1075,23 @@ export interface TranslationSchema {
     west: string;
   };
   /** Installer's quote sheet, the report's second page in Advanced mode. */
+  listen: {
+    play: string;
+    stop: string;
+    taka: string;
+    dollars: string;
+    summary: string;
+    summaryNoPayback: string;
+  };
+  sizes: {
+    title: string;
+    small: string;
+    medium: string;
+    full: string;
+    use: string;
+    current: string;
+    perMonth: string;
+  };
   quote: {
     title: string;
     intro: string;
@@ -1095,6 +1116,8 @@ export interface TranslationSchema {
     backupNote: string;
     shareLink: string;
     shareCopied: string;
+    whatsapp: string;
+    waSummary: string;
   };
   report: {
     title: string;
@@ -1798,6 +1821,10 @@ export const translations: Record<Language, TranslationSchema> = {
       presetsLabel: 'Consumption Presets',
       kwhPerMonth: 'kWh/month',
       kwhPerYear: 'kWh/year',
+      billMode: 'Bill ৳',
+      unitsMode: 'Units',
+      billHelp: 'Your usual monthly electricity bill.',
+      billError: 'Enter a bill between {min} and {max}.',
       presets: {
         apartment: 'Apartment',
         townhouse: 'Townhouse',
@@ -2544,6 +2571,23 @@ export const translations: Record<Language, TranslationSchema> = {
       east: 'East',
       west: 'West',
     },
+    listen: {
+      play: 'Listen',
+      stop: 'Stop',
+      taka: 'taka',
+      dollars: 'dollars',
+      summary: 'Your {kw} kilowatt solar system costs {cost}. It saves {saving} a month and pays for itself in {years} years.',
+      summaryNoPayback: 'Your {kw} kilowatt solar system costs {cost}. It saves {saving} a month.',
+    },
+    sizes: {
+      title: 'Compare sizes',
+      small: 'Small',
+      medium: 'My use',
+      full: 'Full roof',
+      use: 'Use this',
+      current: 'In use',
+      perMonth: '{amount} a month',
+    },
     quote: {
       title: 'Quote sheet',
       intro: 'For the installer: the parts and prices behind the estimate. Not a binding quotation.',
@@ -2568,6 +2612,8 @@ export const translations: Record<Language, TranslationSchema> = {
       backupNote: 'Hybrid inverter and battery are not in the total above.',
       shareLink: 'Copy plan link',
       shareCopied: 'Link copied',
+      whatsapp: 'WhatsApp',
+      waSummary: '☀️ RoofRay solar plan: {building}, {city}\n{kw} kW, {panels} panels\nCost {cost}\nSaves {saving} a month\nPays back in {years} years',
     },
     report: {
       title: 'Solar report',
@@ -3356,6 +3402,10 @@ export const translations: Record<Language, TranslationSchema> = {
       presetsLabel: 'বিদ্যুৎ ব্যবহারের প্রিসেট',
       kwhPerMonth: 'কিলোওয়াট-ঘণ্টা/মাস',
       kwhPerYear: 'কিলোওয়াট-ঘণ্টা/বছর',
+      billMode: 'বিল ৳',
+      unitsMode: 'ইউনিট',
+      billHelp: 'আপনার সাধারণ মাসিক বিদ্যুৎ বিল।',
+      billError: '{min} থেকে {max} এর মধ্যে বিল লিখুন।',
       presets: {
         apartment: 'অ্যাপার্টমেন্ট',
         townhouse: 'টাউনহাউস',
@@ -4102,6 +4152,23 @@ export const translations: Record<Language, TranslationSchema> = {
       east: 'পূর্ব',
       west: 'পশ্চিম',
     },
+    listen: {
+      play: 'শুনুন',
+      stop: 'থামান',
+      taka: 'টাকা',
+      dollars: 'ডলার',
+      summary: 'আপনার {kw} কিলোওয়াট সোলার সিস্টেমের খরচ {cost}। এটি মাসে {saving} সাশ্রয় করবে, আর {years} বছরে খরচ উঠে আসবে।',
+      summaryNoPayback: 'আপনার {kw} কিলোওয়াট সোলার সিস্টেমের খরচ {cost}। এটি মাসে {saving} সাশ্রয় করবে।',
+    },
+    sizes: {
+      title: 'আকার তুলনা',
+      small: 'ছোট',
+      medium: 'আমার ব্যবহারমতো',
+      full: 'পুরো ছাদ',
+      use: 'এটি নিন',
+      current: 'চালু আছে',
+      perMonth: 'মাসে {amount}',
+    },
     quote: {
       title: 'কোটেশন শিট',
       intro: 'ইনস্টলারের জন্য: হিসাবের পেছনের যন্ত্রাংশ ও দাম। এটি চূড়ান্ত কোটেশন নয়।',
@@ -4126,6 +4193,8 @@ export const translations: Record<Language, TranslationSchema> = {
       backupNote: 'হাইব্রিড ইনভার্টার ও ব্যাটারি ওপরের মোটে ধরা নেই।',
       shareLink: 'প্ল্যানের লিংক কপি',
       shareCopied: 'লিংক কপি হয়েছে',
+      whatsapp: 'হোয়াটসঅ্যাপ',
+      waSummary: '☀️ RoofRay সোলার পরিকল্পনা: {building}, {city}\n{kw} kW, {panels}টি প্যানেল\nখরচ {cost}\nমাসে সাশ্রয় {saving}\nখরচ উঠবে {years} বছরে',
     },
     report: {
       title: 'সোলার রিপোর্ট',
