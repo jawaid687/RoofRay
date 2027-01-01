@@ -8,7 +8,7 @@ import { localizeStoreMessage } from '../../i18n/localize';
 import { CUSTOM_EMISSION_SOURCE } from '../../calculations/emissions';
 import { MonthlyEnergyChart } from '../economics/MonthlyEnergyChart';
 import { SegmentedControl } from '../ui/SegmentedControl';
-import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, PiggyBank, Hourglass, TrendingUp, PlugZap, Wallet, Coins, CalendarDays, ArrowRight, Zap, PanelTop, Sun, Compass } from 'lucide-react';
+import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, PiggyBank, Hourglass, TrendingUp, PlugZap, Wallet, Coins, CalendarDays, ArrowRight, Zap, PanelTop, Sun, Compass, Landmark, BatteryCharging } from 'lucide-react';
 import { Button } from '../ui/primitives/Button';
 import { DetailViews } from '../analytics/DetailViews';
 import { Badge, ChartCard, Columns, Donut, Legend, Stat } from '../charts';
@@ -196,83 +196,6 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
         <p className="text-xs text-muted">{fillText(slabs ? copy.billNoteSlab : copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
       )}
 
-      {loan && (
-        <section data-testid="loan-card" aria-label={copy.loanTitle} className="rounded-xl border border-default bg-surface-1/60 p-3 space-y-2 text-sm">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">{copy.loanTitle}</h3>
-          <dl className="grid grid-cols-2 gap-2">
-            <div>
-              <dt className="text-xs text-secondary">{copy.loanPayment}</dt>
-              <dd data-testid="loan-payment" className="font-semibold text-primary tabular-nums">{money(loan.monthlyPayment)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-secondary">{copy.loanSavings}</dt>
-              <dd data-testid="loan-savings" className="font-semibold text-primary tabular-nums">{money(loan.monthlySavings)}</dd>
-            </div>
-          </dl>
-          <p data-testid="loan-net" className={`font-semibold ${loan.monthlyNet >= 0 ? 'text-accent' : 'text-warning'}`}>
-            {fillText(loan.monthlyNet >= 0 ? copy.loanKeep : copy.loanExtra, { amount: money(Math.abs(loan.monthlyNet)) })}
-          </p>
-          <p className="text-xs text-muted">
-            {fillText(copy.loanNote, { rate: loan.ratePercent, years: loan.years, down: loan.downPaymentPercent, interest: money(loan.totalInterest) })}
-          </p>
-          {advanced && <details className="text-xs">
-            <summary className="cursor-pointer text-info">{copy.loanTerms}</summary>
-            <div className="grid grid-cols-3 gap-2 pt-2">
-              {([
-                ['ratePercent', copy.loanRate, '0.5'],
-                ['years', copy.loanYears, '1'],
-                ['downPaymentPercent', copy.loanDown, '5'],
-              ] as const).map(([key, label, step]) => (
-                <label key={key} className="block">
-                  <span className="text-secondary block mb-1">{label}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step={step}
-                    value={loanTerms[key]}
-                    onChange={(e) => setLoanTerms({ [key]: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
-                  />
-                </label>
-              ))}
-            </div>
-          </details>}
-        </section>
-      )}
-
-      {backup && (
-        <section data-testid="backup-card" aria-label={copy.backupTitle} className="rounded-xl border border-default bg-surface-1/60 p-3 space-y-2 text-sm">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">{copy.backupTitle}</h3>
-          <p data-testid="backup-hours" className="text-lg font-bold text-accent">{fillText(copy.backupHours, { hours: backup.hours.toFixed(1) })}</p>
-          <p className="text-xs text-secondary">{fillText(copy.backupDetail, { battery: backup.batteryKWh, load: backup.essentialLoadW })}</p>
-          <p className="text-xs text-secondary">{fillText(copy.backupRefill, { solar: backup.dailySolarKWh, refills: backup.refillsPerDay })}</p>
-          <p className="text-xs text-muted">
-            {fillText(copy.backupNote, { usable: Math.round(SIMULATION_ASSUMPTIONS.backupUsableShare * 100), eff: Math.round(SIMULATION_ASSUMPTIONS.backupInverterEfficiency * 100) })}
-          </p>
-          {advanced && <details className="text-xs">
-            <summary className="cursor-pointer text-info">{copy.backupSettings}</summary>
-            <div className="grid grid-cols-2 gap-2 pt-2">
-              {([
-                ['batteryKWh', copy.backupBattery, '1'],
-                ['essentialLoadW', copy.backupLoad, '50'],
-              ] as const).map(([key, label, step]) => (
-                <label key={key} className="block">
-                  <span className="text-secondary block mb-1">{label}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step={step}
-                    value={backupSettings[key]}
-                    onChange={(e) => setBackupSettings({ [key]: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
-                  />
-                </label>
-              ))}
-            </div>
-          </details>}
-        </section>
-      )}
-
       <div data-testid="system-summary" className="grid grid-cols-3 gap-2 [&_svg]:hidden">
         <Stat icon={Zap} testId="system-size" title={visual.titles.system} value={`${energy.installedCapacityKW} kW`} />
         <Stat icon={PanelTop} testId="panel-count" title={visual.titles.placed} value={String(energy.panelCount)} />
@@ -286,6 +209,32 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
         </div>
         <Stat icon={Hourglass} testId="payback-years" title={visual.titles.payback} value={years} />
         <Stat icon={TrendingUp} testId="net-benefit" title={visual.titles.net} tone={lifetime && lifetime.net < 0 ? 'text-danger' : 'text-success'} value={money(lifetime?.net)} />
+        {loan && (
+          <div data-testid="loan-card" className="grid" title={fillText(copy.loanNote, { rate: loan.ratePercent, years: loan.years, down: loan.downPaymentPercent, interest: money(loan.totalInterest) })}>
+            <Stat
+              icon={Landmark}
+              testId="loan-payment"
+              title={copy.loanPayment}
+              value={money(loan.monthlyPayment)}
+              note={fillText(loan.monthlyNet >= 0 ? copy.loanKeep : copy.loanExtra, { amount: money(Math.abs(loan.monthlyNet)) })}
+            />
+          </div>
+        )}
+        {backup && (
+          <div
+            data-testid="backup-card"
+            className="grid"
+            title={`${fillText(copy.backupRefill, { solar: backup.dailySolarKWh, refills: backup.refillsPerDay })} ${fillText(copy.backupNote, { usable: Math.round(SIMULATION_ASSUMPTIONS.backupUsableShare * 100), eff: Math.round(SIMULATION_ASSUMPTIONS.backupInverterEfficiency * 100) })}`}
+          >
+            <Stat
+              icon={BatteryCharging}
+              testId="backup-hours"
+              title={copy.backupTitle}
+              value={fillText(copy.backupHours, { hours: backup.hours.toFixed(1) })}
+              note={fillText(copy.backupDetail, { battery: backup.batteryKWh, load: backup.essentialLoadW })}
+            />
+          </div>
+        )}
       </div>
 
       <button
@@ -424,6 +373,27 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   {slabs ? copy.exportSourceSlab : isBangladeshGrid ? copy.exportSourceBD : copy.exportSourceGlobal}
                 </span>
               </div>
+
+              {([
+                ['ratePercent', copy.loanRate, '0.5', loanTerms.ratePercent, (v: number) => setLoanTerms({ ratePercent: v })],
+                ['years', copy.loanYears, '1', loanTerms.years, (v: number) => setLoanTerms({ years: v })],
+                ['downPaymentPercent', copy.loanDown, '5', loanTerms.downPaymentPercent, (v: number) => setLoanTerms({ downPaymentPercent: v })],
+                ['batteryKWh', copy.backupBattery, '1', backupSettings.batteryKWh, (v: number) => setBackupSettings({ batteryKWh: v })],
+                ['essentialLoadW', copy.backupLoad, '50', backupSettings.essentialLoadW, (v: number) => setBackupSettings({ essentialLoadW: v })],
+              ] as const).map(([key, label, step, value, change]) => (
+                <div key={key}>
+                  <label htmlFor={`fin-${key}`} className="text-xs text-secondary tabular-nums block mb-1">{label}</label>
+                  <input
+                    id={`fin-${key}`}
+                    type="number"
+                    min="0"
+                    step={step}
+                    value={value}
+                    onChange={(e) => change(parseFloat(e.target.value) || 0)}
+                    className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
+                  />
+                </div>
+              ))}
 
               <div className="col-span-2 sm:col-span-1">
                 <label className="text-xs text-secondary tabular-nums block mb-1">
