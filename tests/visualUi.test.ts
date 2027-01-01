@@ -131,8 +131,9 @@ export async function runVisualUiTests() {
   assert(moneyFor('en').brief.keyPoints[2].note === 'Payback not available', 'No payback figure reads as not available');
   assert(!/slow|long-term/i.test(JSON.stringify(moneyFor('en'))), 'No payback figure is not called slow or long-term');
   assert(!/অনেক সময়|দীর্ঘমেয়াদে/.test(JSON.stringify(moneyFor('bn'))), 'The same holds in Bangla');
-  assert(cards(simple) === 10, `Simple Economics shows the same ten cards as Advanced (got ${cards(simple)})`);
-  assert(cards(advanced) === 10, `Advanced Economics shows ten cards (got ${cards(advanced)})`);
+  // Twelve since 2027-01-01: the loan and power-cut backup figures joined the money cards (owner-approved features).
+  assert(cards(simple) === 12, `Simple Economics shows the same twelve cards as Advanced (got ${cards(simple)})`);
+  assert(cards(advanced) === 12, `Advanced Economics shows twelve cards (got ${cards(advanced)})`);
   assert(!/data-testid="info"/.test(simple + advanced), 'Economics has no info buttons');
   assert(['Yearly savings', 'Setup cost', 'Money over 20 years', 'Solar share', 'Pays back in'].every((t) => visible(simple).includes(t)), 'Simple cards are labelled, with the payback time on screen');
   assert(!simple.includes('<input') && !simple.includes('<details') && advanced.includes('<input'), 'Simple has no drop-down cards; Advanced edits prices');

@@ -305,7 +305,7 @@ export function slopeGrid(building: Building, width: number, length: number, gap
     return Array.from({ length: Math.max(0, count) }, (_, i) => start + i * (size + gap));
   };
   const [halfW, halfL] = [building.width / 2 - edge, building.length / 2 - edge];
-  return getRoofPlanes(building).flatMap((plane) => {
+  return getRoofPlanes(building).flatMap((plane, index) => {
     const xs = plane.corners.map((c) => c[0]);
     const zs = plane.corners.map((c) => c[2]);
     if (xs.length === 0) return [];
@@ -318,7 +318,11 @@ export function slopeGrid(building: Building, width: number, length: number, gap
     const cos = Math.cos((plane.tiltDeg * Math.PI) / 180);
     const alongZ = Math.round(plane.azimuthDeg) % 180 === 0;
     const size = { width: alongZ ? width : width * cos, length: alongZ ? length * cos : length };
-    return spread(area.minZ, area.maxZ, size.length, gapZ).flatMap((z) => spread(area.minX, area.maxX, size.width, gapX).map((x) => ({ x, z, ...size })));
+    // A slope's bounding box reaches into its neighbours on a hip roof: keep only the spots on this
+    // slope, or two slopes' grids offer overlapping spots on the same face.
+    return spread(area.minZ, area.maxZ, size.length, gapZ)
+      .flatMap((z) => spread(area.minX, area.maxX, size.width, gapX).map((x) => ({ x, z, ...size })))
+      .filter((spot) => roofPlaneAt(building, spot.x, spot.z) === index);
   });
 }
 

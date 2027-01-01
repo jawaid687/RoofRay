@@ -31,10 +31,11 @@ export function localizeCity(city: string, t: TranslationSchema): string {
   return city.replace(/^Custom(?= \()/, t.planner.expert.customCity);
 }
 
-/** The colony's houses are numbered in the active language; the eight buildings keep their names. */
+/** The colony's houses are numbered in the active language; the eight buildings have names in each language. */
 export function localizeBuildingName(building: Building, t: TranslationSchema): string {
   const number = getHouseNumber(building);
-  return number === undefined ? building.name : t.colony.house.replace('{n}', number.toLocaleString(t.colony.locale));
+  if (number === undefined) return t.colony.buildingNames[building.id] ?? building.name;
+  return t.colony.house.replace('{n}', number.toLocaleString(t.colony.locale));
 }
 
 /** The kind of roof, with its slope. */

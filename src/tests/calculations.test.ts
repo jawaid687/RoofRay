@@ -26,6 +26,13 @@ import { runPlacementTests } from '../../tests/placement.test';
 import { runM6AndPerformanceTests } from '../../tests/m6Performance.test';
 import { runBangladeshLocalizationTests } from '../../tests/bangladeshLocalization.test';
 import { runFinancialConfigTests } from '../../tests/financialConfig.test';
+import { runBangladeshTariffTests } from '../../tests/bangladeshTariff.test';
+import { runLoanTests } from '../../tests/loan.test';
+import { runBackupTests } from '../../tests/backup.test';
+import { runQuoteTests } from '../../tests/quote.test';
+import { runFriendlyFeaturesTests } from '../../tests/friendlyFeatures.test';
+import { runPanelOverlapTests } from '../../tests/panelOverlap.test';
+import { runSavedSettingsTests } from '../../tests/savedSettings.test';
 import { runRagTests } from '../../tests/ragRetrieval.test';
 import { runAiAdvisorTests } from '../../tests/aiAdvisorSchema.test';
 import { runNasaResourceTests } from '../../tests/nasaResource.test';
@@ -103,6 +110,41 @@ async function runUnitTests() {
 
   const finResults = runFinancialConfigTests();
   if (finResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const bdTariffResults = runBangladeshTariffTests();
+  if (bdTariffResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const loanResults = runLoanTests();
+  if (loanResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const backupResults = runBackupTests();
+  if (backupResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const quoteResults = await runQuoteTests();
+  if (quoteResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const friendlyResults = await runFriendlyFeaturesTests();
+  if (friendlyResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const overlapResults = await runPanelOverlapTests();
+  if (overlapResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const savedSettingsResults = runSavedSettingsTests();
+  if (savedSettingsResults.failed > 0) {
     process.exit(1);
   }
 

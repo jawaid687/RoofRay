@@ -8,11 +8,12 @@ import { localizeStoreMessage } from '../../i18n/localize';
 import { CUSTOM_EMISSION_SOURCE } from '../../calculations/emissions';
 import { MonthlyEnergyChart } from '../economics/MonthlyEnergyChart';
 import { SegmentedControl } from '../ui/SegmentedControl';
-import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, PiggyBank, Hourglass, TrendingUp, PlugZap, Wallet, Coins, CalendarDays, ArrowRight, Zap, PanelTop, Sun, Compass } from 'lucide-react';
+import { BarChart3, Building2, AlertTriangle, Settings2, RotateCcw, PiggyBank, Hourglass, TrendingUp, PlugZap, Wallet, Coins, CalendarDays, ArrowRight, Zap, PanelTop, Sun, Compass, Landmark, BatteryCharging } from 'lucide-react';
 import { Button } from '../ui/primitives/Button';
 import { DetailViews } from '../analytics/DetailViews';
 import { Badge, ChartCard, Columns, Donut, Legend, Stat } from '../charts';
 import { getDefaultFinancialParams } from '../../utils/currency';
+import { SIMULATION_ASSUMPTIONS } from '../../config/assumptions';
 import { CurrencyCode } from '../../types';
 import { getYieldBasisNote } from '../../calculations/yieldModel';
 import {
@@ -54,6 +55,10 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const customExportCreditRatio = useSolarStore((s) => s.customExportCreditRatio);
   const setCustomFinancials = useSolarStore((s) => s.setCustomFinancials);
   const resetFinancialDefaults = useSolarStore((s) => s.resetFinancialDefaults);
+  const loanTerms = useSolarStore((s) => s.loanTerms);
+  const setLoanTerms = useSolarStore((s) => s.setLoanTerms);
+  const backupSettings = useSolarStore((s) => s.backupSettings);
+  const setBackupSettings = useSolarStore((s) => s.setBackupSettings);
 
   const defaults = getDefaultFinancialParams(currency);
   const activeTariff = customElectricityTariff ?? defaults.tariffPerKWh;
@@ -80,8 +85,39 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const visual = t.visual;
   const lifetime = lifetimeBreakdown(financial);
   const tariff = financial.tariffPerKWh ?? activeTariff;
+  const slabs = financial.tariffModel === 'slab';
+  const loan = financial.loan;
+  const backup = energy.backup;
+  // Price settings: a short label and unit each; the source or rule behind a field is its tooltip.
+  const sym = currency === 'BDT' ? '৳' : '$';
+  const F = copy.fields;
+  const amount = (v: string) => parseFloat(v) || 0;
+  const priceFields: { key: string; tour?: string; label: string; unit: string; step: string; value: number | string; placeholder?: string; hint: string; onChange: (v: string) => void }[] = [
+    {
+      key: 'tariff', tour: 'price-tariff', label: F.price, unit: `${sym}/kWh`, step: currency === 'BDT' ? '0.1' : '0.005',
+      value: slabs ? '' : activeTariff, placeholder: slabs ? String(tariff) : undefined,
+      hint: slabs ? t.financialSummary.slabTariffDesc : t.financialSummary.flatTariffDesc,
+      // In taka, an empty field goes back to the slab tariff
+      onChange: (v) => { const typed = parseFloat(v); setCustomFinancials({ tariff: currency === 'BDT' && !(typed > 0) ? null : typed || 0 }); },
+    },
+    { key: 'cost', tour: 'price-cost', label: F.cost, unit: sym, step: currency === 'BDT' ? '1000' : '50', value: activeCostPerKW,
+      hint: currency === 'BDT' ? copy.costSourceBD : copy.costSourceGlobal, onChange: (v) => setCustomFinancials({ costPerKW: amount(v) }) },
+    { key: 'fee', label: F.fee, unit: sym, step: currency === 'BDT' ? '1000' : '100', value: activeBaseCost,
+      hint: t.financialSummary.interconnectionFeeDesc, onChange: (v) => setCustomFinancials({ baseCost: amount(v) }) },
+    { key: 'export', tour: 'price-credit', label: F.export, unit: '%', step: '5', value: Math.round(activeExportCreditRatio * 100),
+      hint: slabs ? copy.exportSourceSlab : isBangladeshGrid ? copy.exportSourceBD : copy.exportSourceGlobal,
+      onChange: (v) => setCustomFinancials({ exportCreditRatio: Math.max(0, Math.min(100, amount(v))) / 100 }) },
+    { key: 'rate', label: F.rate, unit: '%', step: '0.5', value: loanTerms.ratePercent, hint: copy.loanTitle, onChange: (v) => setLoanTerms({ ratePercent: amount(v) }) },
+    { key: 'years', label: F.years, unit: F.yearsUnit, step: '1', value: loanTerms.years, hint: copy.loanTitle, onChange: (v) => setLoanTerms({ years: amount(v) }) },
+    { key: 'down', label: F.down, unit: '%', step: '5', value: loanTerms.downPaymentPercent, hint: copy.loanTitle, onChange: (v) => setLoanTerms({ downPaymentPercent: amount(v) }) },
+    { key: 'battery', label: F.battery, unit: 'kWh', step: '1', value: backupSettings.batteryKWh, hint: copy.backupTitle, onChange: (v) => setBackupSettings({ batteryKWh: amount(v) }) },
+    { key: 'load', label: F.load, unit: F.wattUnit, step: '50', value: backupSettings.essentialLoadW, hint: copy.backupTitle, onChange: (v) => setBackupSettings({ essentialLoadW: amount(v) }) },
+    { key: 'co2', label: F.co2, unit: 'kg/kWh', step: '0.01', value: activeEmissionFactor,
+      hint: environmental.gridEmissionFactorSource === CUSTOM_EMISSION_SOURCE ? localizeStoreMessage(CUSTOM_EMISSION_SOURCE, t) : isBangladeshGrid ? copy.gridSourceBD : copy.gridSourceGlobal,
+      onChange: (v) => setCustomFinancials({ emissionFactor: amount(v) }) },
+  ];
   const bill = financial.annualSavings != null && tariff > 0
-    ? monthlyBill(energy.annualConsumptionKWh, tariff, financial.annualSavings)
+    ? monthlyBill(energy.annualConsumptionKWh, tariff, financial.annualSavings, financial.monthlyBillBefore)
     : null;
   const months = monthlyEnergy(energy.monthlyGenerationKWh, energy.monthlyConsumptionKWh);
   const years = financial.paybackYears !== null ? fillText(copy.yearsValue, { years: financial.paybackYears }) : '—';
@@ -185,7 +221,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
         </dl>
       )}
       {bill && (
-        <p className="text-xs text-muted">{fillText(copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
+        <p className="text-xs text-muted">{fillText(slabs ? copy.billNoteSlab : copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
       )}
 
       <div data-testid="system-summary" className="grid grid-cols-3 gap-2 [&_svg]:hidden">
@@ -201,6 +237,32 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
         </div>
         <Stat icon={Hourglass} testId="payback-years" title={visual.titles.payback} value={years} />
         <Stat icon={TrendingUp} testId="net-benefit" title={visual.titles.net} tone={lifetime && lifetime.net < 0 ? 'text-danger' : 'text-success'} value={money(lifetime?.net)} />
+        {loan && (
+          <div data-testid="loan-card" className="grid" title={fillText(copy.loanNote, { rate: loan.ratePercent, years: loan.years, down: loan.downPaymentPercent, interest: money(loan.totalInterest) })}>
+            <Stat
+              icon={Landmark}
+              testId="loan-payment"
+              title={copy.loanPayment}
+              value={money(loan.monthlyPayment)}
+              note={fillText(loan.monthlyNet >= 0 ? copy.loanKeep : copy.loanExtra, { amount: money(Math.abs(loan.monthlyNet)) })}
+            />
+          </div>
+        )}
+        {backup && (
+          <div
+            data-testid="backup-card"
+            className="grid"
+            title={`${fillText(copy.backupRefill, { solar: backup.dailySolarKWh, refills: backup.refillsPerDay })} ${fillText(copy.backupNote, { usable: Math.round(SIMULATION_ASSUMPTIONS.backupUsableShare * 100), eff: Math.round(SIMULATION_ASSUMPTIONS.backupInverterEfficiency * 100) })}`}
+          >
+            <Stat
+              icon={BatteryCharging}
+              testId="backup-hours"
+              title={copy.backupTitle}
+              value={fillText(copy.backupHours, { hours: backup.hours.toFixed(1) })}
+              note={fillText(copy.backupDetail, { battery: backup.batteryKWh, load: backup.essentialLoadW })}
+            />
+          </div>
+        )}
       </div>
 
       <button
@@ -268,101 +330,33 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
           {visual.settings}
         </summary>
           <div className="p-3 border-t border-default/60 space-y-3 text-xs">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div data-tour="price-tariff">
-                <label className="text-xs text-secondary tabular-nums block mb-1">
-                  {t.financialSummary.electricityTariff} ({currency}/kWh)
+            <div className="grid grid-cols-2 gap-x-2.5 gap-y-2">
+              {priceFields.map((f) => (
+                <label key={f.key} data-tour={f.tour} title={f.hint} className="block min-w-0">
+                  <span className="flex justify-between gap-1 text-secondary mb-1">
+                    <span className="truncate">{f.label}</span>
+                    <span className="shrink-0 text-muted">{f.unit}</span>
+                  </span>
+                  <input
+                    type="number"
+                    min="0"
+                    step={f.step}
+                    value={f.value}
+                    placeholder={f.placeholder}
+                    onChange={(e) => f.onChange(e.target.value)}
+                    className="w-full h-8 px-2 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
+                  />
                 </label>
-                <input
-                  type="number"
-                  step={currency === 'BDT' ? '0.1' : '0.005'}
-                  value={activeTariff}
-                  onChange={(e) => setCustomFinancials({ tariff: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
-                />
-                <span className="text-xs text-muted block mt-0.5">
-                  {t.financialSummary.flatTariffDesc}
-                </span>
-              </div>
-
-              <div data-tour="price-cost">
-                <label className="text-xs text-secondary tabular-nums block mb-1">
-                  {t.financialSummary.costPerKW} ({currency})
-                </label>
-                <input
-                  type="number"
-                  step={currency === 'BDT' ? '1000' : '50'}
-                  value={activeCostPerKW}
-                  onChange={(e) => setCustomFinancials({ costPerKW: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
-                />
-                <span className="text-xs text-muted block mt-0.5">
-                  {currency === 'BDT' ? copy.costSourceBD : copy.costSourceGlobal}
-                </span>
-              </div>
-
-              <div>
-                <label className="text-xs text-secondary tabular-nums block mb-1">
-                  {t.financialSummary.basePermitFee} ({currency})
-                </label>
-                <input
-                  type="number"
-                  step={currency === 'BDT' ? '1000' : '100'}
-                  value={activeBaseCost}
-                  onChange={(e) => setCustomFinancials({ baseCost: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
-                />
-                <span className="text-xs text-muted block mt-0.5">
-                  {t.financialSummary.interconnectionFeeDesc}
-                </span>
-              </div>
-
-              <div data-tour="price-credit">
-                <label className="text-xs text-secondary tabular-nums block mb-1">
-                  {t.financialSummary.exportCreditRate}
-                </label>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="5"
-                  value={Math.round(activeExportCreditRatio * 100)}
-                  onChange={(e) => setCustomFinancials({ exportCreditRatio: Math.max(0, Math.min(100, parseFloat(e.target.value) || 0)) / 100 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
-                />
-                <span className="text-xs text-muted block mt-0.5">
-                  {isBangladeshGrid ? copy.exportSourceBD : copy.exportSourceGlobal}
-                </span>
-              </div>
-
-              <div className="col-span-2 sm:col-span-1">
-                <label className="text-xs text-secondary tabular-nums block mb-1">
-                  {t.financialSummary.gridEmissionFactor}
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={activeEmissionFactor}
-                  onChange={(e) => setCustomFinancials({ emissionFactor: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-emerald-400"
-                />
-                <span className="text-xs text-muted block mt-0.5">
-                  {environmental.gridEmissionFactorSource === CUSTOM_EMISSION_SOURCE
-                    ? localizeStoreMessage(CUSTOM_EMISSION_SOURCE, t)
-                    : isBangladeshGrid ? copy.gridSourceBD : copy.gridSourceGlobal}
-                </span>
-              </div>
+              ))}
             </div>
-            <p className="text-secondary leading-relaxed">{copy.noEscalation}</p>
 
-            <div className="pt-2 border-t border-default/60 flex items-center justify-between">
-              <div className="flex items-center gap-1.5 text-xs text-secondary">
-                <span>{t.financialSummary.sourcePrefix} {localizeStoreMessage(environmental.gridEmissionFactorSource ?? '', t)}</span>
-              </div>
-
+            <div className="pt-2 border-t border-default/60 flex items-center justify-between gap-3">
+              <span className="text-muted" title={`${copy.noEscalation} ${t.financialSummary.sourcePrefix} ${localizeStoreMessage(environmental.gridEmissionFactorSource ?? '', t)}`}>
+                {currency === 'BDT' ? copy.fields.sourcesBD : copy.fields.sourcesGlobal}
+              </span>
               <button
                 onClick={resetFinancialDefaults}
-                className="px-2.5 py-1 rounded-md text-xs font-medium bg-surface-1 hover:bg-slate-800 text-secondary border border-strong flex items-center gap-1 transition-all"
+                className="shrink-0 px-2.5 py-1 rounded-md text-xs font-medium bg-surface-1 hover:bg-slate-800 text-secondary border border-strong flex items-center gap-1 transition-all"
                 title={copy.resetHint}
               >
                 <RotateCcw className="w-3 h-3" />

@@ -109,6 +109,7 @@ export async function runLocationConsistencyTests() {
         customCostPerKW: s.customCostPerKW ?? undefined,
         customBaseCost: s.customBaseCost ?? undefined,
         customExportCreditRatio: s.customExportCreditRatio ?? undefined,
+        monthlyGenerationKWh: s.energyProfile.monthlyGenerationKWh,
       }
     );
     assert(

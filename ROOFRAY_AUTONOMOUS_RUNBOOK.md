@@ -363,3 +363,30 @@ empty space at the sides.
 - Live Worker health reported a configured API key and `gemini-2.5-flash`; a sample Solar Buddy question returned MODEL_UNAVAILABLE (provider HTTP 404).
 - Google recommends newer models; align both Wrangler production and preview vars with the existing application default `gemini-3.5-flash-lite`. Keep the secret unchanged. Added deterministic model parity assertions to the existing advisor suite.
 - Offline configuration regression: both checks failed before and passed after. Full app/build tests were unavailable in the remote connector workspace. Production deployment and generation verification require owner approval.
+
+## Approved features from "Recommend new RoofRay features" (2027-01-01, branch `claude/project-thread-3adc7g`, PR #19)
+The owner approved five features (one more, "plan your own roof", is skipped for now) and "Use both" for the
+sourced Bangladesh prices and tariff.
+
+- Demo polish: Bangla names for the eight buildings (`colony.buildingNames`); pitch opening's unsourced figures cut;
+  the 1024 px tab overflow (L4) was already gone on main (checked at 1024/1280/1440, EN and BN).
+- Prices: Dhaka supplier prices, Sept 2026 (panels ৳22/W, inverter ৳18,400/kW, mounting ৳14,000/kW, ৳40,000 fixed).
+  Tariff: BERC LT-A slabs from the June 2026 bill, 5% VAT, netted monthly (`src/calculations/tariff.ts`); export
+  ৳10.50/kWh for 3 years. A typed price keeps the flat model. Demo payback 7.5 -> 3.7 years.
+- Loan card (`financial.loan`) and backup card (`energyProfile.backup`), both computed in the store.
+- Quote sheet (Advanced, report page 2, `financial.costBreakdown`) and share link (`src/store/shareLink.ts`).
+
+Open decisions (decided without asking; owner to confirm):
+- After the 3-year incentive, export earns the export share (default 50%) of ৳10.50. No source for later years.
+- The ৳10.50 export applies to systems installed by 28 Feb 2027; the app does not check the install date.
+- Loan terms and backup settings are saved with the project and carried by share links (2027-01-01); an older project gets the example values.
+- A share link that cannot be opened only logs a console warning; there is no on-screen notice yet.
+- Bangla building names are transliterations; the pitch opening is new wording.
+- The 6-slide pitch deck now says 3.7 years (updated 2027-01-01).
+
+
+## User-friendly features (owner-approved 2027-01-01; appliance picker skipped; only bill in taka kept)
+- Bill in taka: Bangladesh usage step starts in "Bill ৳" mode; `unitsForMonthlyBill` inverts the BERC slab charge (energy charge + VAT only; demand charge and meter rent are not modelled, so a full bill reads slightly high).
+- WhatsApp share, Listen (browser voice) and the Small / My use / Full roof cards were built, then removed at the owner's request the same day (the voice was hard to understand; the others were not wanted). Don't re-add without asking.
+- Simple first screen: already on main (place, building, use on one page); no further change, to keep text short.
+- Open: preset buttons still show kWh in bill mode.

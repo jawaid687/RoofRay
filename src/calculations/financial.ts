@@ -1,6 +1,7 @@
-import { CashFlowYear, FinancialResult, PanelType, FinancialCustomInputs } from '../types';
+import { CashFlowYear, CostLine, FinancialResult, PanelType, FinancialCustomInputs } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { formatCurrency } from '../utils/currency';
+import { monthlyEnergyCharge } from './tariff';
 
 /**
  * Computes deterministic financial metrics including system capital cost,
@@ -28,6 +29,8 @@ export function calculateFinancials(
     ? SIMULATION_ASSUMPTIONS.bangladeshBaseCostBDT
     : SIMULATION_ASSUMPTIONS.baseInstallationCost;
 
+  // Bangladesh without a typed price: BERC residential slabs with monthly net metering
+  const useSlabs = isBDT && customInputs?.customElectricityTariff === undefined;
   const tariff = customInputs?.customElectricityTariff ?? defaultTariff;
   const costPerKW = customInputs?.customCostPerKW ?? defaultCostPerKW;
   const baseInstallationCost = customInputs?.customBaseCost ?? defaultBaseCost;
@@ -57,12 +60,29 @@ export function calculateFinancials(
     baseInstallationCost + installedCapacityKW * costPerKW
   );
 
-  // Equipment cost: panels + inverter/racking
+  // Equipment cost: panels + inverter/racking. Bangladesh uses local market prices, not dollars converted.
   const panelUnitCost = isBDT
-    ? panelType.cost * SIMULATION_ASSUMPTIONS.usdToBdtExchangeRate
+    ? panelType.wattage * SIMULATION_ASSUMPTIONS.bangladeshPanelPricePerWattBDT
     : panelType.cost;
-  const balanceCostPerKW = isBDT ? 450 * SIMULATION_ASSUMPTIONS.usdToBdtExchangeRate : 450;
+  const balanceCostPerKW = isBDT
+    ? SIMULATION_ASSUMPTIONS.bangladeshInverterPerKW_BDT + SIMULATION_ASSUMPTIONS.bangladeshMountingPerKW_BDT
+    : 450;
   const equipmentCost = Math.round(panelCount * panelUnitCost + installedCapacityKW * balanceCostPerKW);
+
+  // Installer's parts list, only when the cost is the Bangladesh market price (a typed cost has no parts).
+  // Mounting takes the rounding, so the lines add up to the total exactly.
+  let costBreakdown: CostLine[] | undefined;
+  if (isBDT && customInputs?.customCostPerKW === undefined && customInputs?.customBaseCost === undefined) {
+    const A = SIMULATION_ASSUMPTIONS;
+    const panelsAmount = Math.round(installedCapacityKW * 1000 * A.bangladeshPanelPricePerWattBDT);
+    const inverterAmount = Math.round(installedCapacityKW * A.bangladeshInverterPerKW_BDT);
+    costBreakdown = [
+      { item: 'panels', quantity: panelCount, unitPrice: Math.round(panelsAmount / panelCount), amount: panelsAmount },
+      { item: 'inverter', quantity: installedCapacityKW, unitPrice: A.bangladeshInverterPerKW_BDT, amount: inverterAmount },
+      { item: 'mounting', quantity: installedCapacityKW, unitPrice: A.bangladeshMountingPerKW_BDT, amount: totalSystemCost - baseInstallationCost - panelsAmount - inverterAmount },
+      { item: 'installation', quantity: 1, unitPrice: baseInstallationCost, amount: baseInstallationCost },
+    ];
+  }
 
   // Missing or non-positive tariff prevents misleading payback calculation (PRD & Rule 4.B)
   if (tariff <= 0 || costPerKW <= 0) {
@@ -83,15 +103,38 @@ export function calculateFinancials(
     };
   }
 
-  // Self-consumed generation offsets retail grid tariff directly
-  const selfConsumedKWh = Math.min(annualGenerationKWh, annualConsumptionKWh);
-  const selfConsumedSavings = selfConsumedKWh * tariff;
+  // Annual panel degradation rate: 0.5%/yr (crystalline silicon benchmark)
+  const degradationRate = 0.005;
 
-  // Surplus exported generation credits at wholesale/net-metering credit factor (default 50%, configurable)
-  const surplusKWh = Math.max(0, annualGenerationKWh - annualConsumptionKWh);
-  const exportCredit = surplusKWh * (tariff * exportCreditRatio);
+  // Slab model: each month the bill is charged on the net import; surplus earns the export price,
+  // ৳10.50/kWh during the incentive and the export share of it afterwards.
+  const monthlyUse = annualConsumptionKWh / 12;
+  const monthlyGen = customInputs?.monthlyGenerationKWh?.length === 12
+    && Math.abs(customInputs.monthlyGenerationKWh.reduce((a, b) => a + b, 0) - annualGenerationKWh) <= Math.max(1, annualGenerationKWh * 0.01)
+    ? customInputs.monthlyGenerationKWh
+    : new Array(12).fill(annualGenerationKWh / 12);
+  const billBefore = monthlyEnergyCharge(monthlyUse);
+  const exportPrice = SIMULATION_ASSUMPTIONS.bangladeshExportPriceBDT;
+  const incentiveYears = SIMULATION_ASSUMPTIONS.bangladeshExportIncentiveYears;
+  const slabSavings = (degradationFactor: number, year: number) => {
+    const rate = year <= incentiveYears ? exportPrice : exportPrice * exportCreditRatio;
+    return monthlyGen.reduce((sum, g) => {
+      const gen = g * degradationFactor;
+      return sum + billBefore - monthlyEnergyCharge(Math.max(0, monthlyUse - gen)) + Math.max(0, gen - monthlyUse) * rate;
+    }, 0);
+  };
+  // Flat model: self-consumed generation offsets the tariff; surplus earns the export share of it
+  const flatSavings = (degradationFactor: number) => {
+    const gen = annualGenerationKWh * degradationFactor;
+    return Math.min(gen, annualConsumptionKWh) * tariff + Math.max(0, gen - annualConsumptionKWh) * (tariff * exportCreditRatio);
+  };
+  const savingsInYear = (year: number) => {
+    const factor = Math.pow(1 - degradationRate, year - 1);
+    return useSlabs ? slabSavings(factor, year) : flatSavings(factor);
+  };
+  const shownTariff = useSlabs && monthlyUse > 0 ? Math.round((billBefore / monthlyUse) * 100) / 100 : tariff;
 
-  const annualSavings = Math.round(selfConsumedSavings + exportCredit);
+  const annualSavings = Math.round(savingsInYear(1));
 
   // Payback period in years: Only compute when savings are non-negligible
   const minThreshold = isBDT ? 500 : 50;
@@ -104,7 +147,6 @@ export function calculateFinancials(
   // - Annual panel degradation rate: 0.5%/yr (crystalline silicon benchmark)
   // - Annual operation & maintenance (O&M): 1% of initial CapEx per year
   // - Central inverter replacement at Year 10: 12% of initial CapEx
-  const degradationRate = 0.005;
   const annualOMCost = Math.round(0.01 * totalSystemCost);
   const inverterReplacementCost = Math.round(0.12 * totalSystemCost);
 
@@ -113,11 +155,8 @@ export function calculateFinancials(
   const cashFlow: CashFlowYear[] = [];
 
   for (let year = 1; year <= 20; year++) {
-    const degradationFactor = Math.pow(1 - degradationRate, year - 1);
-    const yrGen = annualGenerationKWh * degradationFactor;
-    const yrSelfConsumed = Math.min(yrGen, annualConsumptionKWh);
-    const yrSurplus = Math.max(0, yrGen - annualConsumptionKWh);
-    const yrGrossSavings = yrSelfConsumed * tariff + yrSurplus * (tariff * exportCreditRatio);
+    const yrGen = annualGenerationKWh * Math.pow(1 - degradationRate, year - 1);
+    const yrGrossSavings = savingsInYear(year);
 
     cumulativeGrossSavings += yrGrossSavings;
     let yrNet = yrGrossSavings - annualOMCost;
@@ -154,8 +193,12 @@ export function calculateFinancials(
     currency,
     annualSavingsFormatted: formatCurrency(annualSavings, currency),
     totalSystemCostFormatted: formatCurrency(totalSystemCost, currency),
-    tariffPerKWh: tariff,
+    tariffPerKWh: shownTariff,
     exportCreditRatio,
+    tariffModel: useSlabs ? 'slab' : 'flat',
+    monthlyBillBefore: Math.round(useSlabs ? billBefore : monthlyUse * tariff),
+    ...(useSlabs ? { exportRatePerKWh: exportPrice, exportIncentiveYears: incentiveYears } : {}),
+    ...(costBreakdown ? { costBreakdown } : {}),
     annualOMCost,
     inverterReplacementCost,
     degradationRatePercent: 0.5,

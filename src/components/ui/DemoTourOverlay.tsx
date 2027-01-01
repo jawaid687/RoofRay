@@ -1,5 +1,6 @@
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { localizeBuildingName } from '../../i18n/localize';
 import { Play, CheckCircle2, X } from 'lucide-react';
 
 /**
@@ -17,7 +18,7 @@ export function DemoTourOverlay({ placement = 'canvas' }: { placement?: 'canvas'
 
   // Status lines come from the translations, so the banner follows the language switch mid-demo.
   const d = t.demoTour;
-  const name = building?.name ?? '';
+  const name = building ? localizeBuildingName(building, t) : '';
   const demoStatusText = [
     '',
     d.status1.replace('{building}', name),

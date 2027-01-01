@@ -18,7 +18,8 @@ const energy = (over: Partial<EnergyResult> = {}): EnergyResult => ({
   yieldBasis: 'nasa_power_weather_adjusted', panelsWithoutYieldEstimate: 0, ...over,
 });
 const money = (tariff: number, e = energy()) =>
-  calculateFinancials(e.installedCapacityKW, e.panelCount, PANEL_TYPES[0], e.annualGenerationKWh, e.annualConsumptionKWh, { currency: 'BDT', customElectricityTariff: tariff });
+  calculateFinancials(e.installedCapacityKW, e.panelCount, PANEL_TYPES[0], e.annualGenerationKWh, e.annualConsumptionKWh, // The costs of these fixtures stay fixed; the BDT defaults moved to market prices on 2027-01-01
+  { currency: 'BDT', customElectricityTariff: tariff, customCostPerKW: 85000, customBaseCost: 25000 });
 const input = (over: Partial<ReportInput> = {}): ReportInput => ({
   energy: energy(), financial: money(10.5), panels: Array.from({ length: 26 }, () => panel()), layoutStatus: 'generated', weatherFallback: undefined, ...over,
 });

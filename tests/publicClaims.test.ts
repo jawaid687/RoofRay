@@ -82,6 +82,7 @@ export async function runPublicClaimsTests() {
   for (const figure of spoken) assert(pitch.includes(figure), `Pitch: states the demo's own figure "${figure}"`);
   assert(!/0\.62|0\.637|passing[^.\n]*tests|\d+ (calculation )?tests/i.test(pitch), 'Pitch: no emission factor figure or internal test count');
   assert(!/digital twin|hardware-accelerated|milliseconds|monsoon|verified|75%|ready for deployment|monocrystalline/i.test(pitch), 'Pitch: no claim the app cannot back');
+  assert(!/two weeks|thousand dollars|\$1,000|30% to 50%|30.50%/i.test(pitch), 'Pitch: no unsourced survey time, survey cost or shading-loss figure');
 
   console.log(`\n📋 Public claim tests: ${passed} passed, ${failed} failed\n`);
   return { passed, failed };

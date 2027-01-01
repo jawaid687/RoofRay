@@ -55,6 +55,8 @@ export interface SolarAdvisorRequest {
     roiPercent: number;
     currency?: 'USD' | 'BDT';
     tariffPerKWh?: number;
+    /** 'slab': BERC residential slabs with monthly net metering and the ৳10.50 export price. */
+    tariffModel?: 'slab' | 'flat';
   };
   environmentalResult: {
     annualCO2ReductionTonnes: number;
@@ -1011,7 +1013,9 @@ STRICT GROUNDING & RESPONSIBLE AI RULES:
 
 3. FINANCIAL TRANSPARENCY, GENERATION VS CONSUMPTION & LIFECYCLE LIMITATIONS:
    - Annual Energy Coverage vs Real-Time Self-Consumption: Refer to the ${payload.energyProfile.solarCoveragePercent}% metric specifically as "annual energy coverage" (ratio of annual solar generation to annual electricity consumption demand). Do NOT claim actual real-time self-consumption without 15-minute / hourly interval smart meter load profile data.
-   - Tariff Modeling & Flat-Tariff Net Metering: Bill savings (${currencySymbol}${annualSavings.toLocaleString()}/yr) represent an annualized flat-tariff net-metering estimate under the applied tariff (${currencySymbol}${payload.financialResult.tariffPerKWh !== undefined ? payload.financialResult.tariffPerKWh : 'N/A'}/kWh).
+   - Tariff Modeling & Net Metering: ${payload.financialResult.tariffModel === 'slab'
+     ? `Bill savings (${currencySymbol}${annualSavings.toLocaleString()}/yr) are a monthly net-metering estimate under the BERC residential slab rates from the June 2026 bill, 5% VAT included (average ${currencySymbol}${payload.financialResult.tariffPerKWh ?? 'N/A'}/kWh for this household), with surplus paid at ${currencySymbol}10.50/kWh until 28 Feb 2030 for systems installed by 28 Feb 2027.`
+     : `Bill savings (${currencySymbol}${annualSavings.toLocaleString()}/yr) represent an annualized flat-tariff net-metering estimate under the applied tariff (${currencySymbol}${payload.financialResult.tariffPerKWh !== undefined ? payload.financialResult.tariffPerKWh : 'N/A'}/kWh).`}
    - Distinguish transparently among:
      * Theoretical generation (${describeGenerationBasis(payload.energyProfile.yieldBasis)}: ${payload.energyProfile.annualGenerationKWh.toLocaleString()} kWh/yr).
      * Instantaneous self-consumption (solar energy consumed behind the meter during daylight hours).

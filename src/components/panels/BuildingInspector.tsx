@@ -45,7 +45,7 @@ export function BuildingPicker({ error }: { error: string | null }) {
           <optgroup key={String(houses)} label={houses ? t.colony.houses : t.colony.buildings}>
             {buildings.filter((b) => isColonyHouse(b) === houses).map((b) => (
               <option key={b.id} value={b.id}>
-                {houses ? `${localizeBuildingName(b, t)} · ${t.colony.roofs[b.roofType]}` : b.name}
+                {houses ? `${localizeBuildingName(b, t)} · ${t.colony.roofs[b.roofType]}` : localizeBuildingName(b, t)}
               </option>
             ))}
           </optgroup>

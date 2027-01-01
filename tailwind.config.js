@@ -266,7 +266,7 @@ export default {
         'pulse-subtle': 'pulse-subtle 2.4s ease-in-out infinite',
       },
       fontFamily: {
-        sans: ['"Public Sans"', 'Hind Siliguri', 'Noto Sans Bengali', 'system-ui', '-apple-system', 'sans-serif'],
+        sans: ['"Public Sans"', 'Noto Sans Bengali', 'Hind Siliguri', 'system-ui', '-apple-system', 'sans-serif'],
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
       }
     },

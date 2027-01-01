@@ -60,8 +60,8 @@ RoofRay is an AI-powered 3D solar planning, simulation, and recommendation platf
 ### E. Multi-Currency Financial & Emission Modeling
 - **Currency Support:** Instant toggle between USD (\$) and Bangladesh Taka (BDT / ৳).
 - **Configurable Tariffs & Capex:**
-  - Configurable retail electricity tariff per kWh (BPDB residential slab reference: ৳10.50/kWh; US EIA: \$0.165/kWh).
-  - Configurable turnkey installation cost per kW (SREDA benchmark: ৳85,000/kW; NREL: \$1,850/kW).
+  - Configurable retail electricity tariff per kWh (Bangladesh: BERC residential slab rates from the June 2026 bill with 5% VAT, or one typed price; US EIA: \$0.165/kWh).
+  - Configurable turnkey installation cost per kW (Bangladesh: ৳54,400/kW plus ৳40,000, Dhaka supplier prices Sept 2026; NREL: \$1,850/kW).
   - Configurable base permitting and interconnection fee.
   - Guard against misleading numbers: Missing or non-positive tariffs automatically result in `paybackYears: null`.
 - **Decarbonization Equivalence:** Computes CO₂ reduction using configurable grid factors (DoE/SREDA 2023 Bangladesh grid factor of 0.637 kg CO₂/kWh or IEA global baseline of 0.420 kg CO₂/kWh).

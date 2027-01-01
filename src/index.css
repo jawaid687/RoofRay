@@ -260,7 +260,7 @@ html, body {
   padding: 0;
   background-color: rgb(var(--color-bg));
   color: rgb(var(--color-text-primary));
-  font-family: 'Public Sans', 'Hind Siliguri', 'Noto Sans Bengali', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Public Sans', 'Noto Sans Bengali', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -352,6 +352,8 @@ body.app-mode {
 /* SOLAR REPORT: one A4 page, black on white in both themes. Sizes are for paper. */
 /* ========================================================================= */
 .report-sheet { --color-accent: 0 0 0; width: 210mm; max-width: 100%; margin: 0 auto; padding: 12mm 15mm; background: #fff; color: #000; font-size: 11pt; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.quote-sheet { border-top: 1pt dashed #888; }
+.quote-sheet thead th { font-size: 9pt; font-weight: 600; text-align: right; border-bottom: .5pt solid #000; padding-bottom: .8mm; }
 .report-sheet h1 { font-size: 17pt; line-height: 1.25; font-weight: 700; margin-top: 4mm; text-wrap: balance; }
 .report-sheet h2, .report-sheet caption { text-align: left; font-size: 11pt; font-weight: 700; border-bottom: 1pt solid #000; padding-bottom: .8mm; }
 .report-head { display: flex; justify-content: space-between; align-items: center; gap: 5mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #000; }
@@ -401,6 +403,7 @@ body.app-mode {
 
 @media print {
   @page { margin: 12mm 15mm; size: A4 portrait; }
+  .quote-sheet { break-before: page; border-top: 0; }
 
   body, body.app-mode { background: #fff !important; color: #000 !important; overflow: visible !important; height: auto !important; width: auto !important; }
   header, nav, aside, canvas, .print-hide, .print\:hidden { display: none !important; }

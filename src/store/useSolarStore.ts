@@ -30,6 +30,10 @@ import { runOptimization } from '../optimization/optimizationEngine';
 import { getEquatorFacingAzimuthDeg } from '../simulation/panelOrientation';
 import { calculateEnergyProfile } from '../calculations/energy';
 import { calculateFinancials } from '../calculations/financial';
+import { calculateLoan } from '../calculations/loan';
+import { calculateBackup } from '../calculations/backup';
+import { decodePlan, encodePlan, SHARE_HASH_KEY } from './shareLink';
+import type { BackupSettings, LoanTerms } from '../types';
 import { calculateEmissions, CUSTOM_EMISSION_SOURCE } from '../calculations/emissions';
 import { generateSolarRecommendation } from '../calculations/recommendation';
 import { calculateNOAASunPosition, SunState } from '../simulation/sunPosition';
@@ -255,6 +259,12 @@ export interface SolarStoreState {
     exportCreditRatio?: number | null;
   }) => void;
   resetFinancialDefaults: () => void;
+  /** Example loan terms for the installation; saved with the project. */
+  loanTerms: LoanTerms;
+  setLoanTerms: (terms: Partial<LoanTerms>) => void;
+  /** Example battery for a power cut; saved with the project. */
+  backupSettings: BackupSettings;
+  setBackupSettings: (settings: Partial<BackupSettings>) => void;
 
   // Stable Derived State (Cached snapshots for React useSyncExternalStore)
   energyProfile: EnergyResult;
@@ -334,6 +344,10 @@ export interface SolarStoreState {
   exportProjectState: () => string;
   /** Validates a project document and applies it; returns false and changes nothing when it is refused. */
   importProjectState: (jsonStr: string) => boolean;
+  /** A link to this plan, panels included, at `appUrl` (the plan goes in the #fragment). */
+  buildShareLink: (appUrl: string) => Promise<string>;
+  /** Opens a plan from a share link; keeps the current saved project as a backup first. False if unusable. */
+  openSharedPlan: (code: string) => Promise<boolean>;
   saveActiveProjectToStorage: () => void;
   restoreActiveProjectFromStorage: () => boolean;
   /** Applies an already validated project in one pass; panel estimates are recalculated, never read. */
@@ -357,6 +371,8 @@ let globalFinancialConfig: {
   customEmissionFactor: number | null;
   customExportCreditRatio: number | null;
   location: { latitude: number; longitude: number; timezone: string };
+  loanTerms: LoanTerms;
+  backupSettings: BackupSettings;
 } = {
   currency: 'BDT',
   customTariff: null,
@@ -364,6 +380,15 @@ let globalFinancialConfig: {
   customBaseCost: null,
   customEmissionFactor: null,
   customExportCreditRatio: null,
+  loanTerms: {
+    ratePercent: SIMULATION_ASSUMPTIONS.loanInterestRatePercent,
+    years: SIMULATION_ASSUMPTIONS.loanTermYears,
+    downPaymentPercent: SIMULATION_ASSUMPTIONS.loanDownPaymentPercent,
+  },
+  backupSettings: {
+    batteryKWh: SIMULATION_ASSUMPTIONS.backupBatteryKWh,
+    essentialLoadW: SIMULATION_ASSUMPTIONS.backupEssentialLoadW,
+  },
   location: {
     latitude: DEFAULT_CITY.latitude,
     longitude: DEFAULT_CITY.longitude,
@@ -413,8 +438,19 @@ function computeDerivedSnapshots(
       customCostPerKW: customCostPerKW ?? undefined,
       customBaseCost: customBaseCost ?? undefined,
       customExportCreditRatio: customExportCreditRatio ?? undefined,
+      monthlyGenerationKWh: energyProfile.monthlyGenerationKWh,
     }
   );
+
+  // Example battery backup from the same yearly energy
+  energyProfile.backup = energyProfile.panelCount > 0
+    ? calculateBackup(energyProfile.annualGenerationKWh, globalFinancialConfig.backupSettings)
+    : null;
+
+  // Example loan against the same cost and first-year savings every screen reads
+  financialResult.loan = energyProfile.panelCount > 0
+    ? calculateLoan(financialResult.totalSystemCost, financialResult.annualSavings, globalFinancialConfig.loanTerms)
+    : null;
 
   // Emission factor selection is dependent on GRID LOCATION, not display currency (Rule Priority 2.5)
   const isBangladeshGrid = location.timezone === 'Asia/Dhaka' ||
@@ -682,6 +718,8 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     customGridEmissionFactor: null,
     customExportCreditRatio: null,
     pricesSetAside: null,
+    loanTerms: { ...globalFinancialConfig.loanTerms },
+    backupSettings: { ...globalFinancialConfig.backupSettings },
 
     // Cached snapshots for React
     ...initialDerived,
@@ -1078,6 +1116,55 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         customExportCreditRatio: null,
         pricesSetAside: null,
         ...derived,
+      });
+    },
+
+    setLoanTerms: (terms) => {
+      const clean = (v: number | undefined, max: number) => (v === undefined || !Number.isFinite(v) ? undefined : Math.min(max, Math.max(0, v)));
+      const next: LoanTerms = {
+        ratePercent: clean(terms.ratePercent, 40) ?? globalFinancialConfig.loanTerms.ratePercent,
+        years: clean(terms.years, 30) ?? globalFinancialConfig.loanTerms.years,
+        downPaymentPercent: clean(terms.downPaymentPercent, 100) ?? globalFinancialConfig.loanTerms.downPaymentPercent,
+      };
+      globalFinancialConfig.loanTerms = next;
+      const state = get();
+      set({
+        loanTerms: { ...next },
+        ...computeDerivedSnapshots(
+          state.buildings,
+          state.selectedBuildingId,
+          state.analysisResults,
+          state.placedPanels,
+          state.selectedPanelTypeId,
+          state.monthlyConsumptionKWh,
+          state.optimizationMode,
+          state.maxPossiblePanels,
+          state.currency
+        ),
+      });
+    },
+
+    setBackupSettings: (settings) => {
+      const clean = (v: number | undefined, max: number) => (v === undefined || !Number.isFinite(v) ? undefined : Math.min(max, Math.max(0, v)));
+      const next: BackupSettings = {
+        batteryKWh: clean(settings.batteryKWh, 100) ?? globalFinancialConfig.backupSettings.batteryKWh,
+        essentialLoadW: clean(settings.essentialLoadW, 20000) ?? globalFinancialConfig.backupSettings.essentialLoadW,
+      };
+      globalFinancialConfig.backupSettings = next;
+      const state = get();
+      set({
+        backupSettings: { ...next },
+        ...computeDerivedSnapshots(
+          state.buildings,
+          state.selectedBuildingId,
+          state.analysisResults,
+          state.placedPanels,
+          state.selectedPanelTypeId,
+          state.monthlyConsumptionKWh,
+          state.optimizationMode,
+          state.maxPossiblePanels,
+          state.currency
+        ),
       });
     },
 
@@ -2372,6 +2459,28 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       return true;
     },
 
+    buildShareLink: async (appUrl: string) => {
+      const compact = JSON.stringify(JSON.parse(get().exportProjectState()));
+      return `${appUrl.split('#')[0]}#${SHARE_HASH_KEY}=${await encodePlan(compact)}`;
+    },
+
+    openSharedPlan: async (code: string) => {
+      const json = await decodePlan(code);
+      if (json === null) return false;
+      const parsed = parseProjectDocument(json, { buildings: get().buildings, panelTypes: PANEL_TYPES });
+      if (!parsed.ok) return false;
+      if (get().isDemoPlaying) get().stopDemoTour();
+      const persistence = getProjectPersistence();
+      persistence?.protectCurrent('opened_link');
+      get().applyRestoredProject(parsed.project);
+      // The link carries no yield estimates; work them out for this roof, as a restore does.
+      const wasGenerated = parsed.project.layoutStatus === 'generated';
+      void get().runAnalysisForSelectedBuilding().then(() => {
+        if (wasGenerated && get().layoutStatus === 'outdated') set({ layoutStatus: 'generated' });
+      });
+      return true;
+    },
+
     applyRestoredProject: (project: RestoredProject) => {
       // Order matters: selecting the building resets panels and demand, and a location change can
       // switch the currency, so the saved values are applied after both.
@@ -2392,6 +2501,16 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         baseCost: project.financial.baseCost,
         emissionFactor: project.financial.emissionFactor,
         exportCreditRatio: project.financial.exportCreditRatio,
+      });
+      // A project saved before these were kept gets the example values, not the last project's.
+      get().setLoanTerms(project.financial.loan ?? {
+        ratePercent: SIMULATION_ASSUMPTIONS.loanInterestRatePercent,
+        years: SIMULATION_ASSUMPTIONS.loanTermYears,
+        downPaymentPercent: SIMULATION_ASSUMPTIONS.loanDownPaymentPercent,
+      });
+      get().setBackupSettings(project.financial.backup ?? {
+        batteryKWh: SIMULATION_ASSUMPTIONS.backupBatteryKWh,
+        essentialLoadW: SIMULATION_ASSUMPTIONS.backupEssentialLoadW,
       });
       set({
         pricesSetAside: project.financial.setAside,

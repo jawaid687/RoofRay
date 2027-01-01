@@ -211,6 +211,8 @@ export interface EnergyResult {
   yieldBasis?: IrradianceBasis | 'mixed' | 'unavailable';
   /** Panels whose yield could not be estimated (no irradiance analysis); they contribute 0 kWh. */
   panelsWithoutYieldEstimate?: number;
+  /** Example backup in a power cut; computed in the store from the backup settings. */
+  backup?: BackupResult | null;
 }
 
 export type CurrencyCode = 'USD' | 'BDT';
@@ -221,6 +223,8 @@ export interface FinancialCustomInputs {
   customCostPerKW?: number;          // turnkey per kW in selected currency
   customBaseCost?: number;           // base fee in selected currency
   customExportCreditRatio?: number;  // wholesale export credit ratio (0.0 to 1.0, e.g. 0.5)
+  /** Generation per calendar month; the Bangladesh slab tariff nets each month. Else annual / 12. */
+  monthlyGenerationKWh?: number[];
 }
 
 export interface FinancialResult {
@@ -236,14 +240,66 @@ export interface FinancialResult {
   currency?: CurrencyCode;
   annualSavingsFormatted?: string;
   totalSystemCostFormatted?: string;
+  /** The shown price: the flat rate, or the average slab price of the household's use. */
   tariffPerKWh?: number;
   exportCreditRatio?: number;
+  /** 'slab': BERC residential slabs with net metering; 'flat': one price per kWh. */
+  tariffModel?: 'slab' | 'flat';
+  /** Average month's electricity bill before solar (energy charge, VAT included). */
+  monthlyBillBefore?: number;
+  /** Slab model: export price per kWh during the incentive, and how many years it lasts. */
+  exportRatePerKWh?: number;
+  exportIncentiveYears?: number;
   // Lifecycle assumption parameters (disclosed to user)
   annualOMCost?: number;
   inverterReplacementCost?: number;
   degradationRatePercent?: number;
   twentyYearGrossSavings?: number;
   cashFlow?: CashFlowYear[];
+  /** Parts list that adds up to totalSystemCost; only for the Bangladesh market prices, not typed ones. */
+  costBreakdown?: CostLine[];
+  /** Example loan for the installation; computed in the store from the loan terms. */
+  loan?: LoanResult | null;
+}
+
+/** One line of the installer's parts list (Bangladesh market prices). */
+export interface CostLine {
+  item: 'panels' | 'inverter' | 'mounting' | 'installation';
+  /** Panels: count. Inverter and mounting: kW. Installation: 1. */
+  quantity: number;
+  unitPrice: number;
+  amount: number;
+}
+
+export interface BackupSettings {
+  batteryKWh: number;
+  essentialLoadW: number;
+}
+
+export interface BackupResult extends BackupSettings {
+  usableKWh: number;
+  /** Hours the essentials run on a full battery. */
+  hours: number;
+  /** An average day of the roof's solar. */
+  dailySolarKWh: number;
+  refillsPerDay: number;
+}
+
+export interface LoanTerms {
+  ratePercent: number;        // yearly interest rate
+  years: number;              // repayment term
+  downPaymentPercent: number; // share of the installation paid up front
+}
+
+export interface LoanResult extends LoanTerms {
+  principal: number;
+  downPayment: number;
+  monthlyPayment: number;
+  /** First-year bill savings and export credit, per month. */
+  monthlySavings: number;
+  /** Savings minus payment: positive means the household keeps money each month. */
+  monthlyNet: number;
+  totalInterest: number;
 }
 
 export interface CashFlowYear {

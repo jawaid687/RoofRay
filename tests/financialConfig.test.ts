@@ -86,7 +86,12 @@ export function runFinancialConfigTests() {
   const expectedCustomCapex = 15000 + 10 * 75000;
   assert(customResult.totalSystemCost === expectedCustomCapex, `Custom capex is exactly ৳${expectedCustomCapex}`);
   assert(customResult.tariffPerKWh === 14.50, 'Custom tariff of ৳14.50/kWh is respected');
-  assert(customResult.paybackYears !== null && customResult.paybackYears < bdtResult.paybackYears!, 'Higher tariff yields faster payback period');
+  // Same costs, lower flat price: the tariff alone decides which pays back first. (The BDT defaults changed
+  // to market prices and slab rates on 2027-01-01, so they are no longer the slower baseline.)
+  const lowerTariff = calculateFinancials(installedCapacityKW, panelCount, panelType, annualGenerationKWh, annualConsumptionKWh, {
+    currency: 'BDT', customElectricityTariff: 10.50, customCostPerKW: 75000, customBaseCost: 15000,
+  });
+  assert(customResult.paybackYears !== null && customResult.paybackYears < lowerTariff.paybackYears!, 'Higher tariff yields faster payback period');
 
   // Test 5: Configurable Export Credit Ratio (Priority 2.6)
   const defaultCreditResult = calculateFinancials(

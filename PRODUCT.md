@@ -46,8 +46,10 @@ buildings) produces every figure. The AI advisor explains those results and neve
 - The 8 buildings are samples, not real addresses.
 - Automatic and manual panel layout, annual and live shade analysis, economics in BDT and USD,
   CO₂ estimates, printable report, autosave, product tour and guided demo.
-- Links can open a chosen city, building, date and time. There is no share button, and a link does not
-  carry a panel layout.
+- Links can open a chosen city, building, date and time. The report's "Copy plan link" makes a link that
+  carries the whole plan, panels included, in its #fragment.
+- Economics also shows an example loan (monthly payment against bill savings) and a load-shedding backup
+  estimate; Advanced mode adds an installer quote sheet to the report.
 - Dhaka and BDT are the defaults. Light theme is the default, with a dark toggle.
 - Weather comes from NASA POWER, with a disclosed clear-sky fallback.
 - The optional advisor uses Gemini and costs real credits per request.
@@ -62,12 +64,12 @@ buildings) produces every figure. The AI advisor explains those results and neve
 
 - Model-to-model comparison with PVGIS: annual estimates within 3% for Dhaka, Phoenix and London.
   Monthly agreement is not claimed. Source: `ROOFRAY_COMPETITION_READINESS.md`.
-- Demo example: 26 panels, 10.4 kW, about 11,800 kWh a year and about 7.5 years simple payback, at an
+- Demo example: 26 panels, 10.4 kW, about 11,800 kWh a year and about 3.7 years simple payback (BERC slab rates, Dhaka market prices; was 7.5 years at the old flat ৳10.50 and ৳85,000/kW), at an
   assumed tariff and installed cost. Source: `docs/three-minute-pitch.md`.
 - Reference data: `tests/fixtures/solarReferenceData.ts`.
 - Absent, so never to be implied: comparison with a metered system, verified tariffs, installed costs
   or emission factors, regulatory compliance checks, real-phone testing, customers, testimonials.
-- The pitch's opening problem figures (two-week survey, over $1,000, 30% to 50% loss) have no source.
+- The pitch's unsourced opening figures (two-week survey, over $1,000, 30% to 50% loss) were cut on 2027-01-01; the opening is now qualitative.
 
 ## Product Principles
 

@@ -113,13 +113,13 @@ $ মাসের kWh = kW × প্যানেলে পড়া আলো ×
 ## money | Prices
 
 | Value | Bangladesh | Elsewhere | Can you change it? |
-| Electricity price per kWh | ৳10.50 | $0.165 | Yes |
-| Cost per kW | ৳85,000 | $1,850 | Yes |
-| Fixed fee | ৳25,000 | $2,400 | Yes |
-| Credit for surplus power | 50% of the price | 50% of the price | Yes |
+| Electricity price per kWh | BERC slab rates, June 2026, with 5% VAT | $0.165 | Yes, as one flat price |
+| Cost per kW | ৳54,400 | $1,850 | Yes |
+| Fixed fee | ৳40,000 | $2,400 | Yes |
+| Credit for surplus power | ৳10.50 per kWh to February 2030, then 50% of that | 50% of the price | Yes |
 | Grid emission factor, kg CO₂ per kWh | 0.62 | 0.42 | Yes |
 
-Prices can be changed in Advanced mode. They are starting assumptions and have not been checked against the current market.
+Prices can be changed in Advanced mode. In Bangladesh the cost per kW is panels at ৳22 a watt, an inverter at ৳18,400 per kW and mounting at ৳14,000 per kW, mid-range Dhaka supplier prices from September 2026. The fixed fee covers installation and the net meter. Surplus power earns ৳10.50 a unit for systems installed by 28 February 2027, under the 2025 net-metering incentive.
 
 ## system | The system
 
@@ -158,13 +158,13 @@ Price rises, inflation, loans, tax and subsidies are not included.
 ## money | দাম
 
 | মান | বাংলাদেশ | অন্যত্র | বদলানো যায়? |
-| প্রতি kWh বিদ্যুতের দাম | ৳10.50 | $0.165 | হ্যাঁ |
-| প্রতি kW খরচ | ৳85,000 | $1,850 | হ্যাঁ |
-| নির্দিষ্ট ফি | ৳25,000 | $2,400 | হ্যাঁ |
-| বাড়তি বিদ্যুতের মূল্য | দামের 50% | দামের 50% | হ্যাঁ |
+| প্রতি kWh বিদ্যুতের দাম | বিইআরসি ধাপভিত্তিক দর, জুন ২০২৬, ৫% ভ্যাটসহ | $0.165 | হ্যাঁ, একটি দর হিসেবে |
+| প্রতি kW খরচ | ৳54,400 | $1,850 | হ্যাঁ |
+| নির্দিষ্ট ফি | ৳40,000 | $2,400 | হ্যাঁ |
+| বাড়তি বিদ্যুতের মূল্য | ফেব্রুয়ারি ২০৩০ পর্যন্ত প্রতি kWh ৳10.50, এরপর তার 50% | দামের 50% | হ্যাঁ |
 | গ্রিডের নিঃসরণ হার, প্রতি kWh-এ কেজি CO₂ | 0.62 | 0.42 | হ্যাঁ |
 
-দাম বদলানো যায় উন্নত মোডে। এগুলো শুরুর অনুমান, এখনকার বাজারের সঙ্গে মিলিয়ে দেখা হয়নি।
+দাম বদলানো যায় উন্নত মোডে। বাংলাদেশে প্রতি kW খরচ মানে প্রতি ওয়াট ৳22 দরে প্যানেল, প্রতি kW ৳18,400 দরে ইনভার্টার আর প্রতি kW ৳14,000 দরে মাউন্টিং, ঢাকার সরবরাহকারীদের সেপ্টেম্বর ২০২৬-এর মাঝামাঝি দাম। নির্দিষ্ট ফিতে আছে স্থাপন ও নেট মিটার। ২৮ ফেব্রুয়ারি ২০২৭-এর মধ্যে বসানো সিস্টেমের বাড়তি বিদ্যুৎ ২০২৫ সালের নেট মিটারিং প্রণোদনায় প্রতি ইউনিট ৳10.50 পায়।
 
 ## system | সিস্টেম
 

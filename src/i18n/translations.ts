@@ -445,6 +445,10 @@ export interface TranslationSchema {
     presetsLabel: string;
     kwhPerMonth: string;
     kwhPerYear: string;
+    billMode: string;
+    unitsMode: string;
+    billHelp: string;
+    billError: string;
     presets: {
       apartment: string;
       townhouse: string;
@@ -832,6 +836,28 @@ export interface TranslationSchema {
     billNow: string;
     billWithSolar: string;
     billNote: string;
+    billNoteSlab: string;
+    exportSourceSlab: string;
+    loanTitle: string;
+    loanPayment: string;
+    loanSavings: string;
+    loanKeep: string;
+    loanExtra: string;
+    loanNote: string;
+    loanTerms: string;
+    loanRate: string;
+    loanYears: string;
+    loanDown: string;
+    backupTitle: string;
+    backupHours: string;
+    backupDetail: string;
+    backupRefill: string;
+    backupNote: string;
+    backupSettings: string;
+    backupBattery: string;
+    backupLoad: string;
+    /** Short labels for the price settings. */
+    fields: Record<'price' | 'cost' | 'fee' | 'export' | 'rate' | 'years' | 'yearsUnit' | 'down' | 'battery' | 'load' | 'wattUnit' | 'co2' | 'sourcesBD' | 'sourcesGlobal', string>;
     resetHint: string;
     costSourceBD: string;
     costSourceGlobal: string;
@@ -888,6 +914,7 @@ export interface TranslationSchema {
     exportCreditInputLabel: string;
     gridEmissionInputLabel: string;
     flatTariffDesc: string;
+    slabTariffDesc: string;
     benchmarkDesc: string;
     interconnectionFeeDesc: string;
     exportPolicyDesc: string;
@@ -1040,10 +1067,38 @@ export interface TranslationSchema {
     house: string;
     buildings: string;
     houses: string;
+    /** Names of the eight buildings, by id. English matches the names in buildings.ts. */
+    buildingNames: Partial<Record<string, string>>;
     roof: string;
     roofs: Record<'flat' | 'gable' | 'hip' | 'cross' | 'gambrel' | 'shed', string>;
     east: string;
     west: string;
+  };
+  /** Installer's quote sheet, the report's second page in Advanced mode. */
+  quote: {
+    title: string;
+    intro: string;
+    item: string;
+    qty: string;
+    unit: string;
+    amount: string;
+    panels: string;
+    inverter: string;
+    mounting: string;
+    installation: string;
+    total: string;
+    pricesNote: string;
+    typedNote: string;
+    finance: string;
+    loanLine: string;
+    loanPayment: string;
+    loanSavings: string;
+    loanNet: string;
+    backup: string;
+    backupLine: string;
+    backupNote: string;
+    shareLink: string;
+    shareCopied: string;
   };
   report: {
     title: string;
@@ -1068,6 +1123,8 @@ export interface TranslationSchema {
     billSave: string;
     nearZero: string;
     billNote: string;
+    billNoteSlab: string;
+    exportSlab: string;
     cost: string;
     install: string;
     upkeep: string;
@@ -1745,6 +1802,10 @@ export const translations: Record<Language, TranslationSchema> = {
       presetsLabel: 'Consumption Presets',
       kwhPerMonth: 'kWh/month',
       kwhPerYear: 'kWh/year',
+      billMode: 'Bill ৳',
+      unitsMode: 'Units',
+      billHelp: 'Your usual monthly electricity bill.',
+      billError: 'Enter a bill between {min} and {max}.',
       presets: {
         apartment: 'Apartment',
         townhouse: 'Townhouse',
@@ -2232,8 +2293,44 @@ export const translations: Record<Language, TranslationSchema> = {
       billNow: 'Monthly bill now (estimate)',
       billWithSolar: 'With solar (estimate)',
       billNote: 'Average month at {rate} per kWh. Fixed charges and VAT are not included.',
+      billNoteSlab: 'BERC slab rates with VAT, about {rate} per kWh.',
+      loanTitle: 'With a loan',
+      loanPayment: 'Loan a month',
+      loanSavings: 'Bill savings a month',
+      loanKeep: '{amount} left after savings',
+      loanExtra: '{amount} more than savings',
+      loanNote: 'Example loan: {rate}% a year over {years} years, {down}% paid up front. Ask your bank for its terms. Interest in all: {interest}.',
+      loanTerms: 'Change loan terms',
+      loanRate: 'Interest, % a year',
+      loanYears: 'Years',
+      loanDown: 'Paid up front, %',
+      backupTitle: 'Power-cut backup',
+      backupHours: '{hours} hours',
+      backupDetail: '{battery} kWh battery, {load} W',
+      backupRefill: 'Runs fans, lights, a fridge and a router. An average day of sun here makes {solar} kWh, about {refills} battery refills.',
+      backupNote: 'Needs a hybrid inverter and a battery, which are not in the setup cost. Assumes {usable}% of the battery is usable and a {eff}% efficient inverter.',
+      backupSettings: 'Change backup settings',
+      backupBattery: 'Battery, kWh',
+      backupLoad: 'Essentials, W',
+      fields: {
+        price: 'Electricity price',
+        cost: 'Cost per kW',
+        fee: 'Fixed fee',
+        export: 'Export share',
+        rate: 'Loan interest',
+        years: 'Loan term',
+        yearsUnit: 'years',
+        down: 'Down payment',
+        battery: 'Battery',
+        load: 'Essentials',
+        wattUnit: 'W',
+        co2: 'Grid CO₂',
+        sourcesBD: 'Sources: BERC, Dhaka suppliers, DoE/SREDA',
+        sourcesGlobal: 'Sources: US EIA, NREL, IEA',
+      },
+      exportSourceSlab: 'Export earns ৳10.50 per kWh to Feb 2030 (Net Metering Guidelines 2025); after that, this share of ৳10.50',
       resetHint: 'Restore the default figures for this currency',
-      costSourceBD: 'SREDA accredited vendor average',
+      costSourceBD: 'Dhaka supplier prices, Sept 2026',
       costSourceGlobal: 'NREL PV cost benchmark',
       exportSourceBD: 'SREDA net metering policy',
       exportSourceGlobal: 'Utility buyback rate',
@@ -2288,6 +2385,7 @@ export const translations: Record<Language, TranslationSchema> = {
       exportCreditInputLabel: 'Export Credit Rate (% of tariff)',
       gridEmissionInputLabel: 'Grid Emission Factor (kg CO2/kWh)',
       flatTariffDesc: 'Flat Tariff Model (Configurable)',
+      slabTariffDesc: 'BERC slab rates, June 2026 bill, 5% VAT included. Type a price to use one flat rate instead.',
       benchmarkDesc: 'Regional PV Cost Benchmark',
       interconnectionFeeDesc: 'Fixed interconnection and metering expense',
       exportPolicyDesc: 'Net Metering Rollover Policy',
@@ -2439,10 +2537,45 @@ export const translations: Record<Language, TranslationSchema> = {
       house: 'House {n}',
       buildings: 'Buildings',
       houses: 'Houses',
+      buildingNames: {
+        'bldg-1': 'Oakridge Business Center',
+        'bldg-2': 'Meridian Commercial Tower',
+        'bldg-3': 'Apex Lofts & Residences',
+        'bldg-4': 'Solaris Innovation Hub',
+        'bldg-5': 'Civic Archive & Library',
+        'bldg-6': 'The Foundry Urban Condos',
+        'bldg-7': 'Kite Ridge Clinic',
+        'bldg-8': 'Meadowview Townhomes',
+      },
       roof: 'Roof',
       roofs: { flat: 'Flat', gable: 'Gable', hip: 'Hip', cross: 'L-shaped gable', gambrel: 'Barn style', shed: 'Single slope' },
       east: 'East',
       west: 'West',
+    },
+    quote: {
+      title: 'Quote sheet',
+      intro: 'For the installer: the parts and prices behind the estimate. Not a binding quotation.',
+      item: 'Item',
+      qty: 'Quantity',
+      unit: 'Unit price',
+      amount: 'Amount',
+      panels: 'Solar panels, {watt} W',
+      inverter: 'Inverter, kW',
+      mounting: 'Mounting and protection, kW',
+      installation: 'Installation and net meter',
+      total: 'Total',
+      pricesNote: 'Mid-range Dhaka supplier prices, September 2026. Check current prices before quoting.',
+      typedNote: 'From the prices you typed: {perKw} per kW plus {base}.',
+      finance: 'Paying for it',
+      loanLine: 'Loan of {principal} at {rate}% a year over {years} years',
+      loanPayment: 'Monthly payment',
+      loanSavings: 'Monthly bill savings',
+      loanNet: 'Left each month',
+      backup: 'Backup in a power cut',
+      backupLine: '{battery} kWh battery, {load} W of essentials: about {hours} hours',
+      backupNote: 'Hybrid inverter and battery are not in the total above.',
+      shareLink: 'Copy plan link',
+      shareCopied: 'Link copied',
     },
     report: {
       title: 'Solar report',
@@ -2467,6 +2600,8 @@ export const translations: Record<Language, TranslationSchema> = {
       billSave: 'You save',
       nearZero: 'almost {zero}',
       billNote: 'Yearly average with net metering. Fixed charges and VAT are extra.',
+      billNoteSlab: 'Yearly average, BERC slab rates, VAT and net metering. Demand charge extra.',
+      exportSlab: '৳10.50/kWh to 2030, then {pct}%',
       cost: 'What you pay',
       install: 'Installation, once',
       upkeep: 'Upkeep, each year',
@@ -3229,6 +3364,10 @@ export const translations: Record<Language, TranslationSchema> = {
       presetsLabel: 'বিদ্যুৎ ব্যবহারের প্রিসেট',
       kwhPerMonth: 'কিলোওয়াট-ঘণ্টা/মাস',
       kwhPerYear: 'কিলোওয়াট-ঘণ্টা/বছর',
+      billMode: 'বিল ৳',
+      unitsMode: 'ইউনিট',
+      billHelp: 'আপনার সাধারণ মাসিক বিদ্যুৎ বিল।',
+      billError: '{min} থেকে {max} এর মধ্যে বিল লিখুন।',
       presets: {
         apartment: 'অ্যাপার্টমেন্ট',
         townhouse: 'টাউনহাউস',
@@ -3716,8 +3855,44 @@ export const translations: Record<Language, TranslationSchema> = {
       billNow: 'এখন মাসিক বিল (আনুমানিক)',
       billWithSolar: 'সোলার থাকলে (আনুমানিক)',
       billNote: 'প্রতি kWh {rate} ধরে গড় মাসের হিসাব। স্থায়ী চার্জ ও ভ্যাট ধরা হয়নি।',
+      billNoteSlab: 'বিইআরসি ধাপভিত্তিক দর, ভ্যাটসহ, প্রতি kWh প্রায় {rate}।',
+      loanTitle: 'ঋণ নিয়ে',
+      loanPayment: 'মাসিক কিস্তি',
+      loanSavings: 'মাসে বিলে সাশ্রয়',
+      loanKeep: 'সাশ্রয় থেকে {amount} বাঁচে',
+      loanExtra: 'সাশ্রয়ের চেয়ে {amount} বেশি',
+      loanNote: 'নমুনা ঋণ: বছরে {rate}% সুদ, {years} বছর, শুরুতে {down}% নিজে দেওয়া। আপনার ব্যাংকের শর্ত জেনে নিন। মোট সুদ: {interest}।',
+      loanTerms: 'ঋণের শর্ত বদলান',
+      loanRate: 'সুদ, বছরে %',
+      loanYears: 'বছর',
+      loanDown: 'শুরুতে নিজে দেওয়া, %',
+      backupTitle: 'লোডশেডিং ব্যাকআপ',
+      backupHours: '{hours} ঘণ্টা',
+      backupDetail: '{battery} kWh ব্যাটারি, {load} ওয়াট',
+      backupRefill: 'ফ্যান, বাতি, ফ্রিজ ও রাউটার চলবে। এই ছাদে গড় রোদের দিনে {solar} kWh হয়, প্রায় {refills} বার ব্যাটারি ভরার মতো।',
+      backupNote: 'এর জন্য হাইব্রিড ইনভার্টার ও ব্যাটারি লাগবে, যা স্থাপন খরচে ধরা নেই। ধরা হয়েছে ব্যাটারির {usable}% ব্যবহারযোগ্য আর ইনভার্টারের দক্ষতা {eff}%।',
+      backupSettings: 'ব্যাকআপের মান বদলান',
+      backupBattery: 'ব্যাটারি, kWh',
+      backupLoad: 'জরুরি লোড, ওয়াট',
+      fields: {
+        price: 'বিদ্যুতের দাম',
+        cost: 'প্রতি kW খরচ',
+        fee: 'নির্দিষ্ট ফি',
+        export: 'রপ্তানির অংশ',
+        rate: 'ঋণের সুদ',
+        years: 'ঋণের মেয়াদ',
+        yearsUnit: 'বছর',
+        down: 'অগ্রিম',
+        battery: 'ব্যাটারি',
+        load: 'জরুরি লোড',
+        wattUnit: 'ওয়াট',
+        co2: 'গ্রিড CO₂',
+        sourcesBD: 'তথ্যসূত্র: বিইআরসি, ঢাকার সরবরাহকারী, DoE/SREDA',
+        sourcesGlobal: 'তথ্যসূত্র: US EIA, NREL, IEA',
+      },
+      exportSourceSlab: 'ফেব্রুয়ারি ২০৩০ পর্যন্ত রপ্তানি প্রতি kWh ৳১০.৫০ (নেট মিটারিং নির্দেশিকা ২০২৫); এরপর ৳১০.৫০-এর এই অংশ',
       resetHint: 'এই মুদ্রার ডিফল্ট মানে ফিরে যান',
-      costSourceBD: 'SREDA অনুমোদিত বিক্রেতাদের গড়',
+      costSourceBD: 'ঢাকার সরবরাহকারীদের দাম, সেপ্টেম্বর ২০২৬',
       costSourceGlobal: 'NREL সোলার ব্যয় বেঞ্চমার্ক',
       exportSourceBD: 'SREDA নেট মিটারিং নীতি',
       exportSourceGlobal: 'ইউটিলিটির ক্রয় হার',
@@ -3772,6 +3947,7 @@ export const translations: Record<Language, TranslationSchema> = {
       exportCreditInputLabel: 'রপ্তানি ক্রেডিট হার (% অফ ট্যারিফ)',
       gridEmissionInputLabel: 'গ্রিড নির্গমন গুণক (kg CO2/kWh)',
       flatTariffDesc: 'ফ্ল্যাট ট্যারিফ মডেল (পরিবর্তনযোগ্য)',
+      slabTariffDesc: 'বিইআরসি ধাপভিত্তিক দর, জুন ২০২৬ বিল, ৫% ভ্যাটসহ। একটি দর লিখলে সেটিই সব ইউনিটে ধরা হবে।',
       benchmarkDesc: 'আঞ্চলিক খরচের বেঞ্চমার্ক',
       interconnectionFeeDesc: 'নির্দিষ্ট ইন্টারকানেকশন ও মিটারিং ব্যয়',
       exportPolicyDesc: 'নেট মিটারিং রোলওভার নীতিমালা',
@@ -3923,10 +4099,45 @@ export const translations: Record<Language, TranslationSchema> = {
       house: 'বাড়ি {n}',
       buildings: 'ভবন',
       houses: 'বাড়ি',
+      buildingNames: {
+        'bldg-1': 'ওকরিজ বিজনেস সেন্টার',
+        'bldg-2': 'মেরিডিয়ান কমার্শিয়াল টাওয়ার',
+        'bldg-3': 'এপেক্স লফটস ও রেসিডেন্সেস',
+        'bldg-4': 'সোলারিস ইনোভেশন হাব',
+        'bldg-5': 'সিভিক আর্কাইভ ও লাইব্রেরি',
+        'bldg-6': 'দ্য ফাউন্ড্রি আরবান কন্ডোস',
+        'bldg-7': 'কাইট রিজ ক্লিনিক',
+        'bldg-8': 'মেডোভিউ টাউনহোমস',
+      },
       roof: 'ছাদ',
       roofs: { flat: 'সমতল', gable: 'দোচালা', hip: 'চৌচালা', cross: 'এল আকৃতির দোচালা', gambrel: 'গোলাঘর ধাঁচের', shed: 'একচালা' },
       east: 'পূর্ব',
       west: 'পশ্চিম',
+    },
+    quote: {
+      title: 'কোটেশন শিট',
+      intro: 'ইনস্টলারের জন্য: হিসাবের পেছনের যন্ত্রাংশ ও দাম। এটি চূড়ান্ত কোটেশন নয়।',
+      item: 'যন্ত্রাংশ',
+      qty: 'পরিমাণ',
+      unit: 'একক দাম',
+      amount: 'মোট',
+      panels: 'সোলার প্যানেল, {watt} ওয়াট',
+      inverter: 'ইনভার্টার, kW',
+      mounting: 'মাউন্টিং ও সুরক্ষা, kW',
+      installation: 'স্থাপন ও নেট মিটার',
+      total: 'সর্বমোট',
+      pricesNote: 'ঢাকার সরবরাহকারীদের মাঝামাঝি দাম, সেপ্টেম্বর ২০২৬। কোটেশন দেওয়ার আগে এখনকার দাম মিলিয়ে নিন।',
+      typedNote: 'আপনার লেখা দাম থেকে: প্রতি kW {perKw}, সঙ্গে {base}।',
+      finance: 'টাকা পরিশোধ',
+      loanLine: '{principal} ঋণ, বছরে {rate}% সুদে {years} বছরে',
+      loanPayment: 'মাসিক কিস্তি',
+      loanSavings: 'মাসে বিলে সাশ্রয়',
+      loanNet: 'মাসে হাতে থাকে',
+      backup: 'লোডশেডিংয়ে ব্যাকআপ',
+      backupLine: '{battery} kWh ব্যাটারি, {load} ওয়াট জরুরি লোড: প্রায় {hours} ঘণ্টা',
+      backupNote: 'হাইব্রিড ইনভার্টার ও ব্যাটারি ওপরের মোটে ধরা নেই।',
+      shareLink: 'প্ল্যানের লিংক কপি',
+      shareCopied: 'লিংক কপি হয়েছে',
     },
     report: {
       title: 'সোলার রিপোর্ট',
@@ -3951,6 +4162,8 @@ export const translations: Record<Language, TranslationSchema> = {
       billSave: 'বাঁচবে',
       nearZero: 'প্রায় {zero}',
       billNote: 'নেট মিটারিং ধরে সারা বছরের গড়। স্থায়ী চার্জ ও ভ্যাট আলাদা।',
+      billNoteSlab: 'বিইআরসি ধাপভিত্তিক দর, ভ্যাট ও নেট মিটারিং ধরে বছরের গড়। ডিমান্ড চার্জ আলাদা।',
+      exportSlab: '২০৩০ পর্যন্ত ৳১০.৫০/kWh, এরপর {pct}%',
       cost: 'আপনার খরচ',
       install: 'বসানো, একবার',
       upkeep: 'রক্ষণাবেক্ষণ, প্রতি বছর',

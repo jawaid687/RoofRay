@@ -584,7 +584,8 @@ export async function runAiAdvisorTests() {
 
     const shown = [readFileSync('src/data/buildings.ts', 'utf8'), readFileSync('src/i18n/translations.ts', 'utf8')]
       .flatMap((source) => source.split('\n').filter((line) => /'bldg-2':|8-story commercial/.test(line)));
-    assert(shown.length === 3 && !shown.some((line) => /Rajshahi|রাজশাহী|24\.3636/.test(line)), '11.7: No Meridian description names a fixed city');
+    // Three description lines (data, English, Bangla) and the two name lines added for L3
+    assert(shown.length === 5 && !shown.some((line) => /Rajshahi|রাজশাহী|24\.3636/.test(line)), '11.7: No Meridian description names a fixed city');
 
     mockGeminiSuccess();
     await handleSolarAdvisorRequest({ ...validPayload, location: sfCity, selectedBuilding: stale, userQuestion: 'Is solar worth it on this roof?' }, dummyKey);

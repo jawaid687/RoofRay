@@ -175,7 +175,7 @@ export function DetailViews({ initialOpen = null, part = 'rest' }: { initialOpen
             <Tile icon={TrendingDown} value={`${Math.round(A.systemLossFraction * 100)}%`} label={short.loss} />
             <Tile icon={Triangle} value={[...new Set(panels.map((p) => `${Math.round(p.tiltDegrees)}°`))].join(' / ')} label={short.tilt} />
             <Tile icon={Tag} value={`${financial.tariffPerKWh ?? '—'} ${currency}`} label={short.price} />
-            <Tile icon={PlugZap} value={`${Math.round((financial.exportCreditRatio ?? 0.5) * 100)}%`} label={short.export} />
+            <Tile icon={PlugZap} value={financial.tariffModel === 'slab' ? `৳${financial.exportRatePerKWh}` : `${Math.round((financial.exportCreditRatio ?? 0.5) * 100)}%`} label={short.export} />
             <Tile icon={BatteryCharging} value={`${financial.degradationRatePercent ?? 0.5}%`} label={short.ageing} />
             <Tile icon={Wrench} value={formatMoney(financial.annualOMCost, currency)} label={short.upkeepYear} />
             <Tile icon={Zap} value={formatMoney(financial.inverterReplacementCost, currency)} label={short.inverterCost} />

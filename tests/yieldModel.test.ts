@@ -400,6 +400,7 @@ export async function runYieldModelTests() {
       customCostPerKW: st.customCostPerKW ?? undefined,
       customBaseCost: st.customBaseCost ?? undefined,
       customExportCreditRatio: st.customExportCreditRatio ?? undefined,
+      monthlyGenerationKWh: st.energyProfile.monthlyGenerationKWh,
     }
   );
   assert(st.financialResult.annualSavingsUSD === expectedFinancial.annualSavingsUSD, `Downstream: financial savings derive from the canonical total (${st.financialResult.annualSavingsUSD})`);

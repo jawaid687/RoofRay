@@ -57,7 +57,9 @@ export function runPlannerChoiceTests() {
   assert(!/°/.test(place), 'Simple shows no coordinates');
   assert(/Roof area/.test(building) && /m²/.test(building) && !/Height/.test(building), 'A chosen building shows its roof area in one line');
   const flow = render(SimpleFlow);
-  assert(flow.includes('planner-consumption') && flow.includes('data-testid="generate-layout"') && flow.includes('planner-location'), 'Choosing, checking and designing are on one page');
+  // Bangladesh asks for the taka bill first (owner-approved 2027-01-01); either field is the use question.
+  const asksUse = (html: string) => html.includes('planner-consumption') || html.includes('planner-bill');
+  assert(asksUse(flow) && flow.includes('data-testid="generate-layout"') && flow.includes('planner-location'), 'Choosing, checking and designing are on one page');
 
   usePreferencesStore.getState().setUiMode('advanced');
   assert(/23\.\d+°|37\.\d+°/.test(render(LocationPicker)), 'Advanced shows coordinates once chosen');
@@ -80,7 +82,7 @@ export function runPlannerChoiceTests() {
   const second = stepTwo();
   host.window = realWindow;
   const goals = (html: string) => (html.match(/data-choice="goal"/g) ?? []).length;
-  assert(second.includes('planner-consumption') && goals(second) === 4, 'Step 2 asks for electricity use and the goal');
+  assert(asksUse(second) && goals(second) === 4, 'Step 2 asks for electricity use and the goal');
   assert(!second.includes('data-choice="panel"'), 'There is one panel size, so none to choose');
   usePlanChoices.setState({ location: true, building: true });
   usePreferencesStore.getState().setUiMode('simple');

@@ -54,7 +54,7 @@ export function buildReportView(input: ReportInput) {
     notice: reportNotice(input),
     net: financial.twentyYearNetSavings,
     cost: financial.totalSystemCost,
-    bill: monthlyBill(energy.annualConsumptionKWh, financial.tariffPerKWh ?? 0, financial.annualSavings),
+    bill: monthlyBill(energy.annualConsumptionKWh, financial.tariffPerKWh ?? 0, financial.annualSavings, financial.monthlyBillBefore),
     payback: financial.paybackYears,
     ahead: aheadYear(financial.cashFlow),
     wattage: first && same((p) => p.wattage) ? first.wattage : null,
