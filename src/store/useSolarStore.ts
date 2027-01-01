@@ -259,10 +259,10 @@ export interface SolarStoreState {
     exportCreditRatio?: number | null;
   }) => void;
   resetFinancialDefaults: () => void;
-  /** Example loan terms for the installation; not saved with the project. */
+  /** Example loan terms for the installation; saved with the project. */
   loanTerms: LoanTerms;
   setLoanTerms: (terms: Partial<LoanTerms>) => void;
-  /** Example battery for a power cut; not saved with the project. */
+  /** Example battery for a power cut; saved with the project. */
   backupSettings: BackupSettings;
   setBackupSettings: (settings: Partial<BackupSettings>) => void;
 
@@ -2501,6 +2501,16 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         baseCost: project.financial.baseCost,
         emissionFactor: project.financial.emissionFactor,
         exportCreditRatio: project.financial.exportCreditRatio,
+      });
+      // A project saved before these were kept gets the example values, not the last project's.
+      get().setLoanTerms(project.financial.loan ?? {
+        ratePercent: SIMULATION_ASSUMPTIONS.loanInterestRatePercent,
+        years: SIMULATION_ASSUMPTIONS.loanTermYears,
+        downPaymentPercent: SIMULATION_ASSUMPTIONS.loanDownPaymentPercent,
+      });
+      get().setBackupSettings(project.financial.backup ?? {
+        batteryKWh: SIMULATION_ASSUMPTIONS.backupBatteryKWh,
+        essentialLoadW: SIMULATION_ASSUMPTIONS.backupEssentialLoadW,
       });
       set({
         pricesSetAside: project.financial.setAside,

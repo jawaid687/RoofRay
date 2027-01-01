@@ -14,6 +14,8 @@ import { analysisSettled } from './analysisSettled';
 import type { StoreApi } from 'zustand';
 import type { SolarStoreState } from './useSolarStore';
 import type {
+  BackupSettings,
+  LoanTerms,
   Building,
   CurrencyCode,
   LayoutStatus,
@@ -79,6 +81,10 @@ export interface ProjectFinancials {
   exportCreditRatio: number | null;
   /** null: nothing was typed in the other currency (or the file predates this). */
   setAside: PricesSetAside | null;
+  /** null: the file predates saved loan terms, or they were invalid; the example terms apply. */
+  loan: LoanTerms | null;
+  /** null: the file predates saved backup settings, or they were invalid; the example battery applies. */
+  backup: BackupSettings | null;
 }
 
 /** A project that passed validation, ready to apply to the store. */
@@ -184,6 +190,8 @@ export function buildProjectDocument(
       emissionFactor: state.customGridEmissionFactor,
       exportCreditRatio: state.customExportCreditRatio,
       ...(state.pricesSetAside ? { setAside: state.pricesSetAside } : {}),
+      loan: { ...state.loanTerms },
+      backup: { ...state.backupSettings },
     },
     // Informational only (reports, sharing). Never read back: restore recalculates everything.
     simulationSummary: {
@@ -272,6 +280,18 @@ function readPanel(raw: unknown, building: Building): StoredPanel | null {
     wattage,
     exposureScore: isFiniteNumber(exposureScore) ? exposureScore : 0,
   };
+}
+
+/** All-or-nothing: every field a finite number in [0, max], or the whole group is ignored with a warning. */
+function readSettings<T extends Record<string, number>>(raw: unknown, max: T, label: string, warnings: string[]): T | null {
+  if (raw === undefined || raw === null) return null;
+  const from = isObj(raw) ? raw : {};
+  const ok = isObj(raw) && Object.keys(max).every((k) => isFiniteNumber(from[k]) && (from[k] as number) >= 0 && (from[k] as number) <= max[k]);
+  if (!ok) {
+    warnings.push(`Ignored invalid ${label}`);
+    return null;
+  }
+  return Object.fromEntries(Object.keys(max).map((k) => [k, from[k] as number])) as T;
 }
 
 function readOptionalAmount(raw: Obj, key: string, valid: (v: number) => boolean, warnings: string[]): number | null {
@@ -386,6 +406,8 @@ export function parseProjectDocument(text: string, ctx: ProjectValidationContext
     setAside: aside && { currency: aside.currency as CurrencyCode, ...readPrices(aside) },
     emissionFactor: readOptionalAmount(fin, 'emissionFactor', (v) => v >= 0, warnings),
     exportCreditRatio: readOptionalAmount(fin, 'exportCreditRatio', (v) => v >= 0 && v <= 1, warnings),
+    loan: readSettings(fin.loan, { ratePercent: 40, years: 30, downPaymentPercent: 100 }, 'loan terms', warnings),
+    backup: readSettings(fin.backup, { batteryKWh: 100, essentialLoadW: 20000 }, 'backup settings', warnings),
   };
   const unconfirmedFields: string[] = [];
   if (isV1 && financial.tariffPerKWh === V1_PLACEHOLDER_TARIFF) unconfirmedFields.push('tariffPerKWh');
@@ -749,6 +771,7 @@ function projectFingerprint(state: SolarStoreState): string {
     state.currency,
     state.customElectricityTariff, state.customCostPerKW, state.customBaseCost,
     state.customGridEmissionFactor, state.customExportCreditRatio, state.pricesSetAside,
+    state.loanTerms, state.backupSettings,
     panelGeometry(state.placedPanels),
   ]);
 }
@@ -766,7 +789,8 @@ function mayHaveChanged(a: SolarStoreState, b: SolarStoreState): boolean {
     a.layoutStatus !== b.layoutStatus || a.maxPossiblePanels !== b.maxPossiblePanels || a.currency !== b.currency ||
     a.customElectricityTariff !== b.customElectricityTariff || a.customCostPerKW !== b.customCostPerKW ||
     a.customBaseCost !== b.customBaseCost || a.customGridEmissionFactor !== b.customGridEmissionFactor ||
-    a.customExportCreditRatio !== b.customExportCreditRatio || a.pricesSetAside !== b.pricesSetAside
+    a.customExportCreditRatio !== b.customExportCreditRatio || a.pricesSetAside !== b.pricesSetAside ||
+    a.loanTerms !== b.loanTerms || a.backupSettings !== b.backupSettings
   );
 }
 

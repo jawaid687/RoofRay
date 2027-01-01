@@ -32,6 +32,7 @@ import { runBackupTests } from '../../tests/backup.test';
 import { runQuoteTests } from '../../tests/quote.test';
 import { runFriendlyFeaturesTests } from '../../tests/friendlyFeatures.test';
 import { runPanelOverlapTests } from '../../tests/panelOverlap.test';
+import { runSavedSettingsTests } from '../../tests/savedSettings.test';
 import { runRagTests } from '../../tests/ragRetrieval.test';
 import { runAiAdvisorTests } from '../../tests/aiAdvisorSchema.test';
 import { runNasaResourceTests } from '../../tests/nasaResource.test';
@@ -139,6 +140,11 @@ async function runUnitTests() {
 
   const overlapResults = await runPanelOverlapTests();
   if (overlapResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const savedSettingsResults = runSavedSettingsTests();
+  if (savedSettingsResults.failed > 0) {
     process.exit(1);
   }
 

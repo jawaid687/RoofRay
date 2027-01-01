@@ -379,10 +379,10 @@ sourced Bangladesh prices and tariff.
 Open decisions (decided without asking; owner to confirm):
 - After the 3-year incentive, export earns the export share (default 50%) of ৳10.50. No source for later years.
 - The ৳10.50 export applies to systems installed by 28 Feb 2027; the app does not check the install date.
-- Loan terms and backup settings are not saved with the project and not carried by share links.
+- Loan terms and backup settings are saved with the project and carried by share links (2027-01-01); an older project gets the example values.
 - A share link that cannot be opened only logs a console warning; there is no on-screen notice yet.
 - Bangla building names are transliterations; the pitch opening is new wording.
-- The 6-slide pitch deck artifact still says 7.5 years.
+- The 6-slide pitch deck now says 3.7 years (updated 2027-01-01).
 
 
 ## User-friendly features (owner-approved 2027-01-01; appliance picker skipped; only bill in taka kept)
