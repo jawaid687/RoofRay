@@ -1,7 +1,4 @@
 import { useSolarStore } from '../../store/useSolarStore';
-import { WhatsAppShare } from '../ui/WhatsAppShare';
-import { ListenButton } from '../ui/ListenButton';
-import { SizeOptions } from './SizeOptions';
 import { useLanguage } from '../../i18n/useLanguage';
 import { usePlannerStore } from '../../store/usePlannerStore';
 import { startOnce } from '../../tour/tourSteps';
@@ -194,9 +191,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
             {t.tour.pricesReplay}
           </Button>
         )}
-        <div className="ml-auto flex items-center gap-2">
-          <ListenButton />
-          <WhatsAppShare />
+        <div className="ml-auto">
           <SegmentedControl
             label={t.financialSummary.currency}
             value={currency}
@@ -228,8 +223,6 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
       {bill && (
         <p className="text-xs text-muted">{fillText(slabs ? copy.billNoteSlab : copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
       )}
-
-      <SizeOptions />
 
       <div data-testid="system-summary" className="grid grid-cols-3 gap-2 [&_svg]:hidden">
         <Stat icon={Zap} testId="system-size" title={visual.titles.system} value={`${energy.installedCapacityKW} kW`} />

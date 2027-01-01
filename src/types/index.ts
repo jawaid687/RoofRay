@@ -328,17 +328,3 @@ export interface SolarRecommendation {
   /** The same reasons in a few words each, in the same order, for the on-screen list. */
   brief: Record<'keyPoints' | 'exclusions' | 'technicalHighlights', { name: string; note: string }[]>;
 }
-
-/** One of the three ready-made system sizes shown side by side. */
-export interface SizeOption {
-  id: 'small' | 'medium' | 'full';
-  mode: OptimizationMode;
-  panels: number;
-  kw: number;
-  cost: number;
-  monthlySaving: number;
-  paybackYears: number | null;
-  coveragePercent: number;
-  /** The layout on the roof now is this size. */
-  current: boolean;
-}
