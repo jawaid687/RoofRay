@@ -54,6 +54,8 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const customExportCreditRatio = useSolarStore((s) => s.customExportCreditRatio);
   const setCustomFinancials = useSolarStore((s) => s.setCustomFinancials);
   const resetFinancialDefaults = useSolarStore((s) => s.resetFinancialDefaults);
+  const loanTerms = useSolarStore((s) => s.loanTerms);
+  const setLoanTerms = useSolarStore((s) => s.setLoanTerms);
 
   const defaults = getDefaultFinancialParams(currency);
   const activeTariff = customElectricityTariff ?? defaults.tariffPerKWh;
@@ -81,6 +83,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const lifetime = lifetimeBreakdown(financial);
   const tariff = financial.tariffPerKWh ?? activeTariff;
   const slabs = financial.tariffModel === 'slab';
+  const loan = financial.loan;
   const bill = financial.annualSavings != null && tariff > 0
     ? monthlyBill(energy.annualConsumptionKWh, tariff, financial.annualSavings, financial.monthlyBillBefore)
     : null;
@@ -187,6 +190,50 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
       )}
       {bill && (
         <p className="text-xs text-muted">{fillText(slabs ? copy.billNoteSlab : copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
+      )}
+
+      {loan && (
+        <section data-testid="loan-card" aria-label={copy.loanTitle} className="rounded-xl border border-default bg-surface-1/60 p-3 space-y-2 text-sm">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-secondary">{copy.loanTitle}</h3>
+          <dl className="grid grid-cols-2 gap-2">
+            <div>
+              <dt className="text-xs text-secondary">{copy.loanPayment}</dt>
+              <dd data-testid="loan-payment" className="font-semibold text-primary tabular-nums">{money(loan.monthlyPayment)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-secondary">{copy.loanSavings}</dt>
+              <dd data-testid="loan-savings" className="font-semibold text-primary tabular-nums">{money(loan.monthlySavings)}</dd>
+            </div>
+          </dl>
+          <p data-testid="loan-net" className={`font-semibold ${loan.monthlyNet >= 0 ? 'text-accent' : 'text-warning'}`}>
+            {fillText(loan.monthlyNet >= 0 ? copy.loanKeep : copy.loanExtra, { amount: money(Math.abs(loan.monthlyNet)) })}
+          </p>
+          <p className="text-xs text-muted">
+            {fillText(copy.loanNote, { rate: loan.ratePercent, years: loan.years, down: loan.downPaymentPercent, interest: money(loan.totalInterest) })}
+          </p>
+          {advanced && <details className="text-xs">
+            <summary className="cursor-pointer text-info">{copy.loanTerms}</summary>
+            <div className="grid grid-cols-3 gap-2 pt-2">
+              {([
+                ['ratePercent', copy.loanRate, '0.5'],
+                ['years', copy.loanYears, '1'],
+                ['downPaymentPercent', copy.loanDown, '5'],
+              ] as const).map(([key, label, step]) => (
+                <label key={key} className="block">
+                  <span className="text-secondary block mb-1">{label}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step={step}
+                    value={loanTerms[key]}
+                    onChange={(e) => setLoanTerms({ [key]: parseFloat(e.target.value) || 0 })}
+                    className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
+                  />
+                </label>
+              ))}
+            </div>
+          </details>}
+        </section>
       )}
 
       <div data-testid="system-summary" className="grid grid-cols-3 gap-2 [&_svg]:hidden">

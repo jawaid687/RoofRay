@@ -834,6 +834,16 @@ export interface TranslationSchema {
     billNote: string;
     billNoteSlab: string;
     exportSourceSlab: string;
+    loanTitle: string;
+    loanPayment: string;
+    loanSavings: string;
+    loanKeep: string;
+    loanExtra: string;
+    loanNote: string;
+    loanTerms: string;
+    loanRate: string;
+    loanYears: string;
+    loanDown: string;
     resetHint: string;
     costSourceBD: string;
     costSourceGlobal: string;
@@ -2240,6 +2250,16 @@ export const translations: Record<Language, TranslationSchema> = {
       billWithSolar: 'With solar (estimate)',
       billNote: 'Average month at {rate} per kWh. Fixed charges and VAT are not included.',
       billNoteSlab: 'Average month under the BERC slab rates (June 2026), 5% VAT included: about {rate} per kWh. Demand charge and meter rent are not included.',
+      loanTitle: 'With a loan',
+      loanPayment: 'Loan payment a month',
+      loanSavings: 'Bill savings a month',
+      loanKeep: 'You keep {amount} a month while you repay',
+      loanExtra: 'You pay {amount} more a month while you repay',
+      loanNote: 'Example loan: {rate}% a year over {years} years, {down}% paid up front. Ask your bank for its terms. Interest in all: {interest}.',
+      loanTerms: 'Change loan terms',
+      loanRate: 'Interest, % a year',
+      loanYears: 'Years',
+      loanDown: 'Paid up front, %',
       exportSourceSlab: 'Export earns ৳10.50 per kWh to Feb 2030 (Net Metering Guidelines 2025); after that, this share of ৳10.50',
       resetHint: 'Restore the default figures for this currency',
       costSourceBD: 'Dhaka supplier prices, Sept 2026',
@@ -3739,6 +3759,16 @@ export const translations: Record<Language, TranslationSchema> = {
       billWithSolar: 'সোলার থাকলে (আনুমানিক)',
       billNote: 'প্রতি kWh {rate} ধরে গড় মাসের হিসাব। স্থায়ী চার্জ ও ভ্যাট ধরা হয়নি।',
       billNoteSlab: 'বিইআরসি ধাপভিত্তিক দরে (জুন ২০২৬) গড় মাসের হিসাব, ৫% ভ্যাটসহ, গড়ে প্রতি kWh প্রায় {rate}। ডিমান্ড চার্জ ও মিটার ভাড়া ধরা হয়নি।',
+      loanTitle: 'ঋণ নিয়ে',
+      loanPayment: 'মাসে ঋণের কিস্তি',
+      loanSavings: 'মাসে বিলে সাশ্রয়',
+      loanKeep: 'ঋণ শোধের সময়ও মাসে {amount} হাতে থাকে',
+      loanExtra: 'ঋণ শোধের সময় মাসে {amount} বেশি দিতে হয়',
+      loanNote: 'নমুনা ঋণ: বছরে {rate}% সুদ, {years} বছর, শুরুতে {down}% নিজে দেওয়া। আপনার ব্যাংকের শর্ত জেনে নিন। মোট সুদ: {interest}।',
+      loanTerms: 'ঋণের শর্ত বদলান',
+      loanRate: 'সুদ, বছরে %',
+      loanYears: 'বছর',
+      loanDown: 'শুরুতে নিজে দেওয়া, %',
       exportSourceSlab: 'ফেব্রুয়ারি ২০৩০ পর্যন্ত রপ্তানি প্রতি kWh ৳১০.৫০ (নেট মিটারিং নির্দেশিকা ২০২৫); এরপর ৳১০.৫০-এর এই অংশ',
       resetHint: 'এই মুদ্রার ডিফল্ট মানে ফিরে যান',
       costSourceBD: 'ঢাকার সরবরাহকারীদের দাম, সেপ্টেম্বর ২০২৬',

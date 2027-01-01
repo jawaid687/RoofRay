@@ -266,6 +266,13 @@ export const SIMULATION_ASSUMPTIONS = {
   bangladeshBaseCostBDT: 40000,             // installation, net-meter setup and bi-directional meter
   usdToBdtExchangeRate: 120.0,       // Interbank reference rate (BDT per USD); display conversions only
 
+  // Example loan, editable in the app (owner-approved 2027-01-01). Bangladesh Bank green refinance scheme,
+  // end-borrower rate 5% under 5 years, 5.5% for 5 to 8 years, 6% over 8 years (The Business Standard,
+  // 24 July 2022). Banks may charge more; the app labels these as example terms.
+  loanInterestRatePercent: 5.5,
+  loanTermYears: 5,
+  loanDownPaymentPercent: 0,
+
   // BERC residential (LT-A) energy rates from the June 2026 bill: retail notice 2521 (3 Jun 2026) as amended by
   // notice 2569 (4 Jun 2026). Details and the billing rule: docs/research/bd-residential-tariff-2026.md. Up to 50 units a month, every unit is at the
   // lifeline rate; above that the slabs apply from the first unit. 5% VAT on the energy charge. Demand

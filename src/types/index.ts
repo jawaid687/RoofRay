@@ -254,6 +254,25 @@ export interface FinancialResult {
   degradationRatePercent?: number;
   twentyYearGrossSavings?: number;
   cashFlow?: CashFlowYear[];
+  /** Example loan for the installation; computed in the store from the loan terms. */
+  loan?: LoanResult | null;
+}
+
+export interface LoanTerms {
+  ratePercent: number;        // yearly interest rate
+  years: number;              // repayment term
+  downPaymentPercent: number; // share of the installation paid up front
+}
+
+export interface LoanResult extends LoanTerms {
+  principal: number;
+  downPayment: number;
+  monthlyPayment: number;
+  /** First-year bill savings and export credit, per month. */
+  monthlySavings: number;
+  /** Savings minus payment: positive means the household keeps money each month. */
+  monthlyNet: number;
+  totalInterest: number;
 }
 
 export interface CashFlowYear {

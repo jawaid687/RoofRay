@@ -30,6 +30,8 @@ import { runOptimization } from '../optimization/optimizationEngine';
 import { getEquatorFacingAzimuthDeg } from '../simulation/panelOrientation';
 import { calculateEnergyProfile } from '../calculations/energy';
 import { calculateFinancials } from '../calculations/financial';
+import { calculateLoan } from '../calculations/loan';
+import type { LoanTerms } from '../types';
 import { calculateEmissions, CUSTOM_EMISSION_SOURCE } from '../calculations/emissions';
 import { generateSolarRecommendation } from '../calculations/recommendation';
 import { calculateNOAASunPosition, SunState } from '../simulation/sunPosition';
@@ -255,6 +257,9 @@ export interface SolarStoreState {
     exportCreditRatio?: number | null;
   }) => void;
   resetFinancialDefaults: () => void;
+  /** Example loan terms for the installation; not saved with the project. */
+  loanTerms: LoanTerms;
+  setLoanTerms: (terms: Partial<LoanTerms>) => void;
 
   // Stable Derived State (Cached snapshots for React useSyncExternalStore)
   energyProfile: EnergyResult;
@@ -357,6 +362,7 @@ let globalFinancialConfig: {
   customEmissionFactor: number | null;
   customExportCreditRatio: number | null;
   location: { latitude: number; longitude: number; timezone: string };
+  loanTerms: LoanTerms;
 } = {
   currency: 'BDT',
   customTariff: null,
@@ -364,6 +370,11 @@ let globalFinancialConfig: {
   customBaseCost: null,
   customEmissionFactor: null,
   customExportCreditRatio: null,
+  loanTerms: {
+    ratePercent: SIMULATION_ASSUMPTIONS.loanInterestRatePercent,
+    years: SIMULATION_ASSUMPTIONS.loanTermYears,
+    downPaymentPercent: SIMULATION_ASSUMPTIONS.loanDownPaymentPercent,
+  },
   location: {
     latitude: DEFAULT_CITY.latitude,
     longitude: DEFAULT_CITY.longitude,
@@ -416,6 +427,11 @@ function computeDerivedSnapshots(
       monthlyGenerationKWh: energyProfile.monthlyGenerationKWh,
     }
   );
+
+  // Example loan against the same cost and first-year savings every screen reads
+  financialResult.loan = energyProfile.panelCount > 0
+    ? calculateLoan(financialResult.totalSystemCost, financialResult.annualSavings, globalFinancialConfig.loanTerms)
+    : null;
 
   // Emission factor selection is dependent on GRID LOCATION, not display currency (Rule Priority 2.5)
   const isBangladeshGrid = location.timezone === 'Asia/Dhaka' ||
@@ -683,6 +699,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
     customGridEmissionFactor: null,
     customExportCreditRatio: null,
     pricesSetAside: null,
+    loanTerms: { ...globalFinancialConfig.loanTerms },
 
     // Cached snapshots for React
     ...initialDerived,
@@ -1079,6 +1096,31 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         customExportCreditRatio: null,
         pricesSetAside: null,
         ...derived,
+      });
+    },
+
+    setLoanTerms: (terms) => {
+      const clean = (v: number | undefined, max: number) => (v === undefined || !Number.isFinite(v) ? undefined : Math.min(max, Math.max(0, v)));
+      const next: LoanTerms = {
+        ratePercent: clean(terms.ratePercent, 40) ?? globalFinancialConfig.loanTerms.ratePercent,
+        years: clean(terms.years, 30) ?? globalFinancialConfig.loanTerms.years,
+        downPaymentPercent: clean(terms.downPaymentPercent, 100) ?? globalFinancialConfig.loanTerms.downPaymentPercent,
+      };
+      globalFinancialConfig.loanTerms = next;
+      const state = get();
+      set({
+        loanTerms: { ...next },
+        ...computeDerivedSnapshots(
+          state.buildings,
+          state.selectedBuildingId,
+          state.analysisResults,
+          state.placedPanels,
+          state.selectedPanelTypeId,
+          state.monthlyConsumptionKWh,
+          state.optimizationMode,
+          state.maxPossiblePanels,
+          state.currency
+        ),
       });
     },
 
