@@ -21,7 +21,7 @@
     "test:all": "npm run build && tsx src/tests/calculations.test.ts && tsx scripts/workerTest.ts && tsx scripts/validateAll.js && tsx scripts/browserTest.js"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.19"
   },
   "dependencies": {
     "@google/genai": "^3.6.0",
