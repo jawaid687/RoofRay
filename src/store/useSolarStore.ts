@@ -413,6 +413,7 @@ function computeDerivedSnapshots(
       customCostPerKW: customCostPerKW ?? undefined,
       customBaseCost: customBaseCost ?? undefined,
       customExportCreditRatio: customExportCreditRatio ?? undefined,
+      monthlyGenerationKWh: energyProfile.monthlyGenerationKWh,
     }
   );
 

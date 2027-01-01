@@ -832,6 +832,8 @@ export interface TranslationSchema {
     billNow: string;
     billWithSolar: string;
     billNote: string;
+    billNoteSlab: string;
+    exportSourceSlab: string;
     resetHint: string;
     costSourceBD: string;
     costSourceGlobal: string;
@@ -888,6 +890,7 @@ export interface TranslationSchema {
     exportCreditInputLabel: string;
     gridEmissionInputLabel: string;
     flatTariffDesc: string;
+    slabTariffDesc: string;
     benchmarkDesc: string;
     interconnectionFeeDesc: string;
     exportPolicyDesc: string;
@@ -1070,6 +1073,8 @@ export interface TranslationSchema {
     billSave: string;
     nearZero: string;
     billNote: string;
+    billNoteSlab: string;
+    exportSlab: string;
     cost: string;
     install: string;
     upkeep: string;
@@ -2234,8 +2239,10 @@ export const translations: Record<Language, TranslationSchema> = {
       billNow: 'Monthly bill now (estimate)',
       billWithSolar: 'With solar (estimate)',
       billNote: 'Average month at {rate} per kWh. Fixed charges and VAT are not included.',
+      billNoteSlab: 'Average month under the BERC slab rates (June 2026), 5% VAT included: about {rate} per kWh. Demand charge and meter rent are not included.',
+      exportSourceSlab: 'Export earns ৳10.50 per kWh to Feb 2030 (Net Metering Guidelines 2025); after that, this share of ৳10.50',
       resetHint: 'Restore the default figures for this currency',
-      costSourceBD: 'SREDA accredited vendor average',
+      costSourceBD: 'Dhaka supplier prices, Sept 2026',
       costSourceGlobal: 'NREL PV cost benchmark',
       exportSourceBD: 'SREDA net metering policy',
       exportSourceGlobal: 'Utility buyback rate',
@@ -2290,6 +2297,7 @@ export const translations: Record<Language, TranslationSchema> = {
       exportCreditInputLabel: 'Export Credit Rate (% of tariff)',
       gridEmissionInputLabel: 'Grid Emission Factor (kg CO2/kWh)',
       flatTariffDesc: 'Flat Tariff Model (Configurable)',
+      slabTariffDesc: 'BERC slab rates, June 2026 bill, 5% VAT included. Type a price to use one flat rate instead.',
       benchmarkDesc: 'Regional PV Cost Benchmark',
       interconnectionFeeDesc: 'Fixed interconnection and metering expense',
       exportPolicyDesc: 'Net Metering Rollover Policy',
@@ -2479,6 +2487,8 @@ export const translations: Record<Language, TranslationSchema> = {
       billSave: 'You save',
       nearZero: 'almost {zero}',
       billNote: 'Yearly average with net metering. Fixed charges and VAT are extra.',
+      billNoteSlab: 'Yearly average, BERC slab rates, VAT and net metering. Demand charge extra.',
+      exportSlab: '৳10.50/kWh to 2030, then {pct}%',
       cost: 'What you pay',
       install: 'Installation, once',
       upkeep: 'Upkeep, each year',
@@ -3728,8 +3738,10 @@ export const translations: Record<Language, TranslationSchema> = {
       billNow: 'এখন মাসিক বিল (আনুমানিক)',
       billWithSolar: 'সোলার থাকলে (আনুমানিক)',
       billNote: 'প্রতি kWh {rate} ধরে গড় মাসের হিসাব। স্থায়ী চার্জ ও ভ্যাট ধরা হয়নি।',
+      billNoteSlab: 'বিইআরসি ধাপভিত্তিক দরে (জুন ২০২৬) গড় মাসের হিসাব, ৫% ভ্যাটসহ, গড়ে প্রতি kWh প্রায় {rate}। ডিমান্ড চার্জ ও মিটার ভাড়া ধরা হয়নি।',
+      exportSourceSlab: 'ফেব্রুয়ারি ২০৩০ পর্যন্ত রপ্তানি প্রতি kWh ৳১০.৫০ (নেট মিটারিং নির্দেশিকা ২০২৫); এরপর ৳১০.৫০-এর এই অংশ',
       resetHint: 'এই মুদ্রার ডিফল্ট মানে ফিরে যান',
-      costSourceBD: 'SREDA অনুমোদিত বিক্রেতাদের গড়',
+      costSourceBD: 'ঢাকার সরবরাহকারীদের দাম, সেপ্টেম্বর ২০২৬',
       costSourceGlobal: 'NREL সোলার ব্যয় বেঞ্চমার্ক',
       exportSourceBD: 'SREDA নেট মিটারিং নীতি',
       exportSourceGlobal: 'ইউটিলিটির ক্রয় হার',
@@ -3784,6 +3796,7 @@ export const translations: Record<Language, TranslationSchema> = {
       exportCreditInputLabel: 'রপ্তানি ক্রেডিট হার (% অফ ট্যারিফ)',
       gridEmissionInputLabel: 'গ্রিড নির্গমন গুণক (kg CO2/kWh)',
       flatTariffDesc: 'ফ্ল্যাট ট্যারিফ মডেল (পরিবর্তনযোগ্য)',
+      slabTariffDesc: 'বিইআরসি ধাপভিত্তিক দর, জুন ২০২৬ বিল, ৫% ভ্যাটসহ। একটি দর লিখলে সেটিই সব ইউনিটে ধরা হবে।',
       benchmarkDesc: 'আঞ্চলিক খরচের বেঞ্চমার্ক',
       interconnectionFeeDesc: 'নির্দিষ্ট ইন্টারকানেকশন ও মিটারিং ব্যয়',
       exportPolicyDesc: 'নেট মিটারিং রোলওভার নীতিমালা',
@@ -3973,6 +3986,8 @@ export const translations: Record<Language, TranslationSchema> = {
       billSave: 'বাঁচবে',
       nearZero: 'প্রায় {zero}',
       billNote: 'নেট মিটারিং ধরে সারা বছরের গড়। স্থায়ী চার্জ ও ভ্যাট আলাদা।',
+      billNoteSlab: 'বিইআরসি ধাপভিত্তিক দর, ভ্যাট ও নেট মিটারিং ধরে বছরের গড়। ডিমান্ড চার্জ আলাদা।',
+      exportSlab: '২০৩০ পর্যন্ত ৳১০.৫০/kWh, এরপর {pct}%',
       cost: 'আপনার খরচ',
       install: 'বসানো, একবার',
       upkeep: 'রক্ষণাবেক্ষণ, প্রতি বছর',

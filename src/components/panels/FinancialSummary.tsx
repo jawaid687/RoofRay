@@ -80,8 +80,9 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
   const visual = t.visual;
   const lifetime = lifetimeBreakdown(financial);
   const tariff = financial.tariffPerKWh ?? activeTariff;
+  const slabs = financial.tariffModel === 'slab';
   const bill = financial.annualSavings != null && tariff > 0
-    ? monthlyBill(energy.annualConsumptionKWh, tariff, financial.annualSavings)
+    ? monthlyBill(energy.annualConsumptionKWh, tariff, financial.annualSavings, financial.monthlyBillBefore)
     : null;
   const months = monthlyEnergy(energy.monthlyGenerationKWh, energy.monthlyConsumptionKWh);
   const years = financial.paybackYears !== null ? fillText(copy.yearsValue, { years: financial.paybackYears }) : '—';
@@ -185,7 +186,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
         </dl>
       )}
       {bill && (
-        <p className="text-xs text-muted">{fillText(copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
+        <p className="text-xs text-muted">{fillText(slabs ? copy.billNoteSlab : copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
       )}
 
       <div data-testid="system-summary" className="grid grid-cols-3 gap-2 [&_svg]:hidden">
@@ -276,12 +277,17 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                 <input
                   type="number"
                   step={currency === 'BDT' ? '0.1' : '0.005'}
-                  value={activeTariff}
-                  onChange={(e) => setCustomFinancials({ tariff: parseFloat(e.target.value) || 0 })}
+                  value={slabs ? '' : activeTariff}
+                  placeholder={slabs ? String(tariff) : undefined}
+                  onChange={(e) => {
+                    const typed = parseFloat(e.target.value);
+                    // In taka, an empty field goes back to the slab tariff
+                    setCustomFinancials({ tariff: currency === 'BDT' && !(typed > 0) ? null : typed || 0 });
+                  }}
                   className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
-                  {t.financialSummary.flatTariffDesc}
+                  {slabs ? t.financialSummary.slabTariffDesc : t.financialSummary.flatTariffDesc}
                 </span>
               </div>
 
@@ -331,7 +337,7 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
                   className="w-full px-2 py-1 bg-surface-1 border border-control rounded-lg text-primary tabular-nums text-xs focus:outline-none focus:border-amber-400"
                 />
                 <span className="text-xs text-muted block mt-0.5">
-                  {isBangladeshGrid ? copy.exportSourceBD : copy.exportSourceGlobal}
+                  {slabs ? copy.exportSourceSlab : isBangladeshGrid ? copy.exportSourceBD : copy.exportSourceGlobal}
                 </span>
               </div>
 

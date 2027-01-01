@@ -15,9 +15,12 @@ export function formatMoney(amount: number | null | undefined, currency: Currenc
   return amount < 0 && Math.round(amount) !== 0 ? `−${text}` : text;
 }
 
-/** An average month's electricity bill before and after solar, from the flat tariff and first-year savings. */
-export function monthlyBill(annualConsumptionKWh: number, tariffPerKWh: number, annualSavings: number) {
-  const now = Math.round((annualConsumptionKWh / 12) * tariffPerKWh);
+/**
+ * An average month's electricity bill before and after solar, from first-year savings. The bill before is
+ * the engine's (slab tariff in Bangladesh); without it, the flat tariff times the use.
+ */
+export function monthlyBill(annualConsumptionKWh: number, tariffPerKWh: number, annualSavings: number, billBefore?: number) {
+  const now = typeof billBefore === 'number' && Number.isFinite(billBefore) ? billBefore : Math.round((annualConsumptionKWh / 12) * tariffPerKWh);
   return { now, withSolar: Math.max(0, now - Math.round(annualSavings / 12)) };
 }
 

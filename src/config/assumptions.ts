@@ -247,12 +247,42 @@ export const SIMULATION_ASSUMPTIONS = {
   costPerKW: 1850,              // $1,850 per kW installed turnkey (NREL benchmark)
   baseInstallationCost: 2400,   // Fixed engineering, permitting, and grid interconnection base fee ($)
   
-  // Bangladesh Regional Economic Benchmarks (Configurable in UI)
-  // Source: BPDB Retail Tariff Schedule 2024 & SREDA Market Surveys
-  bangladeshDefaultTariffBDT: 10.50, // ৳10.50 per kWh (BPDB LT-A Residential mid-tier reference)
-  bangladeshCostPerKW_BDT: 85000,    // ৳85,000 per kW turnkey installed (SREDA accredited vendor average)
-  bangladeshBaseCostBDT: 25000,      // ৳25,000 bi-directional net-meter & inspection fee
-  usdToBdtExchangeRate: 120.0,       // Interbank reference rate (BDT per USD)
+  // Bangladesh Regional Economic Benchmarks (Configurable in UI). Owner-approved 2027-01-01.
+  // Flat price used only where a single rate is needed (the editable price field starts empty and the
+  // slab tariff below applies). Also the net-metering export price.
+  bangladeshDefaultTariffBDT: 10.50,
+  // Net-metering export price: ৳10.50/kWh for three years, to 28 Feb 2030, for systems installed by
+  // 28 Feb 2027 under the Net Metering Guidelines 2025 (Power Division gazette, 1 Sep 2026; The Financial
+  // Express, "Govt announces special incentive package for rooftop solar power").
+  bangladeshExportPriceBDT: 10.50,
+  bangladeshExportIncentiveYears: 3,
+  // Installed cost from Dhaka supplier prices, September 2026 (samiulhasan.com, "Rooftop Solar Bangladesh
+  // 2026", 5 kW on-grid table): panels ৳21–23/W, 5 kW inverter ৳65,000–1,19,000, mounting and protection
+  // ৳60,000–80,000, installation and net meter ৳30,000–50,000. Mid-range values:
+  bangladeshPanelPricePerWattBDT: 22,       // ৳22 per watt of panel
+  bangladeshInverterPerKW_BDT: 18400,       // ৳92,000 for 5 kW
+  bangladeshMountingPerKW_BDT: 14000,       // ৳70,000 for 5 kW
+  bangladeshCostPerKW_BDT: 54400,           // panels + inverter + mounting per kW
+  bangladeshBaseCostBDT: 40000,             // installation, net-meter setup and bi-directional meter
+  usdToBdtExchangeRate: 120.0,       // Interbank reference rate (BDT per USD); display conversions only
+
+  // BERC residential (LT-A) energy rates from the June 2026 bill: retail notice 2521 (3 Jun 2026) as amended by
+  // notice 2569 (4 Jun 2026). Details and the billing rule: docs/research/bd-residential-tariff-2026.md. Up to 50 units a month, every unit is at the
+  // lifeline rate; above that the slabs apply from the first unit. 5% VAT on the energy charge. Demand
+  // charge and meter rent do not change with solar and are left out.
+  bangladeshResidentialTariff: {
+    lifelineMaxKWh: 50,
+    lifelineRateBDT: 4.63,
+    slabs: [
+      { upToKWh: 75, rateBDT: 5.26 },
+      { upToKWh: 200, rateBDT: 8.50 },
+      { upToKWh: 300, rateBDT: 9.10 },
+      { upToKWh: 400, rateBDT: 9.62 },
+      { upToKWh: 600, rateBDT: 15.01 },
+      { upToKWh: Infinity, rateBDT: 17.35 },
+    ],
+    vatRate: 0.05,
+  },
 
   // Grid Carbon Intensity
   gridEmissionFactorKgPerKWh: 0.42, // 0.42 kg CO2 / kWh displaced (IEA Global Average)

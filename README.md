@@ -57,9 +57,10 @@ Prices, costs and the credit for surplus power can all be changed in the app.
   approval from the electricity company.
 - **The buildings are samples**, not real addresses.
 - **Payback time covers the installation cost only.** The 20-year result also counts upkeep and the new inverter.
-- **The default electricity price is one flat rate of ৳10.50 a unit.** Real residential bills in Bangladesh use
-  stepped rates, so savings can be higher or lower. Stepped rates are planned; the official ones are recorded in
-  [this note](docs/research/bd-residential-tariff-2026.md).
+- **Bangladesh bills use the BERC residential slab rates from the June 2026 bill**, with 5% VAT and monthly net
+  metering ([sources](docs/research/bd-residential-tariff-2026.md)). Surplus earns ৳10.50 a unit to February 2030
+  under the 2025 net-metering incentive; after that the app assumes half of that. Demand charge and meter rent are
+  left out. Installation prices are Dhaka supplier prices from September 2026, not dollar prices converted.
 - **Accuracy so far:** a model-to-model annual comparison with PVGIS 5.3 agrees within 3% for Dhaka, Phoenix and
   London. It is not real-world validation against a metered system.
 - **Not modelled:** loan costs, price rises, time-of-use rates, reflections from walls, and shade from trees or

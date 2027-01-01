@@ -286,6 +286,7 @@ export function AiAdvisorPanel({ onOpenReportModal }: AiAdvisorPanelProps) {
         roiPercent: financial.roiPercent,
         currency: currency,
         tariffPerKWh: financial.tariffPerKWh,
+        tariffModel: financial.tariffModel,
       },
       environmentalResult: {
         annualCO2ReductionTonnes: environmental.annualCO2ReductionTonnes,

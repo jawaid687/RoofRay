@@ -92,7 +92,7 @@ export function ReportSheet({ building }: { building: Building }) {
     [copy.position, facing],
     [copy.shade, view.shadeLossPercent === null ? null : `${view.shadeLossPercent}%`],
     [copy.roofSize, slopes.length > 0 ? describeRoof(building, t) : `${building.width} × ${building.length} m`],
-    [copy.surplus, fillText(copy.ofPrice, { pct: Math.round((financial.exportCreditRatio ?? 0) * 100) })],
+    [copy.surplus, fillText(financial.tariffModel === 'slab' ? copy.exportSlab : copy.ofPrice, { pct: Math.round((financial.exportCreditRatio ?? 0) * 100) })],
   ];
   if (advanced) {
     specs.push(
@@ -132,7 +132,7 @@ export function ReportSheet({ building }: { building: Building }) {
           </tbody>
         </table>
       </div>
-      <p className="report-small" style={{ marginTop: '1.5mm' }}>{copy.billNote}</p>
+      <p className="report-small" style={{ marginTop: '1.5mm' }}>{financial.tariffModel === 'slab' ? copy.billNoteSlab : copy.billNote}</p>
 
       <section className="report-block">
         <h2>{copy.back}</h2>

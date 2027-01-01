@@ -221,6 +221,8 @@ export interface FinancialCustomInputs {
   customCostPerKW?: number;          // turnkey per kW in selected currency
   customBaseCost?: number;           // base fee in selected currency
   customExportCreditRatio?: number;  // wholesale export credit ratio (0.0 to 1.0, e.g. 0.5)
+  /** Generation per calendar month; the Bangladesh slab tariff nets each month. Else annual / 12. */
+  monthlyGenerationKWh?: number[];
 }
 
 export interface FinancialResult {
@@ -236,8 +238,16 @@ export interface FinancialResult {
   currency?: CurrencyCode;
   annualSavingsFormatted?: string;
   totalSystemCostFormatted?: string;
+  /** The shown price: the flat rate, or the average slab price of the household's use. */
   tariffPerKWh?: number;
   exportCreditRatio?: number;
+  /** 'slab': BERC residential slabs with net metering; 'flat': one price per kWh. */
+  tariffModel?: 'slab' | 'flat';
+  /** Average month's electricity bill before solar (energy charge, VAT included). */
+  monthlyBillBefore?: number;
+  /** Slab model: export price per kWh during the incentive, and how many years it lasts. */
+  exportRatePerKWh?: number;
+  exportIncentiveYears?: number;
   // Lifecycle assumption parameters (disclosed to user)
   annualOMCost?: number;
   inverterReplacementCost?: number;

@@ -62,7 +62,7 @@ buildings) produces every figure. The AI advisor explains those results and neve
 
 - Model-to-model comparison with PVGIS: annual estimates within 3% for Dhaka, Phoenix and London.
   Monthly agreement is not claimed. Source: `ROOFRAY_COMPETITION_READINESS.md`.
-- Demo example: 26 panels, 10.4 kW, about 11,800 kWh a year and about 7.5 years simple payback, at an
+- Demo example: 26 panels, 10.4 kW, about 11,800 kWh a year and about 3.7 years simple payback (BERC slab rates, Dhaka market prices; was 7.5 years at the old flat ৳10.50 and ৳85,000/kW), at an
   assumed tariff and installed cost. Source: `docs/three-minute-pitch.md`.
 - Reference data: `tests/fixtures/solarReferenceData.ts`.
 - Absent, so never to be implied: comparison with a metered system, verified tariffs, installed costs
