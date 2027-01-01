@@ -1,6 +1,10 @@
 import { CITY_PRESETS, SIMULATION_ASSUMPTIONS } from '../src/config/assumptions';
 import { calculateNOAASunPosition } from '../src/simulation/sunPosition';
 import { formatCurrency, getDefaultFinancialParams } from '../src/utils/currency';
+import { readFileSync } from 'node:fs';
+import { INITIAL_BUILDINGS } from '../src/data/buildings';
+import { localizeBuildingName } from '../src/i18n/localize';
+import { translations } from '../src/i18n/translations';
 
 export function runBangladeshLocalizationTests() {
   console.log('🇧🇩 Starting Bangladesh Localization & Ephemeris Test Suite...\n');
@@ -90,6 +94,18 @@ export function runBangladeshLocalizationTests() {
   assert(bdtDefaults.tariffPerKWh === SIMULATION_ASSUMPTIONS.bangladeshDefaultTariffBDT, 'BDT default tariff matches ৳10.50/kWh');
   assert(bdtDefaults.costPerKW === SIMULATION_ASSUMPTIONS.bangladeshCostPerKW_BDT, 'BDT default turnkey cost matches ৳85,000/kW');
   assert(bdtDefaults.gridEmissionFactor === SIMULATION_ASSUMPTIONS.bangladeshGridEmissionFactorKgPerKWh, 'BDT grid emission factor is 0.62 kg CO2/kWh');
+
+  // L3: the eight named buildings read in Bangla when Bangla is chosen, and keep their English names in English.
+  for (const b of INITIAL_BUILDINGS) {
+    const bn = localizeBuildingName(b, translations.bn);
+    assert(/[\u0980-\u09FF]/.test(bn) && !/[A-Za-z]/.test(bn), `L3: ${b.id} has a Bangla name (${bn})`);
+    assert(localizeBuildingName(b, translations.en) === b.name, `L3: ${b.id} keeps its English name in English`);
+    assert(translations.en.colony.buildingNames[b.id] === b.name, `L3: ${b.id} English name matches buildings.ts`);
+  }
+  for (const file of ['src/components/panels/BuildingInspector.tsx', 'src/components/ui/DemoTourOverlay.tsx']) {
+    const src = readFileSync(file, 'utf8');
+    assert(!/\b(b|building\??)\.name\b/.test(src), `L3: ${file} shows building names through localizeBuildingName`);
+  }
 
   console.log(`\n========================================`);
   console.log(`Bangladesh Localization Tests: ${passed} passed, ${failed} failed.`);

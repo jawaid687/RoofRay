@@ -67,7 +67,7 @@ buildings) produces every figure. The AI advisor explains those results and neve
 - Reference data: `tests/fixtures/solarReferenceData.ts`.
 - Absent, so never to be implied: comparison with a metered system, verified tariffs, installed costs
   or emission factors, regulatory compliance checks, real-phone testing, customers, testimonials.
-- The pitch's opening problem figures (two-week survey, over $1,000, 30% to 50% loss) have no source.
+- The pitch's unsourced opening figures (two-week survey, over $1,000, 30% to 50% loss) were cut on 2027-01-01; the opening is now qualitative.
 
 ## Product Principles
 

@@ -1040,6 +1040,8 @@ export interface TranslationSchema {
     house: string;
     buildings: string;
     houses: string;
+    /** Names of the eight buildings, by id. English matches the names in buildings.ts. */
+    buildingNames: Partial<Record<string, string>>;
     roof: string;
     roofs: Record<'flat' | 'gable' | 'hip' | 'cross' | 'gambrel' | 'shed', string>;
     east: string;
@@ -2439,6 +2441,16 @@ export const translations: Record<Language, TranslationSchema> = {
       house: 'House {n}',
       buildings: 'Buildings',
       houses: 'Houses',
+      buildingNames: {
+        'bldg-1': 'Oakridge Business Center',
+        'bldg-2': 'Meridian Commercial Tower',
+        'bldg-3': 'Apex Lofts & Residences',
+        'bldg-4': 'Solaris Innovation Hub',
+        'bldg-5': 'Civic Archive & Library',
+        'bldg-6': 'The Foundry Urban Condos',
+        'bldg-7': 'Kite Ridge Clinic',
+        'bldg-8': 'Meadowview Townhomes',
+      },
       roof: 'Roof',
       roofs: { flat: 'Flat', gable: 'Gable', hip: 'Hip', cross: 'L-shaped gable', gambrel: 'Barn style', shed: 'Single slope' },
       east: 'East',
@@ -3923,6 +3935,16 @@ export const translations: Record<Language, TranslationSchema> = {
       house: 'বাড়ি {n}',
       buildings: 'ভবন',
       houses: 'বাড়ি',
+      buildingNames: {
+        'bldg-1': 'ওকরিজ বিজনেস সেন্টার',
+        'bldg-2': 'মেরিডিয়ান কমার্শিয়াল টাওয়ার',
+        'bldg-3': 'এপেক্স লফটস ও রেসিডেন্সেস',
+        'bldg-4': 'সোলারিস ইনোভেশন হাব',
+        'bldg-5': 'সিভিক আর্কাইভ ও লাইব্রেরি',
+        'bldg-6': 'দ্য ফাউন্ড্রি আরবান কন্ডোস',
+        'bldg-7': 'কাইট রিজ ক্লিনিক',
+        'bldg-8': 'মেডোভিউ টাউনহোমস',
+      },
       roof: 'ছাদ',
       roofs: { flat: 'সমতল', gable: 'দোচালা', hip: 'চৌচালা', cross: 'এল আকৃতির দোচালা', gambrel: 'গোলাঘর ধাঁচের', shed: 'একচালা' },
       east: 'পূর্ব',

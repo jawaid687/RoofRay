@@ -33,7 +33,7 @@
 ### [0:00 – 0:30] Problem: The Silent Killer of Urban Solar
 "Honorable judges and fellow innovators. Across global cities and rapidly industrializing hubs like Dhaka, millions of square meters of rooftop real estate remain untapped. Property owners want clean solar power to beat skyrocketing electricity bills. 
 
-Yet today, rooftop solar planning is plagued by manual friction. Conducting a preliminary site survey takes two weeks, costs over a thousand dollars, and frequently fails because of **urban shading**. When a neighboring high-rise or rooftop water tank casts an unmodeled shadow, the internal physics of solar strings cause power generation to plummet by 30% to 50%. Solar installers lose deals, and property owners lose money."
+Yet today, an owner cannot get a first answer without booking a site visit, and in a dense city the answer hangs on **urban shading**. A neighbouring high-rise or a rooftop water tank can shade panels for part of every day, and a plan that ignores it promises energy the roof will never produce. Solar installers lose deals, and property owners lose money."
 
 ---
 

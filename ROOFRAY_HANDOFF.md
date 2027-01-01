@@ -207,7 +207,7 @@ in the tested paths.
   constraints and estimates; utility eligibility and interconnection require separate review.
 - Unverified financial assumptions (owner must confirm): Bangladesh ৳10.50/kWh, ৳85,000/kW, ৳25,000 fixed,
   120 BDT/USD; elsewhere $0.165/kWh, $1,850/kW + $2,400; export credit 50%; 0.62 / 0.42 kg CO₂/kWh.
-  The pitch's opening market claims (two weeks, over $1,000, 30–50% loss) have no source.
+  The pitch's unsourced opening claims were cut on 2027-01-01 (owner to confirm the new wording).
 
 **Persistence limit:** Retention is bounded to five backups. Local storage has no atomic cross-tab
 compare-and-write. The M1 path checks the active save before and after writing and keeps the layout open
