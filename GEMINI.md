@@ -6,75 +6,47 @@
 
 ## 1. System Architecture & Directory Map
 
+> `CLAUDE.md` is the authoritative guide. This file is older context; where the two differ, `CLAUDE.md` wins.
+
 ```text
-RoofRay-main/
-├── dist/                          # Production client bundle (index.html, JS/CSS, worker)
-├── docs/                          # PRD, Architecture, KPIs, Data Sources, Pitch materials
-├── public/                        # Static assets (favicons, SVG logos)
+RoofRay/
+├── docs/                          # Product, architecture and data-source notes (figures pinned by tests)
+├── public/                        # Static assets
 ├── scripts/
-│   ├── resolveChrome.ts           # Cross-platform Chrome/Chromium executable locator
-│   ├── browserTest.js             # Headless Chrome CDP E2E automated test suite
-│   ├── validateAll.js             # Comprehensive production server & integration validation
-│   └── testGeminiConnection.ts    # Live Gemini API connectivity and model verification
+│   ├── siteFigures.ts             # Regenerates src/site/figures.json after yield or price model changes
+│   ├── workerTest.ts              # Cloudflare Worker tests (npm run test:worker, free)
+│   ├── resolveChrome.ts           # Chrome/Chromium locator for browser scripts
+│   ├── browserTest.js             # Browser E2E (can spend Gemini credits: do not run)
+│   ├── validateAll.js             # Integration checks (can spend Gemini credits: do not run)
+│   ├── wranglerDevTest.ts         # wrangler dev checks (can spend Gemini credits: do not run)
+│   └── testGeminiConnection.ts    # Live Gemini call (spends credits: do not run)
 ├── server/
-│   └── server.ts                  # Production HTTP server (Node.js, static files, security, API)
+│   └── server.ts                  # Node host: static files, security headers, advisor API
 ├── src/
-│   ├── calculations/              # PURE TS: Financials, Energy profile, Emissions, Recommendations
-│   │   ├── emissions.ts           # CO2 abatement (DoE Bangladesh 0.62 kg/kWh, EPA) & tree equivalents
-│   │   ├── energy.ts              # System kW capacity, annual kWh generation, demand offset %, capacity factor
-│   │   ├── financial.ts           # Turnkey cost, retail offset, net metering export credit, payback, 20-yr ROI
-│   │   └── recommendation.ts      # Deterministic engineering narrative and placement advice
-│   ├── components/                # React 19 UI Components
-│   │   ├── layout/                # Header (bilingual switcher, help trigger) & ViewportControls
-│   │   ├── panels/                # Control panels (Location, Config, Advisor, Manual Layout, Inspector)
-│   │   └── ui/                    # Spotlight tutorial, camera guidance toast, modals, KPI metric cards
-│   ├── config/
-│   │   ├── assumptions.ts         # Central engineering constants, City presets, tariffs, emission factors
-│   │   └── tutorialContent.ts     # Bilingual step-by-step onboarding and spotlight tutorial definitions
-│   ├── data/
-│   │   ├── buildings.ts           # Immutable archetypes (Apex Lofts, Commercial, Industrial, Residential)
-│   │   └── panelTypes.ts          # Standard commercial PV module specs (Mono PERC, Bifacial, High-Efficiency)
-│   ├── i18n/
-│   │   ├── translations.ts        # 100% complete bilingual dictionary (English & বাংলা)
-│   │   └── useLanguage.ts         # Zustand hook for instantaneous reactive language toggling
-│   ├── optimization/              # PURE TS: Automated & manual panel layout optimization
-│   │   ├── manualPlacement.ts     # Grid snap, boundary collision, obstacle clearance, ghost preview
-│   │   ├── optimizationEngine.ts  # Optimization modes: Balanced, Max Generation, Lowest Cost
-│   │   └── panelPlacement.ts      # AABB obstacle buffer intersection, portrait/landscape candidate packing
-│   ├── rag/                       # PURE TS: Retrieval-Augmented Generation engine
-│   │   ├── knowledge/corpus.ts    # SREDA 2025 guidelines, BPDB tariffs, NREL, IEC standards, DoE emission factors
-│   │   ├── retrievalEngine.ts     # BM25 lexical search algorithm with tokenization and keyword boosting
-│   │   └── types.ts               # Knowledge chunks, metadata, and citation types
-│   ├── router/
-│   │   └── Router.tsx             # Hash/Path client-side router (`/` Landing Page, `/app` Planner Studio)
-│   ├── server/
-│   │   └── advisorService.ts      # Gemini API caller, rate limiter, payload & schema validators, prompt builder
-│   ├── services/
-│   │   └── solarResourceService.ts# Deterministic NASA POWER solar climatology integration & parser
-│   ├── simulation/                # PURE TS: Astronomical math, raycasting, insolation
-│   │   ├── analysis.worker.ts     # Dedicated Web Worker for off-thread 12-month annual irradiance raycasting
-│   │   ├── annualAnalysis.ts      # 12-day seasonal sampling, clear-sky weighting, per-cell exposure & kWh/m²
-│   │   ├── clearSky.ts            # Bird clear sky solar irradiance model & solar geometry
-│   │   ├── roofGrid.ts            # Roof decomposition into sub-meter discrete analysis cells
-│   │   ├── shadowRaycaster.ts     # Live sun-ray intersection with neighborhood occluders & rooftop obstacles
-│   │   ├── suitability.ts         # Solar suitability classification (Excellent, Good, Poor, Obstacle)
-│   │   ├── sunPosition.ts         # NOAA Solar Position Algorithm (Jean Meeus astronomical equations)
-│   │   └── timezone.ts            # IANA timezone translation, DST handling, day length calculations
-│   ├── store/
-│   │   ├── useGuidanceStore.ts    # Onboarding tutorial state, camera guidance, help modal registry
-│   │   └── useSolarStore.ts       # Central application state (buildings, sun, heatmap, placement, simulation)
-│   ├── tests/
-│   │   └── calculations.test.ts   # Central deterministic test runner chaining all 12 sub-suites
-│   └── three/                     # React Three Fiber / Three.js 3D Viewport
-│       ├── CameraController.tsx   # OrbitControls, camera orientation, smooth focus transitions
-│       ├── Compass.tsx            # True-North orientation 3D compass
-│       ├── RoofHeatmap.tsx        # High-performance instanced mesh heatmap coloring for roof cells
-│       ├── Scene.tsx              # Lighting, shadows, background sky, directional sun light
-│       ├── SolarAnimator.tsx      # Day & year continuous time animation loop
-│       └── SunPath.tsx            # 3D diurnal arc visualizer and celestial sun sphere
-├── tests/                         # Comprehensive unit test suites (12 deterministic suites)
-├── MISTAKES.md                    # Registry of discovered mistakes, root causes, and prevention rules
-└── GEMINI.md                      # This core context and architectural guide
+│   ├── RootApp.tsx                # Lazy-loads the planner (App.tsx, /app) or the public site (src/site)
+│   ├── calculations/              # PURE TS: energy, yieldModel, moduleLosses, financial, tariff, loan,
+│   │                              #   backup, emissions, recommendation
+│   ├── components/                # Planner React UI
+│   ├── config/assumptions.ts      # Central coefficients, city presets, tariffs, prices, emission factors
+│   ├── data/                      # buildings.ts (8 buildings), colony.ts (adds 22 houses), panelTypes.ts
+│   ├── i18n/translations.ts       # Planner strings, English and Bangla
+│   ├── optimization/              # PURE TS: panel placement, manual placement, optimization modes
+│   ├── rag/                       # PURE TS: BM25 retrieval over the embedded knowledge corpus
+│   ├── router/routes.ts           # Every address: /app, site pages, /docs/<slug>
+│   ├── server/advisorService.ts   # Gemini caller, rate limiter, validators, prompt builder (shared by hosts)
+│   ├── services/solarResourceService.ts # NASA POWER weather, with a labelled clear-sky fallback
+│   ├── simulation/                # PURE TS: sun position, roofShape, roofGrid, raycasting, annual analysis
+│   │                              #   (Web Worker: analysis.worker.ts), sky view factor, parapets
+│   ├── site/                      # Public site and docs (separate visual design)
+│   ├── store/                     # useSolarStore (pipeline orchestration), projectPersistence, preferences
+│   ├── tests/calculations.test.ts # Aggregator that runs every suite in tests/
+│   ├── three/                     # React Three Fiber scene
+│   └── worker/index.ts            # Cloudflare Worker (production host)
+├── tests/                         # Test suites, each exporting run…Tests(), wired into the aggregator
+├── wrangler.jsonc                 # Worker configuration
+├── CLAUDE.md / AGENTS.md          # Current agent guides
+├── MISTAKES.md                    # Past bugs and prevention rules
+└── GEMINI.md                      # This file
 ```
 
 ---
@@ -104,15 +76,15 @@ RoofRay-main/
    * Building geometry, dimensions, positions, and obstacles must never be mutated at runtime.
 
 5. **Off-Thread Computation:**
-   * Annual solar exposure and 12-month raycasting runs exclusively in a Web Worker (`src/simulation/analysis.worker.ts`).
+   * Annual solar exposure raycasting runs in a Web Worker (`src/simulation/analysis.worker.ts`) in the browser, and synchronously where there is no Worker (as in tests).
    * The UI main thread must never block on intensive raycasting operations.
 
 6. **Centralized Constants:**
    * Magic numbers and arbitrary coefficients are prohibited. All physical, financial, and simulation parameters are declared in `src/config/assumptions.ts`.
 
-7. **Zero Paid External API Dependencies:**
-   * System functions entirely standalone with deterministic models (NOAA equations, Bird clear-sky model, embedded BM25 knowledge corpus).
-   * Google Gemini API calls are proxied through `server/server.ts` with graceful offline fallback if `GEMINI_API_KEY` is absent.
+7. **Computed Figures, Server-Side Key:**
+   * All figures come from deterministic models (NOAA equations, NASA POWER weather with a labelled clear-sky fallback, embedded BM25 corpus). The AI advisor explains computed results; it never produces figures.
+   * Gemini calls go through three hosts that must stay in step: the Cloudflare Worker (`src/worker/index.ts`, production), `server/server.ts` (Node) and the middleware in `vite.config.ts` (dev). The key stays server-side, with a graceful fallback if `GEMINI_API_KEY` is absent.
 
 ---
 
@@ -139,23 +111,23 @@ RoofRay-main/
 
 ### D. Multi-Currency Financials & Emissions (`src/calculations/`)
 * Multi-currency support: US Dollar (`USD`, Western numeral formatting) and Bangladeshi Taka (`BDT`, South Asian comma system: `৳8,75,000`).
-* Net metering settlement: Separates self-consumed generation (offsetting retail tariffs directly) from exported surplus (credited at configurable export factor, default 50%).
+* Bangladesh pricing: BERC slab tariff (`tariff.ts`) and a net-metering export price (`bangladeshExportPriceBDT` in `assumptions.ts`); self-consumed generation offsets the retail tariff and surplus is credited at the export price. Loan (`loan.ts`) and power-cut backup (`backup.ts`) figures are computed here too.
 * Grid interconnection references: The advisor can cite SREDA guidance and IEEE standards. Sanctioned load, phase matching, transformer capacity and interconnection compliance require a site-specific utility or engineering review.
-* Emissions: Uses official Bangladesh Department of Environment (DoE) & SREDA grid emission factor (0.620 kg CO2/kWh) and US EPA eGRID factors.
+* Emissions: Uses the Bangladesh grid emission factor set in `assumptions.ts` (0.62 kg CO2/kWh, with its source noted there) and other regional factors defined alongside it.
 
 ### E. AI Solar Advisor & RAG System (`src/server/advisorService.ts`, `src/rag/`)
-* **Retrieval Engine:** Custom BM25 lexical search over indexed knowledge chunks (`sreda-net-metering-guidelines-2025`, `bpdb-tariffs`, `sreda-technical-standards`, `doe-grid-emission-factors`, `nrel-pvwatts`).
+* **Retrieval Engine:** Custom BM25 lexical search over the knowledge chunks in `src/rag/knowledge/corpus.ts`.
 * **Location Reconciliation:** Intelligently detects user questions referring to distinct geographic locations (e.g. asking about Rajshahi while active 3D model is SF) and provides localized data without conflicting.
 * **Multi-Turn Chat History:** Preserves conversation context across up to 20 user/assistant turns.
 * **Schema Validation:** Strict JSON schema validation (`validateAdvisorResponseSchema`); rejects malformed or non-string array items.
 * **Prompt Injection Defense & Redaction:** API keys are never leaked to client or logged.
 
-### F. Security & Production Server (`server/server.ts`)
-* Built with Node.js standard `http` module (zero external server framework dependencies).
+### F. Security & Hosts (`src/worker/index.ts`, `server/server.ts`)
+* Production runs on the Cloudflare Worker; `server/server.ts` is the Node host, built with the standard `http` module.
 * Canonical path containment (`path.resolve` + `path.relative`) preventing directory traversal (`..`, `%2e%2e`, `/..%2f`).
 * Strict CORS whitelist enforcement (disallowing wildcard origins for stateful operations).
 * Payload size limit guard (strictly rejects payloads > 100KB with HTTP 413).
-* In-memory sliding window rate limiter (30 req/min per IP) and daily instance quota (500 req/day).
+* In-memory sliding window rate limiter (30 req/min per IP, in `advisorService.ts`) and a daily instance quota (500 req/day).
 
 ---
 
@@ -165,13 +137,14 @@ When interacting with or extending this codebase, every AI agent and developer *
 
 ### Rule 1: Zero Test Regression & Test Integrity ("Never Delete Tests")
 * **DO NOT delete, weaken, or comment out any tests.**
-* Any new feature, algorithm, or bugfix must be accompanied by new deterministic test cases.
-* All four verification suites must pass before any milestone is marked done:
-  1. `npm run build` (TypeScript compilation & Vite bundle)
-  2. `npm test` (Unit test suite including all 11 test modules)
-  3. `npm run test:integration` (Production server & API security suite)
-  4. `npm run test:browser` (Headless Chrome E2E browser tests)
-  5. `npm run test:all` (Complete verification pipeline)
+* Any new feature, algorithm, or bugfix must come with a regression test that fails before the fix and passes after.
+* Each suite in `tests/` exports `run…Tests()` and must be wired into `src/tests/calculations.test.ts`.
+* Before a milestone is marked done, these must pass:
+  1. `npx tsc --noEmit -p .` (type check)
+  2. `npm run build` (type check and Vite bundle)
+  3. `npm test` (all suites; it stops at the first suite that fails)
+  4. `npm run test:worker` (Cloudflare Worker tests)
+* **Never run** `test:wrangler`, `test:integration`, `test:browser`, `test:gemini` or `test:all`: they can spend real Gemini credits.
 
 ### Rule 2: Cross-Platform Compatibility
 * Never hardcode operating system paths (e.g., `C:\Program Files\...`, `/home/...`).
@@ -194,7 +167,7 @@ When interacting with or extending this codebase, every AI agent and developer *
 * Always sanitize paths against null bytes (`\0`) and traversal sequences (`..`).
 
 ### Rule 6: Recording Discovered Mistakes in MISTAKES.md
-* If a bug, environment mismatch, or implementation mistake is encountered, immediately record it in [MISTAKES.md](file:///home/introvertguy/Downloads/RoofRay-main/MISTAKES.md) with:
+* If a bug, environment mismatch, or implementation mistake is encountered, immediately record it in `MISTAKES.md` with:
   1. Symptoms and failure mode
   2. Root cause analysis
   3. Resolution and fix
@@ -204,22 +177,26 @@ When interacting with or extending this codebase, every AI agent and developer *
 
 ## 5. Verification Commands Reference
 
+Requires Node.js 22.19 or later.
+
 ```bash
-# 1. Type-check & Production Build
+# Dev server (planner at /app; also serves the advisor API)
+npm run dev
+
+# Type check
+npx tsc --noEmit -p .
+
+# Type check and production build
 npm run build
 
-# 2. Deterministic Calculation & Astronomy Tests
+# All deterministic test suites
 npm test
 
-# 3. Server Security & API Integration Tests
-npm run test:integration
+# Cloudflare Worker tests
+npm run test:worker
 
-# 4. Headless Chrome Browser E2E Tests
-npm run test:browser
-
-# 5. Full End-to-End Test Suite (Build + Calc + Integration + Browser)
-npm run test:all
-
-# 6. Start Production Server
+# Start the Node production server
 npm start
 ```
+
+Do not run `test:wrangler`, `test:integration`, `test:browser`, `test:gemini` or `test:all`: they can spend real Gemini credits.
