@@ -852,6 +852,8 @@ export interface TranslationSchema {
     backupSettings: string;
     backupBattery: string;
     backupLoad: string;
+    /** Short labels for the price settings. */
+    fields: Record<'price' | 'cost' | 'fee' | 'export' | 'rate' | 'years' | 'yearsUnit' | 'down' | 'battery' | 'load' | 'wattUnit' | 'co2' | 'sourcesBD' | 'sourcesGlobal', string>;
     resetHint: string;
     costSourceBD: string;
     costSourceGlobal: string;
@@ -2302,6 +2304,22 @@ export const translations: Record<Language, TranslationSchema> = {
       backupSettings: 'Change backup settings',
       backupBattery: 'Battery, kWh',
       backupLoad: 'Essentials, W',
+      fields: {
+        price: 'Electricity price',
+        cost: 'Cost per kW',
+        fee: 'Fixed fee',
+        export: 'Export share',
+        rate: 'Loan interest',
+        years: 'Loan term',
+        yearsUnit: 'years',
+        down: 'Down payment',
+        battery: 'Battery',
+        load: 'Essentials',
+        wattUnit: 'W',
+        co2: 'Grid CO₂',
+        sourcesBD: 'Sources: BERC, Dhaka suppliers, DoE/SREDA',
+        sourcesGlobal: 'Sources: US EIA, NREL, IEA',
+      },
       exportSourceSlab: 'Export earns ৳10.50 per kWh to Feb 2030 (Net Metering Guidelines 2025); after that, this share of ৳10.50',
       resetHint: 'Restore the default figures for this currency',
       costSourceBD: 'Dhaka supplier prices, Sept 2026',
@@ -3844,6 +3862,22 @@ export const translations: Record<Language, TranslationSchema> = {
       backupSettings: 'ব্যাকআপের মান বদলান',
       backupBattery: 'ব্যাটারি, kWh',
       backupLoad: 'জরুরি লোড, ওয়াট',
+      fields: {
+        price: 'বিদ্যুতের দাম',
+        cost: 'প্রতি kW খরচ',
+        fee: 'নির্দিষ্ট ফি',
+        export: 'রপ্তানির অংশ',
+        rate: 'ঋণের সুদ',
+        years: 'ঋণের মেয়াদ',
+        yearsUnit: 'বছর',
+        down: 'অগ্রিম',
+        battery: 'ব্যাটারি',
+        load: 'জরুরি লোড',
+        wattUnit: 'ওয়াট',
+        co2: 'গ্রিড CO₂',
+        sourcesBD: 'তথ্যসূত্র: বিইআরসি, ঢাকার সরবরাহকারী, DoE/SREDA',
+        sourcesGlobal: 'তথ্যসূত্র: US EIA, NREL, IEA',
+      },
       exportSourceSlab: 'ফেব্রুয়ারি ২০৩০ পর্যন্ত রপ্তানি প্রতি kWh ৳১০.৫০ (নেট মিটারিং নির্দেশিকা ২০২৫); এরপর ৳১০.৫০-এর এই অংশ',
       resetHint: 'এই মুদ্রার ডিফল্ট মানে ফিরে যান',
       costSourceBD: 'ঢাকার সরবরাহকারীদের দাম, সেপ্টেম্বর ২০২৬',
