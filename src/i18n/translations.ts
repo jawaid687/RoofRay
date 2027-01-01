@@ -1068,6 +1068,32 @@ export interface TranslationSchema {
     east: string;
     west: string;
   };
+  /** Installer's quote sheet, the report's second page in Advanced mode. */
+  quote: {
+    title: string;
+    intro: string;
+    item: string;
+    qty: string;
+    unit: string;
+    amount: string;
+    panels: string;
+    inverter: string;
+    mounting: string;
+    installation: string;
+    total: string;
+    pricesNote: string;
+    typedNote: string;
+    finance: string;
+    loanLine: string;
+    loanPayment: string;
+    loanSavings: string;
+    loanNet: string;
+    backup: string;
+    backupLine: string;
+    backupNote: string;
+    shareLink: string;
+    shareCopied: string;
+  };
   report: {
     title: string;
     print: string;
@@ -2499,6 +2525,31 @@ export const translations: Record<Language, TranslationSchema> = {
       roofs: { flat: 'Flat', gable: 'Gable', hip: 'Hip', cross: 'L-shaped gable', gambrel: 'Barn style', shed: 'Single slope' },
       east: 'East',
       west: 'West',
+    },
+    quote: {
+      title: 'Quote sheet',
+      intro: 'For the installer: the parts and prices behind the estimate. Not a binding quotation.',
+      item: 'Item',
+      qty: 'Quantity',
+      unit: 'Unit price',
+      amount: 'Amount',
+      panels: 'Solar panels, {watt} W',
+      inverter: 'Inverter, kW',
+      mounting: 'Mounting and protection, kW',
+      installation: 'Installation and net meter',
+      total: 'Total',
+      pricesNote: 'Mid-range Dhaka supplier prices, September 2026. Check current prices before quoting.',
+      typedNote: 'From the prices you typed: {perKw} per kW plus {base}.',
+      finance: 'Paying for it',
+      loanLine: 'Loan of {principal} at {rate}% a year over {years} years',
+      loanPayment: 'Monthly payment',
+      loanSavings: 'Monthly bill savings',
+      loanNet: 'Left each month',
+      backup: 'Backup in a power cut',
+      backupLine: '{battery} kWh battery, {load} W of essentials: about {hours} hours',
+      backupNote: 'Hybrid inverter and battery are not in the total above.',
+      shareLink: 'Copy plan link',
+      shareCopied: 'Link copied',
     },
     report: {
       title: 'Solar report',
@@ -4016,6 +4067,31 @@ export const translations: Record<Language, TranslationSchema> = {
       roofs: { flat: 'সমতল', gable: 'দোচালা', hip: 'চৌচালা', cross: 'এল আকৃতির দোচালা', gambrel: 'গোলাঘর ধাঁচের', shed: 'একচালা' },
       east: 'পূর্ব',
       west: 'পশ্চিম',
+    },
+    quote: {
+      title: 'কোটেশন শিট',
+      intro: 'ইনস্টলারের জন্য: হিসাবের পেছনের যন্ত্রাংশ ও দাম। এটি চূড়ান্ত কোটেশন নয়।',
+      item: 'যন্ত্রাংশ',
+      qty: 'পরিমাণ',
+      unit: 'একক দাম',
+      amount: 'মোট',
+      panels: 'সোলার প্যানেল, {watt} ওয়াট',
+      inverter: 'ইনভার্টার, kW',
+      mounting: 'মাউন্টিং ও সুরক্ষা, kW',
+      installation: 'স্থাপন ও নেট মিটার',
+      total: 'সর্বমোট',
+      pricesNote: 'ঢাকার সরবরাহকারীদের মাঝামাঝি দাম, সেপ্টেম্বর ২০২৬। কোটেশন দেওয়ার আগে এখনকার দাম মিলিয়ে নিন।',
+      typedNote: 'আপনার লেখা দাম থেকে: প্রতি kW {perKw}, সঙ্গে {base}।',
+      finance: 'টাকা পরিশোধ',
+      loanLine: '{principal} ঋণ, বছরে {rate}% সুদে {years} বছরে',
+      loanPayment: 'মাসিক কিস্তি',
+      loanSavings: 'মাসে বিলে সাশ্রয়',
+      loanNet: 'মাসে হাতে থাকে',
+      backup: 'লোডশেডিংয়ে ব্যাকআপ',
+      backupLine: '{battery} kWh ব্যাটারি, {load} ওয়াট জরুরি লোড: প্রায় {hours} ঘণ্টা',
+      backupNote: 'হাইব্রিড ইনভার্টার ও ব্যাটারি ওপরের মোটে ধরা নেই।',
+      shareLink: 'প্ল্যানের লিংক কপি',
+      shareCopied: 'লিংক কপি হয়েছে',
     },
     report: {
       title: 'সোলার রিপোর্ট',

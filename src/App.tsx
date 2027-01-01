@@ -16,6 +16,7 @@ import { useLanguage } from './i18n/useLanguage';
 import { shouldHandleGlobalShortcut } from './hooks/dialogFocus';
 import { useSolarStore } from './store/useSolarStore';
 import { getProjectPersistence, shouldApplyUrlBuilding, shouldApplyUrlCity } from './store/projectPersistence';
+import { readPlanFromHash } from './store/shareLink';
 import { SaveStatusNotice } from './components/ui/SaveStatusNotice';
 import { BuildingSwitchDialog } from './components/ui/BuildingSwitchDialog';
 import { useBuildingSwitch } from './store/useBuildingSwitch';
@@ -117,6 +118,17 @@ export function App() {
       console.warn('Failed to parse URL search params:', err);
     }
   }, [setCityPreset, setDate, setTimeOfDay, selectBuilding, setHeatmapMode, setSelectedMonth]);
+
+  // A share link (#plan=...) opens the shared plan; the project it replaces is kept as a backup first.
+  useEffect(() => {
+    const code = readPlanFromHash(window.location.hash);
+    if (!code) return;
+    // Used once: a reload must not open the link again over later edits.
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
+    void useSolarStore.getState().openSharedPlan(code).then((ok) => {
+      if (!ok) console.warn('RoofRay: this plan link could not be opened; the current plan is unchanged.');
+    });
+  }, []);
 
   // A restored project's panels get their estimates once the workspace is open (runs once).
   useEffect(() => {

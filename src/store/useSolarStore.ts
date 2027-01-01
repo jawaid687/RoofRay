@@ -32,6 +32,7 @@ import { calculateEnergyProfile } from '../calculations/energy';
 import { calculateFinancials } from '../calculations/financial';
 import { calculateLoan } from '../calculations/loan';
 import { calculateBackup } from '../calculations/backup';
+import { decodePlan, encodePlan, SHARE_HASH_KEY } from './shareLink';
 import type { BackupSettings, LoanTerms } from '../types';
 import { calculateEmissions, CUSTOM_EMISSION_SOURCE } from '../calculations/emissions';
 import { generateSolarRecommendation } from '../calculations/recommendation';
@@ -343,6 +344,10 @@ export interface SolarStoreState {
   exportProjectState: () => string;
   /** Validates a project document and applies it; returns false and changes nothing when it is refused. */
   importProjectState: (jsonStr: string) => boolean;
+  /** A link to this plan, panels included, at `appUrl` (the plan goes in the #fragment). */
+  buildShareLink: (appUrl: string) => Promise<string>;
+  /** Opens a plan from a share link; keeps the current saved project as a backup first. False if unusable. */
+  openSharedPlan: (code: string) => Promise<boolean>;
   saveActiveProjectToStorage: () => void;
   restoreActiveProjectFromStorage: () => boolean;
   /** Applies an already validated project in one pass; panel estimates are recalculated, never read. */
@@ -2451,6 +2456,28 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
       const parsed = parseProjectDocument(jsonStr, { buildings: get().buildings, panelTypes: PANEL_TYPES });
       if (!parsed.ok) return false;
       get().applyRestoredProject(parsed.project);
+      return true;
+    },
+
+    buildShareLink: async (appUrl: string) => {
+      const compact = JSON.stringify(JSON.parse(get().exportProjectState()));
+      return `${appUrl.split('#')[0]}#${SHARE_HASH_KEY}=${await encodePlan(compact)}`;
+    },
+
+    openSharedPlan: async (code: string) => {
+      const json = await decodePlan(code);
+      if (json === null) return false;
+      const parsed = parseProjectDocument(json, { buildings: get().buildings, panelTypes: PANEL_TYPES });
+      if (!parsed.ok) return false;
+      if (get().isDemoPlaying) get().stopDemoTour();
+      const persistence = getProjectPersistence();
+      persistence?.protectCurrent('opened_link');
+      get().applyRestoredProject(parsed.project);
+      // The link carries no yield estimates; work them out for this roof, as a restore does.
+      const wasGenerated = parsed.project.layoutStatus === 'generated';
+      void get().runAnalysisForSelectedBuilding().then(() => {
+        if (wasGenerated && get().layoutStatus === 'outdated') set({ layoutStatus: 'generated' });
+      });
       return true;
     },
 

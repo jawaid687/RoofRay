@@ -256,8 +256,19 @@ export interface FinancialResult {
   degradationRatePercent?: number;
   twentyYearGrossSavings?: number;
   cashFlow?: CashFlowYear[];
+  /** Parts list that adds up to totalSystemCost; only for the Bangladesh market prices, not typed ones. */
+  costBreakdown?: CostLine[];
   /** Example loan for the installation; computed in the store from the loan terms. */
   loan?: LoanResult | null;
+}
+
+/** One line of the installer's parts list (Bangladesh market prices). */
+export interface CostLine {
+  item: 'panels' | 'inverter' | 'mounting' | 'installation';
+  /** Panels: count. Inverter and mounting: kW. Installation: 1. */
+  quantity: number;
+  unitPrice: number;
+  amount: number;
 }
 
 export interface BackupSettings {

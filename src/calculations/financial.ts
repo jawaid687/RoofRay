@@ -1,4 +1,4 @@
-import { CashFlowYear, FinancialResult, PanelType, FinancialCustomInputs } from '../types';
+import { CashFlowYear, CostLine, FinancialResult, PanelType, FinancialCustomInputs } from '../types';
 import { SIMULATION_ASSUMPTIONS } from '../config/assumptions';
 import { formatCurrency } from '../utils/currency';
 import { monthlyEnergyCharge } from './tariff';
@@ -68,6 +68,21 @@ export function calculateFinancials(
     ? SIMULATION_ASSUMPTIONS.bangladeshInverterPerKW_BDT + SIMULATION_ASSUMPTIONS.bangladeshMountingPerKW_BDT
     : 450;
   const equipmentCost = Math.round(panelCount * panelUnitCost + installedCapacityKW * balanceCostPerKW);
+
+  // Installer's parts list, only when the cost is the Bangladesh market price (a typed cost has no parts).
+  // Mounting takes the rounding, so the lines add up to the total exactly.
+  let costBreakdown: CostLine[] | undefined;
+  if (isBDT && customInputs?.customCostPerKW === undefined && customInputs?.customBaseCost === undefined) {
+    const A = SIMULATION_ASSUMPTIONS;
+    const panelsAmount = Math.round(installedCapacityKW * 1000 * A.bangladeshPanelPricePerWattBDT);
+    const inverterAmount = Math.round(installedCapacityKW * A.bangladeshInverterPerKW_BDT);
+    costBreakdown = [
+      { item: 'panels', quantity: panelCount, unitPrice: Math.round(panelsAmount / panelCount), amount: panelsAmount },
+      { item: 'inverter', quantity: installedCapacityKW, unitPrice: A.bangladeshInverterPerKW_BDT, amount: inverterAmount },
+      { item: 'mounting', quantity: installedCapacityKW, unitPrice: A.bangladeshMountingPerKW_BDT, amount: totalSystemCost - baseInstallationCost - panelsAmount - inverterAmount },
+      { item: 'installation', quantity: 1, unitPrice: baseInstallationCost, amount: baseInstallationCost },
+    ];
+  }
 
   // Missing or non-positive tariff prevents misleading payback calculation (PRD & Rule 4.B)
   if (tariff <= 0 || costPerKW <= 0) {
@@ -183,6 +198,7 @@ export function calculateFinancials(
     tariffModel: useSlabs ? 'slab' : 'flat',
     monthlyBillBefore: Math.round(useSlabs ? billBefore : monthlyUse * tariff),
     ...(useSlabs ? { exportRatePerKWh: exportPrice, exportIncentiveYears: incentiveYears } : {}),
+    ...(costBreakdown ? { costBreakdown } : {}),
     annualOMCost,
     inverterReplacementCost,
     degradationRatePercent: 0.5,

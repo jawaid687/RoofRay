@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Check, Copy, Printer, X } from 'lucide-react';
+import { Check, Copy, Link2, Printer, X } from 'lucide-react';
 import { useSolarStore } from '../../store/useSolarStore';
 import { usePreferencesStore } from '../../store/usePreferencesStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { PANEL_TYPES } from '../../data/panelTypes';
 import { Dialog } from './primitives/Dialog';
 import { ReportSheet } from './report/ReportSheet';
+import { QuoteSheet } from './report/QuoteSheet';
 
 interface SolarReportModalProps {
   isOpen: boolean;
@@ -39,9 +40,12 @@ function reportData() {
 
 export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
   const copy = useLanguage((s) => s.t.report);
+  const quote = useLanguage((s) => s.t.quote);
   const building = useSolarStore((s) => s.buildings.find((b) => b.id === s.selectedBuildingId));
   const advanced = usePreferencesStore((s) => s.uiMode) === 'advanced';
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+  const buildShareLink = useSolarStore((s) => s.buildShareLink);
 
   // If the building disappears while the report is open, close it so it cannot reopen by itself.
   useEffect(() => {
@@ -57,6 +61,16 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // The browser refused the clipboard: the button keeps its label, so it does not claim success.
+    }
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(await buildShareLink(`${window.location.origin}${window.location.pathname}`));
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      // Clipboard refused: the label stays, so it does not claim the link was copied.
     }
   };
 
@@ -78,6 +92,10 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
               <span className="hidden sm:inline" aria-live="polite">{copied ? copy.copied : copy.copy}</span>
             </button>
           )}
+          <button type="button" onClick={copyLink} aria-label={quote.shareLink} data-testid="share-link" className={`${button} border border-default hover:bg-surface-2`}>
+            {linkCopied ? <Check className="w-4 h-4" aria-hidden="true" /> : <Link2 className="w-4 h-4" aria-hidden="true" />}
+            <span className="hidden sm:inline" aria-live="polite">{linkCopied ? quote.shareCopied : quote.shareLink}</span>
+          </button>
           <button type="button" onClick={() => window.print()} aria-label={copy.print} className={`${button} bg-action hover:bg-action-hover text-onaction`}>
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">{copy.print}</span>
@@ -89,6 +107,7 @@ export function SolarReportModal({ isOpen, onClose }: SolarReportModalProps) {
       </div>
       <div className="overflow-auto bg-white">
         <ReportSheet building={building} />
+        {advanced && <QuoteSheet building={building} />}
       </div>
     </Dialog>
   );
