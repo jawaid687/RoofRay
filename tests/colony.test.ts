@@ -11,6 +11,7 @@ import { buildNeighborhoodOccluders } from '../src/simulation/shadowRaycaster';
 import { useSolarStore } from '../src/store/useSolarStore';
 import { buildingStyle, facadeTrim } from '../src/three/buildingStyles';
 import { buildHouseGeometry } from '../src/three/houseGeometry';
+import { gateLayout } from '../src/three/gateLayout';
 import { buildStreetLayout, distance, footprint, type Rect } from '../src/three/streetLayout';
 
 const overlaps = (a: Rect, b: Rect) => a.minX < b.maxX - 1e-6 && a.maxX > b.minX + 1e-6 && a.minZ < b.maxZ - 1e-6 && a.maxZ > b.minZ + 1e-6;
@@ -83,6 +84,20 @@ export function runColonyTests() {
       if (r > bare.r) bare = { r, x, z };
     }
   assert(bare.r <= 4, `no eye-catching empty ground (widest bare circle ${bare.r.toFixed(1)} m in radius, at ${bare.x}, ${bare.z})`);
+
+  // --- The gate: a name board both sides can read, and a pair of gates standing open
+  const gate = gateLayout(GROUNDS.gate);
+  const { sign } = gate;
+  const signBottom = sign.y - sign.h / 2;
+  assert([...gate.piers, ...gate.caps].every((p) => p.y + p.h / 2 <= signBottom + 1e-6), 'no pier reaches into the name board, so both names show in full');
+  assert([...gate.piers, ...gate.caps].every((p) => Math.abs(p.x - sign.x) + p.w / 2 <= sign.w / 2 + 1e-6), 'the board spans both piers');
+  const pierFaces = gate.piers.map((p) => Math.abs(p.x - GROUNDS.gate.x) - p.w / 2);
+  assert(pierFaces.every((f) => Math.abs(f - GROUNDS.gate.width / 2) < 1e-6), 'the piers stand at the edges of the way in');
+  const ends = gate.leaves.map((l) => [l.hinge[0] + l.side * l.length * Math.cos(l.turn), l.hinge[1] - l.length * Math.abs(Math.sin(l.turn))]);
+  assert(gate.leaves.length === 2 && gate.leaves.every((l) => 2 * l.length <= GROUNDS.gate.width && 2 * l.length > GROUNDS.gate.width - 0.2), 'two gates that close the way in');
+  assert(ends.every(([x, z]) => z < GROUNDS.gate.z - 1 && x > GROUNDS.entry.minX && x < GROUNDS.entry.maxX) && ends[0][0] * ends[1][0] < 0, 'they stand open into the colony, over the drive, apart');
+  const gateTop = Math.max(...[...gate.piers, ...gate.caps, sign, ...gate.lanterns].map((b) => b.y + b.h / 2));
+  assert(gateTop <= 5, `the gate stays low (${gateTop.toFixed(2)} m)`);
 
   // --- Counted = drawn
   let worst = 0;
