@@ -2,18 +2,17 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GREEN_RADIUS, GREENS, GROUNDS } from '../data/colony';
 import { useSolarStore } from '../store/useSolarStore';
+import { gateLayout, type Block } from './gateLayout';
 import { GroundRect } from './GroundRect';
 import type { Rect } from './streetLayout';
 
 const HEDGE_HEIGHT = 0.8;
 const WALL_HEIGHT = 1.5;
-const PIER = { size: 0.9, height: 4.2 };
-const SIGN = { width: GROUNDS.gate.width + 2.6, height: 1.15 };
+const IRON = '#2a2e30';
 const LAMP_HEIGHT = 5.2;
 const LAMP_REACH = 1.4;
 const NIGHT_BELOW_DEG = -2;
 
-interface Block { x: number; y: number; z: number; w: number; h: number; d: number }
 const onGround = (r: Rect, h: number, y = 0): Block => ({ x: (r.minX + r.maxX) / 2, y: y + h / 2, z: (r.minZ + r.maxZ) / 2, w: r.maxX - r.minX, h, d: r.maxZ - r.minZ });
 
 /** Many boxes of one material in one draw call. The pointer passes through. */
@@ -34,20 +33,31 @@ function Blocks({ blocks, colour, shadow = true, children }: { blocks: Block[]; 
   );
 }
 
-/** The name over the gate, in both of the app's languages. */
+/** The name over the gate, in both of the app's languages, each fitted to its half of the board. */
 function signTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [1024, 160];
   const g = canvas.getContext('2d')!;
   g.fillStyle = '#23483a';
   g.fillRect(0, 0, 1024, 160);
+  g.strokeStyle = '#c9a75a';
+  g.lineWidth = 4;
+  g.strokeRect(14, 14, 996, 132);
+  g.fillStyle = '#c9a75a';
+  g.beginPath();
+  g.arc(512, 80, 7, 0, Math.PI * 2);
+  g.fill();
   g.fillStyle = '#f6f1e2';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = "600 66px 'Hind Siliguri', 'Noto Sans Bengali', sans-serif";
-  g.fillText('মডেল কলোনি', 270, 86);
-  g.font = '600 60px system-ui, sans-serif';
-  g.fillText('Model Colony', 740, 86);
+  const fit = (text: string, family: string, size: number, x: number) => {
+    g.font = `600 ${size}px ${family}`;
+    const scale = Math.min(1, 420 / g.measureText(text).width);
+    g.font = `600 ${Math.floor(size * scale)}px ${family}`;
+    g.fillText(text, x, 84);
+  };
+  fit('মডেল কলোনি', "'Hind Siliguri', 'Noto Sans Bengali', sans-serif", 66, 270);
+  fit('Model Colony', 'system-ui, sans-serif', 60, 754);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
@@ -58,12 +68,14 @@ function signTexture(): THREE.CanvasTexture {
 export function ColonyGrounds() {
   const night = useSolarStore((s) => s.sunState.elevationDeg < NIGHT_BELOW_DEG);
   const sign = useMemo(signTexture, []);
-  const { gate, entry, parkPath, walls, hedges, lamps } = GROUNDS;
+  const { entry, parkPath, walls, hedges, lamps } = GROUNDS;
+  const gate = useMemo(() => gateLayout(GROUNDS.gate), []);
+  const stone = useMemo(() => [...gate.plinths, ...gate.caps], [gate]);
+  const frame = useMemo(() => [gate.frame], [gate]);
 
   const wallBlocks = useMemo(() => walls.map((r) => onGround(r, WALL_HEIGHT)), [walls]);
   const copings = useMemo(() => walls.map((r) => onGround({ minX: r.minX - 0.08, maxX: r.maxX + 0.08, minZ: r.minZ - 0.08, maxZ: r.maxZ + 0.08 }, 0.12, WALL_HEIGHT)), [walls]);
   const hedgeBlocks = useMemo(() => hedges.map((r) => onGround(r, HEDGE_HEIGHT)), [hedges]);
-  const piers = useMemo(() => [-1, 1].map((s): Block => ({ x: gate.x + s * (gate.width / 2 + PIER.size / 2), y: PIER.height / 2, z: gate.z - 0.15, w: PIER.size, h: PIER.height, d: PIER.size })), [gate]);
   const posts = useMemo(
     () => lamps.flatMap((l): Block[] => [
       { x: l.x, y: LAMP_HEIGHT / 2, z: l.z, w: 0.12, h: LAMP_HEIGHT, d: 0.12 },
@@ -83,15 +95,29 @@ export function ColonyGrounds() {
       <Blocks blocks={wallBlocks} colour="#d9cfb9" />
       <Blocks blocks={copings} colour="#a5604a" />
       <Blocks blocks={hedgeBlocks} colour="#4f7a45" />
-      <Blocks blocks={piers} colour="#a5604a" shadow={false} />
       <Blocks blocks={benches} colour="#7a5a3c" />
 
-      {/* Name board across the gate, readable from both sides */}
-      {[0, Math.PI].map((turn) => (
-        <mesh key={turn} position={[gate.x, PIER.height - 0.35, gate.z - 0.15 + (turn ? -0.1 : 0.1)]} rotation={[0, turn, 0]} raycast={() => null}>
-          <boxGeometry args={[SIGN.width, SIGN.height, 0.18]} />
-          <meshStandardMaterial map={sign} emissiveMap={sign} emissive="#ffffff" emissiveIntensity={night ? 0.55 : 0} roughness={0.7} />
-        </mesh>
+      {/* The gate: brick piers on stone, a name board on their caps, lanterns, and two iron gates standing open */}
+      <Blocks blocks={gate.piers} colour="#a5604a" shadow={false} />
+      <Blocks blocks={stone} colour="#e3d8bf" shadow={false} />
+      <Blocks blocks={frame} colour="#c9a75a" shadow={false} />
+      <mesh position={[gate.sign.x, gate.sign.y, gate.sign.z]} raycast={() => null}>
+        <boxGeometry args={[gate.sign.w, gate.sign.h, gate.sign.d]} />
+        {/* Faces in box order: +X, -X, +Y, -Y, then the two that carry the name (road side and colony side) */}
+        {[0, 1, 2, 3].map((i) => <meshStandardMaterial key={i} attach={`material-${i}`} color="#23483a" roughness={0.7} />)}
+        {[4, 5].map((i) => (
+          <meshStandardMaterial key={i} attach={`material-${i}`} map={sign} emissiveMap={sign} emissive="#ffffff" emissiveIntensity={night ? 0.55 : 0} roughness={0.7} />
+        ))}
+      </mesh>
+      <Blocks blocks={gate.lanterns} shadow={false}>
+        <meshStandardMaterial color="#efe2c0" emissive="#ffc978" emissiveIntensity={night ? 2 : 0} toneMapped={!night} />
+      </Blocks>
+      {gate.leaves.map((leaf) => (
+        <group key={leaf.side} position={[leaf.hinge[0], 0, leaf.hinge[1]]} rotation={[0, leaf.turn, 0]}>
+          <Blocks blocks={leaf.parts}>
+            <meshStandardMaterial color={IRON} roughness={0.45} metalness={0.6} />
+          </Blocks>
+        </group>
       ))}
 
       {/* The park: one path, with a pond and a lawn on it */}
