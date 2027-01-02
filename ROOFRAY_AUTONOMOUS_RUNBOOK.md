@@ -390,3 +390,17 @@ Open decisions (decided without asking; owner to confirm):
 - WhatsApp share, Listen (browser voice) and the Small / My use / Full roof cards were built, then removed at the owner's request the same day (the voice was hard to understand; the others were not wanted). Don't re-add without asking.
 - Simple first screen: already on main (place, building, use on one page); no further change, to keep text short.
 - Open: preset buttons still show kWh in bill mode.
+
+## Full-system review fixes (2027-01-02, branch `claude/project-thread-wjspai`)
+The owner asked for a whole-system bug review, then to fix every bug found. Regression suites: `tests/reviewFixes.test.ts`
+and `tests/nodeServerSafety.test.ts` (both failed before the fixes).
+
+- A roof result is only reused in the city it was worked out for. Before, picking a building again after a city change
+  showed "Checking your roof… 100%" forever and Generate failed.
+- Reset view or a building switch while a layout is generating no longer leaves it stuck at "generating", and no longer
+  gives the newly chosen building a layout it did not ask for.
+- Node server only (`server/server.ts`): X-Forwarded-For is read only with `TRUST_PROXY=1`; the AI daily quota counts only
+  valid requests (as on the Worker); listing and deleting projects needs a local caller or `PROJECTS_API_TOKEN`.
+  Decided without asking: a Render-style deployment must now set `TRUST_PROXY=1`, or all visitors share one rate limit.
+- Layout and Solar Buddy error messages are shown in Bangla in the Bangla app (Solar Buddy uses the server's error code).
+- `window.__three` is set only in development builds.

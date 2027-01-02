@@ -773,15 +773,25 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         state.location.timezone
       );
       const existingAnnual = state.annualAnalysisOutputs[cacheKey] || null;
-      const existingAnalysis = state.analysisResults[bldg.id];
-      const hasAnalysis = !!existingAnalysis || !!existingAnnual;
+      // A roof result is only valid for the place it was worked out for: rebuild it from this
+      // location's yearly analysis, or drop it so the roof is checked again here.
+      const { [bldg.id]: _previousAnalysis, ...otherAnalysisResults } = state.analysisResults;
+      let analysisResults: Record<string, SolarAnalysisResult> = otherAnalysisResults;
+      if (existingAnnual) {
+        const grid = getRoofGridForBuilding(bldg);
+        analysisResults = {
+          ...otherAnalysisResults,
+          [bldg.id]: convertAnnualOutputToSolarAnalysisResult(existingAnnual, bldg, grid.cols, grid.rows),
+        };
+      }
+      const hasAnalysis = !!existingAnnual;
 
       const liveShading = computeLiveShadingForBuilding(bldg, state.buildings, state.sunState.vectorToSun);
 
       const derived = computeDerivedSnapshots(
         state.buildings,
         bldg.id,
-        state.analysisResults,
+        analysisResults,
         [],
         state.selectedPanelTypeId,
         bldg.defaultMonthlyKWh,
@@ -793,6 +803,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         selectedBuildingId: bldg.id,
         monthlyConsumptionKWh: bldg.defaultMonthlyKWh,
         roofFocusRequest: null,
+        analysisResults,
         ...(restoreHeatmap ? { showHeatmap: true } : {}),
         ...getBuildingView(bldg, state.buildings),
         liveShading,
@@ -801,8 +812,6 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         analysisStatus: hasAnalysis ? 'analyzed' : 'not_analyzed',
         analysisSuccessMessage: existingAnnual
           ? `Analysis active (${existingAnnual.executionTimeMs} ms) — ${Math.round((existingAnnual.recommendedArea / existingAnnual.totalRoofArea) * 100)}% viable.`
-          : existingAnalysis
-          ? `Analysis active — ${Math.round((existingAnalysis.recommendedInstallationArea / existingAnalysis.totalRoofArea) * 100)}% of the rooftop is viable.`
           : null,
         analysisErrorMessage: null,
         analysisStaleMessage: null,
@@ -1687,6 +1696,7 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
 
       if (get().layoutStatus === 'generating') return;
 
+      const statusBefore = get().layoutStatus;
       set({
         layoutStatus: 'generating',
         layoutErrorMessage: null,
@@ -1702,7 +1712,12 @@ export const useSolarStore = create<SolarStoreState>((set, get) => {
         const currentPanel = get().getCurrentPanelType();
         const currentState = get();
 
-        if (!currentBldg || !currentAnalysis) return;
+        // The view was reset or another building chosen while waiting: this layout is no longer
+        // wanted. Put back the status it replaced, so Generate works again.
+        if (!currentBldg || currentBldg.id !== bldg.id || !currentAnalysis) {
+          if (get().layoutStatus === 'generating') set({ layoutStatus: statusBefore });
+          return;
+        }
 
         const yieldContext = getYieldContextFromState(currentState);
         if (!yieldContext) {

@@ -49,3 +49,15 @@ export function describeRoof(building: Building, t: TranslationSchema): string {
 export function describeDirection(azimuthDeg: number, t: TranslationSchema): string {
   return [t.report.northward, t.colony.east, t.report.south, t.colony.west][Math.round(azimuthDeg / 90) % 4];
 }
+
+/**
+ * A Solar Buddy request the server refused, or that never reached it, in the active language.
+ * `code` is the server's error code; neither it nor the status means a network failure.
+ */
+export function localizeAdvisorError(code: string | undefined, status: number | undefined, t: TranslationSchema): string {
+  const errors = t.aiAdvisor.errors;
+  if (code === 'DAILY_QUOTA_EXCEEDED') return errors.dailyLimit;
+  if (code === 'RATE_LIMIT_EXCEEDED' || status === 429) return errors.busy;
+  if (code === undefined && status === undefined) return errors.offline;
+  return errors.failed;
+}

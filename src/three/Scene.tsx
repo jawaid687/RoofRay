@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { useRef, useMemo } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -35,7 +36,8 @@ export function Scene() {
           if (viewGesture.isTouch() && viewGesture.wasTap()) clearPanelSelection();
         }}
         onCreated={({ scene, camera, gl }) => {
-          (window as any).__three = { scene, camera, gl };
+          // For browser checks against the dev server; production builds leave it out.
+          if (import.meta.env.DEV) (window as any).__three = { scene, camera, gl };
         }}
       >
         <color attach="background" args={[haze]} />

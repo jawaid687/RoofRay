@@ -102,10 +102,38 @@ function isOriginAllowed(origin?: string): boolean {
   return defaultAllowedOrigins.includes(origin) || configuredAllowedOrigins.includes(origin);
 }
 
+/**
+ * The caller's address for rate limits. X-Forwarded-For is written by the client unless a proxy
+ * in front replaces it, so it is only read when TRUST_PROXY says such a proxy exists.
+ */
+export function resolveClientIp(req: http.IncomingMessage): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (process.env.TRUST_PROXY && typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket.remoteAddress || '127.0.0.1';
+}
+
+const LOOPBACK_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
+/**
+ * Listing and deleting saved projects: callers on this machine, or any caller with the token set
+ * in PROJECTS_API_TOKEN. Saving and reading one project by its id stay open.
+ */
+export function canManageProjects(req: http.IncomingMessage, clientIp: string): boolean {
+  const token = process.env.PROJECTS_API_TOKEN;
+  if (token && req.headers.authorization === `Bearer ${token}`) return true;
+  return LOOPBACK_ADDRESSES.has(clientIp);
+}
+
 // In-memory single-instance daily AI request counter (limitation: resets on process restart)
 const MAX_DAILY_AI_REQUESTS = 500;
 let dailyAiRequestsCount = 0;
 let dailyAiResetTime = Date.now() + 24 * 60 * 60 * 1000;
+
+export function getDailyAiRequestsCount(): number {
+  return dailyAiRequestsCount;
+}
 
 function checkDailyAiQuota(): boolean {
   const now = Date.now();
@@ -166,11 +194,8 @@ export const server = http.createServer(async (req, res) => {
 
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   
-  // Extract client IP safely behind reverse proxy
-  const forwarded = req.headers['x-forwarded-for'];
-  const clientIp = typeof forwarded === 'string'
-    ? forwarded.split(',')[0].trim()
-    : req.socket.remoteAddress || '127.0.0.1';
+  // Client IP: the socket's, or the forwarded one behind a trusted proxy (TRUST_PROXY)
+  const clientIp = resolveClientIp(req);
 
   // Security Headers (Defense-in-depth)
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -289,17 +314,6 @@ export const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if (!checkDailyAiQuota()) {
-      res.writeHead(429, { 'Content-Type': 'application/json; charset=UTF-8' });
-      res.end(
-        JSON.stringify({
-          error: 'DAILY_QUOTA_EXCEEDED',
-          message: 'Instance daily AI advisory quota reached. Please retry tomorrow or review server limits.',
-        })
-      );
-      return;
-    }
-
     let bodyText = '';
     let isOversized = false;
 
@@ -333,6 +347,18 @@ export const server = http.createServer(async (req, res) => {
           return;
         }
 
+        // Counted only once the request is valid, as on the Worker
+        if (!checkDailyAiQuota()) {
+          res.writeHead(429, { 'Content-Type': 'application/json; charset=UTF-8' });
+          res.end(
+            JSON.stringify({
+              error: 'DAILY_QUOTA_EXCEEDED',
+              message: 'Instance daily AI advisory quota reached. Please retry tomorrow or review server limits.',
+            })
+          );
+          return;
+        }
+
         const advisorResult = await handleSolarAdvisorRequest(payload as any);
         res.writeHead(200, { 'Content-Type': 'application/json; charset=UTF-8' });
         res.end(JSON.stringify(advisorResult));
@@ -350,6 +376,13 @@ export const server = http.createServer(async (req, res) => {
   if (url.pathname === '/api/projects' || url.pathname.startsWith('/api/projects/')) {
     const segments = url.pathname.slice('/api/projects'.length).split('/').filter(Boolean);
     const projectId = segments[0];
+
+    const isListOrDelete = (!projectId && req.method === 'GET') || (projectId && req.method === 'DELETE');
+    if (isListOrDelete && !canManageProjects(req, clientIp)) {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=UTF-8' });
+      res.end(JSON.stringify({ error: 'FORBIDDEN', message: 'Listing and deleting projects needs the projects API token' }));
+      return;
+    }
 
     // List projects: GET /api/projects
     if (!projectId && req.method === 'GET') {

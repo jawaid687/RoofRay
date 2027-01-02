@@ -3,7 +3,7 @@ import { useTourStore } from '../../tour/tourStore';
 import { useSolarStore } from '../../store/useSolarStore';
 import { useLanguage } from '../../i18n/useLanguage';
 import { PANEL_TYPES } from '../../data/panelTypes';
-import { localizeBuildingName } from '../../i18n/localize';
+import { localizeAdvisorError, localizeBuildingName } from '../../i18n/localize';
 import { getRoofAreaM2, getRoofPlanes } from '../../simulation/roofShape';
 import {
   Sparkles,
@@ -31,6 +31,13 @@ import {
 } from 'lucide-react';
 import { SolarAdvisorRequest, SolarAdvisorResponse, ConversationMessageContext } from '../../server/advisorService';
 
+/** A refused Solar Buddy request: the HTTP status and the server's error code, if it sent one. */
+class AdvisorHttpError extends Error {
+  constructor(readonly status: number, readonly code?: string) {
+    super(`Solar Buddy request failed (HTTP ${status}${code ? `, ${code}` : ''})`);
+  }
+}
+
 export interface AiAdvisorPanelProps {
   onOpenReportModal?: () => void;
 }
@@ -42,7 +49,6 @@ interface ChatMessage {
   timestamp: string;
   data?: SolarAdvisorResponse;
   isError?: boolean;
-  errorType?: string;
   userPromptOriginal?: string;
 }
 
@@ -311,8 +317,7 @@ export function AiAdvisorPanel({ onOpenReportModal }: AiAdvisorPanelProps) {
 
       if (!res.ok) {
         const errorJson = (await res.json().catch(() => null)) as { message?: string; error?: string } | null;
-        const msg = errorJson?.message || `Server returned HTTP ${res.status}`;
-        throw new Error(msg);
+        throw new AdvisorHttpError(res.status, errorJson?.error);
       }
 
       const data: SolarAdvisorResponse = await res.json();
@@ -334,14 +339,18 @@ export function AiAdvisorPanel({ onOpenReportModal }: AiAdvisorPanelProps) {
         [`${assistantMessageId}-recs`]: true,
       }));
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to consult AI Solar Advisor';
+      // The server's own messages are English: show ours, in the active language.
+      const msg = err instanceof AdvisorHttpError
+        ? localizeAdvisorError(err.code, err.status, t)
+        : err instanceof TypeError
+          ? localizeAdvisorError(undefined, undefined, t)
+          : localizeAdvisorError('CLIENT_ERROR', 0, t);
       const errorMessageId = `assistant-err-${Date.now()}`;
       const errorMessage: ChatMessage = {
         id: errorMessageId,
         role: 'assistant',
         text: msg,
         isError: true,
-        errorType: msg.includes('429') ? 'RATE_LIMIT' : msg.includes('401') ? 'AUTH' : 'NETWORK',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         userPromptOriginal: textToSend,
       };

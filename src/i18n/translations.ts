@@ -604,6 +604,9 @@ export interface TranslationSchema {
       analysisActive: string;
       workerFailed: string;
       analysisFailed: string;
+      layoutNeedsAnalysis: string;
+      layoutNeedsYield: string;
+      layoutFailed: string;
     };
     buildingTypes: Record<string, string>;
     buildingDescriptions: Record<string, string>;
@@ -991,6 +994,12 @@ export interface TranslationSchema {
     selectBuildingDesc: string;
     fullReport: string;
     consultationError: string;
+    errors: {
+      busy: string;
+      dailyLimit: string;
+      failed: string;
+      offline: string;
+    };
     keySetupRequired: string;
     keySetupDesc: string;
     executiveSummary: string;
@@ -1998,6 +2007,9 @@ export const translations: Record<Language, TranslationSchema> = {
         analysisActive: 'Analysis active ({ms} ms) — {pct}% viable.',
         workerFailed: 'Annual solar analysis failed',
         analysisFailed: 'Solar analysis failed.',
+        layoutNeedsAnalysis: 'Analyze the rooftop before generating a solar layout.',
+        layoutNeedsYield: 'Annual solar analysis for this building is required to estimate panel yield.',
+        layoutFailed: 'Layout generation failed.',
       },
       buildingTypes: {
         residential: 'residential',
@@ -2464,6 +2476,12 @@ export const translations: Record<Language, TranslationSchema> = {
       selectBuildingDesc: 'Choose a building in the Planner tab to consult Solar Buddy.',
       fullReport: 'Report',
       consultationError: 'Consultation Error',
+      errors: {
+        busy: 'Too many questions in a minute. Wait a moment and try again.',
+        dailyLimit: 'Solar Buddy has answered all it can today. Try again tomorrow.',
+        failed: 'Solar Buddy could not answer just now. Try again.',
+        offline: 'Could not reach Solar Buddy. Check your connection and try again.',
+      },
       keySetupRequired: 'The AI advisor is not set up',
       keySetupDesc: 'It runs on the server and needs a Gemini API key.',
       executiveSummary: 'Executive Advisory Synthesis',
@@ -3562,6 +3580,9 @@ export const translations: Record<Language, TranslationSchema> = {
         analysisActive: 'বিশ্লেষণ সক্রিয় ({ms} ms) — {pct}% কার্যোপযোগী।',
         workerFailed: 'বার্ষিক সৌর বিশ্লেষণ ব্যর্থ হয়েছে',
         analysisFailed: 'সৌর বিশ্লেষণ ব্যর্থ হয়েছে।',
+        layoutNeedsAnalysis: 'প্যানেল বসানোর আগে ছাদটি পরীক্ষা করুন।',
+        layoutNeedsYield: 'প্যানেলের বিদ্যুৎ হিসাব করতে এই ভবনের ছাদ পরীক্ষা দরকার।',
+        layoutFailed: 'প্যানেল বসানো যায়নি।',
       },
       buildingTypes: {
         residential: 'আবাসিক',
@@ -4028,6 +4049,12 @@ export const translations: Record<Language, TranslationSchema> = {
       selectBuildingDesc: 'সোলার বন্ধুর সাথে পরামর্শ করতে প্ল্যানার ট্যাবে একটি ছাদ নির্বাচন করুন।',
       fullReport: 'রিপোর্ট',
       consultationError: 'পরামর্শ ত্রুটি',
+      errors: {
+        busy: 'এক মিনিটে অনেক প্রশ্ন হয়েছে। একটু পরে আবার চেষ্টা করুন।',
+        dailyLimit: 'সোলার বন্ধু আজকের মতো সব উত্তর দিয়ে ফেলেছে। কাল আবার চেষ্টা করুন।',
+        failed: 'সোলার বন্ধু এখন উত্তর দিতে পারেনি। আবার চেষ্টা করুন।',
+        offline: 'সোলার বন্ধুর সাথে যোগাযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।',
+      },
       keySetupRequired: 'এআই অ্যাডভাইজার এখনও সেটআপ করা হয়নি',
       keySetupDesc: 'এটি সার্ভারে চলে এবং একটি জেমিনি এপিআই কী লাগে।',
       executiveSummary: 'কার্যনির্বাহী উপদেষ্টা সংশ্লেষণ',

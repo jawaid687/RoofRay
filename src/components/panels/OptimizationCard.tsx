@@ -1,6 +1,7 @@
 import { useSolarStore } from '../../store/useSolarStore';
 import { usePlannerStore } from '../../store/usePlannerStore';
 import { useLanguage } from '../../i18n/useLanguage';
+import { localizeStoreMessage } from '../../i18n/localize';
 import { TranslationSchema } from '../../i18n/translations';
 import { PANEL_TYPES } from '../../data/panelTypes';
 import { OptimizationMode } from '../../types';
@@ -129,7 +130,7 @@ export function LayoutFeedback() {
       {layoutErrorMessage && (
         <p role="alert" className="text-xs text-danger flex items-start gap-2">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-          <span>{layoutErrorMessage}</span>
+          <span>{localizeStoreMessage(layoutErrorMessage, t)}</span>
         </p>
       )}
 
