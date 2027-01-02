@@ -15,6 +15,8 @@ import { createPanelYieldContext } from '../calculations/yieldModel';
 import { CITY_PRESETS } from '../config/assumptions';
 import { runYieldModelTests } from '../../tests/yieldModel.test';
 import { runLocationConsistencyTests } from '../../tests/locationConsistency.test';
+import { runReviewFixesTests } from '../../tests/reviewFixes.test';
+import { runNodeServerSafetyTests } from '../../tests/nodeServerSafety.test';
 import { runMeetMyNeedTests } from '../../tests/meetMyNeed.test';
 import { runPanelOrientationTests } from '../../tests/panelOrientation.test';
 import { runParapetShadingTests } from '../../tests/parapetShading.test';
@@ -195,6 +197,16 @@ async function runUnitTests() {
 
   const locationResults = await runLocationConsistencyTests();
   if (locationResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const reviewFixesResults = await runReviewFixesTests();
+  if (reviewFixesResults.failed > 0) {
+    process.exit(1);
+  }
+
+  const nodeServerResults = await runNodeServerSafetyTests();
+  if (nodeServerResults.failed > 0) {
     process.exit(1);
   }
 

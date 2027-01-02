@@ -50,7 +50,7 @@ Labels: **VERIFIED** (checked on the date shown), **REPORTED** (earlier record, 
 | Stack | React 19, TypeScript strict, Vite 6, Zustand 5, Tailwind 3, Three.js 0.174 with React Three Fiber 9 and drei 10, `@google/genai`. Node 24 on the owner's PC |
 | Entry and routing | `index.html`, `src/main.tsx`, `src/App.tsx` (URL parameters, keyboard shortcuts), `src/router/Router.tsx`; addresses in `src/router/routes.ts`; public site and docs in `src/site`, planner at `/app` |
 | Main state | `src/store/useSolarStore.ts` (buildings, sun, analysis, panels, undo/redo, demo, money); also `usePreferencesStore` (UI mode, `roofray_ui_preferences`, `?ui=`), `usePlannerStore`, `useReportStore`, `useTabStore`, `simpleFlow.ts`, `uiMode.ts` |
-| 3D scene | `src/three/Scene.tsx` (canvas; exposes `window.__three` = scene, camera, renderer), `Neighborhood.tsx` (ground, ring road from `streetLayout.ts`, trees), `BuildingMesh.tsx`, `SolarPanelMesh.tsx`, `PanelGhost.tsx`, `RoofHeatmap.tsx`, `BestSpotsOverlay.tsx`, `SunVisualizer.tsx` (directional light, shadow map 2048, bounds ±55), `SunPath.tsx`, `Compass.tsx`, `CameraController.tsx` + `cameraFraming.ts` (OrbitControls, focus, reset), `TouchGestureLayer.tsx` + `touchGesture.ts` (P2.6.2 touch, do not change) |
+| 3D scene | `src/three/Scene.tsx` (canvas; exposes `window.__three` = scene, camera, renderer, dev server only), `Neighborhood.tsx` (ground, ring road from `streetLayout.ts`, trees), `BuildingMesh.tsx`, `SolarPanelMesh.tsx`, `PanelGhost.tsx`, `RoofHeatmap.tsx`, `BestSpotsOverlay.tsx`, `SunVisualizer.tsx` (directional light, shadow map 2048, bounds ±55), `SunPath.tsx`, `Compass.tsx`, `CameraController.tsx` + `cameraFraming.ts` (OrbitControls, focus, reset), `TouchGestureLayer.tsx` + `touchGesture.ts` (P2.6.2 touch, do not change) |
 | Buildings | `src/data/buildings.ts`: 8 boxes with heights, parapets and 14 roof equipment entries. Panels: `src/data/panelTypes.ts` |
 | Solar engine (pure TypeScript) | `src/simulation`: `sunPosition.ts` (NOAA), `roofGrid.ts` (0.8 m cells, 0.8 m edge setback), `shadowRaycaster.ts` (box occluders: buildings, parapets, obstacles), `skyViewFactor.ts` (24×16 rays), `clearSky.ts`, `annualAnalysis.ts` (12 months; runs in `analysis.worker.ts`), `suitability.ts`, `parapets.ts`, `panelOrientation.ts`, `timezone.ts` |
 | Weather | `src/services/solarResourceService.ts`: NASA POWER monthly climatology (GHI, diffuse, T2M, T2M_RANGE, WS2M), cache key `nasa_power_v2_`; clear-sky model when unavailable, labelled in the UI |
@@ -201,8 +201,7 @@ in the tested paths.
 - **L4** Fixed: at 1024 px all five tabs fit (browser check 2027-01-01, EN and BN).
 - Other known low items: annual-analysis cache key ignores building geometry; bundle 1933 kB plus a 73 kB
   loader chunk; an auto layout before NASA data arrives gives a different panel count (17 vs 21/22 on Apex);
-  two tabs saving at the same instant can both pause ("Load latest" recovers); `window.__three` is also set
-  in production; a critical `cross-spawn` advisory in a dev helper was reported earlier and was outside
+  two tabs saving at the same instant can both pause ("Load latest" recovers); a critical `cross-spawn` advisory in a dev helper was reported earlier and was outside
   this QA run. The in-app sources table lists SREDA limits for reference. The planner implements layout
   constraints and estimates; utility eligibility and interconnection require separate review.
 - Bangladesh prices and tariff were sourced and approved on 2027-01-01 (see the runbook's last section).
