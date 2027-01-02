@@ -137,6 +137,17 @@ export function runEconomicsTests() {
   assert(monthly.includes('flex-1 min-w-0') && !/w-\[\d{3,}px\]|min-w-\[\d{3,}px\]/.test(monthly + payback + page), 'Charts flex to their column with no fixed widths');
   assert(!/calculateFinancials|Math\.pow|degradationRate\s*=/.test(monthly + payback + page), 'The dashboard does not recompute the financial model');
 
+  // Bill before and after (owner, 2027-01-02): two big numbers side by side, almost no text.
+  const billBlock = page.slice(page.indexOf('data-testid="monthly-bill"'), page.indexOf('data-testid="system-summary"'));
+  assert(billBlock.includes('data-testid="bill-now"') && billBlock.includes('data-testid="bill-with-solar"') && (billBlock.match(/text-3xl/g) ?? []).length === 2,
+    'The bill shows "now" and "with solar" as two equally big numbers');
+  assert(!/<p[\s>]/.test(billBlock) && billBlock.includes('title={'), 'The bill has no note line; the basis of the estimate is its tooltip');
+  for (const lang of ['en', 'bn'] as const) {
+    const e = translations[lang].economics;
+    const words = [e.billTitle, e.billNow, e.billWithSolar].join(' ').split(/\s+/).length;
+    assert(words <= 6 && !/[()]/.test(e.billNow + e.billWithSolar), `${lang}: the bill labels are a few words, with no bracketed asides`);
+  }
+
   console.log(`\n💰 Economics tests: ${passed} passed, ${failed} failed\n`);
   return { passed, failed };
 }

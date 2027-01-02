@@ -209,19 +209,26 @@ export function FinancialSummary({ onNavigateToPlanner }: FinancialSummaryProps)
       )}
 
       {bill && (
-        <dl data-testid="monthly-bill" data-tour="econ-bill" className="border-y-2 border-accent text-sm">
-          <div className="bill-line flex justify-between gap-3 px-1 py-2.5 border-b border-dashed border-strong">
-            <dt className="text-secondary">{copy.billNow}</dt>
-            <dd className="font-semibold text-primary tabular-nums">{money(bill.now)}</dd>
-          </div>
-          <div className="bill-line flex justify-between items-center gap-3 px-1 py-2.5">
-            <dt className="text-secondary">{copy.billWithSolar}</dt>
-            <dd className="text-xl font-bold text-accent tabular-nums">{money(bill.withSolar)}</dd>
-          </div>
-        </dl>
-      )}
-      {bill && (
-        <p className="text-xs text-muted">{fillText(slabs ? copy.billNoteSlab : copy.billNote, { rate: `${currency === 'BDT' ? '৳' : '$'}${tariff}` })}</p>
+        <section
+          data-testid="monthly-bill"
+          data-tour="econ-bill"
+          aria-label={copy.billTitle}
+          title={`${copy.billEstimate} ${fillText(slabs ? copy.billNoteSlab : copy.billNote, { rate: `${sym}${tariff}` })}`}
+          className="rounded-2xl border border-default bg-surface-1 px-4 py-3"
+        >
+          <div className="text-xs font-semibold text-secondary text-center">{copy.billTitle}</div>
+          <dl className="mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-center">
+            <div data-testid="bill-now" className="min-w-0">
+              <dt className="text-xs text-muted">{copy.billNow}</dt>
+              <dd className="text-3xl font-bold text-primary tabular-nums leading-tight">{money(bill.now)}</dd>
+            </div>
+            <ArrowRight className="w-5 h-5 text-muted" aria-hidden="true" />
+            <div data-testid="bill-with-solar" className="min-w-0">
+              <dt className="text-xs text-muted">{copy.billWithSolar}</dt>
+              <dd className="text-3xl font-bold text-accent tabular-nums leading-tight">{money(bill.withSolar)}</dd>
+            </div>
+          </dl>
+        </section>
       )}
 
       <div data-testid="system-summary" className="grid grid-cols-3 gap-2 [&_svg]:hidden">

@@ -642,6 +642,12 @@ body.app-mode {
     line-height: 2rem;
   }
 
+  /* Bill before and after: the two key numbers stay big */
+  .workspace-panel [data-testid='monthly-bill'] dd {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
   /* The step title already says what the step is for */
   [data-testid='solar-planner'] section > h2 + p {
     display: none;
@@ -800,9 +806,6 @@ body.app-mode {
   .workspace-panel button.bg-accent:hover:enabled, .workspace-panel button.bg-action:hover:enabled { transform: translateY(-3px); box-shadow: 0 10px 20px -10px rgb(0 0 0 / 0.45); }
   .workspace-panel :is([data-testid='system-summary'], [data-tour='econ-savings']) > * { transition: transform 200ms ease-out; }
   .workspace-panel :is([data-testid='system-summary'], [data-tour='econ-savings']) > *:hover { transform: translateY(-3px); }
-
-  .bill-line { transition: transform 200ms ease-out, background-color 200ms; }
-  .bill-line:hover { transform: translateX(-4px); background: rgb(var(--color-surface-2)); }
 }
 
 /* Roof quality bar: the same flat colours as the 3D roof. */

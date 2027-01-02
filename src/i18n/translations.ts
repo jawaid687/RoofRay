@@ -833,8 +833,10 @@ export interface TranslationSchema {
     explainNet: string;
     explainEnergy: string;
     noEscalation: string;
+    billTitle: string;
     billNow: string;
     billWithSolar: string;
+    billEstimate: string;
     billNote: string;
     billNoteSlab: string;
     exportSourceSlab: string;
@@ -2290,8 +2292,10 @@ export const translations: Record<Language, TranslationSchema> = {
       explainNet: 'Total savings over 20 years minus installation, maintenance and one inverter replacement. This is what you keep, not the total savings.',
       explainEnergy: 'Surplus is solar you do not use at the time; shortfall comes from the grid. Money is worked out from yearly totals, so sunny months offset lean ones. Hour-by-hour use is not modelled.',
       noEscalation: 'Electricity price rises and inflation are not included.',
-      billNow: 'Monthly bill now (estimate)',
-      billWithSolar: 'With solar (estimate)',
+      billTitle: 'Monthly bill',
+      billNow: 'Now',
+      billWithSolar: 'With solar',
+      billEstimate: 'Estimate.',
       billNote: 'Average month at {rate} per kWh. Fixed charges and VAT are not included.',
       billNoteSlab: 'BERC slab rates with VAT, about {rate} per kWh.',
       loanTitle: 'With a loan',
@@ -3852,8 +3856,10 @@ export const translations: Record<Language, TranslationSchema> = {
       explainNet: '২০ বছরের মোট সাশ্রয় থেকে স্থাপন ব্যয়, রক্ষণাবেক্ষণ ও একবার ইনভার্টার বদলের খরচ বাদ। এটিই আপনার হাতে থাকে, মোট সাশ্রয় নয়।',
       explainEnergy: 'উদ্বৃত্ত হলো সেই সোলার বিদ্যুৎ যা আপনি তখনই ব্যবহার করেন না; ঘাটতি আসে গ্রিড থেকে। টাকার হিসাব বার্ষিক মোট থেকে করা হয়, তাই বেশি রোদের মাস কম রোদের মাস পুষিয়ে দেয়। ঘণ্টাভিত্তিক ব্যবহার ধরা হয়নি।',
       noEscalation: 'বিদ্যুতের দাম বৃদ্ধি ও মুদ্রাস্ফীতি ধরা হয়নি।',
-      billNow: 'এখন মাসিক বিল (আনুমানিক)',
-      billWithSolar: 'সোলার থাকলে (আনুমানিক)',
+      billTitle: 'মাসিক বিল',
+      billNow: 'এখন',
+      billWithSolar: 'সোলার থাকলে',
+      billEstimate: 'আনুমানিক।',
       billNote: 'প্রতি kWh {rate} ধরে গড় মাসের হিসাব। স্থায়ী চার্জ ও ভ্যাট ধরা হয়নি।',
       billNoteSlab: 'বিইআরসি ধাপভিত্তিক দর, ভ্যাটসহ, প্রতি kWh প্রায় {rate}।',
       loanTitle: 'ঋণ নিয়ে',
